@@ -6,18 +6,18 @@ Local, seed-driven strategy map editor. The opening map is generated from settin
 
 ## Run
 
-Use Node.js 22.13 or newer and npm. In Windows PowerShell use npm.cmd if execution policy blocks npm.ps1.
+Use Node.js 22.13 or newer and Yarn Classic 1.22.11. In Windows PowerShell use yarn.cmd if execution policy blocks yarn.ps1.
 
 ```sh
-npm ci
-npm run dev
+yarn install --frozen-lockfile
+yarn dev
 ```
 
 Open http://localhost:3000. For installation and offline use, run the production build and visit it once online. Use the browser's install command on HTTPS or localhost. The postbuild step creates public/offline.js with the current build's worker, application and renderer assets. Wait for service worker activation before disconnecting.
 
 ```sh
-npm run build
-npm start
+yarn build
+yarn start
 ```
 
 No account, remote generation service or paid API is required. Each origin has its own IndexedDB library. Deleting browser site data removes that library. Export important work as JSON.
@@ -89,9 +89,9 @@ Import accepts JSON, gzip JSON, exported settings and grayscale PNG with one pix
 ## Verify
 
 ```sh
-npm test
-npm run e2e
+yarn test
+yarn e2e
 ```
 
-Playwright expects locally installed Chrome and a running server on localhost port 3000. For the offline and performance probes start a production server on port 3100 using npm start -- -p 3100, then run node scripts/check-offline.cjs and node scripts/benchmark.cjs. URL_BASE overrides the probe origin. Benchmarks depend on CPU, GPU backend and concurrent load. See IMPLEMENTATION.md for remaining work.
+Playwright expects locally installed Chrome and a running server on localhost port 3000. For the offline and performance probes start a production server on port 3100 using yarn local, then run node scripts/check-offline.cjs and node scripts/benchmark.cjs. URL_BASE overrides the probe origin. Benchmarks depend on CPU, GPU backend and concurrent load. See IMPLEMENTATION.md for remaining work.
 

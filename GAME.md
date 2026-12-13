@@ -1,6 +1,6 @@
 ﻿# Empires player guide
 
-Run `npm.cmd run dev` from the project root. Open http://localhost:3000, create or load a world and click **Play**. **Game → Download game** now includes the world, campaign and rules in one file. Use **Game → Load game** from any playable map.
+Run `yarn dev` from the project root. Open http://localhost:3000, create or load a world and click **Play**. **Game → Download game** now includes the world, campaign and rules in one file. Use **Game → Load game** from any playable map.
 
 ## Recovering older campaigns
 
@@ -10,7 +10,7 @@ If the seed, dimensions and wrapping match but the map fingerprint differs, the 
 
 ## Install and play offline
 
-1. Run `npm.cmd run build`, then `npm.cmd run local`. Open [Empires](http://localhost:3100) in Chrome or Edge. This production server listens only on this computer.
+1. Run `yarn build`, then `yarn local`. Open [Empires](http://localhost:3100) in Chrome or Edge. This production server listens only on this computer.
 2. Click the World Architect logo or open **Play → Game**. Wait for **Ready offline** before closing the server. Choose **Install Empires** or use the browser installation menu. Installation is optional for offline use.
 3. Reopen the installed app or the same URL in the same browser profile. Export your worlds and saves before clearing site data or changing profiles. Development on port 3000 has separate storage. Transfer a campaign using Download game and Load game.
 4. For updates, rebuild and restart the local server. Reopen the app online so the new worker can install, then reopen once more. For phones, deploy to HTTPS. Set `NEXT_PUBLIC_SITE_URL` to the public origin before building so social cards use the correct image URL.
@@ -51,4 +51,4 @@ The scripts export-art.cjs, game-art.cjs and badges.cjs overwrite stock artwork.
 - [x] Editable definitions, translation dictionaries and individual SVG badges.
 - [ ] Advanced diplomatic negotiations, detailed specialty abilities, full turn replay, multiplayer and advanced balance diagnostics remain incomplete. Some support units currently only explore. The simulation runs synchronously.
 
-Run npm.cmd run lint, npm.cmd test and npm.cmd run e2e with the development server available for browser tests.
+Run yarn lint, yarn test and yarn e2e with the development server available for browser tests.

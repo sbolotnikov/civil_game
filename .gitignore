@@ -2,6 +2,7 @@ node_modules
 .next
 public/offline.js
 .npm
+yarn-error.log
 test-results
 *.tsbuildinfo
 *.log
