@@ -1,0 +1,573 @@
+[
+  {
+    "id": "W1",
+    "kind": "Wonder",
+    "name": "Stonehenge",
+    "cost": 180,
+    "info": "+5 Faith, +2 Science",
+    "era": 1,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Faith",
+        "op": "+",
+        "value": 5
+      },
+      {
+        "key": "Science",
+        "op": "+",
+        "value": 2
+      }
+    ]
+  },
+  {
+    "id": "W2",
+    "kind": "Wonder",
+    "name": "Great Pyramid",
+    "cost": 220,
+    "info": "+1 Builder Charge",
+    "era": 1,
+    "requires": [],
+    "mods": []
+  },
+  {
+    "id": "W3",
+    "kind": "Wonder",
+    "name": "Hanging Gardens",
+    "cost": 200,
+    "info": "+15% Population Growth",
+    "era": 1,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Food",
+        "op": "%",
+        "value": 15
+      }
+    ]
+  },
+  {
+    "id": "W4",
+    "kind": "Wonder",
+    "name": "Great Sphinx",
+    "cost": 190,
+    "info": "+4 Culture, +3 Faith",
+    "era": 1,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Culture",
+        "op": "+",
+        "value": 4
+      },
+      {
+        "key": "Faith",
+        "op": "+",
+        "value": 3
+      }
+    ]
+  },
+  {
+    "id": "W5",
+    "kind": "Wonder",
+    "name": "Great Library",
+    "cost": 350,
+    "info": "+8 Science",
+    "era": 2,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Science",
+        "op": "+",
+        "value": 8
+      }
+    ]
+  },
+  {
+    "id": "W6",
+    "kind": "Wonder",
+    "name": "Colossus of Rhodes",
+    "cost": 350,
+    "info": "+2 Trade Routes",
+    "era": 2,
+    "requires": [],
+    "mods": []
+  },
+  {
+    "id": "W7",
+    "kind": "Wonder",
+    "name": "Lighthouse of Alexandria",
+    "cost": 320,
+    "info": "+1 Naval Movement",
+    "era": 2,
+    "requires": [],
+    "mods": []
+  },
+  {
+    "id": "W8",
+    "kind": "Wonder",
+    "name": "Parthenon",
+    "cost": 380,
+    "info": "+8 Culture",
+    "era": 2,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Culture",
+        "op": "+",
+        "value": 8
+      }
+    ]
+  },
+  {
+    "id": "W9",
+    "kind": "Wonder",
+    "name": "Colosseum",
+    "cost": 400,
+    "info": "+3 Happiness in nearby cities",
+    "era": 2,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Happiness",
+        "op": "+",
+        "value": 3,
+        "scope": "empire"
+      }
+    ]
+  },
+  {
+    "id": "W10",
+    "kind": "Wonder",
+    "name": "Petra",
+    "cost": 400,
+    "info": "Improved desert tiles",
+    "era": 2,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Food",
+        "value": 3,
+        "op": "+",
+        "condition": "Desert"
+      }
+    ]
+  },
+  {
+    "id": "W11",
+    "kind": "Wonder",
+    "name": "Great Wall",
+    "cost": 450,
+    "info": "Improved border districts",
+    "era": 2,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Stability",
+        "value": 4,
+        "op": "+",
+        "condition": "border"
+      }
+    ]
+  },
+  {
+    "id": "W12",
+    "kind": "Wonder",
+    "name": "Hagia Sophia",
+    "cost": 650,
+    "info": "+10 Faith, +5 Culture",
+    "era": 3,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Faith",
+        "op": "+",
+        "value": 10
+      },
+      {
+        "key": "Culture",
+        "op": "+",
+        "value": 5
+      }
+    ]
+  },
+  {
+    "id": "W13",
+    "kind": "Wonder",
+    "name": "Angkor Wat",
+    "cost": 700,
+    "info": "+1 Population in all cities",
+    "era": 3,
+    "requires": [],
+    "mods": []
+  },
+  {
+    "id": "W14",
+    "kind": "Wonder",
+    "name": "Machu Picchu",
+    "cost": 650,
+    "info": "Mountain city bonuses",
+    "era": 3,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Production",
+        "value": 3,
+        "op": "+",
+        "condition": "mountain"
+      }
+    ]
+  },
+  {
+    "id": "W15",
+    "kind": "Wonder",
+    "name": "Borobudur",
+    "cost": 680,
+    "info": "+12 Faith",
+    "era": 3,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Faith",
+        "op": "+",
+        "value": 12
+      }
+    ]
+  },
+  {
+    "id": "W16",
+    "kind": "Wonder",
+    "name": "Notre-Dame",
+    "cost": 750,
+    "info": "+6 Happiness, +8 Culture",
+    "era": 3,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Happiness",
+        "op": "+",
+        "value": 6
+      },
+      {
+        "key": "Culture",
+        "op": "+",
+        "value": 8
+      }
+    ]
+  },
+  {
+    "id": "W17",
+    "kind": "Wonder",
+    "name": "Forbidden City",
+    "cost": 950,
+    "info": "+1 Wildcard Policy",
+    "era": 4,
+    "requires": [],
+    "mods": []
+  },
+  {
+    "id": "W18",
+    "kind": "Wonder",
+    "name": "Taj Mahal",
+    "cost": 1000,
+    "info": "+15 Culture, +15 Tourism",
+    "era": 4,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Culture",
+        "op": "+",
+        "value": 15
+      },
+      {
+        "key": "Tourism",
+        "op": "+",
+        "value": 15
+      }
+    ]
+  },
+  {
+    "id": "W19",
+    "kind": "Wonder",
+    "name": "St. Peter's Basilica",
+    "cost": 1100,
+    "info": "+20 Faith",
+    "era": 4,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Faith",
+        "op": "+",
+        "value": 20
+      }
+    ]
+  },
+  {
+    "id": "W20",
+    "kind": "Wonder",
+    "name": "Saint Basil's Cathedral",
+    "cost": 1050,
+    "info": "Improved northern cities",
+    "era": 4,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Food",
+        "value": 4,
+        "op": "+",
+        "condition": "Tundra"
+      }
+    ]
+  },
+  {
+    "id": "W21",
+    "kind": "Wonder",
+    "name": "Versailles",
+    "cost": 1200,
+    "info": "+15 Culture, +10 Influence",
+    "era": 4,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Culture",
+        "op": "+",
+        "value": 15
+      },
+      {
+        "key": "Influence",
+        "op": "+",
+        "value": 10
+      }
+    ]
+  },
+  {
+    "id": "W22",
+    "kind": "Wonder",
+    "name": "Big Ben",
+    "cost": 1500,
+    "info": "+20% Gold in this city",
+    "era": 5,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Gold",
+        "op": "%",
+        "value": 20
+      }
+    ]
+  },
+  {
+    "id": "W23",
+    "kind": "Wonder",
+    "name": "Eiffel Tower",
+    "cost": 1600,
+    "info": "+2 Appeal",
+    "era": 5,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Tourism",
+        "value": 4,
+        "op": "+"
+      }
+    ]
+  },
+  {
+    "id": "W24",
+    "kind": "Wonder",
+    "name": "Statue of Liberty",
+    "cost": 1700,
+    "info": "+10 Influence, +5 Stability",
+    "era": 5,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Influence",
+        "op": "+",
+        "value": 10
+      },
+      {
+        "key": "Stability",
+        "op": "+",
+        "value": 5
+      }
+    ]
+  },
+  {
+    "id": "W25",
+    "kind": "Wonder",
+    "name": "Trans-Siberian Railway",
+    "cost": 1800,
+    "info": "Stronger domestic routes",
+    "era": 5,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Gold",
+        "value": 10,
+        "op": "+",
+        "condition": "trade"
+      }
+    ]
+  },
+  {
+    "id": "W26",
+    "kind": "Wonder",
+    "name": "Panama Canal",
+    "cost": 2000,
+    "info": "Connects bodies of water",
+    "era": 6,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Logistics",
+        "value": 5,
+        "op": "+"
+      }
+    ]
+  },
+  {
+    "id": "W27",
+    "kind": "Wonder",
+    "name": "Empire State Building",
+    "cost": 2200,
+    "info": "+20 Gold, +10 Housing",
+    "era": 6,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Gold",
+        "op": "+",
+        "value": 20
+      },
+      {
+        "key": "Housing",
+        "op": "+",
+        "value": 10
+      }
+    ]
+  },
+  {
+    "id": "W28",
+    "kind": "Wonder",
+    "name": "Sydney Opera House",
+    "cost": 2600,
+    "info": "+25 Culture, +25 Tourism",
+    "era": 7,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Culture",
+        "op": "+",
+        "value": 25
+      },
+      {
+        "key": "Tourism",
+        "op": "+",
+        "value": 25
+      }
+    ]
+  },
+  {
+    "id": "W29",
+    "kind": "Wonder",
+    "name": "Bolshoi Theatre",
+    "cost": 1600,
+    "info": "+15 Culture, 3 Great Work Slots",
+    "era": 5,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Culture",
+        "op": "+",
+        "value": 15
+      }
+    ]
+  },
+  {
+    "id": "W30",
+    "kind": "Wonder",
+    "name": "CERN",
+    "cost": 3500,
+    "info": "+40 Science",
+    "era": 8,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Science",
+        "op": "+",
+        "value": 40
+      }
+    ]
+  },
+  {
+    "id": "W31",
+    "kind": "Wonder",
+    "name": "International Space Station",
+    "cost": 4500,
+    "info": "+50 Science, +20 Influence",
+    "era": 8,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Science",
+        "op": "+",
+        "value": 50
+      },
+      {
+        "key": "Influence",
+        "op": "+",
+        "value": 20
+      }
+    ]
+  },
+  {
+    "id": "W32",
+    "kind": "Wonder",
+    "name": "Orbital Ring",
+    "cost": 8000,
+    "info": "+25% Space Production",
+    "era": 9,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Production",
+        "value": 25,
+        "op": "%",
+        "condition": "space"
+      }
+    ]
+  },
+  {
+    "id": "W33",
+    "kind": "Wonder",
+    "name": "Planetary Garden",
+    "cost": 9000,
+    "info": "Global ecological restoration",
+    "era": 9,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Pollution",
+        "value": -20,
+        "op": "+"
+      }
+    ]
+  },
+  {
+    "id": "W34",
+    "kind": "Wonder",
+    "name": "Lunar City",
+    "cost": 12000,
+    "info": "Final science project",
+    "era": 9,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Science",
+        "value": 100,
+        "op": "+"
+      }
+    ]
+  }
+]

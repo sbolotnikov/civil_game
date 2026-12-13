@@ -1,0 +1,1317 @@
+import { labelText } from "./text";
+import { AppPanel } from "../pwa";
+import { guide, say as tr } from "./text";
+import { preview, military, pursuit } from "./battle";
+import { order } from "./orders";
+import { useState, useEffect } from "react";
+import Dexie, { Table } from "dexie";
+import { World, water, peak } from "../engine/model";
+import { getHexDistance } from "../engine/hex";
+import { Book, Rules, Def, standard, stats, registry, tracks } from "./rules";
+import {
+  Game,
+  start,
+  income,
+  move,
+  found,
+  slots,
+  price,
+  reason,
+  finish,
+  growth,
+  era,
+} from "./engine";
+import { turn, simulate, score, convert } from "./turn";
+import { Board, icon } from "./Map";
+import { TileInfo, tileSite } from "./TileInfo";
+import { Codex, Card, clean, download } from "./Codex";
+import "./game.css";
+import { readGame, upgradeGame } from "./save";
+type Session = { id: string; g: Game; r: Rules };
+const db = new Dexie("EmpiresV1");
+db.version(1).stores({ sessions: "id" });
+function restoreRules(input: Rules) {
+  const rules = registry(input);
+  if (rules.balance.eras.some((x) => /[\u0400-\u04ff]/.test(x))) {
+    rules.balance.eras = standard.balance.eras.slice();
+    for (const d of rules.items) {
+      const stock = standard.by[d.id];
+      if (!stock) continue;
+      if (/[\u0400-\u04ff]/.test(d.info)) d.info = stock.info;
+      if (d.boost && /[\u0400-\u04ff]/.test(d.boost)) d.boost = stock.boost;
+    }
+  }
+  return rules;
+}
+const saves = db.table("sessions") as Table<Session, string>;
+const tabs = [
+  "Map",
+  "Build",
+  "Tech",
+  "Civic",
+  "Religion",
+  "Empire",
+  "World",
+  "Atlas",
+  "Balance",
+  "Simulate",
+  "Game",
+];
+const titles = [
+  labelText("Map"),
+  labelText("Build"),
+  labelText("Science"),
+  labelText("Culture"),
+  labelText("Faith"),
+  labelText("Empire"),
+  labelText("World"),
+  labelText("Atlas"),
+  labelText("Balance"),
+  labelText("Simulate"),
+  labelText("Game"),
+];
+const labels = [
+  labelText("Food"),
+  labelText("Production"),
+  labelText("Gold"),
+  labelText("Science"),
+  labelText("Culture"),
+  labelText("Faith"),
+  labelText("Housing"),
+  labelText("Health"),
+  labelText("Happiness"),
+  labelText("Energy"),
+  labelText("Pollution"),
+  labelText("Influence"),
+  labelText("Logistics"),
+  labelText("Tourism"),
+  labelText("Stability"),
+];
+const art = ["leaf", "gear", "gold", "atom", "book", "faith"];
+const fmt = (v: number) => Number(v.toFixed(1));
+export function Campaign({ w, close }: { w: World; close: () => void }) {
+  const [session, set] = useState<{ g: Game; b: Book; id: string }>(),
+    [error, warn] = useState("");
+  useEffect(() => {
+    let alive = true;
+    function stop(e: KeyboardEvent) {
+      e.stopPropagation();
+    }
+    window.addEventListener("keydown", stop, true);
+    let hash = 17;
+    for (const t of w.tiles)
+      for (const a of t.terrain +
+        t.relief +
+        t.resource +
+        t.wonder +
+        t.start +
+        t.moisture +
+        t.temperature +
+        t.features +
+        JSON.stringify(t.edges))
+        hash = Math.imul(hash ^ a.charCodeAt(0), 31);
+    const id = [w.seed, w.width, w.height, w.wrapX, hash].join("/");
+    saves
+      .get(id)
+      .then((s) => {
+        if (alive)
+          set({
+            id,
+            b: s ? restoreRules(s.r) : standard,
+            g: s ? upgradeGame(s.g) : start(w, standard),
+          });
+      })
+      .catch((e) => warn(String(e)));
+    return () => {
+      alive = false;
+      window.removeEventListener("keydown", stop, true);
+    };
+  }, [w]);
+  return (
+    <div className="empires">
+      {session ? (
+        <Match {...session} w={w} close={close} />
+      ) : (
+        <div>
+          {error || "Loading empires…"}
+          <button onClick={close}>{labelText("Back")}</button>
+        </div>
+      )}
+    </div>
+  );
+}
+function Match({
+  g: initial,
+  b: rules,
+  id,
+  w,
+  close,
+}: {
+  g: Game;
+  b: Book;
+  id: string;
+  w: World;
+  close: () => void;
+}) {
+  const [g, set] = useState(initial),
+    [b, book] = useState(rules),
+    [tab, open] = useState("Map"),
+    [ci, city] = useState(0),
+    [ui, pick] = useState(-1),
+    [details, showTile] = useState(false),
+    [target, aim] = useState(initial.nations[0].cities[0]?.at ?? 0),
+    [focus, center] = useState([target]),
+    [msg, say] = useState(""),
+    [speed, pace] = useState(g.speed),
+    [scale, size] = useState(1),
+    [kind, group] = useState("Building"),
+    [q, search] = useState(""),
+    [metric, inspect] = useState(""),
+    [report, show] = useState<ReturnType<typeof simulate>>(),
+    [count, length] = useState(250),
+    [saved, status] = useState("");
+  useEffect(() => {
+    status("…");
+    saves
+      .put({ id, g, r: clean(b) })
+      .then(() => status("✓"))
+      .catch(() => status(labelText("Save failed")));
+  }, [g, b, id]);
+  const n = g.nations[0],
+    c = n.cities[ci] || n.cities[0],
+    u = n.units[ui],
+    t = w.tiles[target];
+  function play(fn: (v: Game) => void) {
+    const v = structuredClone(g);
+    say("");
+    fn(v);
+    set(v);
+  }
+  function reset(v: Game) {
+    showTile(false);
+    set(v);
+    city(0);
+    pick(-1);
+    const j = v.nations[0].cities[0]?.at ?? 0;
+    aim(j);
+    center([j]);
+    open("Map");
+    say("");
+  }
+  function save(r: Book) {
+    if (
+      !r.balance.speeds[g.speed] ||
+      b.items.some((a) => !r.by[a.id] || r.by[a.id].kind !== a.kind)
+    )
+      throw Error("Keep the original ID and types of the active ruleset");
+    book(r);
+  }
+  function go(k: string) {
+    open(k);
+    inspect("");
+    say("");
+  }
+  function jump(j: number) {
+    showTile(false);
+    center([j]);
+    aim(j);
+    go("Map");
+  }
+  if (!c)
+    return (
+      <div>
+        <h2>{labelText("Capital lost")}</h2>
+        <button onClick={() => reset(start(w, b, g.speed))}>
+          {labelText("New game")}
+        </button>
+        <button onClick={close}>{labelText("Editor")}</button>
+      </div>
+    );
+  const { y, worked, land, sources, tags } = income(w, g, b, n, c),
+    all = n.cities.map((o) => income(w, g, b, n, o).y),
+    total = (k: string) => all.reduce((v, a) => v + a[k], 0);
+  function act(
+    fn: (
+      n: (typeof g.nations)[number],
+      c: (typeof g.nations)[number]["cities"][number],
+      v: Game,
+    ) => void,
+  ) {
+    play((v) => {
+      const a = v.nations[0];
+      fn(a, a.cities[ci] || a.cities[0], v);
+    });
+  }
+  const special = u && order(w, g, n, u),
+    battle = u && preview(w, g, b, n, u, target);
+  function select(j: number) {
+    aim(j);
+    say("");
+    if (!u || u.at === j) {
+      pick(-1);
+      showTile(true);
+      const site = tileSite(g, j);
+      if (site?.owner === n) city(n.cities.indexOf(site.city));
+      return;
+    }
+    showTile(false);
+    if (u && preview(w, g, b, n, u, j)) return;
+    if (u && u.at !== j) {
+      act((a, c, v) => {
+        if (move(w, v, b, a, a.units[ui], j)) aim(j);
+        else
+          say(
+            v.nations.some(
+              (o, k) =>
+                k > 0 &&
+                !a.war.includes(k) &&
+                (o.units.some((x) => x.at === j) ||
+                  o.cities.some((x) => x.at === j)),
+            )
+              ? tr("peace")
+              : tr("blocked"),
+          );
+      });
+      return;
+    }
+  }
+  const list = (k: string) =>
+    b.items.filter((d) => d.kind === k && !d.disabled);
+  const available = (d: Def) => d.requires.every((i) => n.known.includes(i));
+  function policy(i: string) {
+    const cards = n.cards.includes(i)
+      ? n.cards.filter((x) => x !== i)
+      : [...n.cards, i];
+    if (slots(b, n, cards)[5] < 0) {
+      say(labelText("No free slot"));
+      return;
+    }
+    act((a) => (a.cards = cards));
+  }
+  const cost = (d: Def) => price(w, g, b, n, d);
+  const project = b.by[c.queue[0]];
+  const rates = ["Science", "Culture", "Faith"];
+  return (
+    <div className="play" style={{ fontSize: 14 * scale }}>
+      <div className="crown">
+        <button onClick={close}>{labelText("← Editor")}</button>
+        <strong>{labelText("EMPIRES")}</strong>
+        {stats.slice(0, 6).map((k, i) => (
+          <button
+            key={k}
+            title={labels[i]}
+            onClick={() => {
+              go("Income");
+              inspect(k);
+            }}
+          >
+            <img alt="" src={"/game/" + art[i] + ".svg"} />
+            {k === "Gold" ? fmt(n.gold) + " · " : ""}
+            {total(k) >= 0 ? "+" : ""}
+            {fmt(total(k))}
+          </button>
+        ))}
+        <button
+          className="primary"
+          disabled={!!g.winner}
+          onClick={() => {
+            play((v) => turn(w, v, b));
+            pick(-1);
+          }}
+        >
+          {labelText("Turn")} {g.turn} →
+        </button>
+      </div>
+      <div className="tabs">
+        {tabs.map((k, i) => (
+          <button
+            key={k}
+            className={k === tab ? "sel" : ""}
+            onClick={() => go(k)}
+          >
+            {titles[i]}
+          </button>
+        ))}
+      </div>
+      {tab === "Map" ? (
+        <div className="field">
+          {details && !battle && (
+            <TileInfo
+              key={target}
+              w={w}
+              g={g}
+              b={b}
+              j={target}
+              close={() => showTile(false)}
+              choose={(i) => {
+                pick(i);
+                jump(target);
+              }}
+              visit={(j) => {
+                select(j);
+                center([j]);
+              }}
+              build={(i, d) => {
+                city(i);
+                group(d.kind);
+                search(d.name);
+                go("Build");
+              }}
+            />
+          )}
+          {battle && u && (
+            <div className="battle" role="dialog" aria-label={tr("preview")}>
+              <h3>
+                {tr("preview")} · {battle.enemy.name}
+              </h3>
+              <div className="lineup">
+                <img src={icon(b.by[u.id])} alt="" />
+                <span>
+                  <small>
+                    {n.name} · {tr("loss")} {battle.counter}
+                  </small>
+                  {b.by[u.id].name} · ♥ {u.hp} → {u.hp - battle.counter}
+                </span>
+              </div>
+              <div className="lineup">
+                <img
+                  src={
+                    battle.defender
+                      ? icon(b.by[battle.defender.id])
+                      : "/game/city.svg"
+                  }
+                  alt=""
+                />
+                <span>
+                  <small>
+                    {battle.enemy.name} · {tr("damage")} {battle.damage}
+                  </small>
+                  {battle.name} · ♥ {battle.hp} → {battle.hp - battle.damage}
+                </span>
+              </div>
+              {battle.holding && <small>{tr("cover")}</small>}
+              {!battle.defender && !battle.capture && (
+                <small>{tr("cityLimit")}</small>
+              )}
+              <button
+                className="primary"
+                onClick={() =>
+                  act((a, c, v) => {
+                    move(w, v, b, a, a.units[ui], target);
+                    pick(-1);
+                  })
+                }
+              >
+                {tr("confirm")}
+              </button>
+              <button onClick={() => aim(u.at)}>{tr("cancel")}</button>
+            </div>
+          )}
+          <Board
+            inspect={() => {
+              pick(-1);
+              showTile(false);
+              say(tr("inspectHint"));
+            }}
+            w={w}
+            g={g}
+            b={b}
+            active={u}
+            target={target}
+            focus={focus}
+            select={select}
+          />
+          <section className="sidebar" key={ui}>
+            {" "}
+            {u && (
+              <>
+                <div className="unit-guide">
+                  <div className="lineup">
+                    <img src={icon(b.by[u.id])} alt="" />
+                    <strong>{b.by[u.id].name}</strong>
+                  </div>
+                  <small>
+                    ♥ {u.hp}/100 · {tr("movement")} {fmt(u.mp)}{" "}
+                    {labelText("· XP")} {u.xp}{" "}
+                    {b.by[u.id].charges
+                      ? " · " + tr("charges") + " " + u.charges
+                      : ""}
+                  </small>
+                  {military(b.by[u.id]) && (
+                    <small>
+                      {tr("power")} {b.by[u.id].ranged || b.by[u.id].str} ·{" "}
+                      {tr("range")} {b.by[u.id].range || 1}
+                    </small>
+                  )}
+                  <p>
+                    {u.mp ? tr("move") : tr("empty")}{" "}
+                    {tr(
+                      b.by[u.id].domain === "Sea"
+                        ? "sea"
+                        : b.by[u.id].domain === "Air"
+                          ? "air"
+                          : "land",
+                    )}
+                  </p>
+                  <p>
+                    {b.by[u.id].charges && !u.charges
+                      ? tr("exhausted")
+                      : military(b.by[u.id]) && n.war.length
+                        ? tr("battle")
+                        : guide(b.by[u.id])}
+                  </p>
+                  {special && (
+                    <button
+                      className="primary"
+                      disabled={!special.ready}
+                      onClick={() =>
+                        act((a, c, v) => {
+                          order(w, v, a, a.units[ui])?.run();
+                          if (a.units.length < n.units.length) pick(-1);
+                          say(tr("fulfill"));
+                        })
+                      }
+                    >
+                      {special.label}
+                    </button>
+                  )}
+                  {military(b.by[u.id]) && n.war.length > 0 && u.mp > 0 && (
+                    <button
+                      onClick={() => {
+                        const j = pursuit(w, g, b, n, u);
+                        if (j >= 0) {
+                          center([j]);
+                          select(j);
+                        } else say(tr("noPath"));
+                      }}
+                    >
+                      {tr("next")}
+                    </button>
+                  )}
+                  {military(b.by[u.id]) && !n.war.length && (
+                    <button onClick={() => go("World")}>
+                      {labelText("World →")}
+                    </button>
+                  )}
+                  {["U2", "U3", "U7", "U13"].includes(u.id) &&
+                    !n.known.includes("T07") && (
+                      <small>{tr("workerLocked")}</small>
+                    )}
+                </div>
+                {u.id === "U4" && (
+                  <button
+                    disabled={!u.mp}
+                    onClick={() =>
+                      act((a, c, v) => {
+                        if (found(w, v, a, a.units[ui])) {
+                          pick(-1);
+                          city(a.cities.length - 1);
+                        } else
+                          say(
+                            labelText(
+                              "Select land at least three tiles from any city",
+                            ),
+                          );
+                      })
+                    }
+                  >
+                    {labelText("Found city")}
+                  </button>
+                )}
+                {(u.charges > 0 || u.id === "U7") &&
+                  u.id !== "U9" &&
+                  b.by[u.id].domain === "Civil" && (
+                    <div className="lineup">
+                      {[...list("Improvement"), ...list("Road")]
+                        .filter(
+                          (d) =>
+                            available(d) &&
+                            (u.id !== "U7" || d.kind === "Road") &&
+                            !peak(w.tiles[u.at]) &&
+                            water(w.tiles[u.at]) ===
+                              /Ocean|Fishing|Offshore/.test(d.name),
+                        )
+                        .map((d) => (
+                          <button
+                            key={d.id}
+                            disabled={
+                              n.gold < d.cost ||
+                              !land.includes(u.at) ||
+                              !u.mp ||
+                              Object.values(c.sites).includes(u.at)
+                            }
+                            onClick={() =>
+                              act((a, c, v) => {
+                                a.gold -= d.cost;
+                                (d.kind === "Road" ? v.roads : v.tiles)[u.at] =
+                                  d.id;
+                                if (a.units[ui].charges) a.units[ui].charges--;
+                                a.units[ui].mp = 0;
+                              })
+                            }
+                          >
+                            {d.name} · {d.cost}
+                          </button>
+                        ))}
+                    </div>
+                  )}
+                {b.by[u.id].domain === "Faith" &&
+                  u.charges > 0 &&
+                  n.known.includes("R3") && (
+                    <button
+                      disabled={
+                        !u.mp ||
+                        !g.nations.some((o) =>
+                          o.cities.some(
+                            (s) =>
+                              getHexDistance(w, w.tiles[s.at], w.tiles[u.at]) <=
+                              1,
+                          ),
+                        )
+                      }
+                      onClick={() =>
+                        act((a, c, v) => {
+                          const o = v.nations
+                            .flatMap((x) => x.cities)
+                            .find(
+                              (x) =>
+                                getHexDistance(
+                                  w,
+                                  w.tiles[x.at],
+                                  w.tiles[u.at],
+                                ) <= 1,
+                            );
+                          if (o) {
+                            convert(o, 0);
+                            a.units[ui].mp = 0;
+                            if (a.units[ui].charges) a.units[ui].charges--;
+                          }
+                        })
+                      }
+                    >
+                      {labelText("Spread faith")}
+                    </button>
+                  )}
+                {b.by[u.id].upgrade &&
+                  (() => {
+                    const d = b.by[b.by[u.id].upgrade!];
+                    if (!d) return null;
+                    const gold = Math.max(0, cost(d) - cost(b.by[u.id])) * 2;
+                    return (
+                      <button
+                        disabled={!!reason(w, g, b, n, c, d) || n.gold < gold}
+                        onClick={() =>
+                          act((a) => {
+                            a.gold -= gold;
+                            a.units[ui].id = d.id;
+                            a.units[ui].mp = 0;
+                            if (d.resource) a.stock[d.resource]--;
+                          })
+                        }
+                      >
+                        ↑ {d.name} · {gold} ◉
+                      </button>
+                    );
+                  })()}
+                <button onClick={() => pick(-1)}>
+                  {labelText("Deselect")}
+                </button>
+              </>
+            )}
+            <small>
+              {n.name} / {b.balance.eras[era(b, n)]} · {g.speed} {saved}
+            </small>
+            <h2>
+              <img alt="" src="/game/city.svg" />
+              <select
+                value={ci}
+                onChange={(e) => {
+                  const i = +e.target.value;
+                  city(i);
+                  pick(-1);
+                  jump(n.cities[i].at);
+                }}
+              >
+                {n.cities.map((o, i) => (
+                  <option key={i} value={i}>
+                    {o.name} · {o.pop}
+                  </option>
+                ))}
+              </select>
+              <button
+                onClick={() => {
+                  pick(-1);
+                  jump(c.at);
+                }}
+              >
+                ◎
+              </button>
+            </h2>
+            <div className="lineup">
+              {labelText("Growth")} {fmt(c.food)} / {growth(b, c.pop)}{" "}
+              {labelText("· Housing")} {y.Housing}
+            </div>
+            <progress max={growth(b, c.pop)} value={c.food} />
+            <button className="project" onClick={() => go("Build")}>
+              <img src={project ? icon(project) : "/game/gear.svg"} alt="" />
+              {project
+                ? project.name + " · " + fmt(c.work) + "/" + cost(project)
+                : labelText("Choose production")}{" "}
+              ›
+            </button>
+            {tracks.map((k, i) => {
+              const a = b.by[n.queue.find((id) => b.by[id].kind === k) || ""];
+              return (
+                <button className="project" key={k} onClick={() => go(k)}>
+                  <img src={"/game/" + art[i + 3] + ".svg"} alt="" />
+                  <span>
+                    {a?.name || titles[i + 2]}
+                    {a && (
+                      <progress
+                        max={cost(a) || 1}
+                        value={n.points[rates[i]] || 0}
+                      />
+                    )}
+                  </span>
+                </button>
+              );
+            })}
+            <h3>
+              {labelText("Units ·")} {n.units.length}
+            </h3>
+            {!u && <small>{tr("choose")}</small>}
+            <div className="lineup">
+              {n.units.map((x, i) => (
+                <button
+                  title={guide(b.by[x.id])}
+                  className={i === ui ? "sel" : ""}
+                  key={i}
+                  onClick={() => {
+                    pick(ui === i ? -1 : i);
+                    jump(x.at);
+                  }}
+                >
+                  <img src={icon(b.by[x.id])} alt="" />
+                  {b.by[x.id].name} · {fmt(x.mp)}
+                </button>
+              ))}
+            </div>
+            {n.seen.includes(target) && (
+              <>
+                <h3>
+                  {t.terrain} · {t.relief} · {target}
+                </h3>
+                {t.resource && (
+                  <div className="lineup">
+                    <img
+                      alt=""
+                      src={
+                        "/resources/" + encodeURIComponent(t.resource) + ".svg"
+                      }
+                    />
+                    {t.resource} · {n.stock[t.resource] || 0}
+                  </div>
+                )}
+                {land.includes(target) && target !== c.at && (
+                  <button
+                    onClick={() =>
+                      act(
+                        (a, s) =>
+                          (s.manual = s.manual.includes(target)
+                            ? s.manual.filter((i) => i !== target)
+                            : [target, ...s.manual].slice(0, s.pop)),
+                      )
+                    }
+                  >
+                    {c.manual.includes(target)
+                      ? labelText("Remove priority")
+                      : worked.includes(target)
+                        ? labelText("Pin citizen")
+                        : labelText("Assign citizen")}
+                  </button>
+                )}
+              </>
+            )}
+            <button onClick={() => go("Income")}>
+              {labelText("City and yields ›")}
+            </button>
+          </section>
+        </div>
+      ) : (
+        <div className="sheet">
+          <div className="lineup">
+            <h2>{titles[tabs.indexOf(tab)] || "City management"}</h2>
+            <button onClick={() => go("Map")}>
+              {labelText("× Back to map")}
+            </button>
+          </div>
+          {[...tracks, "Balance", "Atlas"].includes(tab) && (
+            <Codex
+              key={tab}
+              w={w}
+              g={g}
+              b={b}
+              tab={tab}
+              play={play}
+              rate={total(rates[tracks.indexOf(tab)])}
+              save={save}
+              reset={() => {
+                if (confirm(labelText("Reset rules and restart?"))) {
+                  book(standard);
+                  reset(start(w, standard));
+                }
+              }}
+            />
+          )}
+          {tab === "Build" && (
+            <>
+              <div className="lineup">
+                {["Building", "District", "Unit", "Wonder"].map((k, i) => (
+                  <button
+                    className={k === kind ? "sel" : ""}
+                    key={k}
+                    onClick={() => group(k)}
+                  >
+                    {
+                      [
+                        labelText("Buildings"),
+                        labelText("Districts"),
+                        labelText("Units"),
+                        labelText("Wonders"),
+                      ][i]
+                    }
+                  </button>
+                ))}
+                <input
+                  placeholder={labelText("Search")}
+                  value={q}
+                  onChange={(e) => search(e.target.value)}
+                />
+              </div>
+              <h3>
+                {c.name} · {fmt(c.work)} {labelText("⚙ · queue")}
+              </h3>
+              {c.queue.map((x, i) => (
+                <button
+                  key={i}
+                  onClick={() => act((n, c) => c.queue.splice(i, 1))}
+                >
+                  {b.by[x].name} ×
+                </button>
+              ))}
+              <div className="cards">
+                {list(kind)
+                  .filter((d) => d.name.toLowerCase().includes(q.toLowerCase()))
+                  .map((d) => ({ d, lock: reason(w, g, b, n, c, d) }))
+                  .sort((a, b) => +!!a.lock - +!!b.lock || a.d.cost - b.d.cost)
+                  .map(({ d, lock }) => {
+                    const faith = d.domain === "Faith",
+                      buy = cost(d) * (faith ? 1 : b.balance.purchase);
+                    return (
+                      <article key={d.id}>
+                        <div className="lineup">
+                          <Card d={d} />
+                        </div>
+                        <p>{d.kind === "Unit" ? guide(d) : d.info}</p>
+                        {lock ? (
+                          <small>◇ {lock}</small>
+                        ) : (
+                          <>
+                            {!faith && (
+                              <button
+                                disabled={
+                                  c.queue.includes(d.id) && kind !== "Unit"
+                                }
+                                onClick={() =>
+                                  act((a, s) => s.queue.push(d.id))
+                                }
+                              >
+                                ＋ {cost(d)} ⚙
+                              </button>
+                            )}
+                            <button
+                              disabled={
+                                (faith ? n.points.Faith || 0 : n.gold) < buy
+                              }
+                              onClick={() =>
+                                act((a, s, v) => {
+                                  if (finish(w, v, b, a, s, d)) {
+                                    if (faith) a.points.Faith -= buy;
+                                    else a.gold -= buy;
+                                  }
+                                })
+                              }
+                            >
+                              {buy} {faith ? "✦" : "◉"}
+                            </button>
+                          </>
+                        )}
+                      </article>
+                    );
+                  })}
+              </div>
+            </>
+          )}
+          {tab === "Income" && (
+            <>
+              <h3>
+                {c.name} {labelText("· focus")}
+              </h3>
+              <div className="lineup">
+                <select
+                  value={c.focus}
+                  onChange={(e) => act((n, c) => (c.focus = e.target.value))}
+                >
+                  <option value="">{labelText("Balance")}</option>
+                  {stats.slice(0, 6).map((k, i) => (
+                    <option key={k} value={k}>
+                      {labels[i]}
+                    </option>
+                  ))}
+                </select>
+                {labelText("Specialists")}{" "}
+                <input
+                  type="range"
+                  min={0}
+                  max={c.pop}
+                  value={c.specialists}
+                  onChange={(e) =>
+                    act((n, c) => (c.specialists = +e.target.value))
+                  }
+                />
+                {c.specialists}
+                <button onClick={() => act((n, c) => (c.manual = []))}>
+                  {labelText("Auto assign")}
+                </button>
+              </div>
+              <div className="cards">
+                {stats.map((k, i) => (
+                  <button
+                    key={k}
+                    className={metric === k ? "sel" : ""}
+                    onClick={() => inspect(k)}
+                  >
+                    {labels[i]} · {fmt(y[k])}
+                  </button>
+                ))}
+              </div>
+              {metric && (
+                <article>
+                  {labelText("Base")} {b.balance.base[metric]}
+                  {sources
+                    .filter(
+                      (s) =>
+                        s.m.key === metric ||
+                        (metric === "Gold" && s.m.key === "Maintenance"),
+                    )
+                    .map(({ name, m }, i) => (
+                      <p key={i}>
+                        {name} · {m.key}{" "}
+                        {m.op === "%" ? m.value + "%" : m.op + m.value}{" "}
+                        {m.condition && !tags.includes(m.condition)
+                          ? "inactive"
+                          : ""}
+                      </p>
+                    ))}
+                  {labelText("Total")} {fmt(y[metric])}
+                </article>
+              )}
+              <h3>{labelText("Citizens and faith")}</h3>
+              {Object.entries(c.followers).map(([k, v]) => (
+                <p key={k}>
+                  {g.nations[+k].religion} · {v}
+                </p>
+              ))}
+              <p>
+                {labelText("Worked tiles")} {worked.join(", ")}
+              </p>
+              <p>{c.history.join(" · ")}</p>
+            </>
+          )}
+          {tab === "Empire" && (
+            <>
+              <h3>
+                {labelText(
+                  "Government · changing government removes all policies",
+                )}
+              </h3>
+              <div className="lineup">
+                {list("Government").map((d) => (
+                  <button
+                    key={d.id}
+                    className={d.id === n.gov ? "sel" : ""}
+                    disabled={!available(d)}
+                    title={d.info + " " + d.requires.join()}
+                    onClick={() =>
+                      act((a) => {
+                        a.gov = d.id;
+                        a.cards = [];
+                      })
+                    }
+                  >
+                    {d.name}
+                  </button>
+                ))}
+              </div>
+              <article
+                onDragOver={(e) => e.preventDefault()}
+                onDrop={(e) => {
+                  const id = e.dataTransfer.getData("text");
+                  if (b.by[id]?.kind === "Policy" && available(b.by[id]))
+                    policy(id);
+                }}
+              >
+                {b.by[n.gov].info} {labelText("· Available slots")}{" "}
+                {slots(b, n, n.cards)
+                  .map(
+                    (s, i) =>
+                      [
+                        labelText("Military"),
+                        labelText("Economic"),
+                        labelText("Diplomatic"),
+                        labelText("Social"),
+                        labelText("Faith"),
+                        labelText("Wildcard"),
+                      ][i] +
+                      " " +
+                      s,
+                  )
+                  .join(" · ")}
+                <p>
+                  {n.cards.map((i) => b.by[i].name).join(" · ") ||
+                    "Drop a policy here"}
+                </p>
+              </article>
+              <div className="cards">
+                {list("Policy").map((d) => (
+                  <button
+                    draggable={available(d)}
+                    onDragStart={(e) => e.dataTransfer.setData("text", d.id)}
+                    key={d.id}
+                    disabled={!available(d)}
+                    className={n.cards.includes(d.id) ? "sel" : ""}
+                    onClick={() => policy(d.id)}
+                  >
+                    <span>
+                      {d.name}
+                      <small>
+                        {d.info} · {d.requires.join()}
+                      </small>
+                    </span>
+                  </button>
+                ))}
+              </div>
+              <h3>{labelText("Social")}</h3>
+              {[
+                "Authority / Liberty",
+                "Tradition / Progress",
+                "Collective / Individual",
+                "Isolation / Openness",
+                "Religion / Secularism",
+              ].map((k, i) => (
+                <p key={i}>
+                  {k} ·{" "}
+                  {n.known.reduce(
+                    (v, id) =>
+                      v + (b.by[id].axis === i ? b.by[id].shift || 0 : 0),
+                    0,
+                  )}
+                </p>
+              ))}
+              <h3>
+                {labelText("Religion ·")} {n.symbol}
+              </h3>
+              <input
+                value={n.religion}
+                onChange={(e) => act((a) => (a.religion = e.target.value))}
+              />
+              <select
+                value={n.symbol}
+                onChange={(e) => act((a) => (a.symbol = e.target.value))}
+              >
+                {["✦", "✺", "☽", "✧", "✹"].map((x) => (
+                  <option key={x}>{x}</option>
+                ))}
+              </select>
+              {["Pantheon", "Founder", "Belief", "Hero"].map((k, i) => (
+                <div key={k}>
+                  <h3>
+                    {
+                      [
+                        labelText("Pantheon · R2"),
+                        labelText("Founder · R4"),
+                        labelText("Doctrine · R5"),
+                        "Great people · " + fmt(n.renown) + " / 100",
+                      ][i]
+                    }
+                  </h3>
+                  <div className="cards">
+                    {list(k).map((d) => (
+                      <button
+                        key={d.id}
+                        className={
+                          [...n.beliefs, ...n.heroes].includes(d.id)
+                            ? "sel"
+                            : ""
+                        }
+                        disabled={
+                          i === 3
+                            ? n.renown < 100 || n.heroes.includes(d.id)
+                            : !n.known.includes(["R2", "R4", "R5"][i])
+                        }
+                        onClick={() =>
+                          act((a) => {
+                            if (i === 3) {
+                              a.heroes.push(d.id);
+                              a.renown -= 100;
+                            } else
+                              a.beliefs = [
+                                ...a.beliefs.filter(
+                                  (id) => b.by[id].kind !== k,
+                                ),
+                                d.id,
+                              ];
+                          })
+                        }
+                      >
+                        <span>
+                          {d.name}
+                          <small>{d.info}</small>
+                        </span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </>
+          )}
+          {tab === "World" && (
+            <>
+              <div className="cards">
+                {g.nations.map((o, i) => (
+                  <article key={i}>
+                    <h2>
+                      {o.symbol} {o.name}
+                    </h2>
+                    {b.balance.eras[era(b, o)]} · {score(o)}{" "}
+                    {labelText("points")}
+                    <p>
+                      {o.cities.length} {labelText("cities ·")} {fmt(o.gold)} ◉
+                    </p>
+                    {i > 0 && o.cities.length > 0 && (
+                      <>
+                        <button
+                          disabled={
+                            n.war.includes(i) ||
+                            !n.known.includes("C9") ||
+                            (!n.routes.includes(i) &&
+                              n.routes.length >=
+                                1 +
+                                  2 * Number(n.gov === "G8") +
+                                  2 *
+                                    Number(
+                                      n.cities.some(
+                                        (c) =>
+                                          c.built.includes("W6") ||
+                                          c.built.includes("B86"),
+                                      ),
+                                    ) +
+                                  n.units.filter((x) =>
+                                    ["U5", "U6"].includes(x.id),
+                                  ).length)
+                          }
+                          onClick={() =>
+                            act((a, c, v) => {
+                              const on = !a.routes.includes(i);
+                              a.routes = on
+                                ? [...a.routes, i]
+                                : a.routes.filter((x) => x !== i);
+                              const other = v.nations[i];
+                              other.routes = on
+                                ? [...other.routes, 0]
+                                : other.routes.filter((x) => x !== 0);
+                            })
+                          }
+                        >
+                          {n.routes.includes(i)
+                            ? labelText("Close route")
+                            : labelText("Trade · C9")}
+                        </button>
+                        <button
+                          onClick={() =>
+                            act((a, c, v) => {
+                              const other = v.nations[i];
+                              other.war = a.war.includes(i) ? [] : [0];
+                              a.war = a.war.includes(i)
+                                ? a.war.filter((x) => x !== i)
+                                : [...a.war, i];
+                              a.routes = a.routes.filter((x) => x !== i);
+                              other.routes = [];
+                            })
+                          }
+                        >
+                          {n.war.includes(i)
+                            ? labelText("Make peace")
+                            : labelText("Declare war")}
+                        </button>
+                      </>
+                    )}
+                  </article>
+                ))}
+              </div>
+              <h3>{labelText("Inventory")}</h3>
+              <div className="lineup">
+                {Object.entries(n.stock).map(([k, v]) => (
+                  <span key={k}>
+                    <img
+                      alt=""
+                      src={"/resources/" + encodeURIComponent(k) + ".svg"}
+                    />
+                    {k} × {v}
+                  </span>
+                ))}
+              </div>
+              <h3>{labelText("Chronicle")}</h3>
+              {g.log
+                .slice()
+                .reverse()
+                .map((s, i) => (
+                  <p key={i}>{s}</p>
+                ))}
+            </>
+          )}
+          {tab === "Simulate" && (
+            <>
+              <p>{labelText("The simulation runs on a copy of your game.")}</p>
+              <input
+                type="number"
+                min={1}
+                max={1000}
+                value={count}
+                onChange={(e) => length(Math.min(1000, +e.target.value))}
+              />
+              <button
+                className="primary"
+                onClick={() => show(simulate(w, g, b, count))}
+              >
+                {labelText("Run simulation")}
+              </button>
+              {report && (
+                <>
+                  <p>
+                    {report.winner} {report.issues.join(", ")}
+                  </p>
+                  <div className="cards">
+                    {(
+                      [
+                        "pop",
+                        "gold",
+                        "tech",
+                        "era",
+                        "score",
+                        "resources",
+                        "faith",
+                      ] as const
+                    ).map((k) => {
+                      const data = report.rows.map((r) => r[k]),
+                        max = Math.max(1, ...data),
+                        min = Math.min(0, ...data);
+                      return (
+                        <article key={k}>
+                          {k} · {data.at(-1)}
+                          <svg viewBox="0 0 200 100">
+                            <polyline
+                              points={data
+                                .map(
+                                  (v, i) =>
+                                    (i * 200) / data.length +
+                                    "," +
+                                    (96 - ((v - min) * 90) / (max - min)),
+                                )
+                                .join(" ")}
+                              fill="none"
+                              stroke="#70dfc8"
+                              strokeWidth="2"
+                            />
+                          </svg>
+                        </article>
+                      );
+                    })}
+                  </div>
+                  <button onClick={() => download("simulation.json", report)}>
+                    {labelText("Download report")}
+                  </button>
+                </>
+              )}
+            </>
+          )}
+          {tab === "Game" && (
+            <>
+              <AppPanel w={w} />
+              <p>
+                {w.name} · {g.speed} {labelText("· Turn")} {g.turn} /{" "}
+                {b.balance.speeds[g.speed][1]} {labelText("· Autosave")} {saved}
+              </p>
+              <p>{labelText("Text size")}</p>
+              <input
+                type="range"
+                min=".85"
+                max="1.4"
+                step=".05"
+                value={scale}
+                onChange={(e) => size(+e.target.value)}
+              />
+              <div className="lineup">
+                <button
+                  onClick={() =>
+                    download("empires.json", { id, g, r: clean(b) })
+                  }
+                >
+                  {labelText("Download game")}
+                </button>
+                <label>
+                  {labelText("Load game")}
+                  <input
+                    hidden
+                    type="file"
+                    accept=".json"
+                    onChange={async (e) => {
+                      try {
+                        const a = JSON.parse(await e.target.files![0].text());
+                        if (a.id !== id)
+                          throw Error("Open the original map first");
+                        const r = restoreRules(a.r);
+                        const restored = readGame(a.g, w, r);
+                        book(r);
+                        reset(upgradeGame(restored));
+                      } catch (e) {
+                        say(String(e));
+                      }
+                    }}
+                  />
+                </label>
+              </div>
+              <h3>{labelText("New game")}</h3>
+              <select value={speed} onChange={(e) => pace(e.target.value)}>
+                {Object.keys(b.balance.speeds).map((k) => (
+                  <option key={k}>{k}</option>
+                ))}
+              </select>
+              <button
+                onClick={() => {
+                  if (confirm(labelText("Replace the autosave for this map?")))
+                    reset(start(w, b, speed));
+                }}
+              >
+                {labelText("Restart")}
+              </button>
+            </>
+          )}
+        </div>
+      )}
+      <div className="chronicle">
+        {g.winner ? "Victory · " + g.winner : msg || g.log.at(-1)}
+      </div>
+    </div>
+  );
+}

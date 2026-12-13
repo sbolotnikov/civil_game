@@ -1,0 +1,2203 @@
+[
+  {
+    "id": "B1",
+    "kind": "Building",
+    "name": "Sacred Circle",
+    "cost": 35,
+    "info": "+1 Faith",
+    "era": 0,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Faith",
+        "op": "+",
+        "value": 1
+      }
+    ],
+    "district": "Religious District",
+    "maintenance": 0
+  },
+  {
+    "id": "B2",
+    "kind": "Building",
+    "name": "Shrine",
+    "cost": 60,
+    "info": "+2 Faith",
+    "era": 0,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Faith",
+        "op": "+",
+        "value": 2
+      }
+    ],
+    "district": "Religious District",
+    "maintenance": 1
+  },
+  {
+    "id": "B3",
+    "kind": "Building",
+    "name": "Temple",
+    "cost": 120,
+    "info": "+4 Faith",
+    "era": 1,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Faith",
+        "op": "+",
+        "value": 4
+      }
+    ],
+    "district": "Religious District",
+    "maintenance": 2
+  },
+  {
+    "id": "B4",
+    "kind": "Building",
+    "name": "Monastery",
+    "cost": 180,
+    "info": "+3 Faith, +2 Science",
+    "era": 1,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Faith",
+        "op": "+",
+        "value": 3
+      },
+      {
+        "key": "Science",
+        "op": "+",
+        "value": 2
+      }
+    ],
+    "district": "Religious District",
+    "maintenance": 2
+  },
+  {
+    "id": "B5",
+    "kind": "Building",
+    "name": "Church",
+    "cost": 200,
+    "info": "+5 Faith, +1 Happiness",
+    "era": 1,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Faith",
+        "op": "+",
+        "value": 5
+      },
+      {
+        "key": "Happiness",
+        "op": "+",
+        "value": 1
+      }
+    ],
+    "district": "Religious District",
+    "maintenance": 2
+  },
+  {
+    "id": "B6",
+    "kind": "Building",
+    "name": "Mosque",
+    "cost": 200,
+    "info": "+5 Faith, +1 Culture",
+    "era": 1,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Faith",
+        "op": "+",
+        "value": 5
+      },
+      {
+        "key": "Culture",
+        "op": "+",
+        "value": 1
+      }
+    ],
+    "district": "Religious District",
+    "maintenance": 2
+  },
+  {
+    "id": "B7",
+    "kind": "Building",
+    "name": "Synagogue",
+    "cost": 200,
+    "info": "+4 Faith, +2 Science",
+    "era": 1,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Faith",
+        "op": "+",
+        "value": 4
+      },
+      {
+        "key": "Science",
+        "op": "+",
+        "value": 2
+      }
+    ],
+    "district": "Religious District",
+    "maintenance": 2
+  },
+  {
+    "id": "B8",
+    "kind": "Building",
+    "name": "Pagoda",
+    "cost": 200,
+    "info": "+4 Faith, +1 Housing",
+    "era": 1,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Faith",
+        "op": "+",
+        "value": 4
+      },
+      {
+        "key": "Housing",
+        "op": "+",
+        "value": 1
+      }
+    ],
+    "district": "Religious District",
+    "maintenance": 2
+  },
+  {
+    "id": "B9",
+    "kind": "Building",
+    "name": "Stupa",
+    "cost": 200,
+    "info": "+4 Faith, +2 Happiness",
+    "era": 1,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Faith",
+        "op": "+",
+        "value": 4
+      },
+      {
+        "key": "Happiness",
+        "op": "+",
+        "value": 2
+      }
+    ],
+    "district": "Religious District",
+    "maintenance": 2
+  },
+  {
+    "id": "B10",
+    "kind": "Building",
+    "name": "Cathedral",
+    "cost": 320,
+    "info": "+6 Faith, +4 Culture",
+    "era": 0,
+    "requires": [
+      "T40"
+    ],
+    "mods": [
+      {
+        "key": "Faith",
+        "op": "+",
+        "value": 6
+      },
+      {
+        "key": "Culture",
+        "op": "+",
+        "value": 4
+      }
+    ],
+    "district": "Religious District",
+    "maintenance": 3
+  },
+  {
+    "id": "B11",
+    "kind": "Building",
+    "name": "Grand Sanctuary",
+    "cost": 500,
+    "info": "+10 Faith, +5 Tourism",
+    "era": 6,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Faith",
+        "op": "+",
+        "value": 10
+      },
+      {
+        "key": "Tourism",
+        "op": "+",
+        "value": 5
+      }
+    ],
+    "district": "Religious District",
+    "maintenance": 5
+  },
+  {
+    "id": "B12",
+    "kind": "Building",
+    "name": "Hut",
+    "cost": 20,
+    "info": "+2 Housing",
+    "era": 0,
+    "requires": [
+      "T06"
+    ],
+    "mods": [
+      {
+        "key": "Housing",
+        "op": "+",
+        "value": 2
+      }
+    ],
+    "district": "",
+    "maintenance": 0
+  },
+  {
+    "id": "B13",
+    "kind": "Building",
+    "name": "Palace",
+    "cost": 0,
+    "info": "+2 Science, Culture, Gold, Production",
+    "era": 0,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Science",
+        "op": "+",
+        "value": 2
+      },
+      {
+        "key": "Culture",
+        "op": "+",
+        "value": 2
+      },
+      {
+        "key": "Gold",
+        "op": "+",
+        "value": 2
+      },
+      {
+        "key": "Production",
+        "op": "+",
+        "value": 2
+      }
+    ],
+    "district": "",
+    "maintenance": 0
+  },
+  {
+    "id": "B14",
+    "kind": "Building",
+    "name": "Monument",
+    "cost": 45,
+    "info": "+2 Culture",
+    "era": 0,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Culture",
+        "op": "+",
+        "value": 2
+      }
+    ],
+    "district": "",
+    "maintenance": 0
+  },
+  {
+    "id": "B15",
+    "kind": "Building",
+    "name": "Granary",
+    "cost": 60,
+    "info": "+2 Food, +2 Housing",
+    "era": 0,
+    "requires": [
+      "T09"
+    ],
+    "mods": [
+      {
+        "key": "Food",
+        "op": "+",
+        "value": 2
+      },
+      {
+        "key": "Housing",
+        "op": "+",
+        "value": 2
+      }
+    ],
+    "district": "",
+    "maintenance": 1
+  },
+  {
+    "id": "B16",
+    "kind": "Building",
+    "name": "Water Mill",
+    "cost": 85,
+    "info": "+2 Food, +1 Production",
+    "era": 0,
+    "requires": [
+      "T30"
+    ],
+    "mods": [
+      {
+        "key": "Food",
+        "op": "+",
+        "value": 2
+      },
+      {
+        "key": "Production",
+        "op": "+",
+        "value": 1
+      }
+    ],
+    "district": "",
+    "maintenance": 1
+  },
+  {
+    "id": "B17",
+    "kind": "Building",
+    "name": "Well",
+    "cost": 50,
+    "info": "+2 Housing",
+    "era": 0,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Housing",
+        "op": "+",
+        "value": 2
+      }
+    ],
+    "district": "",
+    "maintenance": 1
+  },
+  {
+    "id": "B18",
+    "kind": "Building",
+    "name": "Ancient Walls",
+    "cost": 90,
+    "info": "+80 City HP",
+    "era": 0,
+    "requires": [],
+    "mods": [],
+    "district": "",
+    "maintenance": 1
+  },
+  {
+    "id": "B19",
+    "kind": "Building",
+    "name": "Medieval Walls",
+    "cost": 180,
+    "info": "+120 City HP",
+    "era": 1,
+    "requires": [],
+    "mods": [],
+    "district": "",
+    "maintenance": 2
+  },
+  {
+    "id": "B20",
+    "kind": "Building",
+    "name": "Renaissance Walls",
+    "cost": 280,
+    "info": "+160 City HP",
+    "era": 3,
+    "requires": [],
+    "mods": [],
+    "district": "",
+    "maintenance": 3
+  },
+  {
+    "id": "B21",
+    "kind": "Building",
+    "name": "Aqueduct",
+    "cost": 150,
+    "info": "+4 Housing",
+    "era": 0,
+    "requires": [
+      "T26"
+    ],
+    "mods": [
+      {
+        "key": "Housing",
+        "op": "+",
+        "value": 4
+      }
+    ],
+    "district": "",
+    "maintenance": 1
+  },
+  {
+    "id": "B22",
+    "kind": "Building",
+    "name": "Sewer",
+    "cost": 220,
+    "info": "+3 Housing, +2 Health",
+    "era": 1,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Housing",
+        "op": "+",
+        "value": 3
+      },
+      {
+        "key": "Health",
+        "op": "+",
+        "value": 2
+      }
+    ],
+    "district": "",
+    "maintenance": 2
+  },
+  {
+    "id": "B23",
+    "kind": "Building",
+    "name": "City Hall",
+    "cost": 150,
+    "info": "+2 Stability",
+    "era": 1,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Stability",
+        "op": "+",
+        "value": 2
+      }
+    ],
+    "district": "",
+    "maintenance": 2
+  },
+  {
+    "id": "B24",
+    "kind": "Building",
+    "name": "Public Transport",
+    "cost": 350,
+    "info": "+3 Housing, +2 Happiness",
+    "era": 3,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Housing",
+        "op": "+",
+        "value": 3
+      },
+      {
+        "key": "Happiness",
+        "op": "+",
+        "value": 2
+      }
+    ],
+    "district": "",
+    "maintenance": 4
+  },
+  {
+    "id": "B25",
+    "kind": "Building",
+    "name": "Smart Infrastructure",
+    "cost": 600,
+    "info": "+10% to all core yields",
+    "era": 0,
+    "requires": [
+      "T99"
+    ],
+    "mods": [
+      {
+        "key": "Gold",
+        "value": 10,
+        "op": "%"
+      },
+      {
+        "key": "Food",
+        "value": 10,
+        "op": "%"
+      },
+      {
+        "key": "Faith",
+        "value": 10,
+        "op": "%"
+      },
+      {
+        "key": "Science",
+        "value": 10,
+        "op": "%"
+      },
+      {
+        "key": "Culture",
+        "value": 10,
+        "op": "%"
+      },
+      {
+        "key": "Production",
+        "value": 10,
+        "op": "%"
+      }
+    ],
+    "district": "",
+    "maintenance": 6
+  },
+  {
+    "id": "B26",
+    "kind": "Building",
+    "name": "Food Storage",
+    "cost": 45,
+    "info": "+2 Food",
+    "era": 0,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Food",
+        "op": "+",
+        "value": 2
+      }
+    ],
+    "district": "Agricultural District",
+    "maintenance": 0
+  },
+  {
+    "id": "B27",
+    "kind": "Building",
+    "name": "Irrigation Center",
+    "cost": 85,
+    "info": "+1 Food Farms",
+    "era": 0,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Food",
+        "op": "+",
+        "value": 1,
+        "condition": "I1"
+      }
+    ],
+    "district": "Agricultural District",
+    "maintenance": 1
+  },
+  {
+    "id": "B28",
+    "kind": "Building",
+    "name": "Windmill",
+    "cost": 120,
+    "info": "+2 Food, +2 Production",
+    "era": 0,
+    "requires": [
+      "T41"
+    ],
+    "mods": [
+      {
+        "key": "Food",
+        "op": "+",
+        "value": 2
+      },
+      {
+        "key": "Production",
+        "op": "+",
+        "value": 2
+      }
+    ],
+    "district": "Agricultural District",
+    "maintenance": 1
+  },
+  {
+    "id": "B29",
+    "kind": "Building",
+    "name": "Agricultural Market",
+    "cost": 160,
+    "info": "+3 Food, +2 Gold",
+    "era": 1,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Food",
+        "op": "+",
+        "value": 3
+      },
+      {
+        "key": "Gold",
+        "op": "+",
+        "value": 2
+      }
+    ],
+    "district": "Agricultural District",
+    "maintenance": 2
+  },
+  {
+    "id": "B30",
+    "kind": "Building",
+    "name": "Fertilizer Plant",
+    "cost": 300,
+    "info": "+15% Food",
+    "era": 0,
+    "requires": [
+      "T68"
+    ],
+    "mods": [
+      {
+        "key": "Food",
+        "op": "%",
+        "value": 15
+      }
+    ],
+    "district": "Agricultural District",
+    "maintenance": 3
+  },
+  {
+    "id": "B31",
+    "kind": "Building",
+    "name": "Greenhouse",
+    "cost": 400,
+    "info": "+6 Food",
+    "era": 3,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Food",
+        "op": "+",
+        "value": 6
+      }
+    ],
+    "district": "Agricultural District",
+    "maintenance": 4
+  },
+  {
+    "id": "B32",
+    "kind": "Building",
+    "name": "Vertical Farm",
+    "cost": 700,
+    "info": "+12 Food, +3 Housing",
+    "era": 0,
+    "requires": [
+      "T111"
+    ],
+    "mods": [
+      {
+        "key": "Food",
+        "op": "+",
+        "value": 12
+      },
+      {
+        "key": "Housing",
+        "op": "+",
+        "value": 3
+      }
+    ],
+    "district": "Agricultural District",
+    "maintenance": 6
+  },
+  {
+    "id": "B33",
+    "kind": "Building",
+    "name": "Library",
+    "cost": 80,
+    "info": "+3 Science",
+    "era": 0,
+    "requires": [
+      "T14"
+    ],
+    "mods": [
+      {
+        "key": "Science",
+        "op": "+",
+        "value": 3
+      }
+    ],
+    "district": "Research District",
+    "maintenance": 1
+  },
+  {
+    "id": "B34",
+    "kind": "Building",
+    "name": "Academy",
+    "cost": 140,
+    "info": "+4 Science",
+    "era": 0,
+    "requires": [
+      "T28"
+    ],
+    "mods": [
+      {
+        "key": "Science",
+        "op": "+",
+        "value": 4
+      }
+    ],
+    "district": "Research District",
+    "maintenance": 2
+  },
+  {
+    "id": "B35",
+    "kind": "Building",
+    "name": "University",
+    "cost": 240,
+    "info": "+6 Science",
+    "era": 0,
+    "requires": [
+      "T37"
+    ],
+    "mods": [
+      {
+        "key": "Science",
+        "op": "+",
+        "value": 6
+      }
+    ],
+    "district": "Research District",
+    "maintenance": 3
+  },
+  {
+    "id": "B36",
+    "kind": "Building",
+    "name": "Observatory",
+    "cost": 220,
+    "info": "+5 Science",
+    "era": 0,
+    "requires": [
+      "T22"
+    ],
+    "mods": [
+      {
+        "key": "Science",
+        "op": "+",
+        "value": 5
+      }
+    ],
+    "district": "Research District",
+    "maintenance": 2
+  },
+  {
+    "id": "B37",
+    "kind": "Building",
+    "name": "Research Laboratory",
+    "cost": 400,
+    "info": "+9 Science",
+    "era": 3,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Science",
+        "op": "+",
+        "value": 9
+      },
+      {
+        "key": "Energy",
+        "op": "+",
+        "value": -3
+      }
+    ],
+    "district": "Research District",
+    "maintenance": 5
+  },
+  {
+    "id": "B38",
+    "kind": "Building",
+    "name": "Research Institute",
+    "cost": 500,
+    "info": "+12 Science",
+    "era": 0,
+    "requires": [
+      "T49"
+    ],
+    "mods": [
+      {
+        "key": "Science",
+        "op": "+",
+        "value": 12
+      },
+      {
+        "key": "Energy",
+        "op": "+",
+        "value": -4
+      }
+    ],
+    "district": "Research District",
+    "maintenance": 6
+  },
+  {
+    "id": "B39",
+    "kind": "Building",
+    "name": "Computer Center",
+    "cost": 600,
+    "info": "+15 Science",
+    "era": 0,
+    "requires": [
+      "T84"
+    ],
+    "mods": [
+      {
+        "key": "Science",
+        "op": "+",
+        "value": 15
+      },
+      {
+        "key": "Energy",
+        "op": "+",
+        "value": -5
+      }
+    ],
+    "district": "Research District",
+    "maintenance": 7
+  },
+  {
+    "id": "B40",
+    "kind": "Building",
+    "name": "AI Research Center",
+    "cost": 850,
+    "info": "+20 Science",
+    "era": 0,
+    "requires": [
+      "T96"
+    ],
+    "mods": [
+      {
+        "key": "Science",
+        "op": "+",
+        "value": 20
+      },
+      {
+        "key": "Energy",
+        "op": "+",
+        "value": -8
+      }
+    ],
+    "district": "Research District",
+    "maintenance": 10
+  },
+  {
+    "id": "B41",
+    "kind": "Building",
+    "name": "Quantum Laboratory",
+    "cost": 1200,
+    "info": "+30 Science",
+    "era": 6,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Science",
+        "op": "+",
+        "value": 30
+      },
+      {
+        "key": "Energy",
+        "op": "+",
+        "value": -12
+      }
+    ],
+    "district": "Research District",
+    "maintenance": 14
+  },
+  {
+    "id": "B42",
+    "kind": "Building",
+    "name": "Bazaar",
+    "cost": 60,
+    "info": "+3 Gold",
+    "era": 0,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Gold",
+        "op": "+",
+        "value": 3
+      }
+    ],
+    "district": "Commercial District",
+    "maintenance": 0
+  },
+  {
+    "id": "B43",
+    "kind": "Building",
+    "name": "Market",
+    "cost": 100,
+    "info": "+4 Gold, +1 Trade Route",
+    "era": 0,
+    "requires": [
+      "T24"
+    ],
+    "mods": [
+      {
+        "key": "Gold",
+        "op": "+",
+        "value": 4
+      }
+    ],
+    "district": "Commercial District",
+    "maintenance": 0
+  },
+  {
+    "id": "B44",
+    "kind": "Building",
+    "name": "Guild Hall",
+    "cost": 160,
+    "info": "+6 Gold",
+    "era": 0,
+    "requires": [
+      "C19"
+    ],
+    "mods": [
+      {
+        "key": "Gold",
+        "op": "+",
+        "value": 6
+      }
+    ],
+    "district": "Commercial District",
+    "maintenance": 1
+  },
+  {
+    "id": "B45",
+    "kind": "Building",
+    "name": "Bank",
+    "cost": 240,
+    "info": "+9 Gold",
+    "era": 0,
+    "requires": [
+      "T38"
+    ],
+    "mods": [
+      {
+        "key": "Gold",
+        "op": "+",
+        "value": 9
+      }
+    ],
+    "district": "Commercial District",
+    "maintenance": 1
+  },
+  {
+    "id": "B46",
+    "kind": "Building",
+    "name": "Stock Exchange",
+    "cost": 400,
+    "info": "+14 Gold",
+    "era": 0,
+    "requires": [
+      "T55"
+    ],
+    "mods": [
+      {
+        "key": "Gold",
+        "op": "+",
+        "value": 14
+      }
+    ],
+    "district": "Commercial District",
+    "maintenance": 2
+  },
+  {
+    "id": "B47",
+    "kind": "Building",
+    "name": "Insurance Office",
+    "cost": 350,
+    "info": "Reduces economic losses",
+    "era": 3,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Maintenance",
+        "value": -10,
+        "op": "%"
+      }
+    ],
+    "district": "Commercial District",
+    "maintenance": 2
+  },
+  {
+    "id": "B48",
+    "kind": "Building",
+    "name": "Financial Center",
+    "cost": 650,
+    "info": "+22 Gold",
+    "era": 6,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Gold",
+        "op": "+",
+        "value": 22
+      }
+    ],
+    "district": "Commercial District",
+    "maintenance": 4
+  },
+  {
+    "id": "B49",
+    "kind": "Building",
+    "name": "Digital Exchange",
+    "cost": 850,
+    "info": "+30 Gold",
+    "era": 6,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Gold",
+        "op": "+",
+        "value": 30
+      }
+    ],
+    "district": "Commercial District",
+    "maintenance": 6
+  },
+  {
+    "id": "B50",
+    "kind": "Building",
+    "name": "Global Trade Center",
+    "cost": 1000,
+    "info": "+15% international trade",
+    "era": 6,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Gold",
+        "value": 15,
+        "op": "%",
+        "condition": "trade"
+      }
+    ],
+    "district": "Commercial District",
+    "maintenance": 8
+  },
+  {
+    "id": "B51",
+    "kind": "Building",
+    "name": "Workshop",
+    "cost": 100,
+    "info": "+3 Production",
+    "era": 1,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Production",
+        "op": "+",
+        "value": 3
+      }
+    ],
+    "district": "Industrial District",
+    "maintenance": 1
+  },
+  {
+    "id": "B52",
+    "kind": "Building",
+    "name": "Foundry",
+    "cost": 160,
+    "info": "+5 Production",
+    "era": 0,
+    "requires": [
+      "T36"
+    ],
+    "mods": [
+      {
+        "key": "Production",
+        "op": "+",
+        "value": 5
+      }
+    ],
+    "district": "Industrial District",
+    "maintenance": 2
+  },
+  {
+    "id": "B53",
+    "kind": "Building",
+    "name": "Mechanical Workshop",
+    "cost": 220,
+    "info": "+7 Production",
+    "era": 0,
+    "requires": [
+      "T33"
+    ],
+    "mods": [
+      {
+        "key": "Production",
+        "op": "+",
+        "value": 7
+      }
+    ],
+    "district": "Industrial District",
+    "maintenance": 2
+  },
+  {
+    "id": "B54",
+    "kind": "Building",
+    "name": "Factory",
+    "cost": 350,
+    "info": "+10 Production",
+    "era": 0,
+    "requires": [
+      "T60"
+    ],
+    "mods": [
+      {
+        "key": "Production",
+        "op": "+",
+        "value": 10
+      },
+      {
+        "key": "Energy",
+        "op": "+",
+        "value": -3
+      }
+    ],
+    "district": "Industrial District",
+    "maintenance": 4
+  },
+  {
+    "id": "B55",
+    "kind": "Building",
+    "name": "Steel Mill",
+    "cost": 400,
+    "info": "+12 Production",
+    "era": 0,
+    "requires": [
+      "T64"
+    ],
+    "mods": [
+      {
+        "key": "Production",
+        "op": "+",
+        "value": 12
+      },
+      {
+        "key": "Energy",
+        "op": "+",
+        "value": -4
+      }
+    ],
+    "district": "Industrial District",
+    "maintenance": 5
+  },
+  {
+    "id": "B56",
+    "kind": "Building",
+    "name": "Manufacturing Plant",
+    "cost": 500,
+    "info": "+15 Production",
+    "era": 6,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Production",
+        "op": "+",
+        "value": 15
+      },
+      {
+        "key": "Energy",
+        "op": "+",
+        "value": -5
+      }
+    ],
+    "district": "Industrial District",
+    "maintenance": 6
+  },
+  {
+    "id": "B57",
+    "kind": "Building",
+    "name": "Automated Factory",
+    "cost": 750,
+    "info": "+20 Production",
+    "era": 0,
+    "requires": [
+      "T90"
+    ],
+    "mods": [
+      {
+        "key": "Production",
+        "op": "+",
+        "value": 20
+      },
+      {
+        "key": "Energy",
+        "op": "+",
+        "value": -7
+      }
+    ],
+    "district": "Industrial District",
+    "maintenance": 7
+  },
+  {
+    "id": "B58",
+    "kind": "Building",
+    "name": "Robotics Plant",
+    "cost": 950,
+    "info": "+25 Production",
+    "era": 6,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Production",
+        "op": "+",
+        "value": 25
+      },
+      {
+        "key": "Energy",
+        "op": "+",
+        "value": -10
+      }
+    ],
+    "district": "Industrial District",
+    "maintenance": 10
+  },
+  {
+    "id": "B59",
+    "kind": "Building",
+    "name": "Autonomous Industry",
+    "cost": 1400,
+    "info": "+35 Production",
+    "era": 6,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Production",
+        "op": "+",
+        "value": 35
+      },
+      {
+        "key": "Energy",
+        "op": "+",
+        "value": -15
+      }
+    ],
+    "district": "Industrial District",
+    "maintenance": 15
+  },
+  {
+    "id": "B60",
+    "kind": "Building",
+    "name": "Amphitheater",
+    "cost": 90,
+    "info": "+3 Culture",
+    "era": 0,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Culture",
+        "op": "+",
+        "value": 3
+      }
+    ],
+    "district": "Cultural District",
+    "maintenance": 1
+  },
+  {
+    "id": "B61",
+    "kind": "Building",
+    "name": "Theater",
+    "cost": 150,
+    "info": "+5 Culture",
+    "era": 0,
+    "requires": [
+      "C13"
+    ],
+    "mods": [
+      {
+        "key": "Culture",
+        "op": "+",
+        "value": 5
+      }
+    ],
+    "district": "Cultural District",
+    "maintenance": 2
+  },
+  {
+    "id": "B62",
+    "kind": "Building",
+    "name": "Art Gallery",
+    "cost": 200,
+    "info": "+5 Culture, +2 Tourism",
+    "era": 1,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Culture",
+        "op": "+",
+        "value": 5
+      },
+      {
+        "key": "Tourism",
+        "op": "+",
+        "value": 2
+      }
+    ],
+    "district": "Cultural District",
+    "maintenance": 2
+  },
+  {
+    "id": "B63",
+    "kind": "Building",
+    "name": "Museum",
+    "cost": 260,
+    "info": "+6 Culture, 3 Artifact Slots",
+    "era": 0,
+    "requires": [
+      "C24"
+    ],
+    "mods": [
+      {
+        "key": "Culture",
+        "op": "+",
+        "value": 6
+      }
+    ],
+    "district": "Cultural District",
+    "maintenance": 3
+  },
+  {
+    "id": "B64",
+    "kind": "Building",
+    "name": "Opera House",
+    "cost": 320,
+    "info": "+8 Culture, +4 Tourism",
+    "era": 0,
+    "requires": [
+      "C26"
+    ],
+    "mods": [
+      {
+        "key": "Culture",
+        "op": "+",
+        "value": 8
+      },
+      {
+        "key": "Tourism",
+        "op": "+",
+        "value": 4
+      }
+    ],
+    "district": "Cultural District",
+    "maintenance": 3
+  },
+  {
+    "id": "B65",
+    "kind": "Building",
+    "name": "Concert Hall",
+    "cost": 350,
+    "info": "+8 Culture, +5 Tourism",
+    "era": 3,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Culture",
+        "op": "+",
+        "value": 8
+      },
+      {
+        "key": "Tourism",
+        "op": "+",
+        "value": 5
+      }
+    ],
+    "district": "Cultural District",
+    "maintenance": 4
+  },
+  {
+    "id": "B66",
+    "kind": "Building",
+    "name": "Dance Academy",
+    "cost": 300,
+    "info": "+6 Culture, +2 Happiness",
+    "era": 3,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Culture",
+        "op": "+",
+        "value": 6
+      },
+      {
+        "key": "Happiness",
+        "op": "+",
+        "value": 2
+      }
+    ],
+    "district": "Cultural District",
+    "maintenance": 3
+  },
+  {
+    "id": "B67",
+    "kind": "Building",
+    "name": "Grand Ballroom",
+    "cost": 400,
+    "info": "+8 Culture, +8 Tourism",
+    "era": 3,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Culture",
+        "op": "+",
+        "value": 8
+      },
+      {
+        "key": "Tourism",
+        "op": "+",
+        "value": 8
+      }
+    ],
+    "district": "Cultural District",
+    "maintenance": 4
+  },
+  {
+    "id": "B68",
+    "kind": "Building",
+    "name": "Film Studio",
+    "cost": 500,
+    "info": "+10 Culture, +10 Tourism",
+    "era": 6,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Culture",
+        "op": "+",
+        "value": 10
+      },
+      {
+        "key": "Tourism",
+        "op": "+",
+        "value": 10
+      }
+    ],
+    "district": "Cultural District",
+    "maintenance": 5
+  },
+  {
+    "id": "B69",
+    "kind": "Building",
+    "name": "National Theater",
+    "cost": 650,
+    "info": "+15 Culture, +12 Tourism",
+    "era": 6,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Culture",
+        "op": "+",
+        "value": 15
+      },
+      {
+        "key": "Tourism",
+        "op": "+",
+        "value": 12
+      }
+    ],
+    "district": "Cultural District",
+    "maintenance": 6
+  },
+  {
+    "id": "B70",
+    "kind": "Building",
+    "name": "Digital Arts Center",
+    "cost": 850,
+    "info": "+20 Culture, +15 Tourism",
+    "era": 6,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Culture",
+        "op": "+",
+        "value": 20
+      },
+      {
+        "key": "Tourism",
+        "op": "+",
+        "value": 15
+      }
+    ],
+    "district": "Cultural District",
+    "maintenance": 8
+  },
+  {
+    "id": "B71",
+    "kind": "Building",
+    "name": "Festival Grounds",
+    "cost": 80,
+    "info": "+1 Happiness",
+    "era": 0,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Happiness",
+        "op": "+",
+        "value": 1
+      }
+    ],
+    "district": "Entertainment District",
+    "maintenance": 1
+  },
+  {
+    "id": "B72",
+    "kind": "Building",
+    "name": "Arena",
+    "cost": 150,
+    "info": "+2 Happiness",
+    "era": 1,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Happiness",
+        "op": "+",
+        "value": 2
+      }
+    ],
+    "district": "Entertainment District",
+    "maintenance": 2
+  },
+  {
+    "id": "B73",
+    "kind": "Building",
+    "name": "Public Baths",
+    "cost": 180,
+    "info": "+2 Happiness, +1 Health",
+    "era": 1,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Happiness",
+        "op": "+",
+        "value": 2
+      },
+      {
+        "key": "Health",
+        "op": "+",
+        "value": 1
+      }
+    ],
+    "district": "Entertainment District",
+    "maintenance": 2
+  },
+  {
+    "id": "B74",
+    "kind": "Building",
+    "name": "Zoo",
+    "cost": 300,
+    "info": "+3 Happiness",
+    "era": 3,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Happiness",
+        "op": "+",
+        "value": 3
+      }
+    ],
+    "district": "Entertainment District",
+    "maintenance": 3
+  },
+  {
+    "id": "B75",
+    "kind": "Building",
+    "name": "Botanical Garden",
+    "cost": 250,
+    "info": "+2 Happiness, +2 Science",
+    "era": 3,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Happiness",
+        "op": "+",
+        "value": 2
+      },
+      {
+        "key": "Science",
+        "op": "+",
+        "value": 2
+      }
+    ],
+    "district": "Entertainment District",
+    "maintenance": 2
+  },
+  {
+    "id": "B76",
+    "kind": "Building",
+    "name": "Aquarium",
+    "cost": 350,
+    "info": "+3 Happiness, +3 Tourism",
+    "era": 3,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Happiness",
+        "op": "+",
+        "value": 3
+      },
+      {
+        "key": "Tourism",
+        "op": "+",
+        "value": 3
+      }
+    ],
+    "district": "Entertainment District",
+    "maintenance": 4
+  },
+  {
+    "id": "B77",
+    "kind": "Building",
+    "name": "Stadium",
+    "cost": 500,
+    "info": "+5 Happiness",
+    "era": 6,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Happiness",
+        "op": "+",
+        "value": 5
+      }
+    ],
+    "district": "Entertainment District",
+    "maintenance": 6
+  },
+  {
+    "id": "B78",
+    "kind": "Building",
+    "name": "Theme Park",
+    "cost": 600,
+    "info": "+5 Happiness, +8 Tourism",
+    "era": 6,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Happiness",
+        "op": "+",
+        "value": 5
+      },
+      {
+        "key": "Tourism",
+        "op": "+",
+        "value": 8
+      }
+    ],
+    "district": "Entertainment District",
+    "maintenance": 7
+  },
+  {
+    "id": "B79",
+    "kind": "Building",
+    "name": "International Sports Center",
+    "cost": 900,
+    "info": "+7 Happiness, +10 Tourism",
+    "era": 6,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Happiness",
+        "op": "+",
+        "value": 7
+      },
+      {
+        "key": "Tourism",
+        "op": "+",
+        "value": 10
+      }
+    ],
+    "district": "Entertainment District",
+    "maintenance": 10
+  },
+  {
+    "id": "B80",
+    "kind": "Building",
+    "name": "Fishing Pier",
+    "cost": 60,
+    "info": "+2 Food",
+    "era": 0,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Food",
+        "op": "+",
+        "value": 2
+      }
+    ],
+    "district": "Harbor",
+    "maintenance": 1
+  },
+  {
+    "id": "B81",
+    "kind": "Building",
+    "name": "Lighthouse",
+    "cost": 100,
+    "info": "+2 Food, +1 Trade Route",
+    "era": 1,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Food",
+        "op": "+",
+        "value": 2
+      }
+    ],
+    "district": "Harbor",
+    "maintenance": 1
+  },
+  {
+    "id": "B82",
+    "kind": "Building",
+    "name": "Shipyard",
+    "cost": 200,
+    "info": "+5 Production",
+    "era": 0,
+    "requires": [
+      "T27"
+    ],
+    "mods": [
+      {
+        "key": "Production",
+        "op": "+",
+        "value": 5
+      }
+    ],
+    "district": "Harbor",
+    "maintenance": 2
+  },
+  {
+    "id": "B83",
+    "kind": "Building",
+    "name": "Customs House",
+    "cost": 250,
+    "info": "+7 Gold",
+    "era": 3,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Gold",
+        "op": "+",
+        "value": 7
+      }
+    ],
+    "district": "Harbor",
+    "maintenance": 2
+  },
+  {
+    "id": "B84",
+    "kind": "Building",
+    "name": "Dry Dock",
+    "cost": 350,
+    "info": "+8 Production",
+    "era": 3,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Production",
+        "op": "+",
+        "value": 8
+      }
+    ],
+    "district": "Harbor",
+    "maintenance": 3
+  },
+  {
+    "id": "B85",
+    "kind": "Building",
+    "name": "Seaport",
+    "cost": 450,
+    "info": "+12 Gold",
+    "era": 3,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Gold",
+        "op": "+",
+        "value": 12
+      }
+    ],
+    "district": "Harbor",
+    "maintenance": 4
+  },
+  {
+    "id": "B86",
+    "kind": "Building",
+    "name": "Container Terminal",
+    "cost": 650,
+    "info": "+2 Trade Routes",
+    "era": 6,
+    "requires": [],
+    "mods": [],
+    "district": "Harbor",
+    "maintenance": 6
+  },
+  {
+    "id": "B87",
+    "kind": "Building",
+    "name": "Automated Port",
+    "cost": 900,
+    "info": "+20 Gold, +10 Production",
+    "era": 6,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Gold",
+        "op": "+",
+        "value": 20
+      },
+      {
+        "key": "Production",
+        "op": "+",
+        "value": 10
+      }
+    ],
+    "district": "Harbor",
+    "maintenance": 8
+  },
+  {
+    "id": "B88",
+    "kind": "Building",
+    "name": "Herbal Garden",
+    "cost": 50,
+    "info": "+1 Health",
+    "era": 0,
+    "requires": [
+      "T10"
+    ],
+    "mods": [
+      {
+        "key": "Health",
+        "op": "+",
+        "value": 1
+      }
+    ],
+    "district": "Medical District",
+    "maintenance": 1
+  },
+  {
+    "id": "B89",
+    "kind": "Building",
+    "name": "Clinic",
+    "cost": 120,
+    "info": "+2 Health",
+    "era": 0,
+    "requires": [
+      "T29"
+    ],
+    "mods": [
+      {
+        "key": "Health",
+        "op": "+",
+        "value": 2
+      }
+    ],
+    "district": "Medical District",
+    "maintenance": 2
+  },
+  {
+    "id": "B90",
+    "kind": "Building",
+    "name": "Hospital",
+    "cost": 260,
+    "info": "+4 Health",
+    "era": 3,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Health",
+        "op": "+",
+        "value": 4
+      }
+    ],
+    "district": "Medical District",
+    "maintenance": 3
+  },
+  {
+    "id": "B91",
+    "kind": "Building",
+    "name": "Medical Institute",
+    "cost": 400,
+    "info": "+5 Health, +5 Science",
+    "era": 0,
+    "requires": [
+      "T67"
+    ],
+    "mods": [
+      {
+        "key": "Health",
+        "op": "+",
+        "value": 5
+      },
+      {
+        "key": "Science",
+        "op": "+",
+        "value": 5
+      }
+    ],
+    "district": "Medical District",
+    "maintenance": 5
+  },
+  {
+    "id": "B92",
+    "kind": "Building",
+    "name": "Modern Hospital",
+    "cost": 550,
+    "info": "+7 Health",
+    "era": 6,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Health",
+        "op": "+",
+        "value": 7
+      }
+    ],
+    "district": "Medical District",
+    "maintenance": 6
+  },
+  {
+    "id": "B93",
+    "kind": "Building",
+    "name": "Advanced Medical Center",
+    "cost": 900,
+    "info": "+10 Health, +5% Growth",
+    "era": 0,
+    "requires": [
+      "T100"
+    ],
+    "mods": [
+      {
+        "key": "Health",
+        "op": "+",
+        "value": 10
+      }
+    ],
+    "district": "Medical District",
+    "maintenance": 10
+  },
+  {
+    "id": "B94",
+    "kind": "Building",
+    "name": "Coal Power Plant",
+    "cost": 350,
+    "info": "+12 Energy, +10 Pollution",
+    "era": 3,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Energy",
+        "op": "+",
+        "value": 12
+      },
+      {
+        "key": "Pollution",
+        "op": "+",
+        "value": 10
+      }
+    ],
+    "district": "Energy District",
+    "maintenance": 4
+  },
+  {
+    "id": "B95",
+    "kind": "Building",
+    "name": "Oil Power Plant",
+    "cost": 400,
+    "info": "+16 Energy, +8 Pollution",
+    "era": 3,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Energy",
+        "op": "+",
+        "value": 16
+      },
+      {
+        "key": "Pollution",
+        "op": "+",
+        "value": 8
+      }
+    ],
+    "district": "Energy District",
+    "maintenance": 5
+  },
+  {
+    "id": "B96",
+    "kind": "Building",
+    "name": "Gas Power Plant",
+    "cost": 450,
+    "info": "+18 Energy, +5 Pollution",
+    "era": 3,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Energy",
+        "op": "+",
+        "value": 18
+      },
+      {
+        "key": "Pollution",
+        "op": "+",
+        "value": 5
+      }
+    ],
+    "district": "Energy District",
+    "maintenance": 5
+  },
+  {
+    "id": "B97",
+    "kind": "Building",
+    "name": "Hydroelectric Dam",
+    "cost": 550,
+    "info": "+15 Energy, +0 Pollution",
+    "era": 6,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Energy",
+        "op": "+",
+        "value": 15
+      },
+      {
+        "key": "Pollution",
+        "op": "+",
+        "value": 0
+      }
+    ],
+    "district": "Energy District",
+    "maintenance": 3
+  },
+  {
+    "id": "B98",
+    "kind": "Building",
+    "name": "Nuclear Power Plant",
+    "cost": 800,
+    "info": "+35 Energy, +1 Pollution",
+    "era": 0,
+    "requires": [
+      "T83"
+    ],
+    "mods": [
+      {
+        "key": "Energy",
+        "op": "+",
+        "value": 35
+      },
+      {
+        "key": "Pollution",
+        "op": "+",
+        "value": 1
+      }
+    ],
+    "district": "Energy District",
+    "maintenance": 8
+  },
+  {
+    "id": "B99",
+    "kind": "Building",
+    "name": "Solar Farm",
+    "cost": 300,
+    "info": "+6 Energy, +0 Pollution",
+    "era": 0,
+    "requires": [
+      "T92"
+    ],
+    "mods": [
+      {
+        "key": "Energy",
+        "op": "+",
+        "value": 6
+      },
+      {
+        "key": "Pollution",
+        "op": "+",
+        "value": 0
+      }
+    ],
+    "district": "Energy District",
+    "maintenance": 2
+  },
+  {
+    "id": "B100",
+    "kind": "Building",
+    "name": "Wind Farm",
+    "cost": 300,
+    "info": "+7 Energy, +0 Pollution",
+    "era": 3,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Energy",
+        "op": "+",
+        "value": 7
+      },
+      {
+        "key": "Pollution",
+        "op": "+",
+        "value": 0
+      }
+    ],
+    "district": "Energy District",
+    "maintenance": 2
+  },
+  {
+    "id": "B101",
+    "kind": "Building",
+    "name": "Offshore Wind Farm",
+    "cost": 450,
+    "info": "+10 Energy, +0 Pollution",
+    "era": 0,
+    "requires": [
+      "T97"
+    ],
+    "mods": [
+      {
+        "key": "Energy",
+        "op": "+",
+        "value": 10
+      },
+      {
+        "key": "Pollution",
+        "op": "+",
+        "value": 0
+      }
+    ],
+    "district": "Energy District",
+    "maintenance": 3
+  },
+  {
+    "id": "B102",
+    "kind": "Building",
+    "name": "Geothermal Plant",
+    "cost": 400,
+    "info": "+12 Energy, +0 Pollution",
+    "era": 3,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Energy",
+        "op": "+",
+        "value": 12
+      },
+      {
+        "key": "Pollution",
+        "op": "+",
+        "value": 0
+      }
+    ],
+    "district": "Energy District",
+    "maintenance": 3
+  },
+  {
+    "id": "B103",
+    "kind": "Building",
+    "name": "Fusion Reactor",
+    "cost": 1600,
+    "info": "+80 Energy, +0 Pollution",
+    "era": 0,
+    "requires": [
+      "T107"
+    ],
+    "mods": [
+      {
+        "key": "Energy",
+        "op": "+",
+        "value": 80
+      },
+      {
+        "key": "Pollution",
+        "op": "+",
+        "value": 0
+      }
+    ],
+    "district": "Energy District",
+    "maintenance": 12
+  }
+]

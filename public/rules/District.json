@@ -1,0 +1,344 @@
+[
+  {
+    "id": "D1",
+    "kind": "District",
+    "name": "Agricultural District",
+    "cost": 45,
+    "info": "Food",
+    "era": 0,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Food",
+        "value": 2,
+        "op": "+"
+      }
+    ]
+  },
+  {
+    "id": "D2",
+    "kind": "District",
+    "name": "Residential District",
+    "cost": 60,
+    "info": "Housing",
+    "era": 0,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Housing",
+        "value": 2,
+        "op": "+"
+      }
+    ]
+  },
+  {
+    "id": "D3",
+    "kind": "District",
+    "name": "Commercial District",
+    "cost": 70,
+    "info": "Gold",
+    "era": 0,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Gold",
+        "value": 2,
+        "op": "+"
+      }
+    ]
+  },
+  {
+    "id": "D4",
+    "kind": "District",
+    "name": "Research District",
+    "cost": 80,
+    "info": "Science",
+    "era": 0,
+    "requires": [
+      "T14"
+    ],
+    "mods": [
+      {
+        "key": "Science",
+        "value": 2,
+        "op": "+"
+      }
+    ]
+  },
+  {
+    "id": "D5",
+    "kind": "District",
+    "name": "Religious District",
+    "cost": 60,
+    "info": "Faith",
+    "era": 0,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Faith",
+        "value": 2,
+        "op": "+"
+      }
+    ]
+  },
+  {
+    "id": "D6",
+    "kind": "District",
+    "name": "Cultural District",
+    "cost": 80,
+    "info": "Culture",
+    "era": 0,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Culture",
+        "value": 2,
+        "op": "+"
+      }
+    ]
+  },
+  {
+    "id": "D7",
+    "kind": "District",
+    "name": "Industrial District",
+    "cost": 100,
+    "info": "Production",
+    "era": 0,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Production",
+        "value": 2,
+        "op": "+"
+      }
+    ]
+  },
+  {
+    "id": "D8",
+    "kind": "District",
+    "name": "Harbor",
+    "cost": 90,
+    "info": "Maritime trade",
+    "era": 0,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Production",
+        "value": 2,
+        "op": "+"
+      }
+    ]
+  },
+  {
+    "id": "D9",
+    "kind": "District",
+    "name": "Administrative District",
+    "cost": 100,
+    "info": "Stability",
+    "era": 0,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Stability",
+        "value": 2,
+        "op": "+"
+      }
+    ]
+  },
+  {
+    "id": "D10",
+    "kind": "District",
+    "name": "Military District",
+    "cost": 90,
+    "info": "Military units",
+    "era": 0,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Production",
+        "value": 2,
+        "op": "+"
+      }
+    ]
+  },
+  {
+    "id": "D11",
+    "kind": "District",
+    "name": "Entertainment District",
+    "cost": 100,
+    "info": "Happiness",
+    "era": 0,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Happiness",
+        "value": 2,
+        "op": "+"
+      }
+    ]
+  },
+  {
+    "id": "D12",
+    "kind": "District",
+    "name": "Diplomatic District",
+    "cost": 130,
+    "info": "Influence",
+    "era": 0,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Influence",
+        "value": 2,
+        "op": "+"
+      }
+    ]
+  },
+  {
+    "id": "D13",
+    "kind": "District",
+    "name": "Medical District",
+    "cost": 150,
+    "info": "Health",
+    "era": 0,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Health",
+        "value": 2,
+        "op": "+"
+      }
+    ]
+  },
+  {
+    "id": "D14",
+    "kind": "District",
+    "name": "Transportation District",
+    "cost": 180,
+    "info": "Logistics",
+    "era": 0,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Logistics",
+        "value": 2,
+        "op": "+"
+      }
+    ]
+  },
+  {
+    "id": "D15",
+    "kind": "District",
+    "name": "Energy District",
+    "cost": 220,
+    "info": "Energy",
+    "era": 0,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Energy",
+        "value": 2,
+        "op": "+"
+      }
+    ]
+  },
+  {
+    "id": "D16",
+    "kind": "District",
+    "name": "Financial District",
+    "cost": 250,
+    "info": "Gold",
+    "era": 0,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Gold",
+        "value": 2,
+        "op": "+"
+      }
+    ]
+  },
+  {
+    "id": "D17",
+    "kind": "District",
+    "name": "Airport",
+    "cost": 350,
+    "info": "Air transport",
+    "era": 0,
+    "requires": [
+      "T71"
+    ],
+    "mods": [
+      {
+        "key": "Production",
+        "value": 2,
+        "op": "+"
+      }
+    ]
+  },
+  {
+    "id": "D18",
+    "kind": "District",
+    "name": "Spaceport",
+    "cost": 1000,
+    "info": "Space",
+    "era": 0,
+    "requires": [
+      "T86"
+    ],
+    "mods": [
+      {
+        "key": "Production",
+        "value": 2,
+        "op": "+"
+      }
+    ]
+  },
+  {
+    "id": "D19",
+    "kind": "District",
+    "name": "Nature Reserve",
+    "cost": 120,
+    "info": "Tourism, Ecology",
+    "era": 0,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Tourism",
+        "value": 2,
+        "op": "+"
+      }
+    ]
+  },
+  {
+    "id": "D20",
+    "kind": "District",
+    "name": "Digital District",
+    "cost": 400,
+    "info": "Science, Economy",
+    "era": 0,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Science",
+        "value": 2,
+        "op": "+"
+      }
+    ]
+  },
+  {
+    "id": "D21",
+    "kind": "District",
+    "name": "Ocean Platform",
+    "cost": 800,
+    "info": "Maritime development",
+    "era": 0,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Production",
+        "value": 2,
+        "op": "+"
+      }
+    ]
+  }
+]

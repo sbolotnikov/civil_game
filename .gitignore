@@ -1,0 +1,8 @@
+node_modules
+.next
+public/offline.js
+.npm
+test-results
+*.tsbuildinfo
+*.log
+shot*.png

@@ -1,0 +1,39 @@
+{
+  "name": "civil_game",
+  "version": "1.0.0",
+  "main": "index.js",
+  "scripts": {
+    "lint": "node scripts/lint.cjs",
+    "test": "node node_modules/vitest/vitest.mjs run",
+    "dev": "node node_modules/next/dist/bin/next dev --webpack",
+    "postbuild": "node scripts/offline.mjs",
+    "local": "node node_modules/next/dist/bin/next start --hostname localhost --port 3100",
+    "icons": "node scripts/branding.cjs",
+    "build": "node node_modules/next/dist/bin/next build --webpack",
+    "start": "node node_modules/next/dist/bin/next start",
+    "e2e": "node node_modules/@playwright/test/cli.js test"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "description": "",
+  "dependencies": {
+    "@playwright/test": "^1.66.0",
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.3",
+    "dexie": "^4.4.7",
+    "lucide-react": "^1.90.0",
+    "next": "^16.5.1",
+    "pixi.js": "^8.23.0",
+    "prettier": "^3.10.2",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "simplex-noise": "^4.0.3",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.2",
+    "zod": "^4.6.7",
+    "zustand": "^5.1.0"
+  }
+}

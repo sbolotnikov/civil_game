@@ -1,0 +1,111 @@
+{
+  "eras": [
+    "Prehistoric",
+    "Ancient",
+    "Classical",
+    "Medieval",
+    "Renaissance",
+    "Industrial",
+    "Modern",
+    "Atomic",
+    "Information",
+    "Future"
+  ],
+  "speeds": {
+    "Blitz": [
+      0.33,
+      150
+    ],
+    "Quick": [
+      0.67,
+      300
+    ],
+    "Standard": [
+      1,
+      500
+    ],
+    "Epic": [
+      1.5,
+      750
+    ],
+    "Marathon": [
+      3,
+      1500
+    ],
+    "Historical": [
+      5,
+      2500
+    ]
+  },
+  "base": {
+    "Food": 4,
+    "Production": 3,
+    "Gold": 3,
+    "Science": 2,
+    "Culture": 2,
+    "Faith": 2,
+    "Housing": 5,
+    "Health": 2,
+    "Happiness": 3,
+    "Energy": 0,
+    "Pollution": 0,
+    "Influence": 1,
+    "Logistics": 1,
+    "Tourism": 0,
+    "Stability": 70
+  },
+  "growth": [
+    15,
+    8,
+    1.5
+  ],
+  "consumption": 2,
+  "settler": 25,
+  "purchase": 4,
+  "initialGold": 80,
+  "trade": 4,
+  "geoBonus": 15,
+  "thresholds": {
+    "influence": 1500,
+    "tourism": 1000,
+    "gold": 10000,
+    "ecology": 30
+  },
+  "happiness": [
+    [
+      10,
+      20,
+      20
+    ],
+    [
+      5,
+      10,
+      10
+    ],
+    [
+      1,
+      0,
+      5
+    ],
+    [
+      0,
+      0,
+      0
+    ],
+    [
+      -4,
+      -10,
+      0
+    ],
+    [
+      -9,
+      -25,
+      0
+    ],
+    [
+      -100000,
+      -40,
+      -25
+    ]
+  ]
+}

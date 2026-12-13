@@ -1,0 +1,226 @@
+[
+  {
+    "id": "H1",
+    "kind": "Hero",
+    "name": "Great Scientist",
+    "cost": 0,
+    "info": "Accelerates research",
+    "era": 0,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Science",
+        "op": "+",
+        "value": 5
+      }
+    ]
+  },
+  {
+    "id": "H2",
+    "kind": "Hero",
+    "name": "Great Engineer",
+    "cost": 0,
+    "info": "Speeds up construction",
+    "era": 0,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Production",
+        "op": "+",
+        "value": 5
+      }
+    ]
+  },
+  {
+    "id": "H3",
+    "kind": "Hero",
+    "name": "Great Merchant",
+    "cost": 0,
+    "info": "Expands trade",
+    "era": 0,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Gold",
+        "op": "+",
+        "value": 5
+      }
+    ]
+  },
+  {
+    "id": "H4",
+    "kind": "Hero",
+    "name": "Great Artist",
+    "cost": 0,
+    "info": "Creates art",
+    "era": 0,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Culture",
+        "op": "+",
+        "value": 5
+      }
+    ]
+  },
+  {
+    "id": "H5",
+    "kind": "Hero",
+    "name": "Great Writer",
+    "cost": 0,
+    "info": "Writes literary works",
+    "era": 0,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Culture",
+        "op": "+",
+        "value": 5
+      }
+    ]
+  },
+  {
+    "id": "H6",
+    "kind": "Hero",
+    "name": "Great Musician",
+    "cost": 0,
+    "info": "Creates music",
+    "era": 0,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Culture",
+        "op": "+",
+        "value": 5
+      }
+    ]
+  },
+  {
+    "id": "H7",
+    "kind": "Hero",
+    "name": "Great Composer",
+    "cost": 0,
+    "info": "Increases cultural influence",
+    "era": 0,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Culture",
+        "op": "+",
+        "value": 5
+      }
+    ]
+  },
+  {
+    "id": "H8",
+    "kind": "Hero",
+    "name": "Great Performer",
+    "cost": 0,
+    "info": "Organizes performances and festivals",
+    "era": 0,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Culture",
+        "op": "+",
+        "value": 5
+      }
+    ]
+  },
+  {
+    "id": "H9",
+    "kind": "Hero",
+    "name": "Great Architect",
+    "cost": 0,
+    "info": "Improves cities",
+    "era": 0,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Production",
+        "op": "+",
+        "value": 5
+      }
+    ]
+  },
+  {
+    "id": "H10",
+    "kind": "Hero",
+    "name": "Great Explorer",
+    "cost": 0,
+    "info": "Explores territory",
+    "era": 0,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Science",
+        "op": "+",
+        "value": 5
+      }
+    ]
+  },
+  {
+    "id": "H11",
+    "kind": "Hero",
+    "name": "Great Philosopher",
+    "cost": 0,
+    "info": "Accelerates Civics",
+    "era": 0,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Culture",
+        "op": "+",
+        "value": 5
+      }
+    ]
+  },
+  {
+    "id": "H12",
+    "kind": "Hero",
+    "name": "Great Prophet",
+    "cost": 0,
+    "info": "Founds a religion",
+    "era": 0,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Faith",
+        "op": "+",
+        "value": 5
+      }
+    ]
+  },
+  {
+    "id": "H13",
+    "kind": "Hero",
+    "name": "Great Diplomat",
+    "cost": 0,
+    "info": "Builds international influence",
+    "era": 0,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Influence",
+        "op": "+",
+        "value": 5
+      }
+    ]
+  },
+  {
+    "id": "H14",
+    "kind": "Hero",
+    "name": "Great Leader",
+    "cost": 0,
+    "info": "Improves national stability",
+    "era": 0,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Culture",
+        "op": "+",
+        "value": 5
+      }
+    ]
+  }
+]

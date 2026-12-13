@@ -1,0 +1,128 @@
+import { z } from "zod";
+import { World } from "../engine/model";
+import { Book } from "./rules";
+import { Game } from "./engine";
+export function readGame(raw: unknown, w: World, b: Book): Game {
+  const num = z.number(),
+    str = z.string(),
+    natural = num.int().nonnegative(),
+    place = natural.max(w.tiles.length - 1),
+    ref = str.refine((i) => !!b.by[i]),
+    ids = ref.array(),
+    values = z.record(str, num);
+  const city = z
+    .object({
+      at: place,
+      name: str,
+      pop: natural.positive(),
+      hp: num.default(100),
+      food: num,
+      work: num,
+      focus: str,
+      manual: place.array(),
+      specialists: natural,
+      queue: ids,
+      built: ids,
+      sites: z.record(ref, place),
+      followers: z.record(str, natural),
+      history: str.array(),
+      border: num,
+    })
+    .refine(
+      (c) =>
+        c.specialists <= c.pop &&
+        Object.values(c.followers).reduce((s, x) => s + x, 0) <= c.pop,
+    );
+  const unit = z.object({
+    id: ref,
+    at: place,
+    mp: num,
+    hp: num,
+    xp: num,
+    charges: natural,
+  });
+  const nation = z.object({
+    name: str,
+    cities: city.array(),
+    units: unit.array(),
+    gold: num,
+    known: ids,
+    queue: ids,
+    points: values,
+    gov: ref,
+    cards: ids,
+    beliefs: ids,
+    religion: str,
+    symbol: str,
+    settlers: natural,
+    stock: values,
+    influence: num,
+    tourism: num,
+    pollution: num,
+    seen: place.array(),
+    routes: natural.array(),
+    war: natural.array(),
+    heroes: ids,
+    renown: num,
+  });
+  return z
+    .object({
+      nations: nation.array().min(1).max(4),
+      turn: natural.positive(),
+      speed: str.refine((k) => Array.isArray(b.balance.speeds[k])),
+      tiles: z.record(str, ref),
+      roads: z.record(str, ref),
+      log: str.array(),
+      winner: str,
+    })
+    .parse(raw);
+}
+
+// Translate only built-in labels from the first release, leaving custom names alone.
+const legacy: Record<string, string> = {
+  "\u041e\u0441\u043d\u043e\u0432\u0430\u043d \u0433\u043e\u0440\u043e\u0434":
+    "City founded",
+  "\u0410\u0432\u0440\u043e\u0440\u0430": "Aurora",
+  "\u041b\u0430\u0437\u0443\u0440\u044c": "Azure",
+  "\u041e\u0445\u0440\u0430": "Ochre",
+  "\u041a\u0435\u0434\u0440": "Cedar",
+  "\u0421\u043e\u043b\u043d\u0435\u0447\u043d\u044b\u0439": "Sunhaven",
+  "\u0410\u043a\u0432\u0430\u043c\u0430\u0440\u0438\u043d": "Aquamarine",
+  "\u0420\u0430\u0441\u0441\u0432\u0435\u0442": "Daybreak",
+  "\u0412\u0435\u0440\u0445\u043e\u0432\u044c\u0435": "Highlands",
+  "\u041f\u0443\u0442\u044c": "Path",
+  "\u041e\u0441\u043d\u043e\u0432\u0430\u043d\u0430 \u0441\u0442\u043e\u043b\u0438\u0446\u0430":
+    "Capital founded",
+  "\u041d\u0430\u0441\u0435\u043b\u0435\u043d\u0438\u0435": "Population",
+  "\u041f\u043e \u043e\u0447\u043a\u0430\u043c": "Score",
+  "\u042d\u043a\u043e\u043d\u043e\u043c\u0438\u043a\u0430": "Economic",
+  "\u0414\u0438\u043f\u043b\u043e\u043c\u0430\u0442\u0438\u044f": "Diplomatic",
+  "\u041d\u0430\u0443\u0447\u043d\u0430\u044f": "Scientific",
+  "\u041a\u0443\u043b\u044c\u0442\u0443\u0440\u043d\u0430\u044f": "Cultural",
+  "\u0420\u0435\u043b\u0438\u0433\u0438\u043e\u0437\u043d\u0430\u044f":
+    "Religious",
+  "\u0414\u0438\u043f\u043b\u043e\u043c\u0430\u0442\u0438\u0447\u0435\u0441\u043a\u0430\u044f":
+    "Diplomatic",
+  "\u042d\u043a\u043e\u043d\u043e\u043c\u0438\u0447\u0435\u0441\u043a\u0430\u044f":
+    "Economic",
+  "\u0422\u0435\u0440\u0440\u0438\u0442\u043e\u0440\u0438\u0430\u043b\u044c\u043d\u0430\u044f":
+    "Territorial",
+  "\u042d\u043a\u043e\u043b\u043e\u0433\u0438\u0447\u0435\u0441\u043a\u0430\u044f":
+    "Ecological",
+};
+export function upgradeGame(g: Game) {
+  const convert = (s: string) =>
+    s.replace(/[\u0400-\u04ff]+(?: [\u0400-\u04ff]+)*/g, (v) => legacy[v] ?? v);
+  for (const n of g.nations) {
+    n.name = convert(n.name);
+    n.religion = convert(n.religion);
+    for (const c of n.cities) {
+      c.hp ??= 100;
+      c.name = convert(c.name);
+      c.history = c.history.map(convert);
+    }
+  }
+  g.winner = convert(g.winner);
+  g.log = g.log.map(convert);
+  return g;
+}

@@ -1,0 +1,180 @@
+[
+  {
+    "id": "R1",
+    "kind": "Religion",
+    "name": "Spirituality",
+    "cost": 10,
+    "info": "First rituals",
+    "era": 0,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Faith",
+        "op": "+",
+        "value": 1
+      }
+    ]
+  },
+  {
+    "id": "R2",
+    "kind": "Religion",
+    "name": "Pantheon",
+    "cost": 30,
+    "info": "Choose a nature bonus",
+    "era": 0,
+    "requires": [
+      "R1"
+    ],
+    "mods": [
+      {
+        "key": "Faith",
+        "op": "+",
+        "value": 2
+      }
+    ]
+  },
+  {
+    "id": "R3",
+    "kind": "Religion",
+    "name": "Organized Religion",
+    "cost": 150,
+    "info": "Found a religion",
+    "era": 0,
+    "requires": [
+      "R2"
+    ],
+    "mods": [
+      {
+        "key": "Faith",
+        "op": "+",
+        "value": 3
+      }
+    ]
+  },
+  {
+    "id": "R4",
+    "kind": "Religion",
+    "name": "Religious Institution",
+    "cost": 250,
+    "info": "Founder Belief",
+    "era": 0,
+    "requires": [
+      "R3"
+    ],
+    "mods": [
+      {
+        "key": "Faith",
+        "op": "+",
+        "value": 4
+      }
+    ]
+  },
+  {
+    "id": "R5",
+    "kind": "Religion",
+    "name": "Doctrine",
+    "cost": 400,
+    "info": "Follower Belief",
+    "era": 0,
+    "requires": [
+      "R4"
+    ],
+    "mods": [
+      {
+        "key": "Faith",
+        "op": "+",
+        "value": 5
+      }
+    ]
+  },
+  {
+    "id": "R6",
+    "kind": "Religion",
+    "name": "Theology",
+    "cost": 650,
+    "info": "Access special temples",
+    "era": 0,
+    "requires": [
+      "R5"
+    ],
+    "mods": [
+      {
+        "key": "Faith",
+        "op": "+",
+        "value": 6
+      }
+    ]
+  },
+  {
+    "id": "R7",
+    "kind": "Religion",
+    "name": "Religious Expansion",
+    "cost": 900,
+    "info": "Improved spread",
+    "era": 0,
+    "requires": [
+      "R6"
+    ],
+    "mods": [
+      {
+        "key": "Faith",
+        "op": "+",
+        "value": 7
+      }
+    ]
+  },
+  {
+    "id": "R8",
+    "kind": "Religion",
+    "name": "Reformation",
+    "cost": 1500,
+    "info": "Additional doctrine",
+    "era": 0,
+    "requires": [
+      "R7"
+    ],
+    "mods": [
+      {
+        "key": "Faith",
+        "op": "+",
+        "value": 8
+      }
+    ]
+  },
+  {
+    "id": "R9",
+    "kind": "Religion",
+    "name": "Religious Heritage",
+    "cost": 2500,
+    "info": "Tourism, Culture",
+    "era": 0,
+    "requires": [
+      "R8"
+    ],
+    "mods": [
+      {
+        "key": "Faith",
+        "op": "+",
+        "value": 9
+      }
+    ]
+  },
+  {
+    "id": "R10",
+    "kind": "Religion",
+    "name": "Global Faith",
+    "cost": 4000,
+    "info": "Religious victory project",
+    "era": 0,
+    "requires": [
+      "R9"
+    ],
+    "mods": [
+      {
+        "key": "Faith",
+        "op": "+",
+        "value": 10
+      }
+    ]
+  }
+]

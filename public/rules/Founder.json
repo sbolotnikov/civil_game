@@ -1,0 +1,133 @@
+[
+  {
+    "id": "F1",
+    "kind": "Founder",
+    "name": "Tithe",
+    "cost": 0,
+    "info": "+1 Gold per 4 followers",
+    "era": 0,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Gold",
+        "op": "+",
+        "value": 1
+      }
+    ]
+  },
+  {
+    "id": "F2",
+    "kind": "Founder",
+    "name": "Sacred Knowledge",
+    "cost": 0,
+    "info": "+1 Science per 6 followers",
+    "era": 0,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Science",
+        "op": "+",
+        "value": 1
+      }
+    ]
+  },
+  {
+    "id": "F3",
+    "kind": "Founder",
+    "name": "Religious Heritage",
+    "cost": 0,
+    "info": "+1 Culture per 5 followers",
+    "era": 0,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Culture",
+        "op": "+",
+        "value": 1
+      }
+    ]
+  },
+  {
+    "id": "F4",
+    "kind": "Founder",
+    "name": "Pilgrimage",
+    "cost": 0,
+    "info": "+2 Faith per foreign city",
+    "era": 0,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Faith",
+        "op": "+",
+        "value": 2
+      }
+    ]
+  },
+  {
+    "id": "F5",
+    "kind": "Founder",
+    "name": "Sacred Trade",
+    "cost": 0,
+    "info": "+2 Gold per international route",
+    "era": 0,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Gold",
+        "op": "+",
+        "value": 2,
+        "condition": "trade"
+      }
+    ]
+  },
+  {
+    "id": "F6",
+    "kind": "Founder",
+    "name": "Divine Authority",
+    "cost": 0,
+    "info": "+1 Stability in majority cities",
+    "era": 0,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Stability",
+        "op": "+",
+        "value": 1,
+        "condition": "majority"
+      }
+    ]
+  },
+  {
+    "id": "F7",
+    "kind": "Founder",
+    "name": "Community Support",
+    "cost": 0,
+    "info": "+1 Food in religious cities",
+    "era": 0,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Food",
+        "op": "+",
+        "value": 1,
+        "condition": "majority"
+      }
+    ]
+  },
+  {
+    "id": "F8",
+    "kind": "Founder",
+    "name": "Spiritual Diplomacy",
+    "cost": 0,
+    "info": "+1 Influence per 3 foreign cities",
+    "era": 0,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Influence",
+        "op": "+",
+        "value": 1
+      }
+    ]
+  }
+]

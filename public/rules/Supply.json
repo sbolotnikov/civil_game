@@ -1,0 +1,1420 @@
+[
+  {
+    "id": "S1",
+    "kind": "Supply",
+    "name": "Bananas",
+    "cost": 0,
+    "info": "Stock",
+    "era": 0,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Gold",
+        "value": 1,
+        "op": "+"
+      }
+    ]
+  },
+  {
+    "id": "S2",
+    "kind": "Supply",
+    "name": "Cattle",
+    "cost": 0,
+    "info": "Stock",
+    "era": 0,
+    "requires": [
+      "T08"
+    ],
+    "mods": [
+      {
+        "key": "Gold",
+        "value": 1,
+        "op": "+"
+      }
+    ]
+  },
+  {
+    "id": "S3",
+    "kind": "Supply",
+    "name": "Copper",
+    "cost": 0,
+    "info": "Stock",
+    "era": 0,
+    "requires": [
+      "T11"
+    ],
+    "mods": [
+      {
+        "key": "Gold",
+        "value": 1,
+        "op": "+"
+      }
+    ]
+  },
+  {
+    "id": "S4",
+    "kind": "Supply",
+    "name": "Crabs",
+    "cost": 0,
+    "info": "Stock",
+    "era": 0,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Gold",
+        "value": 1,
+        "op": "+"
+      }
+    ]
+  },
+  {
+    "id": "S5",
+    "kind": "Supply",
+    "name": "Deer",
+    "cost": 0,
+    "info": "Stock",
+    "era": 0,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Gold",
+        "value": 1,
+        "op": "+"
+      }
+    ]
+  },
+  {
+    "id": "S6",
+    "kind": "Supply",
+    "name": "Fish",
+    "cost": 0,
+    "info": "Stock",
+    "era": 0,
+    "requires": [
+      "T05"
+    ],
+    "mods": [
+      {
+        "key": "Gold",
+        "value": 1,
+        "op": "+"
+      }
+    ]
+  },
+  {
+    "id": "S7",
+    "kind": "Supply",
+    "name": "Maize",
+    "cost": 0,
+    "info": "Stock",
+    "era": 0,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Gold",
+        "value": 1,
+        "op": "+"
+      }
+    ]
+  },
+  {
+    "id": "S8",
+    "kind": "Supply",
+    "name": "Rice",
+    "cost": 0,
+    "info": "Stock",
+    "era": 0,
+    "requires": [
+      "T07"
+    ],
+    "mods": [
+      {
+        "key": "Gold",
+        "value": 1,
+        "op": "+"
+      }
+    ]
+  },
+  {
+    "id": "S9",
+    "kind": "Supply",
+    "name": "Sheep",
+    "cost": 0,
+    "info": "Stock",
+    "era": 0,
+    "requires": [
+      "T08"
+    ],
+    "mods": [
+      {
+        "key": "Gold",
+        "value": 1,
+        "op": "+"
+      }
+    ]
+  },
+  {
+    "id": "S10",
+    "kind": "Supply",
+    "name": "Stone",
+    "cost": 0,
+    "info": "Stock",
+    "era": 0,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Gold",
+        "value": 1,
+        "op": "+"
+      }
+    ]
+  },
+  {
+    "id": "S11",
+    "kind": "Supply",
+    "name": "Wheat",
+    "cost": 0,
+    "info": "Stock",
+    "era": 0,
+    "requires": [
+      "T07"
+    ],
+    "mods": [
+      {
+        "key": "Gold",
+        "value": 1,
+        "op": "+"
+      }
+    ]
+  },
+  {
+    "id": "S12",
+    "kind": "Supply",
+    "name": "Horses",
+    "cost": 0,
+    "info": "Stock",
+    "era": 0,
+    "requires": [
+      "T19"
+    ],
+    "mods": [
+      {
+        "key": "Gold",
+        "value": 1,
+        "op": "+"
+      }
+    ]
+  },
+  {
+    "id": "S13",
+    "kind": "Supply",
+    "name": "Iron",
+    "cost": 0,
+    "info": "Stock",
+    "era": 0,
+    "requires": [
+      "T25"
+    ],
+    "mods": [
+      {
+        "key": "Gold",
+        "value": 1,
+        "op": "+"
+      }
+    ]
+  },
+  {
+    "id": "S14",
+    "kind": "Supply",
+    "name": "Niter",
+    "cost": 0,
+    "info": "Stock",
+    "era": 0,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Gold",
+        "value": 1,
+        "op": "+"
+      }
+    ]
+  },
+  {
+    "id": "S15",
+    "kind": "Supply",
+    "name": "Coal",
+    "cost": 0,
+    "info": "Stock",
+    "era": 0,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Gold",
+        "value": 1,
+        "op": "+"
+      }
+    ]
+  },
+  {
+    "id": "S16",
+    "kind": "Supply",
+    "name": "Oil",
+    "cost": 0,
+    "info": "Stock",
+    "era": 0,
+    "requires": [
+      "T69"
+    ],
+    "mods": [
+      {
+        "key": "Gold",
+        "value": 1,
+        "op": "+"
+      }
+    ]
+  },
+  {
+    "id": "S17",
+    "kind": "Supply",
+    "name": "Aluminum",
+    "cost": 0,
+    "info": "Stock",
+    "era": 0,
+    "requires": [
+      "T77"
+    ],
+    "mods": [
+      {
+        "key": "Gold",
+        "value": 1,
+        "op": "+"
+      }
+    ]
+  },
+  {
+    "id": "S18",
+    "kind": "Supply",
+    "name": "Uranium",
+    "cost": 0,
+    "info": "Stock",
+    "era": 0,
+    "requires": [
+      "T83"
+    ],
+    "mods": [
+      {
+        "key": "Gold",
+        "value": 1,
+        "op": "+"
+      }
+    ]
+  },
+  {
+    "id": "S19",
+    "kind": "Supply",
+    "name": "Citrus",
+    "cost": 0,
+    "info": "Stock",
+    "era": 0,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Gold",
+        "value": 1,
+        "op": "+"
+      }
+    ]
+  },
+  {
+    "id": "S20",
+    "kind": "Supply",
+    "name": "Cocoa",
+    "cost": 0,
+    "info": "Stock",
+    "era": 0,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Gold",
+        "value": 1,
+        "op": "+"
+      }
+    ]
+  },
+  {
+    "id": "S21",
+    "kind": "Supply",
+    "name": "Coffee",
+    "cost": 0,
+    "info": "Stock",
+    "era": 0,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Gold",
+        "value": 1,
+        "op": "+"
+      }
+    ]
+  },
+  {
+    "id": "S22",
+    "kind": "Supply",
+    "name": "Cotton",
+    "cost": 0,
+    "info": "Stock",
+    "era": 0,
+    "requires": [
+      "T20"
+    ],
+    "mods": [
+      {
+        "key": "Gold",
+        "value": 1,
+        "op": "+"
+      }
+    ]
+  },
+  {
+    "id": "S23",
+    "kind": "Supply",
+    "name": "Dyes",
+    "cost": 0,
+    "info": "Stock",
+    "era": 0,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Gold",
+        "value": 1,
+        "op": "+"
+      }
+    ]
+  },
+  {
+    "id": "S24",
+    "kind": "Supply",
+    "name": "Incense",
+    "cost": 0,
+    "info": "Stock",
+    "era": 0,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Gold",
+        "value": 1,
+        "op": "+"
+      }
+    ]
+  },
+  {
+    "id": "S25",
+    "kind": "Supply",
+    "name": "Olives",
+    "cost": 0,
+    "info": "Stock",
+    "era": 0,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Gold",
+        "value": 1,
+        "op": "+"
+      }
+    ]
+  },
+  {
+    "id": "S26",
+    "kind": "Supply",
+    "name": "Silk",
+    "cost": 0,
+    "info": "Stock",
+    "era": 0,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Gold",
+        "value": 1,
+        "op": "+"
+      }
+    ]
+  },
+  {
+    "id": "S27",
+    "kind": "Supply",
+    "name": "Spices",
+    "cost": 0,
+    "info": "Stock",
+    "era": 0,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Gold",
+        "value": 1,
+        "op": "+"
+      }
+    ]
+  },
+  {
+    "id": "S28",
+    "kind": "Supply",
+    "name": "Sugar",
+    "cost": 0,
+    "info": "Stock",
+    "era": 0,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Gold",
+        "value": 1,
+        "op": "+"
+      }
+    ]
+  },
+  {
+    "id": "S29",
+    "kind": "Supply",
+    "name": "Tea",
+    "cost": 0,
+    "info": "Stock",
+    "era": 0,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Gold",
+        "value": 1,
+        "op": "+"
+      }
+    ]
+  },
+  {
+    "id": "S30",
+    "kind": "Supply",
+    "name": "Tobacco",
+    "cost": 0,
+    "info": "Stock",
+    "era": 0,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Gold",
+        "value": 1,
+        "op": "+"
+      }
+    ]
+  },
+  {
+    "id": "S31",
+    "kind": "Supply",
+    "name": "Wine",
+    "cost": 0,
+    "info": "Stock",
+    "era": 0,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Gold",
+        "value": 1,
+        "op": "+"
+      }
+    ]
+  },
+  {
+    "id": "S32",
+    "kind": "Supply",
+    "name": "Amber",
+    "cost": 0,
+    "info": "Stock",
+    "era": 0,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Gold",
+        "value": 1,
+        "op": "+"
+      }
+    ]
+  },
+  {
+    "id": "S33",
+    "kind": "Supply",
+    "name": "Diamonds",
+    "cost": 0,
+    "info": "Stock",
+    "era": 0,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Gold",
+        "value": 1,
+        "op": "+"
+      }
+    ]
+  },
+  {
+    "id": "S34",
+    "kind": "Supply",
+    "name": "Gypsum",
+    "cost": 0,
+    "info": "Stock",
+    "era": 0,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Gold",
+        "value": 1,
+        "op": "+"
+      }
+    ]
+  },
+  {
+    "id": "S35",
+    "kind": "Supply",
+    "name": "Jade",
+    "cost": 0,
+    "info": "Stock",
+    "era": 0,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Gold",
+        "value": 1,
+        "op": "+"
+      }
+    ]
+  },
+  {
+    "id": "S36",
+    "kind": "Supply",
+    "name": "Marble",
+    "cost": 0,
+    "info": "Stock",
+    "era": 0,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Gold",
+        "value": 1,
+        "op": "+"
+      }
+    ]
+  },
+  {
+    "id": "S37",
+    "kind": "Supply",
+    "name": "Mercury",
+    "cost": 0,
+    "info": "Stock",
+    "era": 0,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Gold",
+        "value": 1,
+        "op": "+"
+      }
+    ]
+  },
+  {
+    "id": "S38",
+    "kind": "Supply",
+    "name": "Salt",
+    "cost": 0,
+    "info": "Stock",
+    "era": 0,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Gold",
+        "value": 1,
+        "op": "+"
+      }
+    ]
+  },
+  {
+    "id": "S39",
+    "kind": "Supply",
+    "name": "Silver",
+    "cost": 0,
+    "info": "Stock",
+    "era": 0,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Gold",
+        "value": 1,
+        "op": "+"
+      }
+    ]
+  },
+  {
+    "id": "S40",
+    "kind": "Supply",
+    "name": "Furs",
+    "cost": 0,
+    "info": "Stock",
+    "era": 0,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Gold",
+        "value": 1,
+        "op": "+"
+      }
+    ]
+  },
+  {
+    "id": "S41",
+    "kind": "Supply",
+    "name": "Honey",
+    "cost": 0,
+    "info": "Stock",
+    "era": 0,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Gold",
+        "value": 1,
+        "op": "+"
+      }
+    ]
+  },
+  {
+    "id": "S42",
+    "kind": "Supply",
+    "name": "Ivory",
+    "cost": 0,
+    "info": "Stock",
+    "era": 0,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Gold",
+        "value": 1,
+        "op": "+"
+      }
+    ]
+  },
+  {
+    "id": "S43",
+    "kind": "Supply",
+    "name": "Truffles",
+    "cost": 0,
+    "info": "Stock",
+    "era": 0,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Gold",
+        "value": 1,
+        "op": "+"
+      }
+    ]
+  },
+  {
+    "id": "S44",
+    "kind": "Supply",
+    "name": "Pearls",
+    "cost": 0,
+    "info": "Stock",
+    "era": 0,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Gold",
+        "value": 1,
+        "op": "+"
+      }
+    ]
+  },
+  {
+    "id": "S45",
+    "kind": "Supply",
+    "name": "Turtles",
+    "cost": 0,
+    "info": "Stock",
+    "era": 0,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Gold",
+        "value": 1,
+        "op": "+"
+      }
+    ]
+  },
+  {
+    "id": "S46",
+    "kind": "Supply",
+    "name": "Whales",
+    "cost": 0,
+    "info": "Stock",
+    "era": 0,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Gold",
+        "value": 1,
+        "op": "+"
+      }
+    ]
+  },
+  {
+    "id": "S47",
+    "kind": "Supply",
+    "name": "Gold",
+    "cost": 0,
+    "info": "Stock",
+    "era": 0,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Gold",
+        "value": 1,
+        "op": "+"
+      }
+    ]
+  },
+  {
+    "id": "S48",
+    "kind": "Supply",
+    "name": "Tin",
+    "cost": 0,
+    "info": "Stock",
+    "era": 0,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Gold",
+        "value": 1,
+        "op": "+"
+      }
+    ]
+  },
+  {
+    "id": "S49",
+    "kind": "Supply",
+    "name": "Lead",
+    "cost": 0,
+    "info": "Stock",
+    "era": 0,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Gold",
+        "value": 1,
+        "op": "+"
+      }
+    ]
+  },
+  {
+    "id": "S50",
+    "kind": "Supply",
+    "name": "Zinc",
+    "cost": 0,
+    "info": "Stock",
+    "era": 0,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Gold",
+        "value": 1,
+        "op": "+"
+      }
+    ]
+  },
+  {
+    "id": "S51",
+    "kind": "Supply",
+    "name": "Nickel",
+    "cost": 0,
+    "info": "Stock",
+    "era": 0,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Gold",
+        "value": 1,
+        "op": "+"
+      }
+    ]
+  },
+  {
+    "id": "S52",
+    "kind": "Supply",
+    "name": "Lithium",
+    "cost": 0,
+    "info": "Stock",
+    "era": 0,
+    "requires": [
+      "T98"
+    ],
+    "mods": [
+      {
+        "key": "Gold",
+        "value": 1,
+        "op": "+"
+      }
+    ]
+  },
+  {
+    "id": "S53",
+    "kind": "Supply",
+    "name": "Cobalt",
+    "cost": 0,
+    "info": "Stock",
+    "era": 0,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Gold",
+        "value": 1,
+        "op": "+"
+      }
+    ]
+  },
+  {
+    "id": "S54",
+    "kind": "Supply",
+    "name": "Titanium",
+    "cost": 0,
+    "info": "Stock",
+    "era": 0,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Gold",
+        "value": 1,
+        "op": "+"
+      }
+    ]
+  },
+  {
+    "id": "S55",
+    "kind": "Supply",
+    "name": "Platinum",
+    "cost": 0,
+    "info": "Stock",
+    "era": 0,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Gold",
+        "value": 1,
+        "op": "+"
+      }
+    ]
+  },
+  {
+    "id": "S56",
+    "kind": "Supply",
+    "name": "Rare Earth Elements",
+    "cost": 0,
+    "info": "Stock",
+    "era": 0,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Gold",
+        "value": 1,
+        "op": "+"
+      }
+    ]
+  },
+  {
+    "id": "S57",
+    "kind": "Supply",
+    "name": "Natural Gas",
+    "cost": 0,
+    "info": "Stock",
+    "era": 0,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Gold",
+        "value": 1,
+        "op": "+"
+      }
+    ]
+  },
+  {
+    "id": "S58",
+    "kind": "Supply",
+    "name": "Rubber",
+    "cost": 0,
+    "info": "Stock",
+    "era": 0,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Gold",
+        "value": 1,
+        "op": "+"
+      }
+    ]
+  },
+  {
+    "id": "S59",
+    "kind": "Supply",
+    "name": "Timber",
+    "cost": 0,
+    "info": "Stock",
+    "era": 0,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Gold",
+        "value": 1,
+        "op": "+"
+      }
+    ]
+  },
+  {
+    "id": "S60",
+    "kind": "Supply",
+    "name": "Clay",
+    "cost": 0,
+    "info": "Stock",
+    "era": 0,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Gold",
+        "value": 1,
+        "op": "+"
+      }
+    ]
+  },
+  {
+    "id": "S61",
+    "kind": "Supply",
+    "name": "Granite",
+    "cost": 0,
+    "info": "Stock",
+    "era": 0,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Gold",
+        "value": 1,
+        "op": "+"
+      }
+    ]
+  },
+  {
+    "id": "S62",
+    "kind": "Supply",
+    "name": "Limestone",
+    "cost": 0,
+    "info": "Stock",
+    "era": 0,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Gold",
+        "value": 1,
+        "op": "+"
+      }
+    ]
+  },
+  {
+    "id": "S63",
+    "kind": "Supply",
+    "name": "Obsidian",
+    "cost": 0,
+    "info": "Stock",
+    "era": 0,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Gold",
+        "value": 1,
+        "op": "+"
+      }
+    ]
+  },
+  {
+    "id": "S64",
+    "kind": "Supply",
+    "name": "Gems",
+    "cost": 0,
+    "info": "Stock",
+    "era": 0,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Gold",
+        "value": 1,
+        "op": "+"
+      }
+    ]
+  },
+  {
+    "id": "S65",
+    "kind": "Supply",
+    "name": "Emeralds",
+    "cost": 0,
+    "info": "Stock",
+    "era": 0,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Gold",
+        "value": 1,
+        "op": "+"
+      }
+    ]
+  },
+  {
+    "id": "S66",
+    "kind": "Supply",
+    "name": "Sapphires",
+    "cost": 0,
+    "info": "Stock",
+    "era": 0,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Gold",
+        "value": 1,
+        "op": "+"
+      }
+    ]
+  },
+  {
+    "id": "S67",
+    "kind": "Supply",
+    "name": "Rubies",
+    "cost": 0,
+    "info": "Stock",
+    "era": 0,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Gold",
+        "value": 1,
+        "op": "+"
+      }
+    ]
+  },
+  {
+    "id": "S68",
+    "kind": "Supply",
+    "name": "Coral",
+    "cost": 0,
+    "info": "Stock",
+    "era": 0,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Gold",
+        "value": 1,
+        "op": "+"
+      }
+    ]
+  },
+  {
+    "id": "S69",
+    "kind": "Supply",
+    "name": "Potatoes",
+    "cost": 0,
+    "info": "Stock",
+    "era": 0,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Gold",
+        "value": 1,
+        "op": "+"
+      }
+    ]
+  },
+  {
+    "id": "S70",
+    "kind": "Supply",
+    "name": "Apples",
+    "cost": 0,
+    "info": "Stock",
+    "era": 0,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Gold",
+        "value": 1,
+        "op": "+"
+      }
+    ]
+  },
+  {
+    "id": "S71",
+    "kind": "Supply",
+    "name": "Grapes",
+    "cost": 0,
+    "info": "Stock",
+    "era": 0,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Gold",
+        "value": 1,
+        "op": "+"
+      }
+    ]
+  },
+  {
+    "id": "S72",
+    "kind": "Supply",
+    "name": "Barley",
+    "cost": 0,
+    "info": "Stock",
+    "era": 0,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Gold",
+        "value": 1,
+        "op": "+"
+      }
+    ]
+  },
+  {
+    "id": "S73",
+    "kind": "Supply",
+    "name": "Oats",
+    "cost": 0,
+    "info": "Stock",
+    "era": 0,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Gold",
+        "value": 1,
+        "op": "+"
+      }
+    ]
+  },
+  {
+    "id": "S74",
+    "kind": "Supply",
+    "name": "Buffalo",
+    "cost": 0,
+    "info": "Stock",
+    "era": 0,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Gold",
+        "value": 1,
+        "op": "+"
+      }
+    ]
+  },
+  {
+    "id": "S75",
+    "kind": "Supply",
+    "name": "Camels",
+    "cost": 0,
+    "info": "Stock",
+    "era": 0,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Gold",
+        "value": 1,
+        "op": "+"
+      }
+    ]
+  },
+  {
+    "id": "S76",
+    "kind": "Supply",
+    "name": "Elephants",
+    "cost": 0,
+    "info": "Stock",
+    "era": 0,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Gold",
+        "value": 1,
+        "op": "+"
+      }
+    ]
+  },
+  {
+    "id": "S77",
+    "kind": "Supply",
+    "name": "Reindeer",
+    "cost": 0,
+    "info": "Stock",
+    "era": 0,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Gold",
+        "value": 1,
+        "op": "+"
+      }
+    ]
+  },
+  {
+    "id": "S78",
+    "kind": "Supply",
+    "name": "Llamas",
+    "cost": 0,
+    "info": "Stock",
+    "era": 0,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Gold",
+        "value": 1,
+        "op": "+"
+      }
+    ]
+  },
+  {
+    "id": "S79",
+    "kind": "Supply",
+    "name": "Salmon",
+    "cost": 0,
+    "info": "Stock",
+    "era": 0,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Gold",
+        "value": 1,
+        "op": "+"
+      }
+    ]
+  },
+  {
+    "id": "S80",
+    "kind": "Supply",
+    "name": "Lobsters",
+    "cost": 0,
+    "info": "Stock",
+    "era": 0,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Gold",
+        "value": 1,
+        "op": "+"
+      }
+    ]
+  },
+  {
+    "id": "S81",
+    "kind": "Supply",
+    "name": "Shrimp",
+    "cost": 0,
+    "info": "Stock",
+    "era": 0,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Gold",
+        "value": 1,
+        "op": "+"
+      }
+    ]
+  },
+  {
+    "id": "S82",
+    "kind": "Supply",
+    "name": "Seaweed",
+    "cost": 0,
+    "info": "Stock",
+    "era": 0,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Gold",
+        "value": 1,
+        "op": "+"
+      }
+    ]
+  },
+  {
+    "id": "S83",
+    "kind": "Supply",
+    "name": "Antiquity Site",
+    "cost": 0,
+    "info": "Stock",
+    "era": 0,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Gold",
+        "value": 1,
+        "op": "+"
+      }
+    ]
+  },
+  {
+    "id": "S84",
+    "kind": "Supply",
+    "name": "Shipwreck",
+    "cost": 0,
+    "info": "Stock",
+    "era": 0,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Gold",
+        "value": 1,
+        "op": "+"
+      }
+    ]
+  },
+  {
+    "id": "S85",
+    "kind": "Supply",
+    "name": "Ancient Ruins",
+    "cost": 0,
+    "info": "Stock",
+    "era": 0,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Gold",
+        "value": 1,
+        "op": "+"
+      }
+    ]
+  },
+  {
+    "id": "S86",
+    "kind": "Supply",
+    "name": "Buried Settlement",
+    "cost": 0,
+    "info": "Stock",
+    "era": 0,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Gold",
+        "value": 1,
+        "op": "+"
+      }
+    ]
+  },
+  {
+    "id": "S87",
+    "kind": "Supply",
+    "name": "Fossil Bed",
+    "cost": 0,
+    "info": "Stock",
+    "era": 0,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Gold",
+        "value": 1,
+        "op": "+"
+      }
+    ]
+  }
+]

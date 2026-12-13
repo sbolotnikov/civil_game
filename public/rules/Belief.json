@@ -1,0 +1,165 @@
+[
+  {
+    "id": "L1",
+    "kind": "Belief",
+    "name": "Work Ethic",
+    "cost": 0,
+    "info": "+10% Production",
+    "era": 0,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Production",
+        "op": "%",
+        "value": 10
+      }
+    ]
+  },
+  {
+    "id": "L2",
+    "kind": "Belief",
+    "name": "Religious Education",
+    "cost": 0,
+    "info": "+15% Science from religious buildings",
+    "era": 0,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Science",
+        "op": "%",
+        "value": 15,
+        "condition": "D5"
+      }
+    ]
+  },
+  {
+    "id": "L3",
+    "kind": "Belief",
+    "name": "Charity",
+    "cost": 0,
+    "info": "+2 Health",
+    "era": 0,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Health",
+        "op": "+",
+        "value": 2
+      }
+    ]
+  },
+  {
+    "id": "L4",
+    "kind": "Belief",
+    "name": "Sacred Music",
+    "cost": 0,
+    "info": "+2 Culture from Temple",
+    "era": 0,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Culture",
+        "op": "+",
+        "value": 2,
+        "condition": "B3"
+      }
+    ]
+  },
+  {
+    "id": "L5",
+    "kind": "Belief",
+    "name": "Communal Living",
+    "cost": 0,
+    "info": "+2 Housing",
+    "era": 0,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Housing",
+        "op": "+",
+        "value": 2
+      }
+    ]
+  },
+  {
+    "id": "L6",
+    "kind": "Belief",
+    "name": "Sacred Agriculture",
+    "cost": 0,
+    "info": "+10% Food",
+    "era": 0,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Food",
+        "op": "%",
+        "value": 10
+      }
+    ]
+  },
+  {
+    "id": "L7",
+    "kind": "Belief",
+    "name": "Festival Tradition",
+    "cost": 0,
+    "info": "+2 Happiness",
+    "era": 0,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Happiness",
+        "op": "+",
+        "value": 2
+      }
+    ]
+  },
+  {
+    "id": "L8",
+    "kind": "Belief",
+    "name": "Monastic Tradition",
+    "cost": 0,
+    "info": "+2 Science from Monastery",
+    "era": 0,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Science",
+        "op": "+",
+        "value": 2,
+        "condition": "B4"
+      }
+    ]
+  },
+  {
+    "id": "L9",
+    "kind": "Belief",
+    "name": "Environmental Stewardship",
+    "cost": 0,
+    "info": "-15% Pollution",
+    "era": 0,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Pollution",
+        "op": "%",
+        "value": -15
+      }
+    ]
+  },
+  {
+    "id": "L10",
+    "kind": "Belief",
+    "name": "Religious Harmony",
+    "cost": 0,
+    "info": "Reduces religious conflict",
+    "era": 0,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Stability",
+        "value": 5,
+        "op": "+"
+      }
+    ]
+  }
+]

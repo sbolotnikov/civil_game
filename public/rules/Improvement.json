@@ -1,0 +1,487 @@
+[
+  {
+    "id": "I1",
+    "kind": "Improvement",
+    "name": "Farm",
+    "cost": 0,
+    "info": "+1 Food",
+    "era": 0,
+    "requires": [
+      "T07"
+    ],
+    "mods": [
+      {
+        "key": "Food",
+        "op": "+",
+        "value": 1
+      }
+    ]
+  },
+  {
+    "id": "I2",
+    "kind": "Improvement",
+    "name": "Pasture",
+    "cost": 0,
+    "info": "+1 Food, +1 Production",
+    "era": 0,
+    "requires": [
+      "T08"
+    ],
+    "mods": [
+      {
+        "key": "Food",
+        "op": "+",
+        "value": 1
+      },
+      {
+        "key": "Production",
+        "op": "+",
+        "value": 1
+      }
+    ]
+  },
+  {
+    "id": "I3",
+    "kind": "Improvement",
+    "name": "Mine",
+    "cost": 0,
+    "info": "+2 Production",
+    "era": 0,
+    "requires": [
+      "T11"
+    ],
+    "mods": [
+      {
+        "key": "Production",
+        "op": "+",
+        "value": 2
+      }
+    ]
+  },
+  {
+    "id": "I4",
+    "kind": "Improvement",
+    "name": "Quarry",
+    "cost": 0,
+    "info": "+2 Production",
+    "era": 0,
+    "requires": [
+      "T15"
+    ],
+    "mods": [
+      {
+        "key": "Production",
+        "op": "+",
+        "value": 2
+      }
+    ]
+  },
+  {
+    "id": "I5",
+    "kind": "Improvement",
+    "name": "Plantation",
+    "cost": 0,
+    "info": "+1 Food, +2 Gold",
+    "era": 0,
+    "requires": [
+      "T12"
+    ],
+    "mods": [
+      {
+        "key": "Food",
+        "op": "+",
+        "value": 1
+      },
+      {
+        "key": "Gold",
+        "op": "+",
+        "value": 2
+      }
+    ]
+  },
+  {
+    "id": "I6",
+    "kind": "Improvement",
+    "name": "Hunting Camp",
+    "cost": 0,
+    "info": "+1 Food, +1 Gold",
+    "era": 0,
+    "requires": [
+      "T04"
+    ],
+    "mods": [
+      {
+        "key": "Food",
+        "op": "+",
+        "value": 1
+      },
+      {
+        "key": "Gold",
+        "op": "+",
+        "value": 1
+      }
+    ]
+  },
+  {
+    "id": "I7",
+    "kind": "Improvement",
+    "name": "Fishing Boats",
+    "cost": 0,
+    "info": "+1 Food, +1 Gold",
+    "era": 0,
+    "requires": [
+      "T13"
+    ],
+    "mods": [
+      {
+        "key": "Food",
+        "op": "+",
+        "value": 1
+      },
+      {
+        "key": "Gold",
+        "op": "+",
+        "value": 1
+      }
+    ]
+  },
+  {
+    "id": "I8",
+    "kind": "Improvement",
+    "name": "Lumber Mill",
+    "cost": 0,
+    "info": "+2 Production",
+    "era": 0,
+    "requires": [
+      "T33"
+    ],
+    "mods": [
+      {
+        "key": "Production",
+        "op": "+",
+        "value": 2
+      }
+    ]
+  },
+  {
+    "id": "I9",
+    "kind": "Improvement",
+    "name": "Vineyard",
+    "cost": 0,
+    "info": "+3 Gold",
+    "era": 0,
+    "requires": [
+      "T12"
+    ],
+    "mods": [
+      {
+        "key": "Gold",
+        "op": "+",
+        "value": 3
+      }
+    ]
+  },
+  {
+    "id": "I10",
+    "kind": "Improvement",
+    "name": "Trading Post",
+    "cost": 0,
+    "info": "+3 Gold",
+    "era": 0,
+    "requires": [
+      "T24"
+    ],
+    "mods": [
+      {
+        "key": "Gold",
+        "op": "+",
+        "value": 3
+      }
+    ]
+  },
+  {
+    "id": "I11",
+    "kind": "Improvement",
+    "name": "Terrace Farm",
+    "cost": 0,
+    "info": "+2 Food on Hills",
+    "era": 0,
+    "requires": [
+      "T30"
+    ],
+    "mods": [
+      {
+        "key": "Food",
+        "op": "+",
+        "value": 2
+      }
+    ]
+  },
+  {
+    "id": "I12",
+    "kind": "Improvement",
+    "name": "Orchard",
+    "cost": 0,
+    "info": "+2 Food, +1 Gold",
+    "era": 0,
+    "requires": [
+      "T35"
+    ],
+    "mods": [
+      {
+        "key": "Food",
+        "op": "+",
+        "value": 2
+      },
+      {
+        "key": "Gold",
+        "op": "+",
+        "value": 1
+      }
+    ]
+  },
+  {
+    "id": "I13",
+    "kind": "Improvement",
+    "name": "Windmill",
+    "cost": 0,
+    "info": "+1 Food, +2 Production",
+    "era": 0,
+    "requires": [
+      "T41"
+    ],
+    "mods": [
+      {
+        "key": "Food",
+        "op": "+",
+        "value": 1
+      },
+      {
+        "key": "Production",
+        "op": "+",
+        "value": 2
+      }
+    ]
+  },
+  {
+    "id": "I14",
+    "kind": "Improvement",
+    "name": "Oil Well",
+    "cost": 0,
+    "info": "+3 Production, Oil",
+    "era": 0,
+    "requires": [
+      "T69"
+    ],
+    "mods": [
+      {
+        "key": "Production",
+        "op": "+",
+        "value": 3
+      }
+    ]
+  },
+  {
+    "id": "I15",
+    "kind": "Improvement",
+    "name": "Offshore Platform",
+    "cost": 0,
+    "info": "+4 Production, Oil",
+    "era": 0,
+    "requires": [
+      "T68"
+    ],
+    "mods": [
+      {
+        "key": "Production",
+        "op": "+",
+        "value": 4
+      }
+    ]
+  },
+  {
+    "id": "I16",
+    "kind": "Improvement",
+    "name": "Mechanized Farm",
+    "cost": 0,
+    "info": "+4 Food",
+    "era": 0,
+    "requires": [
+      "T87"
+    ],
+    "mods": [
+      {
+        "key": "Food",
+        "op": "+",
+        "value": 4
+      }
+    ]
+  },
+  {
+    "id": "I17",
+    "kind": "Improvement",
+    "name": "Solar Panels",
+    "cost": 0,
+    "info": "+3 Energy",
+    "era": 0,
+    "requires": [
+      "T92"
+    ],
+    "mods": [
+      {
+        "key": "Energy",
+        "op": "+",
+        "value": 3
+      }
+    ]
+  },
+  {
+    "id": "I18",
+    "kind": "Improvement",
+    "name": "Wind Turbine",
+    "cost": 0,
+    "info": "+4 Energy",
+    "era": 0,
+    "requires": [
+      "T97"
+    ],
+    "mods": [
+      {
+        "key": "Energy",
+        "op": "+",
+        "value": 4
+      }
+    ]
+  },
+  {
+    "id": "I19",
+    "kind": "Improvement",
+    "name": "Ski Resort",
+    "cost": 0,
+    "info": "+5 Tourism",
+    "era": 0,
+    "requires": [
+      "T65"
+    ],
+    "mods": [
+      {
+        "key": "Tourism",
+        "op": "+",
+        "value": 5
+      }
+    ]
+  },
+  {
+    "id": "I20",
+    "kind": "Improvement",
+    "name": "Beach Resort",
+    "cost": 0,
+    "info": "+6 Tourism",
+    "era": 0,
+    "requires": [
+      "T78"
+    ],
+    "mods": [
+      {
+        "key": "Tourism",
+        "op": "+",
+        "value": 6
+      }
+    ]
+  },
+  {
+    "id": "I21",
+    "kind": "Improvement",
+    "name": "Nature Reserve",
+    "cost": 0,
+    "info": "+3 Culture, +4 Tourism",
+    "era": 0,
+    "requires": [
+      "T91"
+    ],
+    "mods": [
+      {
+        "key": "Culture",
+        "op": "+",
+        "value": 3
+      },
+      {
+        "key": "Tourism",
+        "op": "+",
+        "value": 4
+      }
+    ]
+  },
+  {
+    "id": "I22",
+    "kind": "Improvement",
+    "name": "Research Station",
+    "cost": 0,
+    "info": "+3 Science",
+    "era": 0,
+    "requires": [
+      "T49"
+    ],
+    "mods": [
+      {
+        "key": "Science",
+        "op": "+",
+        "value": 3
+      }
+    ]
+  },
+  {
+    "id": "I23",
+    "kind": "Improvement",
+    "name": "Greenhouse",
+    "cost": 0,
+    "info": "+5 Food",
+    "era": 0,
+    "requires": [
+      "T100"
+    ],
+    "mods": [
+      {
+        "key": "Food",
+        "op": "+",
+        "value": 5
+      }
+    ]
+  },
+  {
+    "id": "I24",
+    "kind": "Improvement",
+    "name": "Vertical Farm",
+    "cost": 0,
+    "info": "+8 Food",
+    "era": 0,
+    "requires": [
+      "T111"
+    ],
+    "mods": [
+      {
+        "key": "Food",
+        "op": "+",
+        "value": 8
+      }
+    ]
+  },
+  {
+    "id": "I25",
+    "kind": "Improvement",
+    "name": "Ocean Farm",
+    "cost": 0,
+    "info": "+5 Food",
+    "era": 0,
+    "requires": [
+      "T110"
+    ],
+    "mods": [
+      {
+        "key": "Food",
+        "op": "+",
+        "value": 5
+      }
+    ]
+  }
+]

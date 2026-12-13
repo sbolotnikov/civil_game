@@ -1,0 +1,1273 @@
+[
+  {
+    "id": "C1",
+    "kind": "Civic",
+    "name": "Tribal Customs",
+    "cost": 15,
+    "info": "Tribal Government",
+    "era": 0,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Culture",
+        "op": "+",
+        "value": 0.5
+      }
+    ],
+    "lane": 0,
+    "axis": 0,
+    "shift": -1
+  },
+  {
+    "id": "C2",
+    "kind": "Civic",
+    "name": "Oral Tradition",
+    "cost": 20,
+    "info": "+1 Culture in the capital",
+    "era": 0,
+    "requires": [
+      "C1"
+    ],
+    "mods": [
+      {
+        "key": "Culture",
+        "op": "+",
+        "value": 1
+      },
+      {
+        "key": "Culture",
+        "op": "+",
+        "value": 0.5
+      }
+    ],
+    "lane": 1,
+    "axis": 1,
+    "shift": 1
+  },
+  {
+    "id": "C3",
+    "kind": "Civic",
+    "name": "Division of Labor",
+    "cost": 25,
+    "info": "+5% Production",
+    "era": 0,
+    "requires": [
+      "C1"
+    ],
+    "mods": [
+      {
+        "key": "Production",
+        "op": "%",
+        "value": 5
+      },
+      {
+        "key": "Culture",
+        "op": "+",
+        "value": 0.5
+      }
+    ],
+    "lane": 2,
+    "axis": 2,
+    "shift": -1
+  },
+  {
+    "id": "C4",
+    "kind": "Civic",
+    "name": "Tribal Council",
+    "cost": 30,
+    "info": "First policy slot",
+    "era": 0,
+    "requires": [
+      "C1"
+    ],
+    "mods": [
+      {
+        "key": "Culture",
+        "op": "+",
+        "value": 0.5
+      }
+    ],
+    "lane": 3,
+    "axis": 3,
+    "shift": -1
+  },
+  {
+    "id": "C5",
+    "kind": "Civic",
+    "name": "Ancestor Worship",
+    "cost": 35,
+    "info": "Unlocks Pantheon",
+    "era": 0,
+    "requires": [
+      "C1"
+    ],
+    "mods": [
+      {
+        "key": "Culture",
+        "op": "+",
+        "value": 0.5
+      }
+    ],
+    "lane": 4,
+    "axis": 4,
+    "shift": 1
+  },
+  {
+    "id": "C6",
+    "kind": "Civic",
+    "name": "Code of Laws",
+    "cost": 45,
+    "info": "Legal Policies",
+    "era": 1,
+    "requires": [
+      "C1"
+    ],
+    "mods": [
+      {
+        "key": "Culture",
+        "op": "+",
+        "value": 1
+      }
+    ],
+    "lane": 0,
+    "axis": 0,
+    "shift": 1
+  },
+  {
+    "id": "C7",
+    "kind": "Civic",
+    "name": "Organized Labor",
+    "cost": 55,
+    "info": "+15% Builder Production",
+    "era": 1,
+    "requires": [
+      "C2"
+    ],
+    "mods": [
+      {
+        "key": "Culture",
+        "op": "+",
+        "value": 1
+      }
+    ],
+    "lane": 1,
+    "axis": 1,
+    "shift": -1
+  },
+  {
+    "id": "C8",
+    "kind": "Civic",
+    "name": "State Formation",
+    "cost": 65,
+    "info": "Chiefdom",
+    "era": 1,
+    "requires": [
+      "C3"
+    ],
+    "mods": [
+      {
+        "key": "Culture",
+        "op": "+",
+        "value": 1
+      }
+    ],
+    "lane": 2,
+    "axis": 2,
+    "shift": 1
+  },
+  {
+    "id": "C9",
+    "kind": "Civic",
+    "name": "Trade Customs",
+    "cost": 70,
+    "info": "+1 Trade Route",
+    "era": 1,
+    "requires": [
+      "C4"
+    ],
+    "mods": [
+      {
+        "key": "Culture",
+        "op": "+",
+        "value": 1
+      }
+    ],
+    "lane": 3,
+    "axis": 3,
+    "shift": 1
+  },
+  {
+    "id": "C10",
+    "kind": "Civic",
+    "name": "Organized Religion",
+    "cost": 80,
+    "info": "Found a religion",
+    "era": 1,
+    "requires": [
+      "C5"
+    ],
+    "mods": [
+      {
+        "key": "Culture",
+        "op": "+",
+        "value": 1
+      }
+    ],
+    "lane": 4,
+    "axis": 4,
+    "shift": -1
+  },
+  {
+    "id": "C11",
+    "kind": "Civic",
+    "name": "Political Philosophy",
+    "cost": 100,
+    "info": "Republic, Monarchy",
+    "era": 1,
+    "requires": [
+      "C6"
+    ],
+    "mods": [
+      {
+        "key": "Culture",
+        "op": "+",
+        "value": 1
+      }
+    ],
+    "lane": 0,
+    "axis": 0,
+    "shift": 1
+  },
+  {
+    "id": "C12",
+    "kind": "Civic",
+    "name": "Citizenship",
+    "cost": 120,
+    "info": "+1 Happiness",
+    "era": 2,
+    "requires": [
+      "C7"
+    ],
+    "mods": [
+      {
+        "key": "Happiness",
+        "op": "+",
+        "value": 1
+      },
+      {
+        "key": "Culture",
+        "op": "+",
+        "value": 2
+      }
+    ],
+    "lane": 1,
+    "axis": 1,
+    "shift": 1
+  },
+  {
+    "id": "C13",
+    "kind": "Civic",
+    "name": "Drama and Poetry",
+    "cost": 130,
+    "info": "Theater",
+    "era": 2,
+    "requires": [
+      "C8"
+    ],
+    "mods": [
+      {
+        "key": "Culture",
+        "op": "+",
+        "value": 2
+      }
+    ],
+    "lane": 2,
+    "axis": 2,
+    "shift": 1
+  },
+  {
+    "id": "C14",
+    "kind": "Civic",
+    "name": "Civil Service",
+    "cost": 150,
+    "info": "Governors",
+    "era": 2,
+    "requires": [
+      "C9"
+    ],
+    "mods": [
+      {
+        "key": "Culture",
+        "op": "+",
+        "value": 2
+      }
+    ],
+    "lane": 3,
+    "axis": 3,
+    "shift": 1
+  },
+  {
+    "id": "C15",
+    "kind": "Civic",
+    "name": "Philosophy of Law",
+    "cost": 160,
+    "info": "Courthouse",
+    "era": 2,
+    "requires": [
+      "C10"
+    ],
+    "mods": [
+      {
+        "key": "Culture",
+        "op": "+",
+        "value": 2
+      }
+    ],
+    "lane": 4,
+    "axis": 4,
+    "shift": 1
+  },
+  {
+    "id": "C16",
+    "kind": "Civic",
+    "name": "Imperial Administration",
+    "cost": 180,
+    "info": "Empire",
+    "era": 2,
+    "requires": [
+      "C11"
+    ],
+    "mods": [
+      {
+        "key": "Culture",
+        "op": "+",
+        "value": 2
+      }
+    ],
+    "lane": 0,
+    "axis": 0,
+    "shift": 1
+  },
+  {
+    "id": "C17",
+    "kind": "Civic",
+    "name": "Diplomatic Tradition",
+    "cost": 200,
+    "info": "Embassy, Alliance",
+    "era": 2,
+    "requires": [
+      "C12"
+    ],
+    "mods": [
+      {
+        "key": "Culture",
+        "op": "+",
+        "value": 2
+      }
+    ],
+    "lane": 1,
+    "axis": 1,
+    "shift": 1
+  },
+  {
+    "id": "C18",
+    "kind": "Civic",
+    "name": "Feudalism",
+    "cost": 250,
+    "info": "Feudal Monarchy",
+    "era": 3,
+    "requires": [
+      "C13"
+    ],
+    "mods": [
+      {
+        "key": "Culture",
+        "op": "+",
+        "value": 4
+      }
+    ],
+    "lane": 2,
+    "axis": 2,
+    "shift": -1
+  },
+  {
+    "id": "C19",
+    "kind": "Civic",
+    "name": "Guilds",
+    "cost": 280,
+    "info": "Guild Hall",
+    "era": 3,
+    "requires": [
+      "C14"
+    ],
+    "mods": [
+      {
+        "key": "Culture",
+        "op": "+",
+        "value": 4
+      }
+    ],
+    "lane": 3,
+    "axis": 3,
+    "shift": 1
+  },
+  {
+    "id": "C20",
+    "kind": "Civic",
+    "name": "Theology",
+    "cost": 300,
+    "info": "Theocracy",
+    "era": 3,
+    "requires": [
+      "C15"
+    ],
+    "mods": [
+      {
+        "key": "Culture",
+        "op": "+",
+        "value": 4
+      }
+    ],
+    "lane": 4,
+    "axis": 4,
+    "shift": 1
+  },
+  {
+    "id": "C21",
+    "kind": "Civic",
+    "name": "Chivalry",
+    "cost": 320,
+    "info": "Noble Estates",
+    "era": 3,
+    "requires": [
+      "C16"
+    ],
+    "mods": [
+      {
+        "key": "Culture",
+        "op": "+",
+        "value": 4
+      }
+    ],
+    "lane": 0,
+    "axis": 0,
+    "shift": 1
+  },
+  {
+    "id": "C22",
+    "kind": "Civic",
+    "name": "Scholasticism",
+    "cost": 350,
+    "info": "+15% University Science",
+    "era": 3,
+    "requires": [
+      "C17"
+    ],
+    "mods": [
+      {
+        "key": "Culture",
+        "op": "+",
+        "value": 4
+      }
+    ],
+    "lane": 1,
+    "axis": 1,
+    "shift": 1
+  },
+  {
+    "id": "C23",
+    "kind": "Civic",
+    "name": "Merchant Republic",
+    "cost": 400,
+    "info": "Merchant republic",
+    "era": 3,
+    "requires": [
+      "C18"
+    ],
+    "mods": [
+      {
+        "key": "Culture",
+        "op": "+",
+        "value": 4
+      }
+    ],
+    "lane": 2,
+    "axis": 2,
+    "shift": 1
+  },
+  {
+    "id": "C24",
+    "kind": "Civic",
+    "name": "Humanism",
+    "cost": 480,
+    "info": "Museum, Great Artists",
+    "era": 4,
+    "requires": [
+      "C19"
+    ],
+    "mods": [
+      {
+        "key": "Culture",
+        "op": "+",
+        "value": 7
+      }
+    ],
+    "lane": 3,
+    "axis": 3,
+    "shift": 1
+  },
+  {
+    "id": "C25",
+    "kind": "Civic",
+    "name": "Reformation",
+    "cost": 500,
+    "info": "Religious reform",
+    "era": 4,
+    "requires": [
+      "C20"
+    ],
+    "mods": [
+      {
+        "key": "Culture",
+        "op": "+",
+        "value": 7
+      }
+    ],
+    "lane": 4,
+    "axis": 4,
+    "shift": 1
+  },
+  {
+    "id": "C26",
+    "kind": "Civic",
+    "name": "Renaissance Culture",
+    "cost": 550,
+    "info": "Opera House",
+    "era": 4,
+    "requires": [
+      "C21"
+    ],
+    "mods": [
+      {
+        "key": "Culture",
+        "op": "+",
+        "value": 7
+      }
+    ],
+    "lane": 0,
+    "axis": 0,
+    "shift": 1
+  },
+  {
+    "id": "C27",
+    "kind": "Civic",
+    "name": "Mercantilism",
+    "cost": 600,
+    "info": "International Trade Bonus",
+    "era": 4,
+    "requires": [
+      "C22"
+    ],
+    "mods": [
+      {
+        "key": "Culture",
+        "op": "+",
+        "value": 7
+      }
+    ],
+    "lane": 1,
+    "axis": 1,
+    "shift": 1
+  },
+  {
+    "id": "C28",
+    "kind": "Civic",
+    "name": "Exploration",
+    "cost": 650,
+    "info": "Colonial Administration",
+    "era": 4,
+    "requires": [
+      "C23"
+    ],
+    "mods": [
+      {
+        "key": "Culture",
+        "op": "+",
+        "value": 7
+      }
+    ],
+    "lane": 2,
+    "axis": 2,
+    "shift": 1
+  },
+  {
+    "id": "C29",
+    "kind": "Civic",
+    "name": "Enlightenment",
+    "cost": 750,
+    "info": "+10% Science",
+    "era": 4,
+    "requires": [
+      "C24"
+    ],
+    "mods": [
+      {
+        "key": "Science",
+        "op": "%",
+        "value": 10
+      },
+      {
+        "key": "Culture",
+        "op": "+",
+        "value": 7
+      }
+    ],
+    "lane": 3,
+    "axis": 3,
+    "shift": 1
+  },
+  {
+    "id": "C30",
+    "kind": "Civic",
+    "name": "National Identity",
+    "cost": 850,
+    "info": "National Monument",
+    "era": 5,
+    "requires": [
+      "C25"
+    ],
+    "mods": [
+      {
+        "key": "Culture",
+        "op": "+",
+        "value": 11
+      }
+    ],
+    "lane": 4,
+    "axis": 4,
+    "shift": -1
+  },
+  {
+    "id": "C31",
+    "kind": "Civic",
+    "name": "Constitution",
+    "cost": 900,
+    "info": "Constitutional Monarchy",
+    "era": 5,
+    "requires": [
+      "C26"
+    ],
+    "mods": [
+      {
+        "key": "Culture",
+        "op": "+",
+        "value": 11
+      }
+    ],
+    "lane": 0,
+    "axis": 0,
+    "shift": 1
+  },
+  {
+    "id": "C32",
+    "kind": "Civic",
+    "name": "Civil Liberties",
+    "cost": 950,
+    "info": "+2 Happiness",
+    "era": 5,
+    "requires": [
+      "C27"
+    ],
+    "mods": [
+      {
+        "key": "Happiness",
+        "op": "+",
+        "value": 2
+      },
+      {
+        "key": "Culture",
+        "op": "+",
+        "value": 11
+      }
+    ],
+    "lane": 1,
+    "axis": 1,
+    "shift": 1
+  },
+  {
+    "id": "C33",
+    "kind": "Civic",
+    "name": "Capitalism",
+    "cost": 1050,
+    "info": "Private Enterprise",
+    "era": 5,
+    "requires": [
+      "C28"
+    ],
+    "mods": [
+      {
+        "key": "Culture",
+        "op": "+",
+        "value": 11
+      }
+    ],
+    "lane": 2,
+    "axis": 2,
+    "shift": 1
+  },
+  {
+    "id": "C34",
+    "kind": "Civic",
+    "name": "Social Welfare",
+    "cost": 1100,
+    "info": "Public Housing",
+    "era": 5,
+    "requires": [
+      "C29"
+    ],
+    "mods": [
+      {
+        "key": "Culture",
+        "op": "+",
+        "value": 11
+      }
+    ],
+    "lane": 3,
+    "axis": 3,
+    "shift": 1
+  },
+  {
+    "id": "C35",
+    "kind": "Civic",
+    "name": "Labor Rights",
+    "cost": 1200,
+    "info": "+2 Health, +1 Stability",
+    "era": 5,
+    "requires": [
+      "C30"
+    ],
+    "mods": [
+      {
+        "key": "Health",
+        "op": "+",
+        "value": 2
+      },
+      {
+        "key": "Stability",
+        "op": "+",
+        "value": 1
+      },
+      {
+        "key": "Culture",
+        "op": "+",
+        "value": 11
+      }
+    ],
+    "lane": 4,
+    "axis": 4,
+    "shift": -1
+  },
+  {
+    "id": "C36",
+    "kind": "Civic",
+    "name": "Democracy",
+    "cost": 1400,
+    "info": "Democratic Government",
+    "era": 6,
+    "requires": [
+      "C31"
+    ],
+    "mods": [
+      {
+        "key": "Culture",
+        "op": "+",
+        "value": 16
+      }
+    ],
+    "lane": 0,
+    "axis": 0,
+    "shift": 1
+  },
+  {
+    "id": "C37",
+    "kind": "Civic",
+    "name": "Central Planning",
+    "cost": 1450,
+    "info": "Planned Economy",
+    "era": 6,
+    "requires": [
+      "C32"
+    ],
+    "mods": [
+      {
+        "key": "Culture",
+        "op": "+",
+        "value": 16
+      }
+    ],
+    "lane": 1,
+    "axis": 1,
+    "shift": 1
+  },
+  {
+    "id": "C38",
+    "kind": "Civic",
+    "name": "Social Democracy",
+    "cost": 1500,
+    "info": "Welfare State",
+    "era": 6,
+    "requires": [
+      "C33"
+    ],
+    "mods": [
+      {
+        "key": "Culture",
+        "op": "+",
+        "value": 16
+      }
+    ],
+    "lane": 2,
+    "axis": 2,
+    "shift": 1
+  },
+  {
+    "id": "C39",
+    "kind": "Civic",
+    "name": "Mass Media",
+    "cost": 1600,
+    "info": "Broadcast Policies",
+    "era": 6,
+    "requires": [
+      "C34"
+    ],
+    "mods": [
+      {
+        "key": "Culture",
+        "op": "+",
+        "value": 16
+      }
+    ],
+    "lane": 3,
+    "axis": 3,
+    "shift": 1
+  },
+  {
+    "id": "C40",
+    "kind": "Civic",
+    "name": "International Law",
+    "cost": 1750,
+    "info": "World Congress",
+    "era": 6,
+    "requires": [
+      "C35"
+    ],
+    "mods": [
+      {
+        "key": "Culture",
+        "op": "+",
+        "value": 16
+      }
+    ],
+    "lane": 4,
+    "axis": 4,
+    "shift": 1
+  },
+  {
+    "id": "C41",
+    "kind": "Civic",
+    "name": "Public Education",
+    "cost": 1900,
+    "info": "+15% Science",
+    "era": 6,
+    "requires": [
+      "C36"
+    ],
+    "mods": [
+      {
+        "key": "Science",
+        "op": "%",
+        "value": 15
+      },
+      {
+        "key": "Culture",
+        "op": "+",
+        "value": 16
+      }
+    ],
+    "lane": 0,
+    "axis": 0,
+    "shift": 1
+  },
+  {
+    "id": "C42",
+    "kind": "Civic",
+    "name": "Human Rights",
+    "cost": 2100,
+    "info": "+2 Stability",
+    "era": 7,
+    "requires": [
+      "C37"
+    ],
+    "mods": [
+      {
+        "key": "Stability",
+        "op": "+",
+        "value": 2
+      },
+      {
+        "key": "Culture",
+        "op": "+",
+        "value": 22
+      }
+    ],
+    "lane": 1,
+    "axis": 1,
+    "shift": 1
+  },
+  {
+    "id": "C43",
+    "kind": "Civic",
+    "name": "Cold War Diplomacy",
+    "cost": 2200,
+    "info": "Diplomatic blocs",
+    "era": 7,
+    "requires": [
+      "C38"
+    ],
+    "mods": [
+      {
+        "key": "Culture",
+        "op": "+",
+        "value": 22
+      }
+    ],
+    "lane": 2,
+    "axis": 2,
+    "shift": -1
+  },
+  {
+    "id": "C44",
+    "kind": "Civic",
+    "name": "Consumer Society",
+    "cost": 2300,
+    "info": "Luxury bonuses",
+    "era": 7,
+    "requires": [
+      "C39"
+    ],
+    "mods": [
+      {
+        "key": "Culture",
+        "op": "+",
+        "value": 22
+      }
+    ],
+    "lane": 3,
+    "axis": 3,
+    "shift": 1
+  },
+  {
+    "id": "C45",
+    "kind": "Civic",
+    "name": "Environmentalism",
+    "cost": 2500,
+    "info": "National Park",
+    "era": 7,
+    "requires": [
+      "C40"
+    ],
+    "mods": [
+      {
+        "key": "Culture",
+        "op": "+",
+        "value": 22
+      }
+    ],
+    "lane": 4,
+    "axis": 4,
+    "shift": 1
+  },
+  {
+    "id": "C46",
+    "kind": "Civic",
+    "name": "Global Institutions",
+    "cost": 2700,
+    "info": "International Organizations",
+    "era": 7,
+    "requires": [
+      "C41"
+    ],
+    "mods": [
+      {
+        "key": "Culture",
+        "op": "+",
+        "value": 22
+      }
+    ],
+    "lane": 0,
+    "axis": 0,
+    "shift": 1
+  },
+  {
+    "id": "C47",
+    "kind": "Civic",
+    "name": "Space Cooperation",
+    "cost": 2850,
+    "info": "Joint Space Projects",
+    "era": 7,
+    "requires": [
+      "C42"
+    ],
+    "mods": [
+      {
+        "key": "Culture",
+        "op": "+",
+        "value": 22
+      }
+    ],
+    "lane": 1,
+    "axis": 1,
+    "shift": 1
+  },
+  {
+    "id": "C48",
+    "kind": "Civic",
+    "name": "Digital Society",
+    "cost": 3000,
+    "info": "Digital Government",
+    "era": 8,
+    "requires": [
+      "C43"
+    ],
+    "mods": [
+      {
+        "key": "Culture",
+        "op": "+",
+        "value": 35
+      }
+    ],
+    "lane": 2,
+    "axis": 2,
+    "shift": 1
+  },
+  {
+    "id": "C49",
+    "kind": "Civic",
+    "name": "Globalization",
+    "cost": 3300,
+    "info": "+25% International Trade",
+    "era": 8,
+    "requires": [
+      "C44"
+    ],
+    "mods": [
+      {
+        "key": "Culture",
+        "op": "+",
+        "value": 35
+      }
+    ],
+    "lane": 3,
+    "axis": 3,
+    "shift": 1
+  },
+  {
+    "id": "C50",
+    "kind": "Civic",
+    "name": "Multiculturalism",
+    "cost": 3500,
+    "info": "Cultural integration",
+    "era": 8,
+    "requires": [
+      "C45"
+    ],
+    "mods": [
+      {
+        "key": "Culture",
+        "op": "+",
+        "value": 35
+      }
+    ],
+    "lane": 4,
+    "axis": 4,
+    "shift": 1
+  },
+  {
+    "id": "C51",
+    "kind": "Civic",
+    "name": "Sustainable Development",
+    "cost": 3800,
+    "info": "Pollution reduction",
+    "era": 8,
+    "requires": [
+      "C46"
+    ],
+    "mods": [
+      {
+        "key": "Culture",
+        "op": "+",
+        "value": 35
+      }
+    ],
+    "lane": 0,
+    "axis": 0,
+    "shift": 1
+  },
+  {
+    "id": "C52",
+    "kind": "Civic",
+    "name": "Information Freedom",
+    "cost": 4000,
+    "info": "+15% Science and Culture",
+    "era": 8,
+    "requires": [
+      "C47"
+    ],
+    "mods": [
+      {
+        "key": "Science",
+        "op": "%",
+        "value": 15
+      },
+      {
+        "key": "Culture",
+        "op": "+",
+        "value": 35
+      }
+    ],
+    "lane": 1,
+    "axis": 1,
+    "shift": 1
+  },
+  {
+    "id": "C53",
+    "kind": "Civic",
+    "name": "Global Citizenship",
+    "cost": 4400,
+    "info": "International Influence",
+    "era": 8,
+    "requires": [
+      "C48"
+    ],
+    "mods": [
+      {
+        "key": "Culture",
+        "op": "+",
+        "value": 35
+      }
+    ],
+    "lane": 2,
+    "axis": 2,
+    "shift": 1
+  },
+  {
+    "id": "C54",
+    "kind": "Civic",
+    "name": "AI Governance",
+    "cost": 5000,
+    "info": "Automated Administration",
+    "era": 9,
+    "requires": [
+      "C49"
+    ],
+    "mods": [
+      {
+        "key": "Culture",
+        "op": "+",
+        "value": 50
+      }
+    ],
+    "lane": 3,
+    "axis": 3,
+    "shift": 1
+  },
+  {
+    "id": "C55",
+    "kind": "Civic",
+    "name": "Universal Income",
+    "cost": 5500,
+    "info": "+3 Happiness",
+    "era": 9,
+    "requires": [
+      "C50"
+    ],
+    "mods": [
+      {
+        "key": "Happiness",
+        "op": "+",
+        "value": 3
+      },
+      {
+        "key": "Culture",
+        "op": "+",
+        "value": 50
+      }
+    ],
+    "lane": 4,
+    "axis": 4,
+    "shift": 1
+  },
+  {
+    "id": "C56",
+    "kind": "Civic",
+    "name": "Ecological Civilization",
+    "cost": 6000,
+    "info": "Ecological Victory Project",
+    "era": 9,
+    "requires": [
+      "C51"
+    ],
+    "mods": [
+      {
+        "key": "Culture",
+        "op": "+",
+        "value": 50
+      }
+    ],
+    "lane": 0,
+    "axis": 0,
+    "shift": 1
+  },
+  {
+    "id": "C57",
+    "kind": "Civic",
+    "name": "Planetary Constitution",
+    "cost": 7000,
+    "info": "World Federation",
+    "era": 9,
+    "requires": [
+      "C52"
+    ],
+    "mods": [
+      {
+        "key": "Culture",
+        "op": "+",
+        "value": 50
+      }
+    ],
+    "lane": 1,
+    "axis": 1,
+    "shift": 1
+  },
+  {
+    "id": "C58",
+    "kind": "Civic",
+    "name": "Interplanetary Society",
+    "cost": 8000,
+    "info": "Space Government",
+    "era": 9,
+    "requires": [
+      "C53"
+    ],
+    "mods": [
+      {
+        "key": "Culture",
+        "op": "+",
+        "value": 50
+      }
+    ],
+    "lane": 2,
+    "axis": 2,
+    "shift": 1
+  }
+]

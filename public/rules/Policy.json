@@ -1,0 +1,331 @@
+[
+  {
+    "id": "P1",
+    "kind": "Policy",
+    "name": "Agricultural Subsidies",
+    "cost": 0,
+    "info": "+1 Food on Farms",
+    "era": 0,
+    "requires": [
+      "C4"
+    ],
+    "mods": [
+      {
+        "key": "Food",
+        "op": "+",
+        "value": 1,
+        "condition": "I1"
+      }
+    ],
+    "slot": 1
+  },
+  {
+    "id": "P2",
+    "kind": "Policy",
+    "name": "Urban Development",
+    "cost": 0,
+    "info": "-15% city building cost",
+    "era": 0,
+    "requires": [
+      "C6"
+    ],
+    "mods": [],
+    "slot": 1
+  },
+  {
+    "id": "P3",
+    "kind": "Policy",
+    "name": "Free Market",
+    "cost": 0,
+    "info": "+20% Gold",
+    "era": 0,
+    "requires": [
+      "C9"
+    ],
+    "mods": [
+      {
+        "key": "Gold",
+        "op": "%",
+        "value": 20
+      }
+    ],
+    "slot": 1
+  },
+  {
+    "id": "P4",
+    "kind": "Policy",
+    "name": "Industrial Investment",
+    "cost": 0,
+    "info": "+15% Production",
+    "era": 0,
+    "requires": [
+      "C7"
+    ],
+    "mods": [
+      {
+        "key": "Production",
+        "op": "%",
+        "value": 15
+      }
+    ],
+    "slot": 1
+  },
+  {
+    "id": "P5",
+    "kind": "Policy",
+    "name": "Maritime Trade",
+    "cost": 0,
+    "info": "+3 Gold on sea routes",
+    "era": 0,
+    "requires": [
+      "T13"
+    ],
+    "mods": [
+      {
+        "key": "Gold",
+        "op": "+",
+        "value": 3,
+        "condition": "seaTrade"
+      }
+    ],
+    "slot": 1
+  },
+  {
+    "id": "P6",
+    "kind": "Policy",
+    "name": "Scientific Grants",
+    "cost": 0,
+    "info": "+15% Science",
+    "era": 0,
+    "requires": [
+      "T14"
+    ],
+    "mods": [
+      {
+        "key": "Science",
+        "op": "%",
+        "value": 15
+      }
+    ],
+    "slot": 3
+  },
+  {
+    "id": "P7",
+    "kind": "Policy",
+    "name": "Public Healthcare",
+    "cost": 0,
+    "info": "+2 Health",
+    "era": 0,
+    "requires": [
+      "T29"
+    ],
+    "mods": [
+      {
+        "key": "Health",
+        "op": "+",
+        "value": 2
+      }
+    ],
+    "slot": 3
+  },
+  {
+    "id": "P8",
+    "kind": "Policy",
+    "name": "Cultural Sponsorship",
+    "cost": 0,
+    "info": "+20% Culture",
+    "era": 0,
+    "requires": [
+      "C2"
+    ],
+    "mods": [
+      {
+        "key": "Culture",
+        "op": "%",
+        "value": 20
+      }
+    ],
+    "slot": 3
+  },
+  {
+    "id": "P9",
+    "kind": "Policy",
+    "name": "Open Borders",
+    "cost": 0,
+    "info": "+15% Tourism",
+    "era": 0,
+    "requires": [
+      "C17"
+    ],
+    "mods": [
+      {
+        "key": "Tourism",
+        "op": "%",
+        "value": 15
+      }
+    ],
+    "slot": 2
+  },
+  {
+    "id": "P10",
+    "kind": "Policy",
+    "name": "Foreign Aid",
+    "cost": 0,
+    "info": "+2 Influence",
+    "era": 0,
+    "requires": [
+      "C14"
+    ],
+    "mods": [
+      {
+        "key": "Influence",
+        "op": "+",
+        "value": 2
+      }
+    ],
+    "slot": 2
+  },
+  {
+    "id": "P11",
+    "kind": "Policy",
+    "name": "International Cooperation",
+    "cost": 0,
+    "info": "+10% Science from alliances",
+    "era": 0,
+    "requires": [
+      "C17"
+    ],
+    "mods": [
+      {
+        "key": "Science",
+        "op": "%",
+        "value": 10,
+        "condition": "trade"
+      }
+    ],
+    "slot": 2
+  },
+  {
+    "id": "P12",
+    "kind": "Policy",
+    "name": "State Religion",
+    "cost": 0,
+    "info": "+25% Faith",
+    "era": 0,
+    "requires": [
+      "C10"
+    ],
+    "mods": [
+      {
+        "key": "Faith",
+        "op": "%",
+        "value": 25
+      }
+    ],
+    "slot": 4
+  },
+  {
+    "id": "P13",
+    "kind": "Policy",
+    "name": "Religious Tolerance",
+    "cost": 0,
+    "info": "+2 Stability",
+    "era": 0,
+    "requires": [
+      "C20"
+    ],
+    "mods": [
+      {
+        "key": "Stability",
+        "op": "+",
+        "value": 2
+      }
+    ],
+    "slot": 4
+  },
+  {
+    "id": "P14",
+    "kind": "Policy",
+    "name": "Pilgrimage",
+    "cost": 0,
+    "info": "+2 Gold per holy city",
+    "era": 0,
+    "requires": [
+      "C5"
+    ],
+    "mods": [
+      {
+        "key": "Gold",
+        "op": "+",
+        "value": 2,
+        "condition": "capital"
+      }
+    ],
+    "slot": 4
+  },
+  {
+    "id": "P15",
+    "kind": "Policy",
+    "name": "Professional Army",
+    "cost": 0,
+    "info": "-15% army upkeep",
+    "era": 0,
+    "requires": [
+      "C8"
+    ],
+    "mods": [],
+    "slot": 0
+  },
+  {
+    "id": "P16",
+    "kind": "Policy",
+    "name": "Veteran Training",
+    "cost": 0,
+    "info": "+20% experience",
+    "era": 0,
+    "requires": [
+      "T04"
+    ],
+    "mods": [],
+    "slot": 0
+  },
+  {
+    "id": "P17",
+    "kind": "Policy",
+    "name": "Border Administration",
+    "cost": 0,
+    "info": "+2 Stability in border cities",
+    "era": 0,
+    "requires": [
+      "C6"
+    ],
+    "mods": [
+      {
+        "key": "Stability",
+        "op": "+",
+        "value": 2,
+        "condition": "border"
+      }
+    ],
+    "slot": 0
+  },
+  {
+    "id": "P18",
+    "kind": "Policy",
+    "name": "Environmental Protection",
+    "cost": 0,
+    "info": "-20% Pollution",
+    "era": 0,
+    "requires": [
+      "T91"
+    ],
+    "mods": [
+      {
+        "key": "Pollution",
+        "op": "%",
+        "value": -20
+      }
+    ],
+    "slot": 3
+  }
+]

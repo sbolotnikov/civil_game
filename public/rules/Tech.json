@@ -1,0 +1,2406 @@
+[
+  {
+    "id": "T01",
+    "kind": "Tech",
+    "name": "Fire Control",
+    "cost": 15,
+    "info": "Campfire, +1 Health",
+    "era": 0,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Health",
+        "op": "+",
+        "value": 1
+      },
+      {
+        "key": "Science",
+        "op": "+",
+        "value": 0.5
+      }
+    ],
+    "lane": 1
+  },
+  {
+    "id": "T02",
+    "kind": "Tech",
+    "name": "Stone Working",
+    "cost": 15,
+    "info": "Stone Tools, Worker",
+    "era": 0,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Science",
+        "op": "+",
+        "value": 0.5
+      }
+    ],
+    "lane": 4
+  },
+  {
+    "id": "T03",
+    "kind": "Tech",
+    "name": "Foraging",
+    "cost": 15,
+    "info": "Gather wild plants",
+    "era": 0,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Science",
+        "op": "+",
+        "value": 0.5
+      }
+    ],
+    "lane": 0
+  },
+  {
+    "id": "T04",
+    "kind": "Tech",
+    "name": "Hunting",
+    "cost": 20,
+    "info": "Hunter, Hunting Camp",
+    "era": 0,
+    "requires": [
+      "T02"
+    ],
+    "mods": [
+      {
+        "key": "Science",
+        "op": "+",
+        "value": 0.5
+      }
+    ],
+    "lane": 1
+  },
+  {
+    "id": "T05",
+    "kind": "Tech",
+    "name": "Fishing",
+    "cost": 20,
+    "info": "Fishing Camp, Fish",
+    "era": 0,
+    "requires": [
+      "T02"
+    ],
+    "mods": [
+      {
+        "key": "Science",
+        "op": "+",
+        "value": 0.5
+      }
+    ],
+    "lane": 3
+  },
+  {
+    "id": "T06",
+    "kind": "Tech",
+    "name": "Shelter",
+    "cost": 20,
+    "info": "Hut, +2 Housing",
+    "era": 0,
+    "requires": [
+      "T02"
+    ],
+    "mods": [
+      {
+        "key": "Housing",
+        "op": "+",
+        "value": 2
+      },
+      {
+        "key": "Science",
+        "op": "+",
+        "value": 0.5
+      }
+    ],
+    "lane": 1
+  },
+  {
+    "id": "T07",
+    "kind": "Tech",
+    "name": "Agriculture",
+    "cost": 30,
+    "info": "Farm, Wheat, Rice",
+    "era": 0,
+    "requires": [
+      "T03",
+      "T06"
+    ],
+    "mods": [
+      {
+        "key": "Science",
+        "op": "+",
+        "value": 0.5
+      }
+    ],
+    "lane": 0,
+    "boost": "Explore 3 fertile tiles",
+    "discount": 25
+  },
+  {
+    "id": "T08",
+    "kind": "Tech",
+    "name": "Animal Domestication",
+    "cost": 30,
+    "info": "Pasture, Cattle, Sheep",
+    "era": 0,
+    "requires": [
+      "T04"
+    ],
+    "mods": [
+      {
+        "key": "Science",
+        "op": "+",
+        "value": 0.5
+      }
+    ],
+    "lane": 0
+  },
+  {
+    "id": "T09",
+    "kind": "Tech",
+    "name": "Pottery",
+    "cost": 30,
+    "info": "Granary, Clay",
+    "era": 0,
+    "requires": [
+      "T01",
+      "T07"
+    ],
+    "mods": [
+      {
+        "key": "Science",
+        "op": "+",
+        "value": 0.5
+      }
+    ],
+    "lane": 4
+  },
+  {
+    "id": "T10",
+    "kind": "Tech",
+    "name": "Tribal Medicine",
+    "cost": 35,
+    "info": "Healer, Herbal Garden",
+    "era": 0,
+    "requires": [
+      "T03",
+      "T01"
+    ],
+    "mods": [
+      {
+        "key": "Science",
+        "op": "+",
+        "value": 0.5
+      }
+    ],
+    "lane": 0
+  },
+  {
+    "id": "T11",
+    "kind": "Tech",
+    "name": "Mining",
+    "cost": 40,
+    "info": "Mine, Copper, Gold",
+    "era": 1,
+    "requires": [
+      "T02"
+    ],
+    "mods": [
+      {
+        "key": "Science",
+        "op": "+",
+        "value": 1
+      }
+    ],
+    "lane": 4,
+    "boost": "Discover Copper",
+    "discount": 25
+  },
+  {
+    "id": "T12",
+    "kind": "Tech",
+    "name": "Irrigation",
+    "cost": 45,
+    "info": "Plantation, irrigation canals",
+    "era": 1,
+    "requires": [
+      "T07"
+    ],
+    "mods": [
+      {
+        "key": "Science",
+        "op": "+",
+        "value": 1
+      }
+    ],
+    "lane": 0,
+    "boost": "Build 3 farms",
+    "discount": 30
+  },
+  {
+    "id": "T13",
+    "kind": "Tech",
+    "name": "Sailing",
+    "cost": 50,
+    "info": "Fishing Boats, Coastal Transport",
+    "era": 1,
+    "requires": [
+      "T05"
+    ],
+    "mods": [
+      {
+        "key": "Science",
+        "op": "+",
+        "value": 1
+      }
+    ],
+    "lane": 3,
+    "boost": "Found a coastal city",
+    "discount": 30
+  },
+  {
+    "id": "T14",
+    "kind": "Tech",
+    "name": "Writing",
+    "cost": 55,
+    "info": "Library, Research District",
+    "era": 1,
+    "requires": [
+      "T09"
+    ],
+    "mods": [
+      {
+        "key": "Science",
+        "op": "+",
+        "value": 1
+      }
+    ],
+    "lane": 5,
+    "boost": "Meet another civilization",
+    "discount": 25
+  },
+  {
+    "id": "T15",
+    "kind": "Tech",
+    "name": "Masonry",
+    "cost": 60,
+    "info": "Quarry, City Walls",
+    "era": 1,
+    "requires": [
+      "T11"
+    ],
+    "mods": [
+      {
+        "key": "Science",
+        "op": "+",
+        "value": 1
+      }
+    ],
+    "lane": 1
+  },
+  {
+    "id": "T16",
+    "kind": "Tech",
+    "name": "Wheel",
+    "cost": 60,
+    "info": "Road, Wagon",
+    "era": 1,
+    "requires": [
+      "T08",
+      "T11"
+    ],
+    "mods": [
+      {
+        "key": "Science",
+        "op": "+",
+        "value": 1
+      }
+    ],
+    "lane": 3
+  },
+  {
+    "id": "T17",
+    "kind": "Tech",
+    "name": "Bronze Working",
+    "cost": 70,
+    "info": "Bronze Workshop",
+    "era": 1,
+    "requires": [
+      "T11"
+    ],
+    "mods": [
+      {
+        "key": "Science",
+        "op": "+",
+        "value": 1
+      }
+    ],
+    "lane": 4
+  },
+  {
+    "id": "T18",
+    "kind": "Tech",
+    "name": "Calendar",
+    "cost": 65,
+    "info": "+1 Food on select farms",
+    "era": 1,
+    "requires": [
+      "T07",
+      "T14"
+    ],
+    "mods": [
+      {
+        "key": "Food",
+        "op": "+",
+        "value": 1,
+        "condition": "I1"
+      },
+      {
+        "key": "Science",
+        "op": "+",
+        "value": 1
+      }
+    ],
+    "lane": 1
+  },
+  {
+    "id": "T19",
+    "kind": "Tech",
+    "name": "Horse Domestication",
+    "cost": 75,
+    "info": "Horses, Stable",
+    "era": 1,
+    "requires": [
+      "T08"
+    ],
+    "mods": [
+      {
+        "key": "Science",
+        "op": "+",
+        "value": 1
+      }
+    ],
+    "lane": 0
+  },
+  {
+    "id": "T20",
+    "kind": "Tech",
+    "name": "Weaving",
+    "cost": 50,
+    "info": "Textile Workshop, Cotton",
+    "era": 1,
+    "requires": [
+      "T08"
+    ],
+    "mods": [
+      {
+        "key": "Science",
+        "op": "+",
+        "value": 1
+      }
+    ],
+    "lane": 1
+  },
+  {
+    "id": "T21",
+    "kind": "Tech",
+    "name": "Construction",
+    "cost": 90,
+    "info": "Bridge, improved roads",
+    "era": 1,
+    "requires": [
+      "T15",
+      "T16"
+    ],
+    "mods": [
+      {
+        "key": "Science",
+        "op": "+",
+        "value": 1
+      }
+    ],
+    "lane": 1
+  },
+  {
+    "id": "T22",
+    "kind": "Tech",
+    "name": "Astronomy I",
+    "cost": 100,
+    "info": "Observatory, marine navigation",
+    "era": 1,
+    "requires": [
+      "T18"
+    ],
+    "mods": [
+      {
+        "key": "Science",
+        "op": "+",
+        "value": 1
+      }
+    ],
+    "lane": 2
+  },
+  {
+    "id": "T23",
+    "kind": "Tech",
+    "name": "Mathematics",
+    "cost": 110,
+    "info": "Academic research",
+    "era": 2,
+    "requires": [
+      "T14"
+    ],
+    "mods": [
+      {
+        "key": "Science",
+        "op": "+",
+        "value": 2
+      }
+    ],
+    "lane": 2
+  },
+  {
+    "id": "T24",
+    "kind": "Tech",
+    "name": "Currency",
+    "cost": 120,
+    "info": "Market, international trade",
+    "era": 2,
+    "requires": [
+      "T14",
+      "T11"
+    ],
+    "mods": [
+      {
+        "key": "Science",
+        "op": "+",
+        "value": 2
+      }
+    ],
+    "lane": 1,
+    "boost": "Establish a trade route",
+    "discount": 30
+  },
+  {
+    "id": "T25",
+    "kind": "Tech",
+    "name": "Iron Working",
+    "cost": 140,
+    "info": "Iron, Iron Foundry",
+    "era": 2,
+    "requires": [
+      "T17"
+    ],
+    "mods": [
+      {
+        "key": "Science",
+        "op": "+",
+        "value": 2
+      }
+    ],
+    "lane": 4
+  },
+  {
+    "id": "T26",
+    "kind": "Tech",
+    "name": "Engineering",
+    "cost": 150,
+    "info": "Aqueduct, Stone Bridge",
+    "era": 2,
+    "requires": [
+      "T21",
+      "T23"
+    ],
+    "mods": [
+      {
+        "key": "Science",
+        "op": "+",
+        "value": 2
+      }
+    ],
+    "lane": 1,
+    "boost": "Build a bridge",
+    "discount": 25
+  },
+  {
+    "id": "T27",
+    "kind": "Tech",
+    "name": "Shipbuilding",
+    "cost": 150,
+    "info": "Shipyard, sea trade routes",
+    "era": 2,
+    "requires": [
+      "T13",
+      "T21"
+    ],
+    "mods": [
+      {
+        "key": "Science",
+        "op": "+",
+        "value": 2
+      }
+    ],
+    "lane": 3,
+    "boost": "Explore 20 sea tiles",
+    "discount": 30
+  },
+  {
+    "id": "T28",
+    "kind": "Tech",
+    "name": "Philosophy",
+    "cost": 130,
+    "info": "Academy",
+    "era": 2,
+    "requires": [
+      "T14"
+    ],
+    "mods": [
+      {
+        "key": "Science",
+        "op": "+",
+        "value": 2
+      }
+    ],
+    "lane": 1
+  },
+  {
+    "id": "T29",
+    "kind": "Tech",
+    "name": "Medicine",
+    "cost": 160,
+    "info": "Clinic, +2 Health",
+    "era": 2,
+    "requires": [
+      "T10",
+      "T28"
+    ],
+    "mods": [
+      {
+        "key": "Health",
+        "op": "+",
+        "value": 2
+      },
+      {
+        "key": "Science",
+        "op": "+",
+        "value": 2
+      }
+    ],
+    "lane": 0
+  },
+  {
+    "id": "T30",
+    "kind": "Tech",
+    "name": "Advanced Agriculture",
+    "cost": 140,
+    "info": "Water Mill, +1 Food",
+    "era": 2,
+    "requires": [
+      "T12",
+      "T18"
+    ],
+    "mods": [
+      {
+        "key": "Food",
+        "op": "+",
+        "value": 1
+      },
+      {
+        "key": "Science",
+        "op": "+",
+        "value": 2
+      }
+    ],
+    "lane": 0
+  },
+  {
+    "id": "T31",
+    "kind": "Tech",
+    "name": "Concrete",
+    "cost": 180,
+    "info": "Improved buildings",
+    "era": 2,
+    "requires": [
+      "T15",
+      "T26"
+    ],
+    "mods": [
+      {
+        "key": "Science",
+        "op": "+",
+        "value": 2
+      }
+    ],
+    "lane": 1
+  },
+  {
+    "id": "T32",
+    "kind": "Tech",
+    "name": "Cartography",
+    "cost": 180,
+    "info": "Maps, improved exploration",
+    "era": 2,
+    "requires": [
+      "T22",
+      "T23"
+    ],
+    "mods": [
+      {
+        "key": "Science",
+        "op": "+",
+        "value": 2
+      }
+    ],
+    "lane": 1
+  },
+  {
+    "id": "T33",
+    "kind": "Tech",
+    "name": "Mechanics",
+    "cost": 200,
+    "info": "Mechanical Workshop",
+    "era": 2,
+    "requires": [
+      "T23",
+      "T26"
+    ],
+    "mods": [
+      {
+        "key": "Science",
+        "op": "+",
+        "value": 2
+      }
+    ],
+    "lane": 1
+  },
+  {
+    "id": "T34",
+    "kind": "Tech",
+    "name": "Civil Engineering",
+    "cost": 220,
+    "info": "Second-tier roads",
+    "era": 2,
+    "requires": [
+      "T31",
+      "T33"
+    ],
+    "mods": [
+      {
+        "key": "Science",
+        "op": "+",
+        "value": 2
+      }
+    ],
+    "lane": 1
+  },
+  {
+    "id": "T35",
+    "kind": "Tech",
+    "name": "Crop Rotation",
+    "cost": 240,
+    "info": "+1 Food for adjacent farms",
+    "era": 3,
+    "requires": [
+      "T30"
+    ],
+    "mods": [
+      {
+        "key": "Food",
+        "op": "+",
+        "value": 1,
+        "condition": "farms"
+      },
+      {
+        "key": "Science",
+        "op": "+",
+        "value": 4
+      }
+    ],
+    "lane": 0
+  },
+  {
+    "id": "T36",
+    "kind": "Tech",
+    "name": "Metal Casting",
+    "cost": 260,
+    "info": "Foundry",
+    "era": 3,
+    "requires": [
+      "T25",
+      "T33"
+    ],
+    "mods": [
+      {
+        "key": "Science",
+        "op": "+",
+        "value": 4
+      }
+    ],
+    "lane": 4
+  },
+  {
+    "id": "T37",
+    "kind": "Tech",
+    "name": "Education",
+    "cost": 280,
+    "info": "University",
+    "era": 3,
+    "requires": [
+      "T28"
+    ],
+    "mods": [
+      {
+        "key": "Science",
+        "op": "+",
+        "value": 4
+      }
+    ],
+    "lane": 1,
+    "boost": "Build 3 libraries",
+    "discount": 35
+  },
+  {
+    "id": "T38",
+    "kind": "Tech",
+    "name": "Banking",
+    "cost": 300,
+    "info": "Bank, Loans",
+    "era": 3,
+    "requires": [
+      "T24",
+      "T23"
+    ],
+    "mods": [
+      {
+        "key": "Science",
+        "op": "+",
+        "value": 4
+      }
+    ],
+    "lane": 1,
+    "boost": "Accumulate 500 Gold",
+    "discount": 25
+  },
+  {
+    "id": "T39",
+    "kind": "Tech",
+    "name": "Compass",
+    "cost": 300,
+    "info": "Improved navigation",
+    "era": 3,
+    "requires": [
+      "T32"
+    ],
+    "mods": [
+      {
+        "key": "Science",
+        "op": "+",
+        "value": 4
+      }
+    ],
+    "lane": 1
+  },
+  {
+    "id": "T40",
+    "kind": "Tech",
+    "name": "Architecture",
+    "cost": 320,
+    "info": "Castle, Cathedral",
+    "era": 3,
+    "requires": [
+      "T34"
+    ],
+    "mods": [
+      {
+        "key": "Science",
+        "op": "+",
+        "value": 4
+      }
+    ],
+    "lane": 1
+  },
+  {
+    "id": "T41",
+    "kind": "Tech",
+    "name": "Wind Power",
+    "cost": 300,
+    "info": "Windmill",
+    "era": 3,
+    "requires": [
+      "T33"
+    ],
+    "mods": [
+      {
+        "key": "Science",
+        "op": "+",
+        "value": 4
+      }
+    ],
+    "lane": 2
+  },
+  {
+    "id": "T42",
+    "kind": "Tech",
+    "name": "Paper Making",
+    "cost": 280,
+    "info": "Better libraries",
+    "era": 3,
+    "requires": [
+      "T14",
+      "T20"
+    ],
+    "mods": [
+      {
+        "key": "Science",
+        "op": "+",
+        "value": 4
+      }
+    ],
+    "lane": 5
+  },
+  {
+    "id": "T43",
+    "kind": "Tech",
+    "name": "Alchemy",
+    "cost": 350,
+    "info": "Laboratory I",
+    "era": 3,
+    "requires": [
+      "T29",
+      "T36"
+    ],
+    "mods": [
+      {
+        "key": "Science",
+        "op": "+",
+        "value": 4
+      }
+    ],
+    "lane": 4
+  },
+  {
+    "id": "T44",
+    "kind": "Tech",
+    "name": "Mechanical Clock",
+    "cost": 380,
+    "info": "+5% Production",
+    "era": 3,
+    "requires": [
+      "T33"
+    ],
+    "mods": [
+      {
+        "key": "Production",
+        "op": "%",
+        "value": 5
+      },
+      {
+        "key": "Science",
+        "op": "+",
+        "value": 4
+      }
+    ],
+    "lane": 1
+  },
+  {
+    "id": "T45",
+    "kind": "Tech",
+    "name": "Optics",
+    "cost": 400,
+    "info": "Increased vision",
+    "era": 3,
+    "requires": [
+      "T39",
+      "T43"
+    ],
+    "mods": [
+      {
+        "key": "Science",
+        "op": "+",
+        "value": 4
+      }
+    ],
+    "lane": 2
+  },
+  {
+    "id": "T46",
+    "kind": "Tech",
+    "name": "Sanitation I",
+    "cost": 450,
+    "info": "Sewer I, Public Bath",
+    "era": 3,
+    "requires": [
+      "T26",
+      "T29"
+    ],
+    "mods": [
+      {
+        "key": "Science",
+        "op": "+",
+        "value": 4
+      }
+    ],
+    "lane": 0
+  },
+  {
+    "id": "T47",
+    "kind": "Tech",
+    "name": "Printing Press",
+    "cost": 480,
+    "info": "Printing House",
+    "era": 4,
+    "requires": [
+      "T42",
+      "T44"
+    ],
+    "mods": [
+      {
+        "key": "Science",
+        "op": "+",
+        "value": 7
+      }
+    ],
+    "lane": 5
+  },
+  {
+    "id": "T48",
+    "kind": "Tech",
+    "name": "Ocean Navigation",
+    "cost": 500,
+    "info": "Ocean crossings",
+    "era": 4,
+    "requires": [
+      "T39",
+      "T45"
+    ],
+    "mods": [
+      {
+        "key": "Science",
+        "op": "+",
+        "value": 7
+      }
+    ],
+    "lane": 3
+  },
+  {
+    "id": "T49",
+    "kind": "Tech",
+    "name": "Scientific Method",
+    "cost": 550,
+    "info": "Research Institute",
+    "era": 4,
+    "requires": [
+      "T37",
+      "T43"
+    ],
+    "mods": [
+      {
+        "key": "Science",
+        "op": "+",
+        "value": 7
+      }
+    ],
+    "lane": 1
+  },
+  {
+    "id": "T50",
+    "kind": "Tech",
+    "name": "Astronomy II",
+    "cost": 580,
+    "info": "Advanced Observatory",
+    "era": 4,
+    "requires": [
+      "T45",
+      "T49"
+    ],
+    "mods": [
+      {
+        "key": "Science",
+        "op": "+",
+        "value": 7
+      }
+    ],
+    "lane": 2
+  },
+  {
+    "id": "T51",
+    "kind": "Tech",
+    "name": "Chemistry",
+    "cost": 600,
+    "info": "Chemical Laboratory",
+    "era": 4,
+    "requires": [
+      "T43",
+      "T49"
+    ],
+    "mods": [
+      {
+        "key": "Science",
+        "op": "+",
+        "value": 7
+      }
+    ],
+    "lane": 4
+  },
+  {
+    "id": "T52",
+    "kind": "Tech",
+    "name": "Metallurgy",
+    "cost": 620,
+    "info": "Advanced Foundry",
+    "era": 4,
+    "requires": [
+      "T36",
+      "T51"
+    ],
+    "mods": [
+      {
+        "key": "Science",
+        "op": "+",
+        "value": 7
+      }
+    ],
+    "lane": 4
+  },
+  {
+    "id": "T53",
+    "kind": "Tech",
+    "name": "Hydraulics",
+    "cost": 650,
+    "info": "Canal, Dam",
+    "era": 4,
+    "requires": [
+      "T34",
+      "T44"
+    ],
+    "mods": [
+      {
+        "key": "Science",
+        "op": "+",
+        "value": 7
+      }
+    ],
+    "lane": 1
+  },
+  {
+    "id": "T54",
+    "kind": "Tech",
+    "name": "Anatomy",
+    "cost": 600,
+    "info": "Hospital I",
+    "era": 4,
+    "requires": [
+      "T29",
+      "T49"
+    ],
+    "mods": [
+      {
+        "key": "Science",
+        "op": "+",
+        "value": 7
+      }
+    ],
+    "lane": 1
+  },
+  {
+    "id": "T55",
+    "kind": "Tech",
+    "name": "Economics",
+    "cost": 680,
+    "info": "Stock Exchange",
+    "era": 4,
+    "requires": [
+      "T38",
+      "T47"
+    ],
+    "mods": [
+      {
+        "key": "Science",
+        "op": "+",
+        "value": 7
+      }
+    ],
+    "lane": 1
+  },
+  {
+    "id": "T56",
+    "kind": "Tech",
+    "name": "Urban Planning",
+    "cost": 700,
+    "info": "Town expansion",
+    "era": 4,
+    "requires": [
+      "T40",
+      "T46"
+    ],
+    "mods": [
+      {
+        "key": "Science",
+        "op": "+",
+        "value": 7
+      }
+    ],
+    "lane": 1
+  },
+  {
+    "id": "T57",
+    "kind": "Tech",
+    "name": "Advanced Shipbuilding",
+    "cost": 750,
+    "info": "Advanced Shipyard",
+    "era": 4,
+    "requires": [
+      "T48",
+      "T52"
+    ],
+    "mods": [
+      {
+        "key": "Science",
+        "op": "+",
+        "value": 7
+      }
+    ],
+    "lane": 3
+  },
+  {
+    "id": "T58",
+    "kind": "Tech",
+    "name": "Precision Engineering",
+    "cost": 800,
+    "info": "Machine Workshop",
+    "era": 4,
+    "requires": [
+      "T44",
+      "T52"
+    ],
+    "mods": [
+      {
+        "key": "Science",
+        "op": "+",
+        "value": 7
+      }
+    ],
+    "lane": 1
+  },
+  {
+    "id": "T59",
+    "kind": "Tech",
+    "name": "Steam Power",
+    "cost": 850,
+    "info": "Coal, Steam Mill",
+    "era": 5,
+    "requires": [
+      "T58",
+      "T53"
+    ],
+    "mods": [
+      {
+        "key": "Science",
+        "op": "+",
+        "value": 11
+      }
+    ],
+    "lane": 2
+  },
+  {
+    "id": "T60",
+    "kind": "Tech",
+    "name": "Industrialization",
+    "cost": 900,
+    "info": "Factory",
+    "era": 5,
+    "requires": [
+      "T59"
+    ],
+    "mods": [
+      {
+        "key": "Science",
+        "op": "+",
+        "value": 11
+      }
+    ],
+    "lane": 1,
+    "boost": "Build 3 Foundries",
+    "discount": 35
+  },
+  {
+    "id": "T61",
+    "kind": "Tech",
+    "name": "Railroads",
+    "cost": 950,
+    "info": "Railway, Railway Station",
+    "era": 5,
+    "requires": [
+      "T59",
+      "T52"
+    ],
+    "mods": [
+      {
+        "key": "Science",
+        "op": "+",
+        "value": 11
+      }
+    ],
+    "lane": 3
+  },
+  {
+    "id": "T62",
+    "kind": "Tech",
+    "name": "Electricity",
+    "cost": 1000,
+    "info": "Power grid",
+    "era": 5,
+    "requires": [
+      "T49",
+      "T58"
+    ],
+    "mods": [
+      {
+        "key": "Science",
+        "op": "+",
+        "value": 11
+      }
+    ],
+    "lane": 2,
+    "boost": "Build Research Institute",
+    "discount": 25
+  },
+  {
+    "id": "T63",
+    "kind": "Tech",
+    "name": "Telegraph",
+    "cost": 1050,
+    "info": "Rapid communication",
+    "era": 5,
+    "requires": [
+      "T62"
+    ],
+    "mods": [
+      {
+        "key": "Science",
+        "op": "+",
+        "value": 11
+      }
+    ],
+    "lane": 5
+  },
+  {
+    "id": "T64",
+    "kind": "Tech",
+    "name": "Steel",
+    "cost": 1000,
+    "info": "Steel Mill",
+    "era": 5,
+    "requires": [
+      "T52",
+      "T59"
+    ],
+    "mods": [
+      {
+        "key": "Science",
+        "op": "+",
+        "value": 11
+      }
+    ],
+    "lane": 1
+  },
+  {
+    "id": "T65",
+    "kind": "Tech",
+    "name": "Refrigeration",
+    "cost": 1100,
+    "info": "+15% Food Storage",
+    "era": 5,
+    "requires": [
+      "T62",
+      "T51"
+    ],
+    "mods": [
+      {
+        "key": "Food",
+        "op": "%",
+        "value": 15
+      },
+      {
+        "key": "Science",
+        "op": "+",
+        "value": 11
+      }
+    ],
+    "lane": 1
+  },
+  {
+    "id": "T66",
+    "kind": "Tech",
+    "name": "Modern Sanitation",
+    "cost": 1100,
+    "info": "Sewer II",
+    "era": 5,
+    "requires": [
+      "T46",
+      "T56"
+    ],
+    "mods": [
+      {
+        "key": "Science",
+        "op": "+",
+        "value": 11
+      }
+    ],
+    "lane": 0
+  },
+  {
+    "id": "T67",
+    "kind": "Tech",
+    "name": "Microbiology",
+    "cost": 1150,
+    "info": "Medical Institute",
+    "era": 5,
+    "requires": [
+      "T54",
+      "T49"
+    ],
+    "mods": [
+      {
+        "key": "Science",
+        "op": "+",
+        "value": 11
+      }
+    ],
+    "lane": 1
+  },
+  {
+    "id": "T68",
+    "kind": "Tech",
+    "name": "Industrial Chemistry",
+    "cost": 1200,
+    "info": "Fertilizer Plant",
+    "era": 5,
+    "requires": [
+      "T51",
+      "T60"
+    ],
+    "mods": [
+      {
+        "key": "Science",
+        "op": "+",
+        "value": 11
+      }
+    ],
+    "lane": 4
+  },
+  {
+    "id": "T69",
+    "kind": "Tech",
+    "name": "Petroleum",
+    "cost": 1250,
+    "info": "Oil, Refinery",
+    "era": 5,
+    "requires": [
+      "T68"
+    ],
+    "mods": [
+      {
+        "key": "Science",
+        "op": "+",
+        "value": 11
+      }
+    ],
+    "lane": 1
+  },
+  {
+    "id": "T70",
+    "kind": "Tech",
+    "name": "Internal Combustion",
+    "cost": 1300,
+    "info": "Automobile, Motor Transport",
+    "era": 5,
+    "requires": [
+      "T69",
+      "T58"
+    ],
+    "mods": [
+      {
+        "key": "Science",
+        "op": "+",
+        "value": 11
+      }
+    ],
+    "lane": 1
+  },
+  {
+    "id": "T71",
+    "kind": "Tech",
+    "name": "Flight",
+    "cost": 1400,
+    "info": "Airport, Air Transport",
+    "era": 6,
+    "requires": [
+      "T70"
+    ],
+    "mods": [
+      {
+        "key": "Science",
+        "op": "+",
+        "value": 16
+      }
+    ],
+    "lane": 3
+  },
+  {
+    "id": "T72",
+    "kind": "Tech",
+    "name": "Radio",
+    "cost": 1450,
+    "info": "Radio Station",
+    "era": 6,
+    "requires": [
+      "T62",
+      "T63"
+    ],
+    "mods": [
+      {
+        "key": "Science",
+        "op": "+",
+        "value": 16
+      }
+    ],
+    "lane": 5
+  },
+  {
+    "id": "T73",
+    "kind": "Tech",
+    "name": "Mass Production",
+    "cost": 1500,
+    "info": "+15% Production for units",
+    "era": 6,
+    "requires": [
+      "T60",
+      "T64"
+    ],
+    "mods": [
+      {
+        "key": "Production",
+        "op": "%",
+        "value": 15
+      },
+      {
+        "key": "Science",
+        "op": "+",
+        "value": 16
+      }
+    ],
+    "lane": 1
+  },
+  {
+    "id": "T74",
+    "kind": "Tech",
+    "name": "Plastics",
+    "cost": 1550,
+    "info": "Plastics Factory",
+    "era": 6,
+    "requires": [
+      "T68",
+      "T69"
+    ],
+    "mods": [
+      {
+        "key": "Science",
+        "op": "+",
+        "value": 16
+      }
+    ],
+    "lane": 4
+  },
+  {
+    "id": "T75",
+    "kind": "Tech",
+    "name": "Modern Medicine",
+    "cost": 1600,
+    "info": "Hospital II",
+    "era": 6,
+    "requires": [
+      "T67"
+    ],
+    "mods": [
+      {
+        "key": "Science",
+        "op": "+",
+        "value": 16
+      }
+    ],
+    "lane": 0
+  },
+  {
+    "id": "T76",
+    "kind": "Tech",
+    "name": "Electronics",
+    "cost": 1650,
+    "info": "Electronics Factory",
+    "era": 6,
+    "requires": [
+      "T62",
+      "T72"
+    ],
+    "mods": [
+      {
+        "key": "Science",
+        "op": "+",
+        "value": 16
+      }
+    ],
+    "lane": 1
+  },
+  {
+    "id": "T77",
+    "kind": "Tech",
+    "name": "Aluminum Processing",
+    "cost": 1700,
+    "info": "Aluminum",
+    "era": 6,
+    "requires": [
+      "T62",
+      "T64"
+    ],
+    "mods": [
+      {
+        "key": "Science",
+        "op": "+",
+        "value": 16
+      }
+    ],
+    "lane": 1
+  },
+  {
+    "id": "T78",
+    "kind": "Tech",
+    "name": "Modern Logistics",
+    "cost": 1750,
+    "info": "Logistics Center",
+    "era": 6,
+    "requires": [
+      "T61",
+      "T70"
+    ],
+    "mods": [
+      {
+        "key": "Science",
+        "op": "+",
+        "value": 16
+      }
+    ],
+    "lane": 3
+  },
+  {
+    "id": "T79",
+    "kind": "Tech",
+    "name": "Aviation Engineering",
+    "cost": 1800,
+    "info": "Advanced Airport",
+    "era": 6,
+    "requires": [
+      "T71",
+      "T77"
+    ],
+    "mods": [
+      {
+        "key": "Science",
+        "op": "+",
+        "value": 16
+      }
+    ],
+    "lane": 1
+  },
+  {
+    "id": "T80",
+    "kind": "Tech",
+    "name": "Quantum Theory",
+    "cost": 1850,
+    "info": "Physics Institute",
+    "era": 6,
+    "requires": [
+      "T76"
+    ],
+    "mods": [
+      {
+        "key": "Science",
+        "op": "+",
+        "value": 16
+      }
+    ],
+    "lane": 2
+  },
+  {
+    "id": "T81",
+    "kind": "Tech",
+    "name": "Television",
+    "cost": 1900,
+    "info": "TV Station",
+    "era": 6,
+    "requires": [
+      "T72",
+      "T76"
+    ],
+    "mods": [
+      {
+        "key": "Science",
+        "op": "+",
+        "value": 16
+      }
+    ],
+    "lane": 5
+  },
+  {
+    "id": "T82",
+    "kind": "Tech",
+    "name": "Advanced Electricity",
+    "cost": 2000,
+    "info": "Improved power grid",
+    "era": 6,
+    "requires": [
+      "T62",
+      "T76"
+    ],
+    "mods": [
+      {
+        "key": "Science",
+        "op": "+",
+        "value": 16
+      }
+    ],
+    "lane": 2
+  },
+  {
+    "id": "T83",
+    "kind": "Tech",
+    "name": "Nuclear Energy",
+    "cost": 2100,
+    "info": "Nuclear Power Plant, Uranium",
+    "era": 7,
+    "requires": [
+      "T80",
+      "T82"
+    ],
+    "mods": [
+      {
+        "key": "Science",
+        "op": "+",
+        "value": 22
+      }
+    ],
+    "lane": 2
+  },
+  {
+    "id": "T84",
+    "kind": "Tech",
+    "name": "Computing",
+    "cost": 2150,
+    "info": "Computer Center",
+    "era": 7,
+    "requires": [
+      "T76",
+      "T80"
+    ],
+    "mods": [
+      {
+        "key": "Science",
+        "op": "+",
+        "value": 22
+      }
+    ],
+    "lane": 5,
+    "boost": "Own 5 Universities",
+    "discount": 30
+  },
+  {
+    "id": "T85",
+    "kind": "Tech",
+    "name": "Satellites",
+    "cost": 2300,
+    "info": "Satellite Network",
+    "era": 7,
+    "requires": [
+      "T72",
+      "T79"
+    ],
+    "mods": [
+      {
+        "key": "Science",
+        "op": "+",
+        "value": 22
+      }
+    ],
+    "lane": 1
+  },
+  {
+    "id": "T86",
+    "kind": "Tech",
+    "name": "Spaceflight",
+    "cost": 2400,
+    "info": "Spaceport",
+    "era": 7,
+    "requires": [
+      "T85"
+    ],
+    "mods": [
+      {
+        "key": "Science",
+        "op": "+",
+        "value": 22
+      }
+    ],
+    "lane": 3,
+    "boost": "Build 3 Advanced Airports",
+    "discount": 25
+  },
+  {
+    "id": "T87",
+    "kind": "Tech",
+    "name": "Modern Agriculture",
+    "cost": 2200,
+    "info": "Mechanized Farm",
+    "era": 7,
+    "requires": [
+      "T75",
+      "T73"
+    ],
+    "mods": [
+      {
+        "key": "Science",
+        "op": "+",
+        "value": 22
+      }
+    ],
+    "lane": 0
+  },
+  {
+    "id": "T88",
+    "kind": "Tech",
+    "name": "Telecommunications",
+    "cost": 2350,
+    "info": "Communication Center",
+    "era": 7,
+    "requires": [
+      "T76",
+      "T81"
+    ],
+    "mods": [
+      {
+        "key": "Science",
+        "op": "+",
+        "value": 22
+      }
+    ],
+    "lane": 5
+  },
+  {
+    "id": "T89",
+    "kind": "Tech",
+    "name": "High-Speed Rail",
+    "cost": 2500,
+    "info": "High-speed railways",
+    "era": 7,
+    "requires": [
+      "T78",
+      "T82"
+    ],
+    "mods": [
+      {
+        "key": "Science",
+        "op": "+",
+        "value": 22
+      }
+    ],
+    "lane": 3
+  },
+  {
+    "id": "T90",
+    "kind": "Tech",
+    "name": "Robotics I",
+    "cost": 2600,
+    "info": "Automated Factory",
+    "era": 7,
+    "requires": [
+      "T84",
+      "T73"
+    ],
+    "mods": [
+      {
+        "key": "Science",
+        "op": "+",
+        "value": 22
+      }
+    ],
+    "lane": 1
+  },
+  {
+    "id": "T91",
+    "kind": "Tech",
+    "name": "Environmental Science",
+    "cost": 2450,
+    "info": "Recycling Center",
+    "era": 7,
+    "requires": [
+      "T75",
+      "T74"
+    ],
+    "mods": [
+      {
+        "key": "Science",
+        "op": "+",
+        "value": 22
+      }
+    ],
+    "lane": 0
+  },
+  {
+    "id": "T92",
+    "kind": "Tech",
+    "name": "Solar Energy",
+    "cost": 2600,
+    "info": "Solar Farm",
+    "era": 7,
+    "requires": [
+      "T82"
+    ],
+    "mods": [
+      {
+        "key": "Science",
+        "op": "+",
+        "value": 22
+      }
+    ],
+    "lane": 2
+  },
+  {
+    "id": "T93",
+    "kind": "Tech",
+    "name": "Advanced Computing",
+    "cost": 2800,
+    "info": "Supercomputer",
+    "era": 7,
+    "requires": [
+      "T84"
+    ],
+    "mods": [
+      {
+        "key": "Science",
+        "op": "+",
+        "value": 22
+      }
+    ],
+    "lane": 5
+  },
+  {
+    "id": "T94",
+    "kind": "Tech",
+    "name": "Composite Materials",
+    "cost": 2900,
+    "info": "Advanced Manufacturing",
+    "era": 7,
+    "requires": [
+      "T74",
+      "T77"
+    ],
+    "mods": [
+      {
+        "key": "Science",
+        "op": "+",
+        "value": 22
+      }
+    ],
+    "lane": 4
+  },
+  {
+    "id": "T95",
+    "kind": "Tech",
+    "name": "Internet",
+    "cost": 3000,
+    "info": "Digital Network",
+    "era": 8,
+    "requires": [
+      "T88",
+      "T93"
+    ],
+    "mods": [
+      {
+        "key": "Science",
+        "op": "+",
+        "value": 35
+      }
+    ],
+    "lane": 5
+  },
+  {
+    "id": "T96",
+    "kind": "Tech",
+    "name": "Artificial Intelligence",
+    "cost": 3200,
+    "info": "AI Research Center",
+    "era": 8,
+    "requires": [
+      "T93",
+      "T90"
+    ],
+    "mods": [
+      {
+        "key": "Science",
+        "op": "+",
+        "value": 35
+      }
+    ],
+    "lane": 5,
+    "boost": "Build 3 Computer Centers",
+    "discount": 30
+  },
+  {
+    "id": "T97",
+    "kind": "Tech",
+    "name": "Renewable Energy",
+    "cost": 3100,
+    "info": "Offshore Wind Farm",
+    "era": 8,
+    "requires": [
+      "T92",
+      "T91"
+    ],
+    "mods": [
+      {
+        "key": "Science",
+        "op": "+",
+        "value": 35
+      }
+    ],
+    "lane": 2
+  },
+  {
+    "id": "T98",
+    "kind": "Tech",
+    "name": "Battery Technology",
+    "cost": 3300,
+    "info": "Energy Storage, Lithium",
+    "era": 8,
+    "requires": [
+      "T97"
+    ],
+    "mods": [
+      {
+        "key": "Science",
+        "op": "+",
+        "value": 35
+      }
+    ],
+    "lane": 1
+  },
+  {
+    "id": "T99",
+    "kind": "Tech",
+    "name": "Smart Cities",
+    "cost": 3400,
+    "info": "Smart Infrastructure",
+    "era": 8,
+    "requires": [
+      "T95",
+      "T89"
+    ],
+    "mods": [
+      {
+        "key": "Science",
+        "op": "+",
+        "value": 35
+      }
+    ],
+    "lane": 1
+  },
+  {
+    "id": "T100",
+    "kind": "Tech",
+    "name": "Advanced Healthcare",
+    "cost": 3500,
+    "info": "Advanced Medical Center",
+    "era": 8,
+    "requires": [
+      "T87",
+      "T93"
+    ],
+    "mods": [
+      {
+        "key": "Science",
+        "op": "+",
+        "value": 35
+      }
+    ],
+    "lane": 0
+  },
+  {
+    "id": "T101",
+    "kind": "Tech",
+    "name": "Global Positioning",
+    "cost": 3500,
+    "info": "Global Logistics Network",
+    "era": 8,
+    "requires": [
+      "T85",
+      "T95"
+    ],
+    "mods": [
+      {
+        "key": "Science",
+        "op": "+",
+        "value": 35
+      }
+    ],
+    "lane": 1
+  },
+  {
+    "id": "T102",
+    "kind": "Tech",
+    "name": "Nanotechnology",
+    "cost": 3700,
+    "info": "Advanced Materials Lab",
+    "era": 8,
+    "requires": [
+      "T94",
+      "T93"
+    ],
+    "mods": [
+      {
+        "key": "Science",
+        "op": "+",
+        "value": 35
+      }
+    ],
+    "lane": 1
+  },
+  {
+    "id": "T103",
+    "kind": "Tech",
+    "name": "Advanced Robotics",
+    "cost": 3900,
+    "info": "Autonomous Manufacturing",
+    "era": 8,
+    "requires": [
+      "T90",
+      "T96"
+    ],
+    "mods": [
+      {
+        "key": "Science",
+        "op": "+",
+        "value": 35
+      }
+    ],
+    "lane": 1
+  },
+  {
+    "id": "T104",
+    "kind": "Tech",
+    "name": "Quantum Computing",
+    "cost": 4200,
+    "info": "Quantum Research Center",
+    "era": 8,
+    "requires": [
+      "T93",
+      "T80"
+    ],
+    "mods": [
+      {
+        "key": "Science",
+        "op": "+",
+        "value": 35
+      }
+    ],
+    "lane": 5
+  },
+  {
+    "id": "T105",
+    "kind": "Tech",
+    "name": "Orbital Industry",
+    "cost": 4300,
+    "info": "Orbital Station",
+    "era": 8,
+    "requires": [
+      "T86",
+      "T94"
+    ],
+    "mods": [
+      {
+        "key": "Science",
+        "op": "+",
+        "value": 35
+      }
+    ],
+    "lane": 3
+  },
+  {
+    "id": "T106",
+    "kind": "Tech",
+    "name": "Climate Engineering",
+    "cost": 4500,
+    "info": "Climate Recovery Projects",
+    "era": 8,
+    "requires": [
+      "T91",
+      "T97"
+    ],
+    "mods": [
+      {
+        "key": "Science",
+        "op": "+",
+        "value": 35
+      }
+    ],
+    "lane": 1
+  },
+  {
+    "id": "T107",
+    "kind": "Tech",
+    "name": "Fusion Energy",
+    "cost": 5000,
+    "info": "Fusion Reactor",
+    "era": 9,
+    "requires": [
+      "T98",
+      "T104"
+    ],
+    "mods": [
+      {
+        "key": "Science",
+        "op": "+",
+        "value": 50
+      }
+    ],
+    "lane": 2
+  },
+  {
+    "id": "T108",
+    "kind": "Tech",
+    "name": "Autonomous Economy",
+    "cost": 5200,
+    "info": "Automated Industrial Zone",
+    "era": 9,
+    "requires": [
+      "T100",
+      "T102"
+    ],
+    "mods": [
+      {
+        "key": "Science",
+        "op": "+",
+        "value": 50
+      }
+    ],
+    "lane": 1
+  },
+  {
+    "id": "T109",
+    "kind": "Tech",
+    "name": "Advanced AI",
+    "cost": 5500,
+    "info": "AI Administration",
+    "era": 9,
+    "requires": [
+      "T96",
+      "T104"
+    ],
+    "mods": [
+      {
+        "key": "Science",
+        "op": "+",
+        "value": 50
+      }
+    ],
+    "lane": 5
+  },
+  {
+    "id": "T110",
+    "kind": "Tech",
+    "name": "Ocean Habitats",
+    "cost": 5500,
+    "info": "Floating Cities",
+    "era": 9,
+    "requires": [
+      "T99",
+      "T106"
+    ],
+    "mods": [
+      {
+        "key": "Science",
+        "op": "+",
+        "value": 50
+      }
+    ],
+    "lane": 3
+  },
+  {
+    "id": "T111",
+    "kind": "Tech",
+    "name": "Vertical Agriculture",
+    "cost": 5800,
+    "info": "Vertical Farm",
+    "era": 9,
+    "requires": [
+      "T87",
+      "T100"
+    ],
+    "mods": [
+      {
+        "key": "Science",
+        "op": "+",
+        "value": 50
+      }
+    ],
+    "lane": 0
+  },
+  {
+    "id": "T112",
+    "kind": "Tech",
+    "name": "Orbital Settlements",
+    "cost": 6000,
+    "info": "Space Colony",
+    "era": 9,
+    "requires": [
+      "T105",
+      "T107"
+    ],
+    "mods": [
+      {
+        "key": "Science",
+        "op": "+",
+        "value": 50
+      }
+    ],
+    "lane": 3
+  },
+  {
+    "id": "T113",
+    "kind": "Tech",
+    "name": "Quantum Networks",
+    "cost": 6200,
+    "info": "Global Research Network",
+    "era": 9,
+    "requires": [
+      "T104",
+      "T95"
+    ],
+    "mods": [
+      {
+        "key": "Science",
+        "op": "+",
+        "value": 50
+      }
+    ],
+    "lane": 5
+  },
+  {
+    "id": "T114",
+    "kind": "Tech",
+    "name": "Planetary Restoration",
+    "cost": 6500,
+    "info": "Remove pollution",
+    "era": 9,
+    "requires": [
+      "T106",
+      "T111"
+    ],
+    "mods": [
+      {
+        "key": "Science",
+        "op": "+",
+        "value": 50
+      }
+    ],
+    "lane": 0
+  },
+  {
+    "id": "T115",
+    "kind": "Tech",
+    "name": "Deep Space Travel",
+    "cost": 7000,
+    "info": "Interstellar Project",
+    "era": 9,
+    "requires": [
+      "T112",
+      "T113"
+    ],
+    "mods": [
+      {
+        "key": "Science",
+        "op": "+",
+        "value": 50
+      }
+    ],
+    "lane": 3
+  },
+  {
+    "id": "T116",
+    "kind": "Tech",
+    "name": "Megastructures",
+    "cost": 7500,
+    "info": "Planetary Engineering",
+    "era": 9,
+    "requires": [
+      "T115",
+      "T103"
+    ],
+    "mods": [
+      {
+        "key": "Science",
+        "op": "+",
+        "value": 50
+      }
+    ],
+    "lane": 1
+  },
+  {
+    "id": "T117",
+    "kind": "Tech",
+    "name": "Post-Scarcity Economy",
+    "cost": 8000,
+    "info": "+25% global production",
+    "era": 9,
+    "requires": [
+      "T109",
+      "T114"
+    ],
+    "mods": [
+      {
+        "key": "Science",
+        "op": "+",
+        "value": 50
+      },
+      {
+        "key": "Production",
+        "value": 25,
+        "op": "%"
+      }
+    ],
+    "lane": 1
+  },
+  {
+    "id": "T118",
+    "kind": "Tech",
+    "name": "Interstellar Civilization",
+    "cost": 9000,
+    "info": "Final science project",
+    "era": 9,
+    "requires": [
+      "T115",
+      "T116",
+      "T117",
+      "T108",
+      "T110"
+    ],
+    "mods": [
+      {
+        "key": "Science",
+        "op": "+",
+        "value": 50
+      }
+    ],
+    "lane": 1
+  }
+]

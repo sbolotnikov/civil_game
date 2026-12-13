@@ -1,0 +1,14 @@
+{
+  "hit": 38,
+  "counter": 23,
+  "cover": 1.25,
+  "training": 200,
+  "civil": 4,
+  "city": 9,
+  "walls": {
+    "B18": 5,
+    "B19": 10,
+    "B20": 15
+  },
+  "occupation": 50
+}

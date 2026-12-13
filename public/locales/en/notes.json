@@ -1,0 +1,1868 @@
+{
+  "L1": {
+    "info": "+10% Production"
+  },
+  "L2": {
+    "info": "+15% Science from religious buildings"
+  },
+  "L3": {
+    "info": "+2 Health"
+  },
+  "L4": {
+    "info": "+2 Culture from Temple"
+  },
+  "L5": {
+    "info": "+2 Housing"
+  },
+  "L6": {
+    "info": "+10% Food"
+  },
+  "L7": {
+    "info": "+2 Happiness"
+  },
+  "L8": {
+    "info": "+2 Science from Monastery"
+  },
+  "L9": {
+    "info": "-15% Pollution"
+  },
+  "L10": {
+    "info": "Reduces religious conflict"
+  },
+  "B1": {
+    "info": "+1 Faith"
+  },
+  "B2": {
+    "info": "+2 Faith"
+  },
+  "B3": {
+    "info": "+4 Faith"
+  },
+  "B4": {
+    "info": "+3 Faith, +2 Science"
+  },
+  "B5": {
+    "info": "+5 Faith, +1 Happiness"
+  },
+  "B6": {
+    "info": "+5 Faith, +1 Culture"
+  },
+  "B7": {
+    "info": "+4 Faith, +2 Science"
+  },
+  "B8": {
+    "info": "+4 Faith, +1 Housing"
+  },
+  "B9": {
+    "info": "+4 Faith, +2 Happiness"
+  },
+  "B10": {
+    "info": "+6 Faith, +4 Culture"
+  },
+  "B11": {
+    "info": "+10 Faith, +5 Tourism"
+  },
+  "B12": {
+    "info": "+2 Housing"
+  },
+  "B13": {
+    "info": "+2 Science, Culture, Gold, Production"
+  },
+  "B14": {
+    "info": "+2 Culture"
+  },
+  "B15": {
+    "info": "+2 Food, +2 Housing"
+  },
+  "B16": {
+    "info": "+2 Food, +1 Production"
+  },
+  "B17": {
+    "info": "+2 Housing"
+  },
+  "B18": {
+    "info": "+80 City HP"
+  },
+  "B19": {
+    "info": "+120 City HP"
+  },
+  "B20": {
+    "info": "+160 City HP"
+  },
+  "B21": {
+    "info": "+4 Housing"
+  },
+  "B22": {
+    "info": "+3 Housing, +2 Health"
+  },
+  "B23": {
+    "info": "+2 Stability"
+  },
+  "B24": {
+    "info": "+3 Housing, +2 Happiness"
+  },
+  "B25": {
+    "info": "+10% to all core yields"
+  },
+  "B26": {
+    "info": "+2 Food"
+  },
+  "B27": {
+    "info": "+1 Food Farms"
+  },
+  "B28": {
+    "info": "+2 Food, +2 Production"
+  },
+  "B29": {
+    "info": "+3 Food, +2 Gold"
+  },
+  "B30": {
+    "info": "+15% Food"
+  },
+  "B31": {
+    "info": "+6 Food"
+  },
+  "B32": {
+    "info": "+12 Food, +3 Housing"
+  },
+  "B33": {
+    "info": "+3 Science"
+  },
+  "B34": {
+    "info": "+4 Science"
+  },
+  "B35": {
+    "info": "+6 Science"
+  },
+  "B36": {
+    "info": "+5 Science"
+  },
+  "B37": {
+    "info": "+9 Science"
+  },
+  "B38": {
+    "info": "+12 Science"
+  },
+  "B39": {
+    "info": "+15 Science"
+  },
+  "B40": {
+    "info": "+20 Science"
+  },
+  "B41": {
+    "info": "+30 Science"
+  },
+  "B42": {
+    "info": "+3 Gold"
+  },
+  "B43": {
+    "info": "+4 Gold, +1 Trade Route"
+  },
+  "B44": {
+    "info": "+6 Gold"
+  },
+  "B45": {
+    "info": "+9 Gold"
+  },
+  "B46": {
+    "info": "+14 Gold"
+  },
+  "B47": {
+    "info": "Reduces economic losses"
+  },
+  "B48": {
+    "info": "+22 Gold"
+  },
+  "B49": {
+    "info": "+30 Gold"
+  },
+  "B50": {
+    "info": "+15% international trade"
+  },
+  "B51": {
+    "info": "+3 Production"
+  },
+  "B52": {
+    "info": "+5 Production"
+  },
+  "B53": {
+    "info": "+7 Production"
+  },
+  "B54": {
+    "info": "+10 Production"
+  },
+  "B55": {
+    "info": "+12 Production"
+  },
+  "B56": {
+    "info": "+15 Production"
+  },
+  "B57": {
+    "info": "+20 Production"
+  },
+  "B58": {
+    "info": "+25 Production"
+  },
+  "B59": {
+    "info": "+35 Production"
+  },
+  "B60": {
+    "info": "+3 Culture"
+  },
+  "B61": {
+    "info": "+5 Culture"
+  },
+  "B62": {
+    "info": "+5 Culture, +2 Tourism"
+  },
+  "B63": {
+    "info": "+6 Culture, 3 Artifact Slots"
+  },
+  "B64": {
+    "info": "+8 Culture, +4 Tourism"
+  },
+  "B65": {
+    "info": "+8 Culture, +5 Tourism"
+  },
+  "B66": {
+    "info": "+6 Culture, +2 Happiness"
+  },
+  "B67": {
+    "info": "+8 Culture, +8 Tourism"
+  },
+  "B68": {
+    "info": "+10 Culture, +10 Tourism"
+  },
+  "B69": {
+    "info": "+15 Culture, +12 Tourism"
+  },
+  "B70": {
+    "info": "+20 Culture, +15 Tourism"
+  },
+  "B71": {
+    "info": "+1 Happiness"
+  },
+  "B72": {
+    "info": "+2 Happiness"
+  },
+  "B73": {
+    "info": "+2 Happiness, +1 Health"
+  },
+  "B74": {
+    "info": "+3 Happiness"
+  },
+  "B75": {
+    "info": "+2 Happiness, +2 Science"
+  },
+  "B76": {
+    "info": "+3 Happiness, +3 Tourism"
+  },
+  "B77": {
+    "info": "+5 Happiness"
+  },
+  "B78": {
+    "info": "+5 Happiness, +8 Tourism"
+  },
+  "B79": {
+    "info": "+7 Happiness, +10 Tourism"
+  },
+  "B80": {
+    "info": "+2 Food"
+  },
+  "B81": {
+    "info": "+2 Food, +1 Trade Route"
+  },
+  "B82": {
+    "info": "+5 Production"
+  },
+  "B83": {
+    "info": "+7 Gold"
+  },
+  "B84": {
+    "info": "+8 Production"
+  },
+  "B85": {
+    "info": "+12 Gold"
+  },
+  "B86": {
+    "info": "+2 Trade Routes"
+  },
+  "B87": {
+    "info": "+20 Gold, +10 Production"
+  },
+  "B88": {
+    "info": "+1 Health"
+  },
+  "B89": {
+    "info": "+2 Health"
+  },
+  "B90": {
+    "info": "+4 Health"
+  },
+  "B91": {
+    "info": "+5 Health, +5 Science"
+  },
+  "B92": {
+    "info": "+7 Health"
+  },
+  "B93": {
+    "info": "+10 Health, +5% Growth"
+  },
+  "B94": {
+    "info": "+12 Energy, +10 Pollution"
+  },
+  "B95": {
+    "info": "+16 Energy, +8 Pollution"
+  },
+  "B96": {
+    "info": "+18 Energy, +5 Pollution"
+  },
+  "B97": {
+    "info": "+15 Energy, +0 Pollution"
+  },
+  "B98": {
+    "info": "+35 Energy, +1 Pollution"
+  },
+  "B99": {
+    "info": "+6 Energy, +0 Pollution"
+  },
+  "B100": {
+    "info": "+7 Energy, +0 Pollution"
+  },
+  "B101": {
+    "info": "+10 Energy, +0 Pollution"
+  },
+  "B102": {
+    "info": "+12 Energy, +0 Pollution"
+  },
+  "B103": {
+    "info": "+80 Energy, +0 Pollution"
+  },
+  "C1": {
+    "info": "Tribal Government"
+  },
+  "C2": {
+    "info": "+1 Culture in the capital"
+  },
+  "C3": {
+    "info": "+5% Production"
+  },
+  "C4": {
+    "info": "First policy slot"
+  },
+  "C5": {
+    "info": "Unlocks Pantheon"
+  },
+  "C6": {
+    "info": "Legal Policies"
+  },
+  "C7": {
+    "info": "+15% Builder Production"
+  },
+  "C8": {
+    "info": "Chiefdom"
+  },
+  "C9": {
+    "info": "+1 Trade Route"
+  },
+  "C10": {
+    "info": "Found a religion"
+  },
+  "C11": {
+    "info": "Republic, Monarchy"
+  },
+  "C12": {
+    "info": "+1 Happiness"
+  },
+  "C13": {
+    "info": "Theater"
+  },
+  "C14": {
+    "info": "Governors"
+  },
+  "C15": {
+    "info": "Courthouse"
+  },
+  "C16": {
+    "info": "Empire"
+  },
+  "C17": {
+    "info": "Embassy, Alliance"
+  },
+  "C18": {
+    "info": "Feudal Monarchy"
+  },
+  "C19": {
+    "info": "Guild Hall"
+  },
+  "C20": {
+    "info": "Theocracy"
+  },
+  "C21": {
+    "info": "Noble Estates"
+  },
+  "C22": {
+    "info": "+15% University Science"
+  },
+  "C23": {
+    "info": "Merchant republic"
+  },
+  "C24": {
+    "info": "Museum, Great Artists"
+  },
+  "C25": {
+    "info": "Religious reform"
+  },
+  "C26": {
+    "info": "Opera House"
+  },
+  "C27": {
+    "info": "International Trade Bonus"
+  },
+  "C28": {
+    "info": "Colonial Administration"
+  },
+  "C29": {
+    "info": "+10% Science"
+  },
+  "C30": {
+    "info": "National Monument"
+  },
+  "C31": {
+    "info": "Constitutional Monarchy"
+  },
+  "C32": {
+    "info": "+2 Happiness"
+  },
+  "C33": {
+    "info": "Private Enterprise"
+  },
+  "C34": {
+    "info": "Public Housing"
+  },
+  "C35": {
+    "info": "+2 Health, +1 Stability"
+  },
+  "C36": {
+    "info": "Democratic Government"
+  },
+  "C37": {
+    "info": "Planned Economy"
+  },
+  "C38": {
+    "info": "Welfare State"
+  },
+  "C39": {
+    "info": "Broadcast Policies"
+  },
+  "C40": {
+    "info": "World Congress"
+  },
+  "C41": {
+    "info": "+15% Science"
+  },
+  "C42": {
+    "info": "+2 Stability"
+  },
+  "C43": {
+    "info": "Diplomatic blocs"
+  },
+  "C44": {
+    "info": "Luxury bonuses"
+  },
+  "C45": {
+    "info": "National Park"
+  },
+  "C46": {
+    "info": "International Organizations"
+  },
+  "C47": {
+    "info": "Joint Space Projects"
+  },
+  "C48": {
+    "info": "Digital Government"
+  },
+  "C49": {
+    "info": "+25% International Trade"
+  },
+  "C50": {
+    "info": "Cultural integration"
+  },
+  "C51": {
+    "info": "Pollution reduction"
+  },
+  "C52": {
+    "info": "+15% Science and Culture"
+  },
+  "C53": {
+    "info": "International Influence"
+  },
+  "C54": {
+    "info": "Automated Administration"
+  },
+  "C55": {
+    "info": "+3 Happiness"
+  },
+  "C56": {
+    "info": "Ecological Victory Project"
+  },
+  "C57": {
+    "info": "World Federation"
+  },
+  "C58": {
+    "info": "Space Government"
+  },
+  "D1": {
+    "info": "Food"
+  },
+  "D2": {
+    "info": "Housing"
+  },
+  "D3": {
+    "info": "Gold"
+  },
+  "D4": {
+    "info": "Science"
+  },
+  "D5": {
+    "info": "Faith"
+  },
+  "D6": {
+    "info": "Culture"
+  },
+  "D7": {
+    "info": "Production"
+  },
+  "D8": {
+    "info": "Maritime trade"
+  },
+  "D9": {
+    "info": "Stability"
+  },
+  "D10": {
+    "info": "Military units"
+  },
+  "D11": {
+    "info": "Happiness"
+  },
+  "D12": {
+    "info": "Influence"
+  },
+  "D13": {
+    "info": "Health"
+  },
+  "D14": {
+    "info": "Logistics"
+  },
+  "D15": {
+    "info": "Energy"
+  },
+  "D16": {
+    "info": "Gold"
+  },
+  "D17": {
+    "info": "Air transport"
+  },
+  "D18": {
+    "info": "Space"
+  },
+  "D19": {
+    "info": "Tourism, Ecology"
+  },
+  "D20": {
+    "info": "Science, Economy"
+  },
+  "D21": {
+    "info": "Maritime development"
+  },
+  "F1": {
+    "info": "+1 Gold per 4 followers"
+  },
+  "F2": {
+    "info": "+1 Science per 6 followers"
+  },
+  "F3": {
+    "info": "+1 Culture per 5 followers"
+  },
+  "F4": {
+    "info": "+2 Faith per foreign city"
+  },
+  "F5": {
+    "info": "+2 Gold per international route"
+  },
+  "F6": {
+    "info": "+1 Stability in majority cities"
+  },
+  "F7": {
+    "info": "+1 Food in religious cities"
+  },
+  "F8": {
+    "info": "+1 Influence per 3 foreign cities"
+  },
+  "G1": {
+    "info": "+10% Food"
+  },
+  "G2": {
+    "info": "+10% Production"
+  },
+  "G3": {
+    "info": "+2 Housing"
+  },
+  "G4": {
+    "info": "+10% Gold"
+  },
+  "G5": {
+    "info": "-15% administration"
+  },
+  "G6": {
+    "info": "+15% Agriculture"
+  },
+  "G7": {
+    "info": "+25% Faith"
+  },
+  "G8": {
+    "info": "+2 Trade Routes"
+  },
+  "G9": {
+    "info": "+3 Stability"
+  },
+  "G10": {
+    "info": "+15% Science"
+  },
+  "G11": {
+    "info": "+20% Production"
+  },
+  "G12": {
+    "info": "+3 Happiness"
+  },
+  "G13": {
+    "info": "+20% Science"
+  },
+  "G14": {
+    "info": "-25% Maintenance"
+  },
+  "G15": {
+    "info": "+50% Influence"
+  },
+  "H1": {
+    "info": "Accelerates research"
+  },
+  "H2": {
+    "info": "Speeds up construction"
+  },
+  "H3": {
+    "info": "Expands trade"
+  },
+  "H4": {
+    "info": "Creates art"
+  },
+  "H5": {
+    "info": "Writes literary works"
+  },
+  "H6": {
+    "info": "Creates music"
+  },
+  "H7": {
+    "info": "Increases cultural influence"
+  },
+  "H8": {
+    "info": "Organizes performances and festivals"
+  },
+  "H9": {
+    "info": "Improves cities"
+  },
+  "H10": {
+    "info": "Explores territory"
+  },
+  "H11": {
+    "info": "Accelerates Civics"
+  },
+  "H12": {
+    "info": "Founds a religion"
+  },
+  "H13": {
+    "info": "Builds international influence"
+  },
+  "H14": {
+    "info": "Improves national stability"
+  },
+  "I1": {
+    "info": "+1 Food"
+  },
+  "I2": {
+    "info": "+1 Food, +1 Production"
+  },
+  "I3": {
+    "info": "+2 Production"
+  },
+  "I4": {
+    "info": "+2 Production"
+  },
+  "I5": {
+    "info": "+1 Food, +2 Gold"
+  },
+  "I6": {
+    "info": "+1 Food, +1 Gold"
+  },
+  "I7": {
+    "info": "+1 Food, +1 Gold"
+  },
+  "I8": {
+    "info": "+2 Production"
+  },
+  "I9": {
+    "info": "+3 Gold"
+  },
+  "I10": {
+    "info": "+3 Gold"
+  },
+  "I11": {
+    "info": "+2 Food on Hills"
+  },
+  "I12": {
+    "info": "+2 Food, +1 Gold"
+  },
+  "I13": {
+    "info": "+1 Food, +2 Production"
+  },
+  "I14": {
+    "info": "+3 Production, Oil"
+  },
+  "I15": {
+    "info": "+4 Production, Oil"
+  },
+  "I16": {
+    "info": "+4 Food"
+  },
+  "I17": {
+    "info": "+3 Energy"
+  },
+  "I18": {
+    "info": "+4 Energy"
+  },
+  "I19": {
+    "info": "+5 Tourism"
+  },
+  "I20": {
+    "info": "+6 Tourism"
+  },
+  "I21": {
+    "info": "+3 Culture, +4 Tourism"
+  },
+  "I22": {
+    "info": "+3 Science"
+  },
+  "I23": {
+    "info": "+5 Food"
+  },
+  "I24": {
+    "info": "+8 Food"
+  },
+  "I25": {
+    "info": "+5 Food"
+  },
+  "N1": {
+    "info": "+1 Faith on riverside farms"
+  },
+  "N2": {
+    "info": "+1 Faith on Grassland with improvements"
+  },
+  "N3": {
+    "info": "+1 Faith near a mountain shrine"
+  },
+  "N4": {
+    "info": "+1 Production on Fishing Boats"
+  },
+  "N5": {
+    "info": "+1 Culture in improved forests"
+  },
+  "N6": {
+    "info": "+1 Faith on Desert"
+  },
+  "N7": {
+    "info": "+1 Faith on Tundra"
+  },
+  "N8": {
+    "info": "+1 Culture on Pastures"
+  },
+  "N9": {
+    "info": "+1 Food on Farms"
+  },
+  "N10": {
+    "info": "+2 Gold on Trade Routes"
+  },
+  "N11": {
+    "info": "+1 Science on Shrines"
+  },
+  "N12": {
+    "info": "+2 Health in lakeside cities"
+  },
+  "N13": {
+    "info": "+1 Production on Mines"
+  },
+  "N14": {
+    "info": "+1 Culture in each city"
+  },
+  "N15": {
+    "info": "+10% Population Growth"
+  },
+  "N16": {
+    "info": "+1 Culture near Natural Wonders"
+  },
+  "N17": {
+    "info": "+1 Happiness in cities with temples"
+  },
+  "N18": {
+    "info": "+10 Faith for discovering a natural wonder"
+  },
+  "N19": {
+    "info": "+1 Housing in each city"
+  },
+  "N20": {
+    "info": "+2 Faith in Observatory"
+  },
+  "P1": {
+    "info": "+1 Food on Farms"
+  },
+  "P2": {
+    "info": "-15% city building cost"
+  },
+  "P3": {
+    "info": "+20% Gold"
+  },
+  "P4": {
+    "info": "+15% Production"
+  },
+  "P5": {
+    "info": "+3 Gold on sea routes"
+  },
+  "P6": {
+    "info": "+15% Science"
+  },
+  "P7": {
+    "info": "+2 Health"
+  },
+  "P8": {
+    "info": "+20% Culture"
+  },
+  "P9": {
+    "info": "+15% Tourism"
+  },
+  "P10": {
+    "info": "+2 Influence"
+  },
+  "P11": {
+    "info": "+10% Science from alliances"
+  },
+  "P12": {
+    "info": "+25% Faith"
+  },
+  "P13": {
+    "info": "+2 Stability"
+  },
+  "P14": {
+    "info": "+2 Gold per holy city"
+  },
+  "P15": {
+    "info": "-15% army upkeep"
+  },
+  "P16": {
+    "info": "+20% experience"
+  },
+  "P17": {
+    "info": "+2 Stability in border cities"
+  },
+  "P18": {
+    "info": "-20% Pollution"
+  },
+  "R1": {
+    "info": "First rituals"
+  },
+  "R2": {
+    "info": "Choose a nature bonus"
+  },
+  "R3": {
+    "info": "Found a religion"
+  },
+  "R4": {
+    "info": "Founder Belief"
+  },
+  "R5": {
+    "info": "Follower Belief"
+  },
+  "R6": {
+    "info": "Access special temples"
+  },
+  "R7": {
+    "info": "Improved spread"
+  },
+  "R8": {
+    "info": "Additional doctrine"
+  },
+  "R9": {
+    "info": "Tourism, Culture"
+  },
+  "R10": {
+    "info": "Religious victory project"
+  },
+  "A1": {
+    "info": "Tribal Customs"
+  },
+  "A2": {
+    "info": "Wheel"
+  },
+  "A3": {
+    "info": "Civil Engineering"
+  },
+  "A4": {
+    "info": "Urban Planning"
+  },
+  "A5": {
+    "info": "Railroads"
+  },
+  "A6": {
+    "info": "Modern Logistics"
+  },
+  "A7": {
+    "info": "High-Speed Rail"
+  },
+  "A8": {
+    "info": "Advanced Robotics"
+  },
+  "A9": {
+    "info": "Future Transportation"
+  },
+  "S1": {
+    "info": "Stock"
+  },
+  "S2": {
+    "info": "Stock"
+  },
+  "S3": {
+    "info": "Stock"
+  },
+  "S4": {
+    "info": "Stock"
+  },
+  "S5": {
+    "info": "Stock"
+  },
+  "S6": {
+    "info": "Stock"
+  },
+  "S7": {
+    "info": "Stock"
+  },
+  "S8": {
+    "info": "Stock"
+  },
+  "S9": {
+    "info": "Stock"
+  },
+  "S10": {
+    "info": "Stock"
+  },
+  "S11": {
+    "info": "Stock"
+  },
+  "S12": {
+    "info": "Stock"
+  },
+  "S13": {
+    "info": "Stock"
+  },
+  "S14": {
+    "info": "Stock"
+  },
+  "S15": {
+    "info": "Stock"
+  },
+  "S16": {
+    "info": "Stock"
+  },
+  "S17": {
+    "info": "Stock"
+  },
+  "S18": {
+    "info": "Stock"
+  },
+  "S19": {
+    "info": "Stock"
+  },
+  "S20": {
+    "info": "Stock"
+  },
+  "S21": {
+    "info": "Stock"
+  },
+  "S22": {
+    "info": "Stock"
+  },
+  "S23": {
+    "info": "Stock"
+  },
+  "S24": {
+    "info": "Stock"
+  },
+  "S25": {
+    "info": "Stock"
+  },
+  "S26": {
+    "info": "Stock"
+  },
+  "S27": {
+    "info": "Stock"
+  },
+  "S28": {
+    "info": "Stock"
+  },
+  "S29": {
+    "info": "Stock"
+  },
+  "S30": {
+    "info": "Stock"
+  },
+  "S31": {
+    "info": "Stock"
+  },
+  "S32": {
+    "info": "Stock"
+  },
+  "S33": {
+    "info": "Stock"
+  },
+  "S34": {
+    "info": "Stock"
+  },
+  "S35": {
+    "info": "Stock"
+  },
+  "S36": {
+    "info": "Stock"
+  },
+  "S37": {
+    "info": "Stock"
+  },
+  "S38": {
+    "info": "Stock"
+  },
+  "S39": {
+    "info": "Stock"
+  },
+  "S40": {
+    "info": "Stock"
+  },
+  "S41": {
+    "info": "Stock"
+  },
+  "S42": {
+    "info": "Stock"
+  },
+  "S43": {
+    "info": "Stock"
+  },
+  "S44": {
+    "info": "Stock"
+  },
+  "S45": {
+    "info": "Stock"
+  },
+  "S46": {
+    "info": "Stock"
+  },
+  "S47": {
+    "info": "Stock"
+  },
+  "S48": {
+    "info": "Stock"
+  },
+  "S49": {
+    "info": "Stock"
+  },
+  "S50": {
+    "info": "Stock"
+  },
+  "S51": {
+    "info": "Stock"
+  },
+  "S52": {
+    "info": "Stock"
+  },
+  "S53": {
+    "info": "Stock"
+  },
+  "S54": {
+    "info": "Stock"
+  },
+  "S55": {
+    "info": "Stock"
+  },
+  "S56": {
+    "info": "Stock"
+  },
+  "S57": {
+    "info": "Stock"
+  },
+  "S58": {
+    "info": "Stock"
+  },
+  "S59": {
+    "info": "Stock"
+  },
+  "S60": {
+    "info": "Stock"
+  },
+  "S61": {
+    "info": "Stock"
+  },
+  "S62": {
+    "info": "Stock"
+  },
+  "S63": {
+    "info": "Stock"
+  },
+  "S64": {
+    "info": "Stock"
+  },
+  "S65": {
+    "info": "Stock"
+  },
+  "S66": {
+    "info": "Stock"
+  },
+  "S67": {
+    "info": "Stock"
+  },
+  "S68": {
+    "info": "Stock"
+  },
+  "S69": {
+    "info": "Stock"
+  },
+  "S70": {
+    "info": "Stock"
+  },
+  "S71": {
+    "info": "Stock"
+  },
+  "S72": {
+    "info": "Stock"
+  },
+  "S73": {
+    "info": "Stock"
+  },
+  "S74": {
+    "info": "Stock"
+  },
+  "S75": {
+    "info": "Stock"
+  },
+  "S76": {
+    "info": "Stock"
+  },
+  "S77": {
+    "info": "Stock"
+  },
+  "S78": {
+    "info": "Stock"
+  },
+  "S79": {
+    "info": "Stock"
+  },
+  "S80": {
+    "info": "Stock"
+  },
+  "S81": {
+    "info": "Stock"
+  },
+  "S82": {
+    "info": "Stock"
+  },
+  "S83": {
+    "info": "Stock"
+  },
+  "S84": {
+    "info": "Stock"
+  },
+  "S85": {
+    "info": "Stock"
+  },
+  "S86": {
+    "info": "Stock"
+  },
+  "S87": {
+    "info": "Stock"
+  },
+  "T01": {
+    "info": "Campfire, +1 Health"
+  },
+  "T02": {
+    "info": "Stone Tools, Worker"
+  },
+  "T03": {
+    "info": "Gather wild plants"
+  },
+  "T04": {
+    "info": "Hunter, Hunting Camp"
+  },
+  "T05": {
+    "info": "Fishing Camp, Fish"
+  },
+  "T06": {
+    "info": "Hut, +2 Housing"
+  },
+  "T07": {
+    "info": "Farm, Wheat, Rice",
+    "boost": "Explore 3 fertile tiles"
+  },
+  "T08": {
+    "info": "Pasture, Cattle, Sheep"
+  },
+  "T09": {
+    "info": "Granary, Clay"
+  },
+  "T10": {
+    "info": "Healer, Herbal Garden"
+  },
+  "T11": {
+    "info": "Mine, Copper, Gold",
+    "boost": "Discover Copper"
+  },
+  "T12": {
+    "info": "Plantation, irrigation canals",
+    "boost": "Build 3 farms"
+  },
+  "T13": {
+    "info": "Fishing Boats, Coastal Transport",
+    "boost": "Found a coastal city"
+  },
+  "T14": {
+    "info": "Library, Research District",
+    "boost": "Meet another civilization"
+  },
+  "T15": {
+    "info": "Quarry, City Walls"
+  },
+  "T16": {
+    "info": "Road, Wagon"
+  },
+  "T17": {
+    "info": "Bronze Workshop"
+  },
+  "T18": {
+    "info": "+1 Food on select farms"
+  },
+  "T19": {
+    "info": "Horses, Stable"
+  },
+  "T20": {
+    "info": "Textile Workshop, Cotton"
+  },
+  "T21": {
+    "info": "Bridge, improved roads"
+  },
+  "T22": {
+    "info": "Observatory, marine navigation"
+  },
+  "T23": {
+    "info": "Academic research"
+  },
+  "T24": {
+    "info": "Market, international trade",
+    "boost": "Establish a trade route"
+  },
+  "T25": {
+    "info": "Iron, Iron Foundry"
+  },
+  "T26": {
+    "info": "Aqueduct, Stone Bridge",
+    "boost": "Build a bridge"
+  },
+  "T27": {
+    "info": "Shipyard, sea trade routes",
+    "boost": "Explore 20 sea tiles"
+  },
+  "T28": {
+    "info": "Academy"
+  },
+  "T29": {
+    "info": "Clinic, +2 Health"
+  },
+  "T30": {
+    "info": "Water Mill, +1 Food"
+  },
+  "T31": {
+    "info": "Improved buildings"
+  },
+  "T32": {
+    "info": "Maps, improved exploration"
+  },
+  "T33": {
+    "info": "Mechanical Workshop"
+  },
+  "T34": {
+    "info": "Second-tier roads"
+  },
+  "T35": {
+    "info": "+1 Food for adjacent farms"
+  },
+  "T36": {
+    "info": "Foundry"
+  },
+  "T37": {
+    "info": "University",
+    "boost": "Build 3 libraries"
+  },
+  "T38": {
+    "info": "Bank, Loans",
+    "boost": "Accumulate 500 Gold"
+  },
+  "T39": {
+    "info": "Improved navigation"
+  },
+  "T40": {
+    "info": "Castle, Cathedral"
+  },
+  "T41": {
+    "info": "Windmill"
+  },
+  "T42": {
+    "info": "Better libraries"
+  },
+  "T43": {
+    "info": "Laboratory I"
+  },
+  "T44": {
+    "info": "+5% Production"
+  },
+  "T45": {
+    "info": "Increased vision"
+  },
+  "T46": {
+    "info": "Sewer I, Public Bath"
+  },
+  "T47": {
+    "info": "Printing House"
+  },
+  "T48": {
+    "info": "Ocean crossings"
+  },
+  "T49": {
+    "info": "Research Institute"
+  },
+  "T50": {
+    "info": "Advanced Observatory"
+  },
+  "T51": {
+    "info": "Chemical Laboratory"
+  },
+  "T52": {
+    "info": "Advanced Foundry"
+  },
+  "T53": {
+    "info": "Canal, Dam"
+  },
+  "T54": {
+    "info": "Hospital I"
+  },
+  "T55": {
+    "info": "Stock Exchange"
+  },
+  "T56": {
+    "info": "Town expansion"
+  },
+  "T57": {
+    "info": "Advanced Shipyard"
+  },
+  "T58": {
+    "info": "Machine Workshop"
+  },
+  "T59": {
+    "info": "Coal, Steam Mill"
+  },
+  "T60": {
+    "info": "Factory",
+    "boost": "Build 3 Foundries"
+  },
+  "T61": {
+    "info": "Railway, Railway Station"
+  },
+  "T62": {
+    "info": "Power grid",
+    "boost": "Build Research Institute"
+  },
+  "T63": {
+    "info": "Rapid communication"
+  },
+  "T64": {
+    "info": "Steel Mill"
+  },
+  "T65": {
+    "info": "+15% Food Storage"
+  },
+  "T66": {
+    "info": "Sewer II"
+  },
+  "T67": {
+    "info": "Medical Institute"
+  },
+  "T68": {
+    "info": "Fertilizer Plant"
+  },
+  "T69": {
+    "info": "Oil, Refinery"
+  },
+  "T70": {
+    "info": "Automobile, Motor Transport"
+  },
+  "T71": {
+    "info": "Airport, Air Transport"
+  },
+  "T72": {
+    "info": "Radio Station"
+  },
+  "T73": {
+    "info": "+15% Production for units"
+  },
+  "T74": {
+    "info": "Plastics Factory"
+  },
+  "T75": {
+    "info": "Hospital II"
+  },
+  "T76": {
+    "info": "Electronics Factory"
+  },
+  "T77": {
+    "info": "Aluminum"
+  },
+  "T78": {
+    "info": "Logistics Center"
+  },
+  "T79": {
+    "info": "Advanced Airport"
+  },
+  "T80": {
+    "info": "Physics Institute"
+  },
+  "T81": {
+    "info": "TV Station"
+  },
+  "T82": {
+    "info": "Improved power grid"
+  },
+  "T83": {
+    "info": "Nuclear Power Plant, Uranium"
+  },
+  "T84": {
+    "info": "Computer Center",
+    "boost": "Own 5 Universities"
+  },
+  "T85": {
+    "info": "Satellite Network"
+  },
+  "T86": {
+    "info": "Spaceport",
+    "boost": "Build 3 Advanced Airports"
+  },
+  "T87": {
+    "info": "Mechanized Farm"
+  },
+  "T88": {
+    "info": "Communication Center"
+  },
+  "T89": {
+    "info": "High-speed railways"
+  },
+  "T90": {
+    "info": "Automated Factory"
+  },
+  "T91": {
+    "info": "Recycling Center"
+  },
+  "T92": {
+    "info": "Solar Farm"
+  },
+  "T93": {
+    "info": "Supercomputer"
+  },
+  "T94": {
+    "info": "Advanced Manufacturing"
+  },
+  "T95": {
+    "info": "Digital Network"
+  },
+  "T96": {
+    "info": "AI Research Center",
+    "boost": "Build 3 Computer Centers"
+  },
+  "T97": {
+    "info": "Offshore Wind Farm"
+  },
+  "T98": {
+    "info": "Energy Storage, Lithium"
+  },
+  "T99": {
+    "info": "Smart Infrastructure"
+  },
+  "T100": {
+    "info": "Advanced Medical Center"
+  },
+  "T101": {
+    "info": "Global Logistics Network"
+  },
+  "T102": {
+    "info": "Advanced Materials Lab"
+  },
+  "T103": {
+    "info": "Autonomous Manufacturing"
+  },
+  "T104": {
+    "info": "Quantum Research Center"
+  },
+  "T105": {
+    "info": "Orbital Station"
+  },
+  "T106": {
+    "info": "Climate Recovery Projects"
+  },
+  "T107": {
+    "info": "Fusion Reactor"
+  },
+  "T108": {
+    "info": "Automated Industrial Zone"
+  },
+  "T109": {
+    "info": "AI Administration"
+  },
+  "T110": {
+    "info": "Floating Cities"
+  },
+  "T111": {
+    "info": "Vertical Farm"
+  },
+  "T112": {
+    "info": "Space Colony"
+  },
+  "T113": {
+    "info": "Global Research Network"
+  },
+  "T114": {
+    "info": "Remove pollution"
+  },
+  "T115": {
+    "info": "Interstellar Project"
+  },
+  "T116": {
+    "info": "Planetary Engineering"
+  },
+  "T117": {
+    "info": "+25% global production"
+  },
+  "T118": {
+    "info": "Final science project"
+  },
+  "U1": {
+    "info": "Gather resources"
+  },
+  "U2": {
+    "info": "3 improvements"
+  },
+  "U3": {
+    "info": "4 improvements"
+  },
+  "U4": {
+    "info": "Found a city"
+  },
+  "U5": {
+    "info": "Trade route"
+  },
+  "U6": {
+    "info": "Long-distance trade"
+  },
+  "U7": {
+    "info": "Infrastructure"
+  },
+  "U8": {
+    "info": "Exploration"
+  },
+  "U9": {
+    "info": "3 excavations"
+  },
+  "U10": {
+    "info": "Diplomatic missions"
+  },
+  "U11": {
+    "info": "National Park"
+  },
+  "U12": {
+    "info": "Environmental restoration"
+  },
+  "U13": {
+    "info": "10 improvements"
+  },
+  "U14": {
+    "info": "Space colony"
+  },
+  "U15": {
+    "info": "Faith"
+  },
+  "U16": {
+    "info": "Faith"
+  },
+  "U17": {
+    "info": "Faith"
+  },
+  "U18": {
+    "info": "Faith"
+  },
+  "U19": {
+    "info": "Faith"
+  },
+  "U20": {
+    "info": "Faith"
+  },
+  "U21": {
+    "info": "Faith"
+  },
+  "U22": {
+    "info": "Faith"
+  },
+  "U23": {
+    "info": "Land"
+  },
+  "U24": {
+    "info": "Land"
+  },
+  "U25": {
+    "info": "Land"
+  },
+  "U26": {
+    "info": "Land"
+  },
+  "U27": {
+    "info": "Land"
+  },
+  "U28": {
+    "info": "Land"
+  },
+  "U29": {
+    "info": "Land"
+  },
+  "U30": {
+    "info": "Land"
+  },
+  "U31": {
+    "info": "Land"
+  },
+  "U32": {
+    "info": "Land"
+  },
+  "U33": {
+    "info": "Land"
+  },
+  "U34": {
+    "info": "Land"
+  },
+  "U35": {
+    "info": "Land"
+  },
+  "U36": {
+    "info": "Land"
+  },
+  "U37": {
+    "info": "Land"
+  },
+  "U38": {
+    "info": "Land"
+  },
+  "U39": {
+    "info": "Land"
+  },
+  "U40": {
+    "info": "Land"
+  },
+  "U41": {
+    "info": "Land"
+  },
+  "U42": {
+    "info": "Land"
+  },
+  "U43": {
+    "info": "Land"
+  },
+  "U44": {
+    "info": "Land"
+  },
+  "U45": {
+    "info": "Land"
+  },
+  "U46": {
+    "info": "Land"
+  },
+  "U47": {
+    "info": "Land"
+  },
+  "U48": {
+    "info": "Sea"
+  },
+  "U49": {
+    "info": "Sea"
+  },
+  "U50": {
+    "info": "Sea"
+  },
+  "U51": {
+    "info": "Sea"
+  },
+  "U52": {
+    "info": "Sea"
+  },
+  "U53": {
+    "info": "Sea"
+  },
+  "U54": {
+    "info": "Sea"
+  },
+  "U55": {
+    "info": "Sea"
+  },
+  "U56": {
+    "info": "Sea"
+  },
+  "U57": {
+    "info": "Sea"
+  },
+  "U58": {
+    "info": "Sea"
+  },
+  "U59": {
+    "info": "Sea"
+  },
+  "U60": {
+    "info": "Air"
+  },
+  "U61": {
+    "info": "Air"
+  },
+  "U62": {
+    "info": "Air"
+  },
+  "U63": {
+    "info": "Air"
+  },
+  "U64": {
+    "info": "Air"
+  },
+  "U65": {
+    "info": "Air"
+  },
+  "U66": {
+    "info": "Air"
+  },
+  "U67": {
+    "info": "Air"
+  },
+  "W1": {
+    "info": "+5 Faith, +2 Science"
+  },
+  "W2": {
+    "info": "+1 Builder Charge"
+  },
+  "W3": {
+    "info": "+15% Population Growth"
+  },
+  "W4": {
+    "info": "+4 Culture, +3 Faith"
+  },
+  "W5": {
+    "info": "+8 Science"
+  },
+  "W6": {
+    "info": "+2 Trade Routes"
+  },
+  "W7": {
+    "info": "+1 Naval Movement"
+  },
+  "W8": {
+    "info": "+8 Culture"
+  },
+  "W9": {
+    "info": "+3 Happiness in nearby cities"
+  },
+  "W10": {
+    "info": "Improved desert tiles"
+  },
+  "W11": {
+    "info": "Improved border districts"
+  },
+  "W12": {
+    "info": "+10 Faith, +5 Culture"
+  },
+  "W13": {
+    "info": "+1 Population in all cities"
+  },
+  "W14": {
+    "info": "Mountain city bonuses"
+  },
+  "W15": {
+    "info": "+12 Faith"
+  },
+  "W16": {
+    "info": "+6 Happiness, +8 Culture"
+  },
+  "W17": {
+    "info": "+1 Wildcard Policy"
+  },
+  "W18": {
+    "info": "+15 Culture, +15 Tourism"
+  },
+  "W19": {
+    "info": "+20 Faith"
+  },
+  "W20": {
+    "info": "Improved northern cities"
+  },
+  "W21": {
+    "info": "+15 Culture, +10 Influence"
+  },
+  "W22": {
+    "info": "+20% Gold in this city"
+  },
+  "W23": {
+    "info": "+2 Appeal"
+  },
+  "W24": {
+    "info": "+10 Influence, +5 Stability"
+  },
+  "W25": {
+    "info": "Stronger domestic routes"
+  },
+  "W26": {
+    "info": "Connects bodies of water"
+  },
+  "W27": {
+    "info": "+20 Gold, +10 Housing"
+  },
+  "W28": {
+    "info": "+25 Culture, +25 Tourism"
+  },
+  "W29": {
+    "info": "+15 Culture, 3 Great Work Slots"
+  },
+  "W30": {
+    "info": "+40 Science"
+  },
+  "W31": {
+    "info": "+50 Science, +20 Influence"
+  },
+  "W32": {
+    "info": "+25% Space Production"
+  },
+  "W33": {
+    "info": "Global ecological restoration"
+  },
+  "W34": {
+    "info": "Final science project"
+  }
+}

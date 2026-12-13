@@ -1,0 +1,16 @@
+{
+  "name": "Empires: World Architect",
+  "description": "Generate hex worlds, build cities and lead a civilization through ten eras in an offline turn-based strategy game.",
+  "ready": "Ready offline",
+  "preparing": "Saving the game and artwork for offline play…",
+  "dev": "Offline installation needs the production build. Run npm run build, then npm run local and open localhost:3100.",
+  "error": "Offline files could not be saved. Check storage and reload while connected.",
+  "install": "Install Empires",
+  "help": "Use your browser’s Install app option. On iPhone or iPad, tap Share and choose Add to Home Screen.",
+  "share": "Share app",
+  "map": "Share full map",
+  "download": "Image downloaded. You can share the PNG file.",
+  "copied": "App link copied.",
+  "failed": "Sharing failed. Try exporting the map instead.",
+  "local": "Local sharing uses an image. Your saved games stay on this device."
+}

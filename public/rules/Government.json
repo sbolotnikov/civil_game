@@ -1,0 +1,384 @@
+[
+  {
+    "id": "G1",
+    "kind": "Government",
+    "name": "Tribal Council",
+    "cost": 0,
+    "info": "+10% Food",
+    "era": 0,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Food",
+        "op": "%",
+        "value": 10
+      }
+    ],
+    "slots": [
+      0,
+      1,
+      0,
+      0,
+      0,
+      1
+    ]
+  },
+  {
+    "id": "G2",
+    "kind": "Government",
+    "name": "Chiefdom",
+    "cost": 0,
+    "info": "+10% Production",
+    "era": 0,
+    "requires": [
+      "C8"
+    ],
+    "mods": [
+      {
+        "key": "Production",
+        "op": "%",
+        "value": 10
+      }
+    ],
+    "slots": [
+      1,
+      1,
+      0,
+      0,
+      0,
+      1
+    ]
+  },
+  {
+    "id": "G3",
+    "kind": "Government",
+    "name": "Monarchy",
+    "cost": 0,
+    "info": "+2 Housing",
+    "era": 0,
+    "requires": [
+      "C11"
+    ],
+    "mods": [
+      {
+        "key": "Housing",
+        "op": "+",
+        "value": 2
+      }
+    ],
+    "slots": [
+      2,
+      1,
+      1,
+      0,
+      1,
+      1
+    ]
+  },
+  {
+    "id": "G4",
+    "kind": "Government",
+    "name": "Republic",
+    "cost": 0,
+    "info": "+10% Gold",
+    "era": 0,
+    "requires": [
+      "C11"
+    ],
+    "mods": [
+      {
+        "key": "Gold",
+        "op": "%",
+        "value": 10
+      }
+    ],
+    "slots": [
+      1,
+      2,
+      1,
+      1,
+      0,
+      1
+    ]
+  },
+  {
+    "id": "G5",
+    "kind": "Government",
+    "name": "Empire",
+    "cost": 0,
+    "info": "-15% administration",
+    "era": 0,
+    "requires": [
+      "C16"
+    ],
+    "mods": [
+      {
+        "key": "Maintenance",
+        "value": -15,
+        "op": "%"
+      }
+    ],
+    "slots": [
+      2,
+      2,
+      1,
+      1,
+      0,
+      1
+    ]
+  },
+  {
+    "id": "G6",
+    "kind": "Government",
+    "name": "Feudal Monarchy",
+    "cost": 0,
+    "info": "+15% Agriculture",
+    "era": 0,
+    "requires": [
+      "C18"
+    ],
+    "mods": [
+      {
+        "key": "Food",
+        "op": "%",
+        "value": 15
+      }
+    ],
+    "slots": [
+      2,
+      2,
+      1,
+      0,
+      1,
+      2
+    ]
+  },
+  {
+    "id": "G7",
+    "kind": "Government",
+    "name": "Theocracy",
+    "cost": 0,
+    "info": "+25% Faith",
+    "era": 0,
+    "requires": [
+      "C20"
+    ],
+    "mods": [
+      {
+        "key": "Faith",
+        "op": "%",
+        "value": 25
+      }
+    ],
+    "slots": [
+      1,
+      1,
+      1,
+      1,
+      3,
+      1
+    ]
+  },
+  {
+    "id": "G8",
+    "kind": "Government",
+    "name": "Merchant Republic",
+    "cost": 0,
+    "info": "+2 Trade Routes",
+    "era": 0,
+    "requires": [
+      "C23"
+    ],
+    "mods": [],
+    "slots": [
+      1,
+      3,
+      2,
+      1,
+      0,
+      1
+    ]
+  },
+  {
+    "id": "G9",
+    "kind": "Government",
+    "name": "Constitutional Monarchy",
+    "cost": 0,
+    "info": "+3 Stability",
+    "era": 0,
+    "requires": [
+      "C14"
+    ],
+    "mods": [
+      {
+        "key": "Stability",
+        "op": "+",
+        "value": 3
+      }
+    ],
+    "slots": [
+      2,
+      2,
+      2,
+      2,
+      1,
+      1
+    ]
+  },
+  {
+    "id": "G10",
+    "kind": "Government",
+    "name": "Democracy",
+    "cost": 0,
+    "info": "+15% Science",
+    "era": 0,
+    "requires": [
+      "C36"
+    ],
+    "mods": [
+      {
+        "key": "Science",
+        "op": "%",
+        "value": 15
+      }
+    ],
+    "slots": [
+      1,
+      3,
+      2,
+      3,
+      0,
+      2
+    ]
+  },
+  {
+    "id": "G11",
+    "kind": "Government",
+    "name": "Planned Republic",
+    "cost": 0,
+    "info": "+20% Production",
+    "era": 0,
+    "requires": [
+      "C30"
+    ],
+    "mods": [
+      {
+        "key": "Production",
+        "op": "%",
+        "value": 20
+      }
+    ],
+    "slots": [
+      2,
+      3,
+      1,
+      3,
+      0,
+      2
+    ]
+  },
+  {
+    "id": "G12",
+    "kind": "Government",
+    "name": "Social Democracy",
+    "cost": 0,
+    "info": "+3 Happiness",
+    "era": 0,
+    "requires": [
+      "C36"
+    ],
+    "mods": [
+      {
+        "key": "Happiness",
+        "op": "+",
+        "value": 3
+      }
+    ],
+    "slots": [
+      1,
+      3,
+      2,
+      3,
+      0,
+      2
+    ]
+  },
+  {
+    "id": "G13",
+    "kind": "Government",
+    "name": "Digital Republic",
+    "cost": 0,
+    "info": "+20% Science",
+    "era": 0,
+    "requires": [
+      "C48"
+    ],
+    "mods": [
+      {
+        "key": "Science",
+        "op": "%",
+        "value": 20
+      }
+    ],
+    "slots": [
+      1,
+      3,
+      3,
+      3,
+      0,
+      3
+    ]
+  },
+  {
+    "id": "G14",
+    "kind": "Government",
+    "name": "AI Administration",
+    "cost": 0,
+    "info": "-25% Maintenance",
+    "era": 0,
+    "requires": [
+      "T109"
+    ],
+    "mods": [
+      {
+        "key": "Maintenance",
+        "op": "%",
+        "value": -25
+      }
+    ],
+    "slots": [
+      1,
+      4,
+      2,
+      3,
+      0,
+      4
+    ]
+  },
+  {
+    "id": "G15",
+    "kind": "Government",
+    "name": "World Federation",
+    "cost": 0,
+    "info": "+50% Influence",
+    "era": 0,
+    "requires": [
+      "C58"
+    ],
+    "mods": [
+      {
+        "key": "Influence",
+        "op": "%",
+        "value": 50
+      }
+    ],
+    "slots": [
+      1,
+      3,
+      5,
+      3,
+      0,
+      3
+    ]
+  }
+]

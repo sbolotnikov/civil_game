@@ -1,0 +1,117 @@
+[
+  {
+    "id": "A1",
+    "kind": "Road",
+    "name": "Trail",
+    "cost": 5,
+    "info": "Tribal Customs",
+    "era": 0,
+    "requires": [
+      "C1"
+    ],
+    "mods": [],
+    "move": 1.5
+  },
+  {
+    "id": "A2",
+    "kind": "Road",
+    "name": "Dirt Road",
+    "cost": 10,
+    "info": "Wheel",
+    "era": 0,
+    "requires": [
+      "T16"
+    ],
+    "mods": [],
+    "move": 1
+  },
+  {
+    "id": "A3",
+    "kind": "Road",
+    "name": "Stone Road",
+    "cost": 20,
+    "info": "Civil Engineering",
+    "era": 0,
+    "requires": [
+      "T34"
+    ],
+    "mods": [],
+    "move": 0.75
+  },
+  {
+    "id": "A4",
+    "kind": "Road",
+    "name": "Paved Road",
+    "cost": 35,
+    "info": "Urban Planning",
+    "era": 0,
+    "requires": [
+      "T56"
+    ],
+    "mods": [],
+    "move": 0.5
+  },
+  {
+    "id": "A5",
+    "kind": "Road",
+    "name": "Railway",
+    "cost": 50,
+    "info": "Railroads",
+    "era": 0,
+    "requires": [
+      "T61"
+    ],
+    "mods": [],
+    "move": 0.25
+  },
+  {
+    "id": "A6",
+    "kind": "Road",
+    "name": "Highway",
+    "cost": 70,
+    "info": "Modern Logistics",
+    "era": 0,
+    "requires": [
+      "T78"
+    ],
+    "mods": [],
+    "move": 0.25
+  },
+  {
+    "id": "A7",
+    "kind": "Road",
+    "name": "High-Speed Rail",
+    "cost": 100,
+    "info": "High-Speed Rail",
+    "era": 0,
+    "requires": [
+      "T89"
+    ],
+    "mods": [],
+    "move": 0.15
+  },
+  {
+    "id": "A8",
+    "kind": "Road",
+    "name": "Maglev",
+    "cost": 150,
+    "info": "Advanced Robotics",
+    "era": 0,
+    "requires": [
+      "T103"
+    ],
+    "mods": [],
+    "move": 0.1
+  },
+  {
+    "id": "A9",
+    "kind": "Road",
+    "name": "Hyperloop",
+    "cost": 250,
+    "info": "Future Transportation",
+    "era": 0,
+    "requires": [],
+    "mods": [],
+    "move": 0.05
+  }
+]

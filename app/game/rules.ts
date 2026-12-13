@@ -1,0 +1,178 @@
+import { translateNote } from "./text";
+import { z } from "zod";
+import balance from "../../public/rules/balance.json";
+import Tech from "../../public/rules/Tech.json";
+import Civic from "../../public/rules/Civic.json";
+import Religion from "../../public/rules/Religion.json";
+import Government from "../../public/rules/Government.json";
+import Policy from "../../public/rules/Policy.json";
+import Pantheon from "../../public/rules/Pantheon.json";
+import Founder from "../../public/rules/Founder.json";
+import Belief from "../../public/rules/Belief.json";
+import District from "../../public/rules/District.json";
+import Building from "../../public/rules/Building.json";
+import Wonder from "../../public/rules/Wonder.json";
+import Unit from "../../public/rules/Unit.json";
+import Improvement from "../../public/rules/Improvement.json";
+import Road from "../../public/rules/Road.json";
+import Supply from "../../public/rules/Supply.json";
+import Hero from "../../public/rules/Hero.json";
+export const groups = {
+  Tech,
+  Civic,
+  Religion,
+  Government,
+  Policy,
+  Pantheon,
+  Founder,
+  Belief,
+  District,
+  Building,
+  Wonder,
+  Unit,
+  Improvement,
+  Road,
+  Supply,
+  Hero,
+};
+export const tracks = ["Tech", "Civic", "Religion"];
+export const stats = Object.keys(balance.base);
+const num = z.number(),
+  str = z.string(),
+  list = z.array(str);
+export const mod = z.object({
+  key: str,
+  op: z.enum(["+", "%", "*"]),
+  value: num,
+  condition: str.optional(),
+  cap: num.optional(),
+  until: num.optional(),
+  exclusive: str.optional(),
+  exclude: str.optional(),
+  scope: z.enum(["city", "empire"]).optional(),
+});
+export type Mod = z.infer<typeof mod>;
+export const definition = z.object({
+  id: str.regex(/^[A-Za-z][\w-]*$/),
+  name: str.min(1),
+  kind: z.enum(Object.keys(groups) as [string, ...string[]]),
+  info: str,
+  era: num.int().min(0).max(9),
+  cost: num.nonnegative(),
+  requires: list,
+  mods: z.array(mod),
+  disabled: z.boolean().optional(),
+  lane: num.optional(),
+  axis: num.optional(),
+  shift: num.optional(),
+  slot: num.optional(),
+  slots: z.array(num.nonnegative()).length(6).optional(),
+  move: num.optional(),
+  vision: num.optional(),
+  domain: str.optional(),
+  str: num.optional(),
+  ranged: num.optional(),
+  range: num.optional(),
+  charges: num.optional(),
+  maintenance: num.optional(),
+  district: str.optional(),
+  boost: str.optional(),
+  discount: num.optional(),
+  terrain: str.optional(),
+  resource: str.optional(),
+  upgrade: str.optional(),
+  x: num.optional(),
+  y: num.optional(),
+  history: str.optional(),
+});
+export type Def = z.infer<typeof definition>;
+const config = z.object({
+  eras: z.array(str).length(10),
+  speeds: z.record(str, z.tuple([num.positive(), num.positive()])),
+  base: z.record(str, num),
+  growth: z.array(num).length(3),
+  consumption: num.nonnegative(),
+  settler: num.nonnegative(),
+  purchase: num.positive(),
+  initialGold: num,
+  trade: num,
+  geoBonus: num,
+  thresholds: z.object({
+    influence: num,
+    tourism: num,
+    gold: num,
+    ecology: num,
+  }),
+  happiness: z.array(z.array(num).length(3)).min(1),
+});
+export const schema = z.object({ balance: config, items: z.array(definition) });
+export type Rules = z.infer<typeof schema>;
+export function registry(input: unknown) {
+  const r = schema.parse(input),
+    by: Record<string, Def> = Object.create(null),
+    seen = new Set<string>();
+  for (const d of r.items) {
+    if (by[d.id]) throw Error("Duplicate ID " + d.id);
+    by[d.id] = d;
+  }
+  function check(id: string, path: string[]) {
+    if (seen.has(id)) return;
+    if (!by[id]) throw Error("Missing reference " + id);
+    if (path.includes(id))
+      throw Error("Cycle " + path.join(" → ") + " → " + id);
+    for (const p of by[id].requires) {
+      check(p, [...path, id]);
+      if (tracks.includes(by[id].kind) && !tracks.includes(by[p].kind))
+        throw Error("Unavailable " + id);
+    }
+    seen.add(id);
+  }
+  for (const d of r.items) check(d.id, []);
+  for (const id of ["G1", "U1", "U4", "U23", "B13", "T118"])
+    if (!by[id]) throw Error("Required ID " + id);
+  return { ...r, by };
+}
+export type Book = ReturnType<typeof registry>;
+export const standard = registry({
+  balance,
+  items: Object.values(groups)
+    .flat()
+    .map((x) => translateNote(definition.parse(x))),
+});
+export function plan(
+  b: Book,
+  id: string,
+  known: string[],
+  result: string[] = [],
+) {
+  if (known.includes(id) || result.includes(id)) return result;
+  const d = b.by[id];
+  if (!d || d.disabled) throw Error("Disabled " + id);
+  for (const p of d.requires) plan(b, p, known, result);
+  result.push(id);
+  return result;
+}
+export function apply(base: number, mods: Mod[], tags: string[], turn: number) {
+  let plus = 0,
+    pct = 0,
+    mul = 1,
+    cap = Infinity;
+  const used = new Set<string>();
+  for (const m of mods) {
+    if (
+      (m.condition && !tags.includes(m.condition)) ||
+      (m.exclude && tags.includes(m.exclude)) ||
+      (m.until != null && turn > m.until)
+    )
+      continue;
+    if (m.exclusive) {
+      if (used.has(m.exclusive)) continue;
+      used.add(m.exclusive);
+    }
+    if (m.op === "+") plus += m.value;
+    else if (m.op === "%") pct += m.value;
+    else mul *= m.value;
+    cap = Math.min(cap, m.cap ?? Infinity);
+  }
+  return Math.min(cap, (base + plus) * (1 + pct / 100) * mul);
+}

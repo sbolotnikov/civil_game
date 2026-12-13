@@ -1,0 +1,300 @@
+import { labelText } from "./text";
+import { military, preview, pursuit } from "./battle";
+import { World, water } from "../engine/model";
+import { getHexDistance as distance, getNeighbors } from "../engine/hex";
+import { Book, tracks } from "./rules";
+import {
+  City,
+  Game,
+  Nation,
+  era,
+  finish,
+  growth,
+  income,
+  move,
+  price,
+  reason,
+  found,
+} from "./engine";
+export function convert(c: City, id: number) {
+  const total = Object.values(c.followers).reduce((a, b) => a + b, 0);
+  if (total >= c.pop) {
+    const rival = Object.keys(c.followers).find(
+      (k) => +k !== id && c.followers[k] > 0,
+    );
+    if (!rival) return;
+    c.followers[rival]--;
+  }
+  c.followers[id] = (c.followers[id] || 0) + 1;
+}
+export function score(n: Nation) {
+  return (
+    n.known.length * 5 +
+    n.cities.reduce((v, c) => v + c.pop * 5 + c.built.length * 3, 0) +
+    Math.floor((n.gold + n.tourism + n.influence) / 100)
+  );
+}
+export function victory(g: Game, b: Book, n: Nation) {
+  const t = b.balance.thresholds,
+    all = g.nations.filter((o) => o.cities.length),
+    i = g.nations.indexOf(n);
+  if (!n.cities.length) return "";
+  if (
+    n.known.includes("T118") &&
+    n.units.some((u) => b.by[u.id].name === "Colony Ship")
+  )
+    return labelText("Scientific");
+  if (
+    n.tourism >= t.tourism &&
+    all.every((o) => o === n || n.tourism > o.tourism * 1.5)
+  )
+    return labelText("Cultural");
+  if (
+    n.known.includes("R3") &&
+    all.every(
+      (o) =>
+        o.cities.filter((c) => c.followers[i] > c.pop / 2).length >
+        o.cities.length / 2,
+    )
+  )
+    return labelText("Religious");
+  if (
+    n.influence >= t.influence &&
+    n.gov === "G15" &&
+    n.routes.length >= all.length - 1
+  )
+    return labelText("Diplomatic");
+  if (n.gold >= t.gold && n.gold > all.reduce((v, o) => v + o.gold, 0) * 0.6)
+    return labelText("Economic");
+  if (g.nations.length > 1 && all.length === 1) return labelText("Territorial");
+  if (
+    n.known.includes("T114") &&
+    n.known.includes("C56") &&
+    n.pollution <= 0 &&
+    n.cities.reduce((v, c) => v + c.pop, 0) >= t.ecology
+  )
+    return labelText("Ecological");
+  if (
+    g.turn >= b.balance.speeds[g.speed][1] &&
+    score(n) === Math.max(...all.map(score))
+  )
+    return labelText("Score");
+  return "";
+}
+function auto(w: World, g: Game, b: Book, n: Nation) {
+  for (const k of tracks)
+    if (!n.queue.some((id) => b.by[id].kind === k)) {
+      const d = b.items.find(
+        (x) =>
+          x.kind === k &&
+          !x.disabled &&
+          !n.known.includes(x.id) &&
+          x.requires.every((p) => n.known.includes(p)),
+      );
+      if (d) n.queue.push(d.id);
+    }
+  for (const c of n.cities)
+    if (!c.queue.length) {
+      if (
+        n.war.length &&
+        n.units.filter((x) => military(b.by[x.id])).length < n.cities.length + 1
+      ) {
+        const guard = b.items
+          .filter(
+            (d) =>
+              d.kind === "Unit" &&
+              d.domain === "Land" &&
+              military(d) &&
+              !reason(w, g, b, n, c, d),
+          )
+          .sort((a, b) => (b.str || 0) - (a.str || 0))[0];
+        if (guard) {
+          c.queue.push(guard.id);
+          continue;
+        }
+      }
+      const opts = b.items
+        .filter(
+          (d) =>
+            ["Building", "District", "Wonder"].includes(d.kind) &&
+            !reason(w, g, b, n, c, d),
+        )
+        .sort((a, b) => a.cost - b.cost);
+      if (
+        n.cities.length < 3 &&
+        !n.units.some((u) => u.id === "U4") &&
+        c.pop >= 3
+      )
+        c.queue.push("U4");
+      else if (opts.length) c.queue.push(opts[0].id);
+    }
+  for (const u of [...n.units]) {
+    if (u.id === "U4" && found(w, g, n, u)) continue;
+    if (n.war.length && military(b.by[u.id])) {
+      const foes = g.nations
+        .filter((o, i) => n.war.includes(i))
+        .flatMap((o) => [...o.units, ...o.cities]);
+      const dest =
+        foes.find((x) => preview(w, g, b, n, u, x.at))?.at ??
+        pursuit(w, g, b, n, u);
+      if (dest >= 0) move(w, g, b, n, u, dest);
+      continue;
+    }
+    const targets = g.nations
+      .filter((o, i) => n.war.includes(i))
+      .flatMap((o) => o.cities);
+    const rank = (j: number) =>
+      targets.length && u.id === "U23"
+        ? -Math.min(
+            ...targets.map((c) => distance(w, w.tiles[j], w.tiles[c.at])),
+          )
+        : Math.min(
+            ...n.cities.map((c) => distance(w, w.tiles[j], w.tiles[c.at])),
+          ) +
+          Number(!n.seen.includes(j)) * 5;
+    const options = getNeighbors(w, w.tiles[u.at])
+      .filter((j) => !water(w.tiles[j]))
+      .sort((a, b) => rank(b) - rank(a));
+    if (u.id !== "U23" || targets.length)
+      options.some((j) => move(w, g, b, n, u, j));
+  }
+  if (n.renown >= 100) {
+    const hero = b.items.find(
+      (x) => x.kind === "Hero" && !x.disabled && !n.heroes.includes(x.id),
+    );
+    if (hero) {
+      n.heroes.push(hero.id);
+      n.renown -= 100;
+    }
+  }
+}
+export function turn(w: World, g: Game, b: Book, pilot = false) {
+  if (g.winner) return;
+  const rates = ["Science", "Culture", "Faith"];
+  for (const [i, n] of g.nations.entries()) {
+    if (!n.cities.length) continue;
+    if (i || pilot) auto(w, g, b, n);
+    for (const u of n.units) {
+      u.mp =
+        (b.by[u.id].move ?? 2) +
+        Number(
+          b.by[u.id].domain === "Sea" &&
+            n.cities.some((x) => x.built.includes("W7")),
+        );
+      u.hp = Math.min(100, u.hp + 5);
+    }
+    const snapshots = n.cities.map((c) => ({ c, ...income(w, g, b, n, c) }));
+    for (const { c, y, worked } of snapshots) {
+      for (const j of worked) {
+        const key = w.tiles[j].resource;
+        if (
+          key &&
+          b.items.some(
+            (d) =>
+              d.kind === "Supply" &&
+              !d.disabled &&
+              d.name === key &&
+              d.requires.every((p) => n.known.includes(p)),
+          )
+        )
+          n.stock[key] = (n.stock[key] || 0) + 1;
+      }
+      c.food += y.Food;
+      c.border += y.Culture;
+      if (c.food >= growth(b, c.pop) && c.pop < y.Housing) {
+        c.food -= growth(b, c.pop);
+        c.pop++;
+        c.history.push(g.turn + " · Population " + c.pop);
+      }
+      if (c.food < 0) {
+        c.food = 0;
+        if (c.pop > 1) {
+          c.pop--;
+          c.specialists = Math.min(c.pop, c.specialists);
+          if (Object.values(c.followers).reduce((a, v) => a + v, 0) > c.pop)
+            c.followers[
+              Object.keys(c.followers).find((k) => c.followers[k] > 0)!
+            ]--;
+        }
+      }
+      n.gold += y.Gold;
+      n.influence += y.Influence;
+      n.tourism += y.Tourism;
+      n.pollution = Math.max(
+        0,
+        n.pollution + y.Pollution - (n.known.includes("T114") ? 10 : 0),
+      );
+      n.renown += Math.max(0, (y.Culture + y.Science) / 10);
+      c.work += Math.max(0, y.Production) * (y.Stability < 30 ? 0.5 : 1);
+      const d = b.by[c.queue[0]];
+      if (d) {
+        const cost = price(w, g, b, n, d);
+        if (reason(w, g, b, n, c, d)) c.queue.shift();
+        else if (c.work >= cost && finish(w, g, b, n, c, d)) {
+          c.work -= cost;
+          c.queue.shift();
+        }
+      }
+      for (const k of rates)
+        n.points[k] = (n.points[k] || 0) + Math.max(0, y[k]);
+    }
+    for (const [j, k] of tracks.entries()) {
+      const id = n.queue.find((x) => b.by[x].kind === k),
+        d = id && b.by[id];
+      if (!d || d.disabled || !d.requires.every((p) => n.known.includes(p)))
+        continue;
+      const cost = price(w, g, b, n, d);
+      if (n.points[rates[j]] >= cost) {
+        n.points[rates[j]] -= cost;
+        n.known.push(d.id);
+        n.queue = n.queue.filter((x) => x !== d.id);
+        g.log.push(g.turn + " · " + n.name + " · " + d.name);
+      }
+    }
+    if (n.known.includes("R3"))
+      for (const [j, o] of g.nations.entries())
+        for (const c of o.cities) {
+          const nearby = n.cities.some(
+            (s) => distance(w, w.tiles[s.at], w.tiles[c.at]) <= 6,
+          );
+          if (
+            i === j ||
+            ((nearby || n.routes.includes(j) || o.routes.includes(i)) &&
+              g.turn % (o.cards.includes("P13") ? 8 : 4) === i)
+          )
+            convert(c, i);
+        }
+  }
+  for (const n of g.nations) {
+    const result = victory(g, b, n);
+    if (result) {
+      g.winner = n.name + " · " + result;
+      break;
+    }
+  }
+  g.turn++;
+}
+export function simulate(w: World, g: Game, b: Book, count: number) {
+  const copy = structuredClone(g),
+    rows = [],
+    issues = new Set<string>();
+  for (let j = 0; j < count && !copy.winner; j++) {
+    turn(w, copy, b, true);
+    const n = copy.nations[0];
+    if (n.gold < 0) issues.add(labelText("Budget deficit"));
+    if (n.cities.some((c) => income(w, copy, b, n, c).y.Production <= 0))
+      issues.add(labelText("Production stalled"));
+    if (!Number.isFinite(n.gold)) issues.add(labelText("Overflow"));
+    rows.push({
+      turn: copy.turn,
+      pop: n.cities.reduce((s, c) => s + c.pop, 0),
+      gold: Math.floor(n.gold),
+      tech: n.known.filter((x) => x.startsWith("T")).length,
+      era: era(b, n),
+      faith: n.known.filter((x) => x.startsWith("R")).length,
+      score: score(n),
+      resources: Object.keys(n.stock).length,
+    });
+  }
+  return { rows, issues: [...issues], winner: copy.winner };
+}

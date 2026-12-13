@@ -1,0 +1,338 @@
+[
+  {
+    "id": "N1",
+    "kind": "Pantheon",
+    "name": "Spirit of Rivers",
+    "cost": 0,
+    "info": "+1 Faith on riverside farms",
+    "era": 0,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Faith",
+        "op": "+",
+        "value": 1,
+        "condition": "riverFarm"
+      }
+    ]
+  },
+  {
+    "id": "N2",
+    "kind": "Pantheon",
+    "name": "Mother Earth",
+    "cost": 0,
+    "info": "+1 Faith on Grassland with improvements",
+    "era": 0,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Faith",
+        "op": "+",
+        "value": 1,
+        "condition": "improvedGrass"
+      }
+    ]
+  },
+  {
+    "id": "N3",
+    "kind": "Pantheon",
+    "name": "Lord of Mountains",
+    "cost": 0,
+    "info": "+1 Faith near a mountain shrine",
+    "era": 0,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Faith",
+        "op": "+",
+        "value": 1,
+        "condition": "mountainShrine"
+      }
+    ]
+  },
+  {
+    "id": "N4",
+    "kind": "Pantheon",
+    "name": "God of the Sea",
+    "cost": 0,
+    "info": "+1 Production on Fishing Boats",
+    "era": 0,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Production",
+        "op": "+",
+        "value": 1,
+        "condition": "I7"
+      }
+    ]
+  },
+  {
+    "id": "N5",
+    "kind": "Pantheon",
+    "name": "Spirit of the Forest",
+    "cost": 0,
+    "info": "+1 Culture in improved forests",
+    "era": 0,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Culture",
+        "op": "+",
+        "value": 1,
+        "condition": "woodland"
+      }
+    ]
+  },
+  {
+    "id": "N6",
+    "kind": "Pantheon",
+    "name": "Desert Mysticism",
+    "cost": 0,
+    "info": "+1 Faith on Desert",
+    "era": 0,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Faith",
+        "op": "+",
+        "value": 1,
+        "condition": "Desert"
+      }
+    ]
+  },
+  {
+    "id": "N7",
+    "kind": "Pantheon",
+    "name": "Northern Lights",
+    "cost": 0,
+    "info": "+1 Faith on Tundra",
+    "era": 0,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Faith",
+        "op": "+",
+        "value": 1,
+        "condition": "Tundra"
+      }
+    ]
+  },
+  {
+    "id": "N8",
+    "kind": "Pantheon",
+    "name": "Sacred Animals",
+    "cost": 0,
+    "info": "+1 Culture on Pastures",
+    "era": 0,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Culture",
+        "op": "+",
+        "value": 1,
+        "condition": "I2"
+      }
+    ]
+  },
+  {
+    "id": "N9",
+    "kind": "Pantheon",
+    "name": "Harvest Goddess",
+    "cost": 0,
+    "info": "+1 Food on Farms",
+    "era": 0,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Food",
+        "op": "+",
+        "value": 1,
+        "condition": "I1"
+      }
+    ]
+  },
+  {
+    "id": "N10",
+    "kind": "Pantheon",
+    "name": "Guardian of Trade",
+    "cost": 0,
+    "info": "+2 Gold on Trade Routes",
+    "era": 0,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Gold",
+        "op": "+",
+        "value": 2,
+        "condition": "trade"
+      }
+    ]
+  },
+  {
+    "id": "N11",
+    "kind": "Pantheon",
+    "name": "Spirit of Knowledge",
+    "cost": 0,
+    "info": "+1 Science on Shrines",
+    "era": 0,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Science",
+        "op": "+",
+        "value": 1,
+        "condition": "B2"
+      }
+    ]
+  },
+  {
+    "id": "N12",
+    "kind": "Pantheon",
+    "name": "Sacred Waters",
+    "cost": 0,
+    "info": "+2 Health in lakeside cities",
+    "era": 0,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Health",
+        "op": "+",
+        "value": 2,
+        "condition": "near:Lake"
+      }
+    ]
+  },
+  {
+    "id": "N13",
+    "kind": "Pantheon",
+    "name": "God of Crafts",
+    "cost": 0,
+    "info": "+1 Production on Mines",
+    "era": 0,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Production",
+        "op": "+",
+        "value": 1,
+        "condition": "I3"
+      }
+    ]
+  },
+  {
+    "id": "N14",
+    "kind": "Pantheon",
+    "name": "Spirit of Ancestors",
+    "cost": 0,
+    "info": "+1 Culture in each city",
+    "era": 0,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Culture",
+        "op": "+",
+        "value": 1
+      }
+    ]
+  },
+  {
+    "id": "N15",
+    "kind": "Pantheon",
+    "name": "Fertility Goddess",
+    "cost": 0,
+    "info": "+10% Population Growth",
+    "era": 0,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Food",
+        "op": "%",
+        "value": 10
+      }
+    ]
+  },
+  {
+    "id": "N16",
+    "kind": "Pantheon",
+    "name": "Sacred Mountains",
+    "cost": 0,
+    "info": "+1 Culture near Natural Wonders",
+    "era": 0,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Culture",
+        "op": "+",
+        "value": 1,
+        "condition": "wonder"
+      }
+    ]
+  },
+  {
+    "id": "N17",
+    "kind": "Pantheon",
+    "name": "God of Festivals",
+    "cost": 0,
+    "info": "+1 Happiness in cities with temples",
+    "era": 0,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Happiness",
+        "op": "+",
+        "value": 1,
+        "condition": "B3"
+      }
+    ]
+  },
+  {
+    "id": "N18",
+    "kind": "Pantheon",
+    "name": "Spirit of Discovery",
+    "cost": 0,
+    "info": "+10 Faith for discovering a natural wonder",
+    "era": 0,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Discovery",
+        "value": 10,
+        "op": "+"
+      }
+    ]
+  },
+  {
+    "id": "N19",
+    "kind": "Pantheon",
+    "name": "Guardian of Cities",
+    "cost": 0,
+    "info": "+1 Housing in each city",
+    "era": 0,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Housing",
+        "op": "+",
+        "value": 1
+      }
+    ]
+  },
+  {
+    "id": "N20",
+    "kind": "Pantheon",
+    "name": "Celestial Worship",
+    "cost": 0,
+    "info": "+2 Faith in Observatory",
+    "era": 0,
+    "requires": [],
+    "mods": [
+      {
+        "key": "Faith",
+        "op": "+",
+        "value": 2,
+        "condition": "B36"
+      }
+    ]
+  }
+]
