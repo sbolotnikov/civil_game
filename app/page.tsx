@@ -79,14 +79,7 @@ import {
 import { Campaign } from "./game/Game";
 import { Generator } from "./generator";
 import { camera } from "./camera";
-import {
-  worlds,
-  snapshots,
-  Saved,
-  settings,
-  output,
-  formats,
-} from "./storage";
+import { worlds, snapshots, Saved, settings, output, formats } from "./storage";
 const icons = [
   MousePointer2,
   Hand,
@@ -816,7 +809,17 @@ export default function Page() {
   return (
     <main className={light ? "light" : ""}>
       <style>{iconStyles}</style>
-      {playing && w && <Campaign w={w} close={() => play(false)} />}
+      {playing && w && (
+        <Campaign
+          key={doc.current.id}
+          w={w}
+          close={() => play(false)}
+          switchWorld={(map) => {
+            void save();
+            load(map);
+          }}
+        />
+      )}
       <input
         hidden
         ref={file}

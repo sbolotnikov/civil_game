@@ -27,6 +27,14 @@ import { TileInfo, tileSite } from "./TileInfo";
 import { Codex, Card, clean, download } from "./Codex";
 import "./game.css";
 import { readGame, upgradeGame } from "./save";
+import {
+  findMap,
+  mapId,
+  identity,
+  embeddedWorld,
+  compatibleGrid,
+} from "./recovery";
+import { worlds, snapshots } from "../storage";
 type Session = { id: string; g: Game; r: Rules };
 const db = new Dexie("EmpiresV1");
 db.version(1).stores({ sessions: "id" });
@@ -44,6 +52,205 @@ function restoreRules(input: Rules) {
   return rules;
 }
 const saves = db.table("sessions") as Table<Session, string>;
+async function* savedMaps() {
+  for (const table of [worlds, snapshots]) {
+    for (const id of await table.orderBy("updated").reverse().primaryKeys()) {
+      const record = await table.get(id);
+      if (record) yield record.w;
+    }
+  }
+}
+function LoadCampaign({
+  w,
+  onRestore,
+}: {
+  w: World;
+  onRestore: (w: World, g: Game, b: Book) => Promise<void>;
+}) {
+  const [pending, hold] = useState<Session>(),
+    [sessions, list] = useState<Session[]>([]),
+    [candidate, offer] = useState<World>(),
+    [message, report] = useState(""),
+    [busy, wait] = useState(false);
+  useEffect(() => {
+    saves
+      .toArray()
+      .then((rows) =>
+        list(
+          rows
+            .filter((x) => !x.id.startsWith("backup/") && x.id !== mapId(w))
+            .sort((a, b) => b.g.turn - a.g.turn),
+        ),
+      )
+      .catch(() => report("Could not list local saves."));
+  }, [w]);
+  async function restore(
+    a: Session & { world?: World },
+    manual?: unknown,
+    alternate?: World,
+  ) {
+    wait(true);
+    report("Checking the campaign and matching its map…");
+    try {
+      const spec = identity(a.id);
+      const b = restoreRules(a.r);
+      const map =
+        alternate ??
+        (manual
+          ? embeddedWorld(manual, a.id)
+          : await findMap(
+              a.id,
+              w,
+              a.world,
+              savedMaps(),
+              localStorage.getItem("preset") || undefined,
+            ));
+      if (!map) {
+        hold(a);
+        let similar = compatibleGrid(w, a.id) ? w : undefined;
+        if (!similar)
+          for await (const saved of savedMaps())
+            if (compatibleGrid(saved, a.id)) {
+              similar = saved;
+              break;
+            }
+        offer(similar);
+        report(
+          "This older save needs map " +
+            spec.seed +
+            " (" +
+            spec.width +
+            " × " +
+            spec.height +
+            "). No exact match was found here. Try loading the save in the original browser and port, or choose its exported World JSON below.",
+        );
+        return;
+      }
+      const g = upgradeGame(readGame(a.g, map, b));
+      if (alternate) {
+        const blocked = g.nations
+          .flatMap((o) => o.cities)
+          .filter((c) => water(map.tiles[c.at]) || peak(map.tiles[c.at]));
+        if (blocked.length)
+          throw Error(
+            "This map would place cities on water or mountains. Choose the original map.",
+          );
+        if (
+          !confirm(
+            "Recover turn " +
+              g.turn +
+              " on " +
+              map.name +
+              "? The seed and grid match, but terrain, resources or improvements may differ. The existing game on this map will be backed up.",
+          )
+        )
+          return;
+      }
+      await onRestore(map, g, b);
+      hold(undefined);
+      report("");
+    } catch (e) {
+      report(
+        e instanceof Error
+          ? e.message.slice(0, 350)
+          : "Could not load this game.",
+      );
+    } finally {
+      wait(false);
+    }
+  }
+  async function read(file: File, manual = false) {
+    wait(true);
+    try {
+      const text = file.name.endsWith(".gz")
+        ? await new Response(
+            file.stream().pipeThrough(new DecompressionStream("gzip")),
+          ).text()
+        : await file.text();
+      const data = JSON.parse(text);
+      if (manual && pending) await restore(pending, data);
+      else {
+        hold(undefined);
+        await restore(data);
+      }
+    } catch {
+      report("Choose a valid Empires game or World JSON file.");
+    } finally {
+      wait(false);
+    }
+  }
+  return (
+    <>
+      <label>
+        {labelText("Load game")}
+        <input
+          hidden
+          type="file"
+          disabled={busy}
+          accept=".json"
+          onChange={(e) => {
+            const file = e.target.files?.[0];
+            e.target.value = "";
+            if (file) void read(file);
+          }}
+        />
+      </label>
+      <button
+        disabled={busy}
+        onClick={async () => {
+          const a = await saves.get("backup/" + mapId(w));
+          if (a) await restore({ ...a, id: mapId(w) });
+          else report("No pre-import backup for this map yet.");
+        }}
+      >
+        Restore previous game
+      </button>
+      {!!sessions.length && (
+        <details>
+          <summary>Recover local games ({sessions.length})</summary>
+          {sessions.map((s) => (
+            <button
+              disabled={busy}
+              key={s.id}
+              onClick={() => {
+                hold(undefined);
+                void restore(s);
+              }}
+            >
+              Turn {s.g.turn} · {s.g.nations[0]?.cities[0]?.name} ·{" "}
+              {s.id.split("/")[0]}
+            </button>
+          ))}
+        </details>
+      )}
+      {message && <p role="status">{message}</p>}
+      {pending && candidate && (
+        <button
+          disabled={busy}
+          onClick={() => restore(pending, undefined, candidate)}
+        >
+          Recover turn {pending.g.turn} on similar map · {candidate.name}
+        </button>
+      )}
+      {pending && (
+        <label>
+          Choose matching World JSON
+          <input
+            hidden
+            type="file"
+            accept=".json,.gz"
+            disabled={busy}
+            onChange={(e) => {
+              const file = e.target.files?.[0];
+              e.target.value = "";
+              if (file) void read(file, true);
+            }}
+          />
+        </label>
+      )}
+    </>
+  );
+}
 const tabs = [
   "Map",
   "Build",
@@ -89,7 +296,15 @@ const labels = [
 ];
 const art = ["leaf", "gear", "gold", "atom", "book", "faith"];
 const fmt = (v: number) => Number(v.toFixed(1));
-export function Campaign({ w, close }: { w: World; close: () => void }) {
+export function Campaign({
+  w,
+  close,
+  switchWorld,
+}: {
+  w: World;
+  close: () => void;
+  switchWorld: (w: World) => void;
+}) {
   const [session, set] = useState<{ g: Game; b: Book; id: string }>(),
     [error, warn] = useState("");
   useEffect(() => {
@@ -98,19 +313,7 @@ export function Campaign({ w, close }: { w: World; close: () => void }) {
       e.stopPropagation();
     }
     window.addEventListener("keydown", stop, true);
-    let hash = 17;
-    for (const t of w.tiles)
-      for (const a of t.terrain +
-        t.relief +
-        t.resource +
-        t.wonder +
-        t.start +
-        t.moisture +
-        t.temperature +
-        t.features +
-        JSON.stringify(t.edges))
-        hash = Math.imul(hash ^ a.charCodeAt(0), 31);
-    const id = [w.seed, w.width, w.height, w.wrapX, hash].join("/");
+    const id = mapId(w);
     saves
       .get(id)
       .then((s) => {
@@ -130,7 +333,7 @@ export function Campaign({ w, close }: { w: World; close: () => void }) {
   return (
     <div className="empires">
       {session ? (
-        <Match {...session} w={w} close={close} />
+        <Match {...session} w={w} close={close} switchWorld={switchWorld} />
       ) : (
         <div>
           {error || "Loading empires…"}
@@ -141,12 +344,14 @@ export function Campaign({ w, close }: { w: World; close: () => void }) {
   );
 }
 function Match({
+  switchWorld,
   g: initial,
   b: rules,
   id,
   w,
   close,
 }: {
+  switchWorld: (w: World) => void;
   g: Game;
   b: Book;
   id: string;
@@ -1264,32 +1469,37 @@ function Match({
               <div className="lineup">
                 <button
                   onClick={() =>
-                    download("empires.json", { id, g, r: clean(b) })
+                    download("empires.json", { id, g, r: clean(b), world: w })
                   }
                 >
                   {labelText("Download game")}
                 </button>
-                <label>
-                  {labelText("Load game")}
-                  <input
-                    hidden
-                    type="file"
-                    accept=".json"
-                    onChange={async (e) => {
-                      try {
-                        const a = JSON.parse(await e.target.files![0].text());
-                        if (a.id !== id)
-                          throw Error("Open the original map first");
-                        const r = restoreRules(a.r);
-                        const restored = readGame(a.g, w, r);
-                        book(r);
-                        reset(upgradeGame(restored));
-                      } catch (e) {
-                        say(String(e));
-                      }
-                    }}
-                  />
-                </label>
+                <LoadCampaign
+                  w={w}
+                  onRestore={async (map, game, bookData) => {
+                    const targetId = mapId(map);
+                    await db.transaction("rw", saves, async () => {
+                      const previous = await saves.get(targetId);
+                      if (previous)
+                        await saves.put({
+                          ...previous,
+                          id: "backup/" + targetId,
+                        });
+                      await saves.put({
+                        id: targetId,
+                        g: game,
+                        r: clean(bookData),
+                      });
+                    });
+                    if (targetId !== id) {
+                      switchWorld(map);
+                    } else {
+                      book(bookData);
+                      reset(game);
+                      pace(game.speed);
+                    }
+                  }}
+                />
               </div>
               <h3>{labelText("New game")}</h3>
               <select value={speed} onChange={(e) => pace(e.target.value)}>

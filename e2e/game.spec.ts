@@ -1,5 +1,44 @@
 import { test, expect } from "@playwright/test";
 import { readFile } from "node:fs/promises";
+test("restore a portable game, a mapless local save and its backup", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.locator(".game-start").click();
+  const g = page.locator(".empires");
+  const menu = () =>
+    g.locator(".tabs").getByText("Game", { exact: true }).click();
+  const load = async (s: unknown) =>
+    g
+      .locator("input[type=file]")
+      .first()
+      .setInputFiles({
+        name: "campaign.json",
+        mimeType: "application/json",
+        buffer: Buffer.from(JSON.stringify(s)),
+      });
+  await menu();
+  const wait = page.waitForEvent("download");
+  await g.getByText("Download game").click();
+  const s = JSON.parse(await readFile(await (await wait).path(), "utf8"));
+  expect(s.world.tiles.length).toBeGreaterThan(0);
+  const original = { ...s, world: undefined, g: { ...s.g, turn: 33 } };
+  s.id = "new-seed/" + s.id.split("/").slice(1).join("/");
+  s.world.seed = "new-seed";
+  s.g.turn = 8;
+  await load(s);
+  await expect(g.getByText("Turn 8 →")).toBeVisible();
+  await menu();
+  await load(original);
+  await expect(g.getByText("Turn 33 →")).toBeVisible();
+  await menu();
+  await g.getByText("Restore previous game").click();
+  await expect(g.getByText("Turn 1 →")).toBeVisible();
+  await menu();
+  await load({ ...original, id: original.id.replace(/-?\d+$/, "123456") });
+  await expect(g.getByText(/Recover turn 33 on similar map/)).toBeVisible();
+  await expect(g.getByText("Turn 1 →")).toBeVisible();
+});
 test("inspect stacked units, city buildings and a district", async ({
   page,
 }) => {

@@ -1,12 +1,18 @@
 ﻿# Empires player guide
 
-Run `npm.cmd run dev` from the project root. Open http://localhost:3000, create or load a world and click **Play**. Game progress is separate from the map editor. To transfer a campaign, export both the editor map and the game file under Game. Open the original map before loading the game.
+Run `npm.cmd run dev` from the project root. Open http://localhost:3000, create or load a world and click **Play**. **Game → Download game** now includes the world, campaign and rules in one file. Use **Game → Load game** from any playable map.
+
+## Recovering older campaigns
+
+Use the browser profile and port where you played. Under **Game → Recover local games**, select a campaign by turn and capital. This list appears when another campaign is stored. You can also open an old game JSON. The loader checks the current map, saved worlds, snapshots and generator settings. If needed, choose the original exported World JSON or JSON.gz file.
+
+If the seed, dimensions and wrapping match but the map fingerprint differs, the loader offers recovery on a similar map. Terrain and resources may differ. Review the prompt before accepting. **Restore previous game** swaps back to the previous campaign on the current map. Download a fresh copy once recovery succeeds.
 
 ## Install and play offline
 
 1. Run `npm.cmd run build`, then `npm.cmd run local`. Open [Empires](http://localhost:3100) in Chrome or Edge. This production server listens only on this computer.
 2. Click the World Architect logo or open **Play → Game**. Wait for **Ready offline** before closing the server. Choose **Install Empires** or use the browser installation menu. Installation is optional for offline use.
-3. Reopen the installed app or the same URL in the same browser profile. Export your worlds and saves before clearing site data or changing profiles. Development on port 3000 has separate storage. Transfer an existing map and game using Export and Download game.
+3. Reopen the installed app or the same URL in the same browser profile. Export your worlds and saves before clearing site data or changing profiles. Development on port 3000 has separate storage. Transfer a campaign using Download game and Load game.
 4. For updates, rebuild and restart the local server. Reopen the app online so the new worker can install, then reopen once more. For phones, deploy to HTTPS. Set `NEXT_PUBLIC_SITE_URL` to the public origin before building so social cards use the correct image URL.
 
 **Share app** shares a public link on a deployed site or a preview image on localhost. **Share full map** exports the complete world, including unexplored terrain. If native file sharing is unavailable, a PNG downloads instead. Neither action shares a campaign file.
