@@ -1,0 +1,29 @@
+{
+  "keep": 25,
+  "exposed": 20,
+  "openMounted": 25,
+  "roughMounted": -25,
+  "openArmor": 20,
+  "woodland": 25,
+  "pike": 40,
+  "artilleryCity": 45,
+  "artilleryField": -20,
+  "flank": 20,
+  "naval": 15,
+  "air": 20,
+  "infantry": 15,
+  "blocked": {
+    "mounted": [
+      "Marsh",
+      "Rainforest"
+    ],
+    "artillery": [
+      "Marsh",
+      "Rainforest",
+      "Hills"
+    ],
+    "armor": [
+      "Marsh"
+    ]
+  }
+}

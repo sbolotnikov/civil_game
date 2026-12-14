@@ -1,5 +1,10 @@
+import names from "../../public/locales/en/classes.json";
+import { restricted } from "./classes";
 import { labelText } from "./text";
-import { fight, openStep } from "./battle";
+import cfg from "../../public/rules/cities.json";
+import L from "../../public/locales/en/city.json";
+import { movement, type Skill, type Stance } from "./tactics";
+import { fight, openStep, military } from "./battle";
 import {
   World,
   peak,
@@ -28,6 +33,8 @@ export function city(at: number, name: string, capital = false) {
     specialists: 0,
     queue: [] as string[],
     built: capital ? ["B13"] : ([] as string[]),
+    unrest: 0,
+    plans: {} as Values,
     sites: {} as Values,
     followers: {} as Values,
     history: ["City founded"],
@@ -37,7 +44,16 @@ export function city(at: number, name: string, capital = false) {
 export type City = ReturnType<typeof city>;
 export function unit(id: string, at: number, b: Book) {
   const d = b.by[id];
-  return { id, at, mp: d.move ?? 2, hp: 100, xp: 0, charges: d.charges ?? 0 };
+  return {
+    id,
+    at,
+    stance: "ready" as Stance,
+    promotions: [] as Skill[],
+    mp: d.move ?? 2,
+    hp: 100,
+    xp: 0,
+    charges: d.charges ?? 0,
+  };
 }
 export type Unit = ReturnType<typeof unit>;
 export function nation(at: number, i: number, b: Book) {
@@ -381,11 +397,23 @@ export function income(w: World, g: Game, b: Book, n: Nation, c: City) {
   add(labelText("Morale"), "Stability", h * 2);
   if (calc("Energy") < 0)
     add(labelText("Power shortage"), "Production", -40, "%");
+  if (c.unrest) {
+    add(L.unrest, "Stability", -c.unrest);
+    add(L.unrest, "Production", -Math.ceil(c.unrest / 2), "%");
+  }
   const y: Values = Object.fromEntries(stats.map((k) => [k, calc(k)]));
   y.Stability = Math.max(0, Math.min(100, y.Stability));
   return { y, sources, worked, land, tags };
 }
-export function reason(w: World, g: Game, b: Book, n: Nation, c: City, d: Def) {
+export function reason(
+  w: World,
+  g: Game,
+  b: Book,
+  n: Nation,
+  c: City,
+  d: Def,
+  upgrading = false,
+) {
   if (d.disabled || !d.cost) return labelText("Unavailable");
   const miss = d.requires.filter(
     (x) => !n.known.includes(x) && !c.built.includes(x),
@@ -400,8 +428,19 @@ export function reason(w: World, g: Game, b: Book, n: Nation, c: City, d: Def) {
     !territory(w, g, c).some((i) => w.tiles[i].terrain === d.terrain)
   )
     return d.terrain;
-  if (d.domain === "Sea" || d.name === "Harbor") {
-    if (!getNeighbors(w, w.tiles[c.at]).some((i) => water(w.tiles[i])))
+  if (
+    !upgrading &&
+    d.kind === "Unit" &&
+    d.domain === "Land" &&
+    restricted(d, w.tiles[c.at])
+  )
+    return names.blockedHere;
+  if (!upgrading && d.domain === "Sea") {
+    if (
+      !getNeighbors(w, w.tiles[c.at]).some(
+        (i) => water(w.tiles[i]) && !restricted(d, w.tiles[i]),
+      )
+    )
       return labelText("Coast required");
   }
   if (
@@ -409,20 +448,146 @@ export function reason(w: World, g: Game, b: Book, n: Nation, c: City, d: Def) {
     g.nations.some((o) => o.cities.some((t) => t.built.includes(d.id)))
   )
     return labelText("Already built");
-  if (
-    d.kind === "District" &&
-    (c.built.filter((i) => b.by[i].kind === "District").length >=
-      Math.ceil(c.pop / 3) ||
-      site(w, g, c) === undefined)
-  )
-    return labelText("No room for a district");
   if (c.built.includes(d.id)) return labelText("Built");
+  if (d.kind === "District") {
+    if (
+      Object.keys(c.sites).length +
+        Object.keys(c.plans).filter((id) => id !== d.id).length >=
+      capacity(c)
+    )
+      return L.full;
+    if (c.plans[d.id] != null) return issue(w, g, c, d, c.plans[d.id]);
+    if (!choices(w, g, c, d).length) return L.none + " - " + requirement(d);
+  }
   return "";
 }
-function site(w: World, g: Game, c: City) {
-  return territory(w, g, c).find(
-    (i) => i !== c.at && !Object.values(c.sites).includes(i) && !g.tiles[i],
+export const capacity = (c: City) =>
+  Math.ceil(c.pop / 3) + Number(c.border >= 40) + Number(c.border >= 250);
+export const recovery = (n: Nation, c: City, b: Book) =>
+  cfg.recovery +
+  (n.units.some((u) => u.at === c.at && military(b.by[u.id]))
+    ? cfg.garrison
+    : 0);
+export function requirement(d: Def) {
+  return (
+    (
+      {
+        D8: L.coast,
+        D21: L.sea,
+        D19: L.reserve,
+        D17: L.flat,
+        D18: L.flat,
+        D1: L.farm,
+      } as Record<string, string>
+    )[d.id] || L.land
   );
+}
+export function issue(
+  w: World,
+  g: Game,
+  c: City,
+  d: Def,
+  j: number,
+  land = territory(w, g, c),
+) {
+  if (!land.includes(j)) return L.outside;
+  const t = w.tiles[j],
+    id = d.id,
+    near = getNeighbors(w, t).map((i) => w.tiles[i]);
+  if (t.wonder) return L.protected;
+  if (d.terrain && t.terrain !== d.terrain) return d.terrain;
+  if (d.kind === "Road") return water(t) || g.roads[j] === id ? L.land : "";
+  if (
+    j === c.at ||
+    g.nations.some((n) =>
+      n.cities.some(
+        (o) =>
+          Object.values(o.sites).includes(j) ||
+          Object.entries(o.plans).some(
+            ([key, i]) => i === j && (o !== c || key !== id),
+          ),
+      ),
+    ) ||
+    g.tiles[j]
+  )
+    return L.busy;
+  if (t.resource) {
+    const key =
+      ({ I16: "I1", I11: "I1", I15: "I14" } as Record<string, string>)[id] ||
+      id;
+    if (
+      !(cfg.resources as Record<string, string>)[key]
+        ?.split(" ")
+        .includes(t.resource.replaceAll(" ", "_"))
+    )
+      return L.protected;
+  }
+  if (id === "D8")
+    return t.terrain === "Coast" && near.some((a) => !water(a)) ? "" : L.coast;
+  if (id === "D21") return t.terrain === "Ocean" ? "" : L.sea;
+  if (water(t) !== ["I7", "I15", "I25"].includes(id)) return L.land;
+  if (["D17", "D18", "I1", "I16"].includes(id) && t.relief !== "Flatland")
+    return L.flat;
+  if (
+    ["D1", "I1", "I2", "I5", "I9", "I11", "I12", "I16"].includes(id) &&
+    /Snow|Desert|Ice/.test(t.terrain)
+  )
+    return L.farm;
+  if (["D19", "I8", "I21"].includes(id) && !forest(t)) return L.reserve;
+  if (["I11", "I19"].includes(id) && t.relief !== "Hills") return L.land;
+  if (id === "I20" && !near.some((a) => a.terrain === "Coast")) return L.coast;
+  if (["I14", "I15", "I9", "I5", "I4"].includes(id) && !t.resource)
+    return L.protected;
+  if (id === "I3" && !t.resource && t.relief !== "Hills") return L.land;
+  return "";
+}
+export function projects(w: World, g: Game, b: Book, j: number) {
+  const n = g.nations[0],
+    c = n.cities.find((o) => territory(w, g, o).includes(j));
+  if (
+    !c ||
+    !n.known.includes(cfg.tech) ||
+    g.winner ||
+    g.nations.slice(1).some((o) => o.units.some((u) => u.at === j))
+  )
+    return [];
+  const land = territory(w, g, c);
+  return b.items.filter(
+    (d) =>
+      d.kind === "Improvement" &&
+      !d.disabled &&
+      d.requires.every((i) => n.known.includes(i)) &&
+      !issue(w, g, c, d, j, land),
+  );
+}
+export function contract(w: World, g: Game, b: Book, j: number, id: string) {
+  const d = projects(w, g, b, j).find((x) => x.id === id),
+    n = g.nations[0];
+  if (!d || n.gold < cfg.contract + d.cost) return false;
+  n.gold -= cfg.contract + d.cost;
+  g.tiles[j] = id;
+  return true;
+}
+export function choices(w: World, g: Game, c: City, d: Def) {
+  const land = territory(w, g, c);
+  return land
+    .filter((j) => !issue(w, g, c, d, j, land))
+    .map((j) => {
+      const t = w.tiles[j];
+      const score =
+        Number(!!g.roads[j]) * 2 +
+        Number(d.id === "D1" && fresh(w, t)) * 4 +
+        getNeighbors(w, t).reduce(
+          (s, i) =>
+            s +
+            Number(!!w.tiles[i].resource) +
+            Number(i === c.at || Object.values(c.sites).includes(i)) * 2 +
+            Number(d.id === "D4" && peak(w.tiles[i])) * 3,
+          0,
+        );
+      return { j, score };
+    })
+    .sort((a, b) => b.score - a.score || a.j - b.j);
 }
 export function finish(w: World, g: Game, b: Book, n: Nation, c: City, d: Def) {
   if (reason(w, g, b, n, c, d)) return false;
@@ -431,7 +596,9 @@ export function finish(w: World, g: Game, b: Book, n: Nation, c: City, d: Def) {
       unit(
         d.id,
         d.domain === "Sea"
-          ? getNeighbors(w, w.tiles[c.at]).find((i) => water(w.tiles[i]))!
+          ? getNeighbors(w, w.tiles[c.at]).find(
+              (i) => water(w.tiles[i]) && !restricted(d, w.tiles[i]),
+            )!
           : c.at,
         b,
       ),
@@ -446,7 +613,10 @@ export function finish(w: World, g: Game, b: Book, n: Nation, c: City, d: Def) {
   } else {
     c.built.push(d.id);
     if (d.id === "W13") n.cities.forEach((x) => x.pop++);
-    if (d.kind === "District") c.sites[d.id] = site(w, g, c)!;
+    if (d.kind === "District") {
+      c.sites[d.id] = c.plans[d.id] ?? choices(w, g, c, d)[0].j;
+      delete c.plans[d.id];
+    }
   }
   if (d.resource) n.stock[d.resource]--;
   c.history.push(g.turn + " · " + d.name);
@@ -463,13 +633,10 @@ export function move(
 ) {
   if (fight(w, g, b, n, u, j)) return true;
   if (g.winner || !openStep(w, g, b, n, u, j)) return false;
-  const t = w.tiles[j];
+  const { cost } = movement(w, g, b, u, j);
   u.at = j;
-  u.mp = Math.max(
-    0,
-    u.mp -
-      (b.by[g.roads[j]]?.move ?? (forest(t) || t.relief === "Hills" ? 2 : 1)),
-  );
+  u.stance = "ready";
+  u.mp = Math.max(0, Math.round((u.mp - cost) * 100) / 100);
   reveal(w, n, b);
   return true;
 }

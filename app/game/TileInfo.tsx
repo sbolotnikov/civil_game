@@ -1,10 +1,22 @@
-import { World, getTileYields, water, peak } from "../engine/model";
+import { keep, classGuide } from "./classes";
+import { FaithShare } from "./Spread";
+import { Seal } from "../illustrations/Seal";
+import { lookupDefinition } from "../engine/catalog";
+import { edgeAt, World, getTileYields, water, peak } from "../engine/model";
 import { getHexDistance } from "../engine/hex";
-import { Game, territory, income, price, reason } from "./engine";
+import cfg from "../../public/rules/cities.json";
+import L from "../../public/locales/en/city.json";
+import { projects, Game, territory, income, price, reason } from "./engine";
 import { Book, Def } from "./rules";
 import { icon } from "./Map";
 import { guide, say as tr } from "./text";
-import { military } from "./battle";
+import { walls, rank, describe, terrain } from "./tactics";
+import {
+  attackStrength,
+  defenseStrength,
+  firstDefender,
+  military,
+} from "./battle";
 
 export function tileSite(g: Game, j: number) {
   for (const owner of g.nations)
@@ -35,6 +47,8 @@ export function TileInfo({
   g,
   b,
   j,
+  action,
+  improve,
   close,
   choose,
   visit,
@@ -44,6 +58,8 @@ export function TileInfo({
   g: Game;
   b: Book;
   j: number;
+  action?: React.ReactNode;
+  improve: (id: string) => void;
   close: () => void;
   choose: (i: number) => void;
   visit: (j: number) => void;
@@ -61,6 +77,7 @@ export function TileInfo({
     return (
       <section className="tile-info">
         {exit}
+        {action}
         <strong>{tr("unknown")}</strong>
         <p>{tr("exploreHint")}</p>
       </section>
@@ -82,11 +99,25 @@ export function TileInfo({
   const units = g.nations.flatMap((o) =>
     o.units.flatMap((u, i) => (u.at === j ? [{ o, u, i }] : [])),
   );
+  const center = site && !district ? site.city : undefined,
+    rounded = (x: number) => Number(x.toFixed(1));
+  const wonder = t.wonder && lookupDefinition(w, t.wonder),
+    resource = t.resource && lookupDefinition(w, t.resource);
+  const wonders = contents.filter((d) => d.kind === "Wonder"),
+    structures = contents.filter((d) => d.kind !== "Wonder");
+  const rivers = tr("sideNames")
+    .split(",")
+    .flatMap((side, i) => {
+      const e = edgeAt(w, t, i);
+      return e?.flow
+        ? [side + " " + [e.name, e.kind].filter(Boolean).join(" ")]
+        : [];
+    });
   const supply = b.items.find(
     (d) => d.kind === "Supply" && d.name === t.resource,
   );
   const need = supply?.requires.find((id) => !n.known.includes(id));
-  const projects =
+  const buildings =
     own && site && city
       ? b.items
           .filter(
@@ -107,7 +138,10 @@ export function TileInfo({
             (a, b) => Number(!!a.lock) - Number(!!b.lock) || a.cost - b.cost,
           )
       : [];
-  const next = projects[0];
+  const next = buildings[0];
+  const works = own && !site && !g.tiles[j] ? projects(w, g, b, j) : [];
+  const reserved =
+    own && city && Object.keys(city.plans).find((key) => city.plans[key] === j);
   const advice = next
     ? next.lock
       ? tr("needs", { name: next.d.name, requirement: next.lock })
@@ -117,7 +151,9 @@ export function TileInfo({
       : t.resource
         ? tr("resourceHint", { name: t.resource })
         : own && !site && !g.tiles[j] && !water(t)
-          ? tr("workerTip")
+          ? n.known.includes(cfg.tech)
+            ? ""
+            : tr("workerTip")
           : !city &&
               !water(t) &&
               !peak(t) &&
@@ -129,6 +165,7 @@ export function TileInfo({
   return (
     <section className="tile-info" aria-label={tr("tile", { id: j })}>
       {exit}
+      {action}
       <small>
         {tr("tile", { id: j })}
         {owner && " · " + owner.name}{" "}
@@ -140,6 +177,74 @@ export function TileInfo({
           {site.city.name} · ♥ {site.city.hp ?? 100} · {site.city.pop} ♟
         </small>
       )}
+      {city && n.seen.includes(city.at) && <FaithShare g={g} c={city} />}
+      {site && !district && walls(site.city.built) > 0 && (
+        <small>
+          {tr("walls")} +{walls(site.city.built)} {tr("wallNote")}
+        </small>
+      )}
+      {site && site.city.unrest > 0 && (
+        <strong>
+          {L.unrest} {site.city.unrest}%
+        </strong>
+      )}
+      {reserved && (
+        <strong>
+          {L.planned}: {b.by[reserved].name}
+        </strong>
+      )}
+
+      {t.name && <h3>{t.name}</h3>}
+      {t.notes && <p>{t.notes}</p>}
+      {t.wonder && (
+        <div className="hex-landmark">
+          <Seal name={t.wonder} kind="Wonder" scene />
+          <div>
+            <small>{tr("natural")}</small>
+            <strong>{t.wonder}</strong>
+            {wonder && (
+              <small>
+                {wonder.category} / {tr("footprint")} {wonder.footprint.length}{" "}
+                {tr("hexes")}
+              </small>
+            )}
+          </div>
+          {wonder && wonder.description && <small>{wonder.description}</small>}
+          <small>
+            {Object.entries(getTileYields(t))
+              .filter(([k]) => ["science", "culture", "faith"].includes(k))
+              .map(([k, v]) => k + " +" + v)
+              .join(" / ")}
+          </small>
+        </div>
+      )}
+      {wonders.length > 0 && (
+        <div className="hex-landmark">
+          <h3>{tr("builtWonder")}</h3>
+          {wonders.map(entry)}
+        </div>
+      )}
+      {center && (
+        <small>
+          {tr("centerStrength")}{" "}
+          <b>
+            {rounded(defenseStrength(w, b, j, undefined, center).resistance)}
+          </b>
+        </small>
+      )}
+      {t.resource && (
+        <div className="tile-row">
+          <Seal name={t.resource} kind="Resource" />
+          <div>
+            <b>{t.resource}</b> / {resource && resource.category}{" "}
+            {tr("resourceLabel")}
+            <small>
+              {tr("stock")} {n.stock[t.resource] || 0}
+              {resource && resource.improvement && " / " + resource.improvement}
+            </small>
+          </div>
+        </div>
+      )}
       {units.length > 0 && (
         <>
           <h3>
@@ -147,20 +252,43 @@ export function TileInfo({
           </h3>
           {units.map(({ u, o, i }) => {
             const d = b.by[u.id];
+            const armed = military(d),
+              field = attackStrength(w, d, u, "field", undefined, {
+                keep: keep(o, j),
+              }),
+              assault = attackStrength(w, d, u, "assault", undefined, {
+                keep: keep(o, j),
+              }),
+              def = defenseStrength(
+                w,
+                b,
+                j,
+                u,
+                site?.owner === o ? center : undefined,
+              );
+            const lead =
+              firstDefender(
+                b,
+                o.units.filter((x) => x.at === j),
+              ) === u;
             const row = (
               <>
                 <img src={icon(d)} alt="" />
                 <span>
-                  {d.name} · {o.name}
+                  {d.name} &middot; {o.name}
                   <small>
-                    ♥ {u.hp} · {tr("movement")} {u.mp} · XP {u.xp}
+                    {o === n
+                      ? tr("friendly")
+                      : n.war.includes(g.nations.indexOf(o))
+                        ? tr("enemy")
+                        : tr("neutral")}{" "}
+                    {armed && " / " + rank(u)}{" "}
+                    {u.stance !== "ready" && tr(u.stance)}
                   </small>
-                  {military(d) && (
-                    <small>
-                      {tr("power")} {d.ranged || d.str} · {tr("range")}{" "}
-                      {d.range || 1}
-                    </small>
-                  )}
+                  <small>
+                    HP {u.hp}/100 &middot; {tr("movement")} {u.mp}{" "}
+                    {armed && " / XP " + u.xp}
+                  </small>
                   {!!d.charges && (
                     <small>
                       {tr("charges")} {u.charges}
@@ -169,18 +297,75 @@ export function TileInfo({
                 </span>
               </>
             );
-            return o === n ? (
-              <button
-                className="tile-row"
-                title={guide(d)}
-                key={i}
-                onClick={() => choose(i)}
-              >
-                {row}
-              </button>
-            ) : (
-              <div key={o.name + i} className="tile-row">
-                {row}
+            return (
+              <div className="hex-unit" key={g.nations.indexOf(o) + "-" + i}>
+                {o === n ? (
+                  <button
+                    className="tile-row"
+                    title={guide(d)}
+                    onClick={() => choose(i)}
+                  >
+                    {row}
+                  </button>
+                ) : (
+                  <div className="tile-row">{row}</div>
+                )}
+                <div className="hex-health">
+                  <i
+                    style={{
+                      width: u.hp + "%",
+                      background: u.hp < 40 ? "#ff8272" : "#62d6aa",
+                    }}
+                  />
+                </div>
+                {armed ? (
+                  <>
+                    {lead && (
+                      <small className="hex-lead">{tr("garrisonLead")}</small>
+                    )}
+                    <div className="hex-stats">
+                      {[
+                        [tr("fieldValue"), rounded(field.power)],
+                        [tr("siegeValue"), rounded(assault.power)],
+                        [tr("hereDefense"), rounded(def.resistance)],
+                        [tr("range"), d.range || 1],
+                      ].map(([key, v]) => (
+                        <span key={key}>
+                          <b>{v}</b>
+                          {key}
+                        </span>
+                      ))}
+                    </div>
+                    <details>
+                      <summary>{tr("unitStats")}</summary>
+                      <small>{classGuide(d)}</small>
+                      <small>
+                        {tr("basePower")} {field.base} / {tr("healthEffect")}{" "}
+                        {rounded(field.health * 100)}%
+                      </small>
+                      {field.attackMods.length > 0 && (
+                        <small>
+                          {tr("fieldValue")} / {describe(field.attackMods)}
+                        </small>
+                      )}
+                      {assault.attackMods.length > 0 && (
+                        <small>
+                          {tr("siegeValue")} / {describe(assault.attackMods)}
+                        </small>
+                      )}
+                      <small>
+                        {tr("baseDefense")} {def.base}{" "}
+                        {def.fort > 0 && " / " + tr("walls") + " +" + def.fort}{" "}
+                        / {describe(def.defenseMods)}
+                      </small>
+                      <small>{tr("situational")}</small>
+                    </details>
+                  </>
+                ) : (
+                  <small>
+                    {tr("unitRole")} / {guide(d)}
+                  </small>
+                )}
               </div>
             );
           })}
@@ -204,10 +389,10 @@ export function TileInfo({
             </div>
           )}
           <h3>
-            {tr("structures")} · {contents.length}
+            {tr("structures")} · {structures.length}
           </h3>
-          {contents.length ? (
-            contents.map(entry)
+          {structures.length ? (
+            structures.map(entry)
           ) : (
             <small>{tr("emptyDistrict")}</small>
           )}
@@ -238,24 +423,26 @@ export function TileInfo({
       <h3>
         {t.terrain} · {t.relief}
       </h3>
-      <small>{[t.biome, ...t.features].filter(Boolean).join(" · ")}</small>
-      {t.resource && (
-        <div className="tile-row">
-          <img
-            src={"/resources/" + encodeURIComponent(t.resource) + ".svg"}
-            alt=""
-          />
-          {t.resource} · {tr("stock")} {n.stock[t.resource] || 0}
-        </div>
+      {!water(t) && !peak(t) && (
+        <small>
+          {tr("defense")} / {describe(terrain(t))}
+        </small>
       )}
-      {t.wonder && (
-        <div className="tile-row">
-          <img
-            alt=""
-            src={"/wonders/" + encodeURIComponent(t.wonder) + ".svg"}
-          />
-          {t.wonder}
-        </div>
+      <small>{[t.biome, ...t.features].filter(Boolean).join(" · ")}</small>
+      {t.start && (
+        <small>
+          {tr("startTile")} / {t.start}
+        </small>
+      )}
+      {rivers.length > 0 && (
+        <small>
+          {tr("riverEdges")} / {rivers.join(" / ")}
+        </small>
+      )}
+      {g.roads[j] && (
+        <small>
+          {tr("routeCost")} {b.by[g.roads[j]].move}
+        </small>
       )}
       {[g.tiles[j], g.roads[j]].filter(Boolean).map((id) => entry(b.by[id]))}
       <small>
@@ -275,7 +462,35 @@ export function TileInfo({
           )}
         </small>
       )}
-      {advice && (
+      {own && !t.wonder && !reserved && !site && !g.tiles[j] && (
+        <div className="unit-guide">
+          <b>{L.works}</b>
+          {!n.known.includes(cfg.tech) ? (
+            <small>
+              {L.unlock}: {b.by[cfg.tech].name}
+            </small>
+          ) : works.length ? (
+            <>
+              <small>{L.cost}</small>
+              {works.map((d) => (
+                <button
+                  key={d.id}
+                  title={d.info}
+                  disabled={n.gold < cfg.contract + d.cost}
+                  onClick={() => improve(d.id)}
+                >
+                  <img width="22" alt="" src={icon(d)} />
+                  {d.name} {cfg.contract + d.cost} &#9673;{" "}
+                  <small>{d.info}</small>
+                </button>
+              ))}
+            </>
+          ) : (
+            <small>{L.blocked}</small>
+          )}
+        </div>
+      )}
+      {advice && !t.wonder && !reserved && (
         <div className="tile-tip">
           <b>{tr("suggest")}</b>
           <p>{advice}</p>

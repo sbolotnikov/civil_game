@@ -10,5 +10,22 @@
     "B19": 10,
     "B20": 15
   },
-  "occupation": 50
+  "occupation": 50,
+  "fortify": 30,
+  "rest": 25,
+  "heal": 5,
+  "riverMove": 0.5,
+  "crossing": 20,
+  "marsh": -15,
+  "highGround": 10,
+  "ranks": [
+    0,
+    10,
+    25,
+    50,
+    85
+  ],
+  "specialty": 10,
+  "attackXP": 5,
+  "defenseXP": 3
 }

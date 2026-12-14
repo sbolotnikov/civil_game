@@ -52,3 +52,43 @@ The scripts export-art.cjs, game-art.cjs and badges.cjs overwrite stock artwork.
 - [ ] Advanced diplomatic negotiations, detailed specialty abilities, full turn replay, multiplayer and advanced balance diagnostics remain incomplete. Some support units currently only explore. The simulation runs synchronously.
 
 Run yarn lint, yarn test and yarn e2e with the development server available for browser tests.
+
+## Cities and occupation
+
+Open District slots on the Map sidebar. Each expansion at 40 and 250 culture adds a slot alongside one for every three residents, rounded up. Choose site opens the map. The top three sites are numbered. Choose any highlighted hex, then confirm. Queue entries show tile numbers. Cancel the entry to release the site. The city checks ownership and terrain again before completion. Remaining production stays in the city if a site becomes invalid.
+
+After Engineering, inspect an unimproved tile within any city border. Public works charges 30 gold plus the improvement cost. Each project still needs its own research. Assign a citizen to work the tile for its yields.
+
+At war, remove the defending military units first. An adjacent land unit can occupy immediately for 75 unrest or defeat the citizen defense for 40 unrest. Unrest reduces stability point for point and production by half that percentage rounded up. Each turn removes 5 unrest, or 10 with a military unit in the center. Fund relief spends 40 gold to remove up to 25 unrest immediately.
+
+Edit public/rules/cities.json for costs, recovery, technology and resource compatibility. Edit public/locales/en/city.json for city interface text. Rebuild to apply changes.
+
+## Military orders and ranks
+
+Select a military unit. Fortify spends remaining movement and adds 30% defense for land troops on land until they move, attack or rest. Rest spends remaining movement and heals up to 25 HP at the next turn, including normal recovery. Fortified units have a gold rook badge. Resting units have a green plus.
+
+The map shows costs for adjacent moves. Blue labels mark travel along a connected riverbank at 0.5 movement or the faster available road cost. Crossing the river uses the usual movement cost. Adjacent land attacks across a river lose 20% attack strength.
+
+The battle panel lists modifiers before confirmation. Hills and woodland each add 25% defense, marsh subtracts 15%, and open terrain adds nothing. Attacking from hills toward lower terrain grants 10% attack. Walls add 5, 10 or 15 base defense strength per completed tier to both the city and its military garrison. An unguarded city still allows immediate occupation with higher unrest.
+
+Military units gain 5 XP for damaging military opponents or cities and 3 XP for surviving a defense. Recruit, Trained, Veteran, Elite and Legend start at 0, 10, 25, 50 and 85 XP. Each promotion adds a permanent 10% bonus to field attacks, city attacks or defense. You may invest repeatedly in one specialty. City attacks include fighting the garrison. Old saves retain XP and receive any earned choices. Edit public/rules/combat.json and public/locales/en/orders.json to tune the rules and labels.
+
+## Inspecting a hex
+
+Click a visible hex to see its landmarks, resources, units, roads, improvements, structures, rivers and yields. Natural wonders appear on their own hexes. Constructed world wonders appear at their city center. Select a friendly unit card to give orders. Click an aqua hex to inspect the destination, then use Move here. Inspect target tile opens a hostile stack from a battle preview.
+
+Field and city attack values include current HP, experience and applicable promotions. Defense here includes local terrain, a fortified stance, guard promotions and city walls. Strength breakdown shows the contributing values. The battle preview adds target-specific modifiers such as river crossings and height differences. Strength and damage are separate values.
+
+## Military classes
+
+In Build, open Units and search for a class or unit. Expand Upgrade path to see later eras. The Settler uses public/game/Unit/Settler.svg. Unit roles and era progression are in public/rules/Unit.json. Edit class modifiers and exclusions in public/rules/classes.json, with English notes in public/locales/en/classes.json.
+
+Ranged attacks ignore rivers and stay on the firing tile, even when adjacent. They cannot occupy cities. A keep is a city center with walls or a military district. The ranged class gains 25% there and another 20% against regular melee troops outside a keep who have not fortified. Class effects appear in the battle preview. Field and city attacks in the inspector show current position bonuses before target-specific effects.
+
+Horse units favor open terrain. Recon moves quickly in woodland. Coastal fleets cannot enter ocean tiles. Artillery specializes in city battles. New classes continue through the future era, and old campaigns retain unit XP and promotions.
+
+## Faith map and project suggestions
+
+Open Faith map beside Inspect tiles or from the Faith tab. The report counts your followers in explored cities, including foreign ones. Teal marks a strict majority, gold a minority or tie, and slate no followers. Each territory reflects its city's population. Select a city in the report to center the map. Expand the religion row in the inspector for all faiths and unaffiliated residents.
+
+Review in Build filters the suggested project for one visit. Clear search, select any category, or reopen Build to browse the full list.

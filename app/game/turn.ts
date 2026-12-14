@@ -1,5 +1,8 @@
 import { labelText } from "./text";
-import { military, preview, pursuit } from "./battle";
+import L from "../../public/locales/en/city.json";
+import { level, promote, replenish } from "./tactics";
+import { fires } from "./classes";
+import { posture, military, preview, pursuit } from "./battle";
 import { World, water } from "../engine/model";
 import { getHexDistance as distance, getNeighbors } from "../engine/hex";
 import { Book, tracks } from "./rules";
@@ -9,6 +12,8 @@ import {
   Nation,
   era,
   finish,
+  capacity,
+  recovery,
   growth,
   income,
   move,
@@ -99,6 +104,13 @@ function auto(w: World, g: Game, b: Book, n: Nation) {
         n.war.length &&
         n.units.filter((x) => military(b.by[x.id])).length < n.cities.length + 1
       ) {
+        const ranged = n.units.some((u) => {
+          const d = b.by[u.id];
+          return d.domain === "Land" && fires(d);
+        });
+        const scoreUnit = (d: Book["items"][number]) =>
+          Math.max(d.str || 0, d.ranged || 0) *
+          (fires(d) !== ranged ? 1.25 : 1);
         const guard = b.items
           .filter(
             (d) =>
@@ -107,7 +119,7 @@ function auto(w: World, g: Game, b: Book, n: Nation) {
               military(d) &&
               !reason(w, g, b, n, c, d),
           )
-          .sort((a, b) => (b.str || 0) - (a.str || 0))[0];
+          .sort((left, right) => scoreUnit(right) - scoreUnit(left))[0];
         if (guard) {
           c.queue.push(guard.id);
           continue;
@@ -130,6 +142,16 @@ function auto(w: World, g: Game, b: Book, n: Nation) {
     }
   for (const u of [...n.units]) {
     if (u.id === "U4" && found(w, g, n, u)) continue;
+    while (u.promotions.length < level(u))
+      promote(
+        u,
+        n.cities.some((c) => c.at === u.at)
+          ? "guard"
+          : u.promotions.length % 2
+            ? "assault"
+            : "field",
+      );
+    if (u.hp < 45 && posture(w, g, b, u, "resting")) continue;
     if (n.war.length && military(b.by[u.id])) {
       const foes = g.nations
         .filter((o, i) => n.war.includes(i))
@@ -137,7 +159,8 @@ function auto(w: World, g: Game, b: Book, n: Nation) {
       const dest =
         foes.find((x) => preview(w, g, b, n, u, x.at))?.at ??
         pursuit(w, g, b, n, u);
-      if (dest >= 0) move(w, g, b, n, u, dest);
+      if (dest < 0 || !move(w, g, b, n, u, dest))
+        posture(w, g, b, u, "fortified");
       continue;
     }
     const targets = g.nations
@@ -157,6 +180,7 @@ function auto(w: World, g: Game, b: Book, n: Nation) {
       .sort((a, b) => rank(b) - rank(a));
     if (u.id !== "U23" || targets.length)
       options.some((j) => move(w, g, b, n, u, j));
+    else posture(w, g, b, u, "fortified");
   }
   if (n.renown >= 100) {
     const hero = b.items.find(
@@ -181,7 +205,7 @@ export function turn(w: World, g: Game, b: Book, pilot = false) {
           b.by[u.id].domain === "Sea" &&
             n.cities.some((x) => x.built.includes("W7")),
         );
-      u.hp = Math.min(100, u.hp + 5);
+      replenish(u);
     }
     const snapshots = n.cities.map((c) => ({ c, ...income(w, g, b, n, c) }));
     for (const { c, y, worked } of snapshots) {
@@ -200,7 +224,10 @@ export function turn(w: World, g: Game, b: Book, pilot = false) {
           n.stock[key] = (n.stock[key] || 0) + 1;
       }
       c.food += y.Food;
+      const before = capacity(c);
       c.border += y.Culture;
+      if (capacity(c) > before) g.log.push(c.name + " - " + L.expanded);
+      c.unrest = Math.max(0, c.unrest - recovery(n, c, b));
       if (c.food >= growth(b, c.pop) && c.pop < y.Housing) {
         c.food -= growth(b, c.pop);
         c.pop++;
@@ -229,8 +256,13 @@ export function turn(w: World, g: Game, b: Book, pilot = false) {
       const d = b.by[c.queue[0]];
       if (d) {
         const cost = price(w, g, b, n, d);
-        if (reason(w, g, b, n, c, d)) c.queue.shift();
-        else if (c.work >= cost && finish(w, g, b, n, c, d)) {
+        if (reason(w, g, b, n, c, d)) {
+          if (d.kind === "District") {
+            delete c.plans[d.id];
+            g.log.push(c.name + " - " + L.lost);
+          }
+          c.queue.shift();
+        } else if (c.work >= cost && finish(w, g, b, n, c, d)) {
           c.work -= cost;
           c.queue.shift();
         }

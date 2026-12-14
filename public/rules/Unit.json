@@ -338,7 +338,8 @@
     "move": 2,
     "range": 1,
     "maintenance": 0,
-    "upgrade": "U25"
+    "upgrade": "U25",
+    "role": "melee"
   },
   {
     "id": "U24",
@@ -357,7 +358,8 @@
     "move": 2,
     "range": 1,
     "maintenance": 0,
-    "upgrade": "U25"
+    "upgrade": "U27",
+    "role": "ranged"
   },
   {
     "id": "U25",
@@ -374,7 +376,8 @@
     "move": 2,
     "range": 1,
     "maintenance": 1,
-    "upgrade": "U30"
+    "upgrade": "U30",
+    "role": "melee"
   },
   {
     "id": "U26",
@@ -391,7 +394,9 @@
     "move": 4,
     "range": 1,
     "maintenance": 0,
-    "upgrade": "U30"
+    "upgrade": "U32",
+    "role": "recon",
+    "vision": 4
   },
   {
     "id": "U27",
@@ -408,7 +413,8 @@
     "move": 2,
     "range": 2,
     "maintenance": 1,
-    "upgrade": "U30"
+    "upgrade": "U35",
+    "role": "ranged"
   },
   {
     "id": "U28",
@@ -425,7 +431,8 @@
     "move": 2,
     "range": 1,
     "maintenance": 1,
-    "upgrade": "U30"
+    "upgrade": "U79",
+    "role": "pike"
   },
   {
     "id": "U29",
@@ -442,8 +449,9 @@
     "move": 4,
     "range": 1,
     "maintenance": 2,
-    "upgrade": "U30",
-    "resource": "Horses"
+    "upgrade": "U31",
+    "resource": "Horses",
+    "role": "mounted"
   },
   {
     "id": "U30",
@@ -461,7 +469,8 @@
     "range": 1,
     "maintenance": 2,
     "upgrade": "U33",
-    "resource": "Iron"
+    "resource": "Iron",
+    "role": "melee"
   },
   {
     "id": "U31",
@@ -478,7 +487,8 @@
     "move": 4,
     "range": 1,
     "maintenance": 3,
-    "upgrade": "U33"
+    "upgrade": "U34",
+    "role": "mounted"
   },
   {
     "id": "U32",
@@ -495,7 +505,9 @@
     "move": 3,
     "range": 2,
     "maintenance": 2,
-    "upgrade": "U33"
+    "upgrade": "U77",
+    "role": "recon",
+    "vision": 4
   },
   {
     "id": "U33",
@@ -512,7 +524,8 @@
     "move": 2,
     "range": 1,
     "maintenance": 3,
-    "upgrade": "U36"
+    "upgrade": "U36",
+    "role": "melee"
   },
   {
     "id": "U34",
@@ -529,7 +542,8 @@
     "move": 4,
     "range": 1,
     "maintenance": 4,
-    "upgrade": "U36"
+    "upgrade": "U37",
+    "role": "mounted"
   },
   {
     "id": "U35",
@@ -546,7 +560,8 @@
     "move": 2,
     "range": 2,
     "maintenance": 3,
-    "upgrade": "U36"
+    "upgrade": "U73",
+    "role": "ranged"
   },
   {
     "id": "U36",
@@ -563,7 +578,8 @@
     "move": 2,
     "range": 1,
     "maintenance": 4,
-    "upgrade": "U38"
+    "upgrade": "U38",
+    "role": "melee"
   },
   {
     "id": "U37",
@@ -580,7 +596,8 @@
     "move": 4,
     "range": 1,
     "maintenance": 5,
-    "upgrade": "U38"
+    "upgrade": "U39",
+    "role": "mounted"
   },
   {
     "id": "U38",
@@ -597,7 +614,8 @@
     "move": 2,
     "range": 1,
     "maintenance": 5,
-    "upgrade": "U40"
+    "upgrade": "U40",
+    "role": "melee"
   },
   {
     "id": "U39",
@@ -614,7 +632,8 @@
     "move": 4,
     "range": 1,
     "maintenance": 6,
-    "upgrade": "U40"
+    "role": "mounted",
+    "upgrade": "U41"
   },
   {
     "id": "U40",
@@ -631,7 +650,7 @@
     "move": 2,
     "range": 1,
     "maintenance": 6,
-    "upgrade": "U42"
+    "role": "melee"
   },
   {
     "id": "U41",
@@ -648,7 +667,7 @@
     "move": 4,
     "range": 1,
     "maintenance": 8,
-    "upgrade": "U42"
+    "role": "armor"
   },
   {
     "id": "U42",
@@ -665,7 +684,8 @@
     "move": 3,
     "range": 1,
     "maintenance": 8,
-    "upgrade": "U44"
+    "upgrade": "U45",
+    "role": "melee"
   },
   {
     "id": "U43",
@@ -682,7 +702,8 @@
     "move": 4,
     "range": 1,
     "maintenance": 10,
-    "upgrade": "U44"
+    "upgrade": "U44",
+    "role": "armor"
   },
   {
     "id": "U44",
@@ -699,7 +720,8 @@
     "move": 4,
     "range": 1,
     "maintenance": 12,
-    "upgrade": "U46"
+    "upgrade": "U47",
+    "role": "armor"
   },
   {
     "id": "U45",
@@ -716,7 +738,8 @@
     "move": 3,
     "range": 1,
     "maintenance": 12,
-    "upgrade": "U46"
+    "upgrade": "U46",
+    "role": "melee"
   },
   {
     "id": "U46",
@@ -732,7 +755,8 @@
     "ranged": 0,
     "move": 4,
     "range": 1,
-    "maintenance": 16
+    "maintenance": 16,
+    "role": "melee"
   },
   {
     "id": "U47",
@@ -748,7 +772,8 @@
     "ranged": 0,
     "move": 4,
     "range": 1,
-    "maintenance": 22
+    "maintenance": 22,
+    "role": "armor"
   },
   {
     "id": "U48",
@@ -763,7 +788,8 @@
     "str": 5,
     "move": 2,
     "maintenance": 0,
-    "upgrade": "U50"
+    "upgrade": "U50",
+    "role": "coastal"
   },
   {
     "id": "U49",
@@ -777,8 +803,7 @@
     "domain": "Sea",
     "str": 0,
     "move": 3,
-    "maintenance": 0,
-    "upgrade": "U52"
+    "maintenance": 0
   },
   {
     "id": "U50",
@@ -793,7 +818,8 @@
     "str": 22,
     "move": 3,
     "maintenance": 1,
-    "upgrade": "U52"
+    "upgrade": "U52",
+    "role": "coastal"
   },
   {
     "id": "U51",
@@ -807,8 +833,7 @@
     "domain": "Sea",
     "str": 0,
     "move": 4,
-    "maintenance": 1,
-    "upgrade": "U53"
+    "maintenance": 1
   },
   {
     "id": "U52",
@@ -823,7 +848,8 @@
     "str": 35,
     "move": 4,
     "maintenance": 2,
-    "upgrade": "U53"
+    "upgrade": "U53",
+    "role": "coastal"
   },
   {
     "id": "U53",
@@ -838,6 +864,7 @@
     "str": 45,
     "move": 5,
     "maintenance": 3,
+    "role": "coastal",
     "upgrade": "U54"
   },
   {
@@ -853,7 +880,7 @@
     "str": 55,
     "move": 5,
     "maintenance": 4,
-    "upgrade": "U56"
+    "role": "naval"
   },
   {
     "id": "U55",
@@ -868,7 +895,10 @@
     "str": 60,
     "move": 4,
     "maintenance": 5,
-    "upgrade": "U56"
+    "upgrade": "U56",
+    "role": "naval",
+    "range": 2,
+    "ranged": 60
   },
   {
     "id": "U56",
@@ -883,7 +913,10 @@
     "str": 70,
     "move": 5,
     "maintenance": 6,
-    "upgrade": "U58"
+    "upgrade": "U58",
+    "role": "naval",
+    "range": 2,
+    "ranged": 70
   },
   {
     "id": "U57",
@@ -897,8 +930,7 @@
     "domain": "Sea",
     "str": 0,
     "move": 6,
-    "maintenance": 4,
-    "upgrade": "U58"
+    "maintenance": 4
   },
   {
     "id": "U58",
@@ -913,7 +945,11 @@
     "str": 95,
     "move": 6,
     "maintenance": 10,
-    "upgrade": "U59"
+    "upgrade": "U59",
+    "role": "naval",
+    "range": 3,
+    "ranged": 95,
+    "vision": 3
   },
   {
     "id": "U59",
@@ -927,7 +963,11 @@
     "domain": "Sea",
     "str": 120,
     "move": 8,
-    "maintenance": 16
+    "maintenance": 16,
+    "role": "naval",
+    "range": 4,
+    "ranged": 120,
+    "vision": 4
   },
   {
     "id": "U60",
@@ -941,7 +981,11 @@
     "domain": "Air",
     "str": 10,
     "move": 4,
-    "maintenance": 2
+    "maintenance": 2,
+    "upgrade": "U61",
+    "role": "air",
+    "range": 2,
+    "ranged": 10
   },
   {
     "id": "U61",
@@ -955,7 +999,11 @@
     "domain": "Air",
     "str": 25,
     "move": 8,
-    "maintenance": 4
+    "maintenance": 4,
+    "upgrade": "U63",
+    "role": "air",
+    "range": 2,
+    "ranged": 25
   },
   {
     "id": "U62",
@@ -985,7 +1033,12 @@
     "domain": "Air",
     "str": 85,
     "move": 8,
-    "maintenance": 8
+    "maintenance": 8,
+    "upgrade": "U64",
+    "role": "air",
+    "range": 3,
+    "ranged": 85,
+    "vision": 3
   },
   {
     "id": "U64",
@@ -993,13 +1046,17 @@
     "name": "Modern Air Wing",
     "cost": 850,
     "info": "Air",
-    "era": 6,
+    "era": 8,
     "requires": [],
     "mods": [],
     "domain": "Air",
     "str": 105,
     "move": 12,
-    "maintenance": 12
+    "maintenance": 12,
+    "role": "air",
+    "range": 4,
+    "ranged": 105,
+    "vision": 4
   },
   {
     "id": "U65",
@@ -1042,5 +1099,243 @@
     "str": 0,
     "move": 30,
     "maintenance": 30
+  },
+  {
+    "id": "U68",
+    "kind": "Unit",
+    "name": "Siege Train",
+    "cost": 125,
+    "info": "Land",
+    "era": 2,
+    "requires": [],
+    "mods": [],
+    "domain": "Land",
+    "str": 16,
+    "ranged": 29,
+    "range": 2,
+    "move": 2,
+    "maintenance": 3,
+    "upgrade": "U69",
+    "role": "artillery"
+  },
+  {
+    "id": "U69",
+    "kind": "Unit",
+    "name": "Royal Artillery",
+    "cost": 285,
+    "info": "Land",
+    "era": 4,
+    "requires": [],
+    "mods": [],
+    "domain": "Land",
+    "str": 34,
+    "ranged": 54,
+    "range": 2,
+    "move": 2,
+    "maintenance": 5,
+    "upgrade": "U70",
+    "role": "artillery"
+  },
+  {
+    "id": "U70",
+    "kind": "Unit",
+    "name": "Field Artillery",
+    "cost": 385,
+    "info": "Land",
+    "era": 5,
+    "requires": [],
+    "mods": [],
+    "domain": "Land",
+    "str": 44,
+    "ranged": 68,
+    "range": 3,
+    "move": 2,
+    "maintenance": 6,
+    "upgrade": "U71",
+    "role": "artillery",
+    "vision": 3
+  },
+  {
+    "id": "U71",
+    "kind": "Unit",
+    "name": "Mobile Artillery",
+    "cost": 720,
+    "info": "Land",
+    "era": 7,
+    "requires": [],
+    "mods": [],
+    "domain": "Land",
+    "str": 62,
+    "ranged": 93,
+    "range": 3,
+    "move": 3,
+    "maintenance": 8,
+    "upgrade": "U72",
+    "role": "artillery",
+    "vision": 3
+  },
+  {
+    "id": "U72",
+    "kind": "Unit",
+    "name": "Aurora Artillery",
+    "cost": 1300,
+    "info": "Land",
+    "era": 9,
+    "requires": [],
+    "mods": [],
+    "domain": "Land",
+    "str": 86,
+    "ranged": 121,
+    "range": 4,
+    "move": 3,
+    "maintenance": 10,
+    "role": "artillery",
+    "vision": 4
+  },
+  {
+    "id": "U73",
+    "kind": "Unit",
+    "name": "Imperial Marksmen",
+    "cost": 250,
+    "info": "Land",
+    "era": 4,
+    "requires": [],
+    "mods": [],
+    "domain": "Land",
+    "str": 41,
+    "ranged": 58,
+    "range": 2,
+    "move": 2,
+    "maintenance": 5,
+    "upgrade": "U74",
+    "role": "ranged"
+  },
+  {
+    "id": "U74",
+    "kind": "Unit",
+    "name": "Ranged Corps",
+    "cost": 360,
+    "info": "Land",
+    "era": 5,
+    "requires": [],
+    "mods": [],
+    "domain": "Land",
+    "str": 49,
+    "ranged": 71,
+    "range": 2,
+    "move": 2,
+    "maintenance": 6,
+    "upgrade": "U75",
+    "role": "ranged"
+  },
+  {
+    "id": "U75",
+    "kind": "Unit",
+    "name": "Precision Guard",
+    "cost": 610,
+    "info": "Land",
+    "era": 7,
+    "requires": [],
+    "mods": [],
+    "domain": "Land",
+    "str": 65,
+    "ranged": 92,
+    "range": 3,
+    "move": 3,
+    "maintenance": 8,
+    "upgrade": "U76",
+    "role": "ranged",
+    "vision": 3
+  },
+  {
+    "id": "U76",
+    "kind": "Unit",
+    "name": "Prism Guard",
+    "cost": 1120,
+    "info": "Land",
+    "era": 9,
+    "requires": [],
+    "mods": [],
+    "domain": "Land",
+    "str": 89,
+    "ranged": 119,
+    "range": 3,
+    "move": 3,
+    "maintenance": 10,
+    "role": "ranged",
+    "vision": 3
+  },
+  {
+    "id": "U77",
+    "kind": "Unit",
+    "name": "Pathfinder",
+    "cost": 310,
+    "info": "Land",
+    "era": 5,
+    "requires": [],
+    "mods": [],
+    "domain": "Land",
+    "str": 52,
+    "ranged": 63,
+    "range": 2,
+    "move": 5,
+    "maintenance": 6,
+    "upgrade": "U78",
+    "role": "recon",
+    "vision": 4
+  },
+  {
+    "id": "U78",
+    "kind": "Unit",
+    "name": "Horizon Scout",
+    "cost": 990,
+    "info": "Land",
+    "era": 9,
+    "requires": [],
+    "mods": [],
+    "domain": "Land",
+    "str": 94,
+    "ranged": 105,
+    "range": 3,
+    "move": 5,
+    "maintenance": 10,
+    "role": "recon",
+    "vision": 4
+  },
+  {
+    "id": "U79",
+    "kind": "Unit",
+    "name": "Pike Guard",
+    "cost": 185,
+    "info": "Land",
+    "era": 3,
+    "requires": [],
+    "mods": [],
+    "domain": "Land",
+    "str": 44,
+    "ranged": 0,
+    "range": 1,
+    "move": 2,
+    "maintenance": 4,
+    "upgrade": "U80",
+    "role": "pike"
+  },
+  {
+    "id": "U80",
+    "kind": "Unit",
+    "name": "Sentinel Corps",
+    "cost": 345,
+    "info": "Land",
+    "era": 5,
+    "requires": [],
+    "mods": [],
+    "domain": "Land",
+    "str": 65,
+    "ranged": 0,
+    "range": 1,
+    "move": 2,
+    "maintenance": 6,
+    "role": "pike",
+    "upgrade": "U40"
   }
 ]

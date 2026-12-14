@@ -1,13 +1,24 @@
+import { FaithShare, Spread, followers } from "./Spread";
+import F from "../../public/locales/en/spread.json";
 import { labelText } from "./text";
 import { AppPanel } from "../pwa";
 import { guide, say as tr } from "./text";
-import { preview, military, pursuit } from "./battle";
+import { classGuide, fires, line, restricted } from "./classes";
+import names from "../../public/locales/en/classes.json";
+import { restoreRoster } from "./rules";
+import { openStep, preview, military, pursuit } from "./battle";
 import { order } from "./orders";
+import cfg from "../../public/rules/cities.json";
+import L from "../../public/locales/en/city.json";
+import { Ladder } from "./Ladder";
+import { level, promote, rank, describe, terrain, percent } from "./tactics";
+import combat from "../../public/rules/combat.json";
+import { fight, posture } from "./battle";
 import { useState, useEffect } from "react";
 import Dexie, { Table } from "dexie";
 import { World, water, peak } from "../engine/model";
 import { getHexDistance } from "../engine/hex";
-import { Book, Rules, Def, standard, stats, registry, tracks } from "./rules";
+import { Book, Rules, Def, standard, stats, tracks } from "./rules";
 import {
   Game,
   start,
@@ -18,6 +29,13 @@ import {
   price,
   reason,
   finish,
+  capacity,
+  choices,
+  issue,
+  recovery,
+  contract,
+  territory,
+  requirement,
   growth,
   era,
 } from "./engine";
@@ -39,7 +57,7 @@ type Session = { id: string; g: Game; r: Rules };
 const db = new Dexie("EmpiresV1");
 db.version(1).stores({ sessions: "id" });
 function restoreRules(input: Rules) {
-  const rules = registry(input);
+  const rules = restoreRoster(input);
   if (rules.balance.eras.some((x) => /[\u0400-\u04ff]/.test(x))) {
     rules.balance.eras = standard.balance.eras.slice();
     for (const d of rules.items) {
@@ -363,12 +381,14 @@ function Match({
     [tab, open] = useState("Map"),
     [ci, city] = useState(0),
     [ui, pick] = useState(-1),
+    [placing, place] = useState<{ d: Def; buy: number; j: number }>(),
     [details, showTile] = useState(false),
     [target, aim] = useState(initial.nations[0].cities[0]?.at ?? 0),
     [focus, center] = useState([target]),
     [msg, say] = useState(""),
     [speed, pace] = useState(g.speed),
     [scale, size] = useState(1),
+    [faithMap, viewFaith] = useState(false),
     [kind, group] = useState("Building"),
     [q, search] = useState(""),
     [metric, inspect] = useState(""),
@@ -393,6 +413,8 @@ function Match({
     set(v);
   }
   function reset(v: Game) {
+    viewFaith(false);
+    search("");
     showTile(false);
     set(v);
     city(0);
@@ -412,9 +434,17 @@ function Match({
     book(r);
   }
   function go(k: string) {
+    if (k !== "Map") showTile(false);
+    if (k === "Build") search("");
     open(k);
     inspect("");
     say("");
+  }
+  function toggleFaith() {
+    viewFaith(!faithMap);
+    pick(-1);
+    showTile(false);
+    go("Map");
   }
   function jump(j: number) {
     showTile(false);
@@ -449,7 +479,7 @@ function Match({
   }
   const special = u && order(w, g, n, u),
     battle = u && preview(w, g, b, n, u, target);
-  function select(j: number) {
+  function select(j: number, execute = false) {
     aim(j);
     say("");
     if (!u || u.at === j) {
@@ -459,8 +489,12 @@ function Match({
       if (site?.owner === n) city(n.cities.indexOf(site.city));
       return;
     }
+    if (!execute) {
+      showTile(!preview(w, g, b, n, u, j));
+      return;
+    }
     showTile(false);
-    if (u && preview(w, g, b, n, u, j)) return;
+    if (preview(w, g, b, n, u, j)) return;
     if (u && u.at !== j) {
       act((a, c, v) => {
         if (move(w, v, b, a, a.units[ui], j)) aim(j);
@@ -494,6 +528,87 @@ function Match({
     act((a) => (a.cards = cards));
   }
   const cost = (d: Def) => price(w, g, b, n, d);
+  function plan(d: Def, buy = 0) {
+    const j = choices(w, g, c, d)[0]?.j;
+    if (j != null) {
+      center([c.at]);
+      place({ d, buy, j });
+    }
+  }
+  const workerCity =
+    u && n.cities.find((o) => territory(w, g, o).includes(u.at));
+  if (placing) {
+    const { d, buy, j } = placing,
+      sites = choices(w, g, c, d),
+      problem = issue(w, g, c, d, j),
+      selected = sites.find((x) => x.j === j);
+    return (
+      <div className="field" style={{ height: "100%" }}>
+        <Board
+          w={w}
+          b={b}
+          g={g}
+          inspect={() => {}}
+          sites={sites.map((x) => x.j)}
+          target={j}
+          select={(j) => place({ ...placing, j })}
+          focus={focus}
+        />
+        <section className="sidebar">
+          <h2>
+            <img alt="" src={icon(d)} />
+            {d.name}
+          </h2>
+          <b>
+            {c.name} / {L.place}
+          </b>
+          <p>
+            {requirement(d)} {L.rank}
+          </p>
+          <div className="unit-guide">
+            <b>
+              {L.tile} #{j} {n.seen.includes(j) && w.tiles[j].terrain}
+            </b>
+            <p>{problem || L.score + " +" + selected?.score}</p>
+            <button
+              className="primary"
+              disabled={!!problem}
+              onClick={() => {
+                act((a, s, v) => {
+                  s.plans[d.id] = j;
+                  if (buy) {
+                    if (finish(w, v, b, a, s, d)) a.gold -= buy;
+                    else delete s.plans[d.id];
+                  } else s.queue.push(d.id);
+                });
+                place(undefined);
+                pick(-1);
+                jump(j);
+              }}
+            >
+              {buy
+                ? L.buy + " " + buy + " " + String.fromCharCode(9673)
+                : L.confirm}
+            </button>
+            <button onClick={() => place(undefined)}>{L.cancel}</button>
+          </div>
+          {sites.slice(0, 3).map(({ j: i, score }, k) => (
+            <button
+              key={i}
+              className="project"
+              onClick={() => {
+                place({ ...placing, j: i });
+                center([i]);
+              }}
+            >
+              {k + 1}. {w.tiles[i].terrain} #{i} / +{score}
+            </button>
+          ))}
+          <small>{L.hint}</small>
+        </section>
+      </div>
+    );
+  }
   const project = b.by[c.queue[0]];
   const rates = ["Science", "Culture", "Faith"];
   return (
@@ -540,8 +655,27 @@ function Match({
       </div>
       {tab === "Map" ? (
         <div className="field">
-          {details && !battle && (
+          {details && (
             <TileInfo
+              action={
+                battle ? (
+                  <button className="primary" onClick={() => showTile(false)}>
+                    {tr("preview")}
+                  </button>
+                ) : u && !g.winner && openStep(w, g, b, n, u, target) ? (
+                  <button
+                    className="primary"
+                    onClick={() => select(target, true)}
+                  >
+                    {tr("tileMove")} / {b.by[u.id].name}
+                  </button>
+                ) : u &&
+                  n.seen.includes(target) &&
+                  restricted(b.by[u.id], w.tiles[target]) ? (
+                  <small>{names.blockedHere}</small>
+                ) : null
+              }
+              improve={(id) => play((v) => contract(w, v, b, target, id))}
               key={target}
               w={w}
               g={g}
@@ -553,22 +687,31 @@ function Match({
                 jump(target);
               }}
               visit={(j) => {
-                select(j);
+                pick(-1);
+                aim(j);
+                showTile(true);
                 center([j]);
               }}
               build={(i, d) => {
                 city(i);
                 group(d.kind);
-                search(d.name);
                 go("Build");
+                search(d.name);
               }}
             />
           )}
-          {battle && u && (
+          {!details && battle && u && (
             <div className="battle" role="dialog" aria-label={tr("preview")}>
               <h3>
                 {tr("preview")} · {battle.enemy.name}
               </h3>
+              <button onClick={() => showTile(true)}>
+                {tr("inspectTarget")}
+              </button>
+              <small>
+                {tr("attackPower")} {fmt(battle.power)} / {tr("defense")}{" "}
+                {fmt(battle.resistance)}
+              </small>
               <div className="lineup">
                 <img src={icon(b.by[u.id])} alt="" />
                 <span>
@@ -594,25 +737,69 @@ function Match({
                   {battle.name} · ♥ {battle.hp} → {battle.hp - battle.damage}
                 </span>
               </div>
-              {battle.holding && <small>{tr("cover")}</small>}
+              {!battle.defender && (
+                <>
+                  <strong>
+                    {L.militia} / {L.unrest} {cfg.siege}%
+                  </strong>
+                  {battle.occupy && (
+                    <div className="unit-guide">
+                      <small>{L.note}</small>
+                      <button
+                        onClick={() =>
+                          act((a, c, v) => {
+                            if (fight(w, v, b, a, a.units[ui], target, true)) {
+                              city(a.cities.length - 1);
+                              pick(-1);
+                            }
+                          })
+                        }
+                      >
+                        {L.occupy} / {L.unrest} {cfg.occupation}%
+                      </button>
+                    </div>
+                  )}
+                </>
+              )}
+              <small>
+                {tr("defense")} / {describe(battle.defenseMods)}{" "}
+                {battle.defender &&
+                  military(b.by[battle.defender.id]) &&
+                  " / " + rank(battle.defender)}
+              </small>
+              {battle.fort > 0 && (
+                <small>
+                  {tr("walls")} +{battle.fort} / {tr("wallNote")}
+                </small>
+              )}
+              {fires(b.by[u.id]) && <small>{names.rangedNote}</small>}
+              {battle.attackMods.length > 0 && (
+                <small>
+                  {tr("attackPower")} / {describe(battle.attackMods)}
+                </small>
+              )}
               {!battle.defender && !battle.capture && (
-                <small>{tr("cityLimit")}</small>
+                <small>{names.capture}</small>
               )}
               <button
                 className="primary"
                 onClick={() =>
                   act((a, c, v) => {
                     move(w, v, b, a, a.units[ui], target);
+                    if (a.cities.length > n.cities.length)
+                      city(a.cities.length - 1);
                     pick(-1);
                   })
                 }
               >
-                {tr("confirm")}
+                {battle.defender ? tr("confirm") : L.attack}
               </button>
               <button onClick={() => aim(u.at)}>{tr("cancel")}</button>
             </div>
           )}
           <Board
+            faith={faithMap}
+            toggleFaith={toggleFaith}
             inspect={() => {
               pick(-1);
               showTile(false);
@@ -626,8 +813,20 @@ function Match({
             focus={focus}
             select={select}
           />
-          <section className="sidebar" key={ui}>
-            {" "}
+          <section className="sidebar" key={ui + "-" + faithMap}>
+            {faithMap && !u && (
+              <Spread
+                w={w}
+                g={g}
+                research={() => go("Religion")}
+                visit={(s) => {
+                  const i = n.cities.indexOf(s);
+                  if (i >= 0) city(i);
+                  jump(s.at);
+                  showTile(true);
+                }}
+              />
+            )}{" "}
             {u && (
               <>
                 <div className="unit-guide">
@@ -636,8 +835,8 @@ function Match({
                     <strong>{b.by[u.id].name}</strong>
                   </div>
                   <small>
-                    ♥ {u.hp}/100 · {tr("movement")} {fmt(u.mp)}{" "}
-                    {labelText("· XP")} {u.xp}{" "}
+                    ♥ {u.hp}/100 · {tr("movement")} {u.mp} {labelText("· XP")}{" "}
+                    {u.xp}{" "}
                     {b.by[u.id].charges
                       ? " · " + tr("charges") + " " + u.charges
                       : ""}
@@ -646,6 +845,14 @@ function Match({
                     <small>
                       {tr("power")} {b.by[u.id].ranged || b.by[u.id].str} ·{" "}
                       {tr("range")} {b.by[u.id].range || 1}
+                      <br />
+                      {classGuide(b.by[u.id])}{" "}
+                      {b.by[u.id].upgrade && (
+                        <details>
+                          <summary>{names.line}</summary>
+                          {line(b, b.by[u.id])}
+                        </details>
+                      )}
                     </small>
                   )}
                   <p>
@@ -665,6 +872,68 @@ function Match({
                         ? tr("battle")
                         : guide(b.by[u.id])}
                   </p>
+                  {military(b.by[u.id]) && (
+                    <div className="stance-panel">
+                      <Ladder
+                        u={u}
+                        choose={(s) =>
+                          act((a, c, v) => {
+                            if (!v.winner) promote(a.units[ui], s);
+                          })
+                        }
+                      />
+                      {u.stance !== "ready" && <strong>{tr(u.stance)}</strong>}
+                      {b.by[u.id].domain === "Land" &&
+                        !water(w.tiles[u.at]) && (
+                          <>
+                            <small>
+                              {tr("defense")} /{" "}
+                              {describe(terrain(w.tiles[u.at]))}
+                              {u.stance === "fortified" &&
+                                " / " +
+                                  tr("fortified") +
+                                  " " +
+                                  percent(combat.fortify)}
+                            </small>
+                            <button
+                              disabled={
+                                !u.mp || u.stance === "fortified" || !!g.winner
+                              }
+                              onClick={() =>
+                                act((a, c, v) =>
+                                  posture(w, v, b, a.units[ui], "fortified"),
+                                )
+                              }
+                            >
+                              &#9820; {tr("fortify")} {percent(combat.fortify)}
+                            </button>
+                          </>
+                        )}
+                      <button
+                        disabled={!u.mp || u.hp >= 100 || !!g.winner}
+                        onClick={() =>
+                          act((a, c, v) =>
+                            posture(w, v, b, a.units[ui], "resting"),
+                          )
+                        }
+                      >
+                        &#10010; {tr("rest")} +
+                        {Math.min(combat.rest, 100 - u.hp)} HP
+                      </button>
+                      <small>{tr("stanceHint", { hp: combat.rest })}</small>
+                    </div>
+                  )}
+                  {u.mp > 0 &&
+                    b.by[u.id].domain !== "Air" &&
+                    b.by[u.id].domain !== "Sea" && (
+                      <small>
+                        {tr("moveCost")}{" "}
+                        {tr("riverHint", {
+                          cost: combat.riverMove,
+                          penalty: combat.crossing,
+                        })}
+                      </small>
+                    )}
                   {special && (
                     <button
                       className="primary"
@@ -686,7 +955,7 @@ function Match({
                         const j = pursuit(w, g, b, n, u);
                         if (j >= 0) {
                           center([j]);
-                          select(j);
+                          select(j, true);
                         } else say(tr("noPath"));
                       }}
                     >
@@ -732,19 +1001,13 @@ function Match({
                           (d) =>
                             available(d) &&
                             (u.id !== "U7" || d.kind === "Road") &&
-                            !peak(w.tiles[u.at]) &&
-                            water(w.tiles[u.at]) ===
-                              /Ocean|Fishing|Offshore/.test(d.name),
+                            workerCity &&
+                            !issue(w, g, workerCity, d, u.at),
                         )
                         .map((d) => (
                           <button
                             key={d.id}
-                            disabled={
-                              n.gold < d.cost ||
-                              !land.includes(u.at) ||
-                              !u.mp ||
-                              Object.values(c.sites).includes(u.at)
-                            }
+                            disabled={n.gold < d.cost || !u.mp}
                             onClick={() =>
                               act((a, c, v) => {
                                 a.gold -= d.cost;
@@ -762,41 +1025,39 @@ function Match({
                   )}
                 {b.by[u.id].domain === "Faith" &&
                   u.charges > 0 &&
-                  n.known.includes("R3") && (
-                    <button
-                      disabled={
-                        !u.mp ||
-                        !g.nations.some((o) =>
-                          o.cities.some(
-                            (s) =>
-                              getHexDistance(w, w.tiles[s.at], w.tiles[u.at]) <=
-                              1,
-                          ),
-                        )
-                      }
-                      onClick={() =>
-                        act((a, c, v) => {
-                          const o = v.nations
-                            .flatMap((x) => x.cities)
-                            .find(
-                              (x) =>
-                                getHexDistance(
-                                  w,
-                                  w.tiles[x.at],
-                                  w.tiles[u.at],
-                                ) <= 1,
-                            );
-                          if (o) {
-                            convert(o, 0);
-                            a.units[ui].mp = 0;
-                            if (a.units[ui].charges) a.units[ui].charges--;
+                  n.known.includes("R3") &&
+                  g.nations
+                    .flatMap((o) => o.cities)
+                    .filter(
+                      (s) =>
+                        n.seen.includes(s.at) &&
+                        getHexDistance(w, w.tiles[s.at], w.tiles[u.at]) <= 1,
+                    )
+                    .map((s) => (
+                      <div key={s.at}>
+                        <FaithShare g={g} c={s} />
+                        <button
+                          disabled={
+                            !u.mp || !!g.winner || followers(s) >= s.pop
                           }
-                        })
-                      }
-                    >
-                      {labelText("Spread faith")}
-                    </button>
-                  )}
+                          onClick={() =>
+                            act((a, c, v) => {
+                              const target = v.nations
+                                .flatMap((o) => o.cities)
+                                .find((x) => x.at === s.at);
+                              if (target && followers(target) < target.pop) {
+                                convert(target, 0);
+                                a.units[ui].mp = 0;
+                                a.units[ui].charges--;
+                              }
+                            })
+                          }
+                        >
+                          {labelText("Spread faith")} / {s.name}{" "}
+                          {followers(s) >= s.pop && F.full}
+                        </button>
+                      </div>
+                    ))}
                 {b.by[u.id].upgrade &&
                   (() => {
                     const d = b.by[b.by[u.id].upgrade!];
@@ -804,7 +1065,11 @@ function Match({
                     const gold = Math.max(0, cost(d) - cost(b.by[u.id])) * 2;
                     return (
                       <button
-                        disabled={!!reason(w, g, b, n, c, d) || n.gold < gold}
+                        disabled={
+                          !!reason(w, g, b, n, c, d, true) ||
+                          restricted(d, w.tiles[u.at]) ||
+                          n.gold < gold
+                        }
                         onClick={() =>
                           act((a) => {
                             a.gold -= gold;
@@ -839,7 +1104,8 @@ function Match({
               >
                 {n.cities.map((o, i) => (
                   <option key={i} value={i}>
-                    {o.name} · {o.pop}
+                    {o.name} · {o.pop}{" "}
+                    {o.unrest > 0 && " / " + L.unrest + " " + o.unrest + "%"}
                   </option>
                 ))}
               </select>
@@ -852,10 +1118,49 @@ function Match({
                 ◎
               </button>
             </h2>
+            <FaithShare g={g} c={c} />
             <div className="lineup">
               {labelText("Growth")} {fmt(c.food)} / {growth(b, c.pop)}{" "}
               {labelText("· Housing")} {y.Housing}
             </div>
+            {c.unrest > 0 && (
+              <div className="unit-guide">
+                <strong>
+                  {L.unrest} {c.unrest}%
+                </strong>
+                <progress max={100} value={c.unrest} />
+                <small>
+                  {L.production} -{Math.ceil(c.unrest / 2)}% / {L.stability} -
+                  {c.unrest}
+                </small>
+                <p>
+                  {L.recovery}: {recovery(n, c, b)}. {L.guard}
+                </p>
+                <button
+                  disabled={n.gold < cfg.aid}
+                  onClick={() =>
+                    act((a, s) => {
+                      a.gold -= cfg.aid;
+                      s.unrest = Math.max(0, s.unrest - cfg.relief);
+                    })
+                  }
+                >
+                  {L.aid} -{cfg.relief}% / {cfg.aid} &#9673;
+                </button>
+              </div>
+            )}
+            <button
+              onClick={() => {
+                group("District");
+                search("");
+                go("Build");
+              }}
+            >
+              {L.slots}{" "}
+              {Object.keys(c.sites).length + Object.keys(c.plans).length}/
+              {capacity(c)} / {L.border} {fmt(c.border)}
+              {c.border < 250 ? " / " + (c.border < 40 ? 40 : 250) : ""}
+            </button>
             <progress max={growth(b, c.pop)} value={c.food} />
             <button className="project" onClick={() => go("Build")}>
               <img src={project ? icon(project) : "/game/gear.svg"} alt="" />
@@ -897,7 +1202,11 @@ function Match({
                   }}
                 >
                   <img src={icon(b.by[x.id])} alt="" />
-                  {b.by[x.id].name} · {fmt(x.mp)}
+                  {b.by[x.id].name} · {x.mp}{" "}
+                  {military(b.by[x.id]) &&
+                    level(x) > x.promotions.length &&
+                    tr("skill")}{" "}
+                  {x.stance !== "ready" && tr(x.stance)}
                 </button>
               ))}
             </div>
@@ -950,6 +1259,27 @@ function Match({
               {labelText("× Back to map")}
             </button>
           </div>
+          {tab === "Religion" && (
+            <div className="faith-link">
+              <button
+                onClick={() => {
+                  viewFaith(true);
+                  pick(-1);
+                  jump(c.at);
+                }}
+              >
+                {n.symbol} {F.map}
+              </button>
+              <span>
+                {n.religion} / {F.followers}{" "}
+                {g.nations
+                  .flatMap((o) => o.cities)
+                  .filter((s) => n.seen.includes(s.at))
+                  .reduce((a, s) => a + followers(s), 0)}
+              </span>
+              {!n.known.includes("R3") && <small>{F.unlock}</small>}
+            </div>
+          )}
           {[...tracks, "Balance", "Atlas"].includes(tab) && (
             <Codex
               key={tab}
@@ -970,12 +1300,15 @@ function Match({
           )}
           {tab === "Build" && (
             <>
-              <div className="lineup">
+              <div className="lineup build-filters">
                 {["Building", "District", "Unit", "Wonder"].map((k, i) => (
                   <button
                     className={k === kind ? "sel" : ""}
                     key={k}
-                    onClick={() => group(k)}
+                    onClick={() => {
+                      group(k);
+                      search("");
+                    }}
                   >
                     {
                       [
@@ -992,6 +1325,7 @@ function Match({
                   value={q}
                   onChange={(e) => search(e.target.value)}
                 />
+                {q && <button onClick={() => search("")}>{F.clear}</button>}
               </div>
               <h3>
                 {c.name} · {fmt(c.work)} {labelText("⚙ · queue")}
@@ -999,14 +1333,23 @@ function Match({
               {c.queue.map((x, i) => (
                 <button
                   key={i}
-                  onClick={() => act((n, c) => c.queue.splice(i, 1))}
+                  onClick={() =>
+                    act((n, c) => {
+                      delete c.plans[x];
+                      c.queue.splice(i, 1);
+                    })
+                  }
                 >
-                  {b.by[x].name} ×
+                  {b.by[x].name} {c.plans[x] != null && "#" + c.plans[x]} ×
                 </button>
               ))}
               <div className="cards">
                 {list(kind)
-                  .filter((d) => d.name.toLowerCase().includes(q.toLowerCase()))
+                  .filter((d) =>
+                    (d.name + " " + (d.role ? names[d.role][0] : ""))
+                      .toLowerCase()
+                      .includes(q.toLowerCase()),
+                  )
                   .map((d) => ({ d, lock: reason(w, g, b, n, c, d) }))
                   .sort((a, b) => +!!a.lock - +!!b.lock || a.d.cost - b.d.cost)
                   .map(({ d, lock }) => {
@@ -1017,7 +1360,28 @@ function Match({
                         <div className="lineup">
                           <Card d={d} />
                         </div>
-                        <p>{d.kind === "Unit" ? guide(d) : d.info}</p>
+                        <p>
+                          {d.kind === "Unit"
+                            ? d.role
+                              ? classGuide(d)
+                              : guide(d)
+                            : d.info}
+                        </p>
+                        {d.role && (
+                          <>
+                            <small>
+                              {tr("power")} {d.ranged || d.str} /{" "}
+                              {tr("defense")} {d.str} / {tr("range")}{" "}
+                              {d.range || 1}
+                            </small>
+                            {d.upgrade && (
+                              <details>
+                                <summary>{names.line}</summary>
+                                {line(b, d)}
+                              </details>
+                            )}
+                          </>
+                        )}
                         {lock ? (
                           <small>◇ {lock}</small>
                         ) : (
@@ -1028,23 +1392,29 @@ function Match({
                                   c.queue.includes(d.id) && kind !== "Unit"
                                 }
                                 onClick={() =>
-                                  act((a, s) => s.queue.push(d.id))
+                                  kind === "District"
+                                    ? plan(d)
+                                    : act((a, s) => s.queue.push(d.id))
                                 }
                               >
-                                ＋ {cost(d)} ⚙
+                                ＋ {cost(d)} ⚙ {kind === "District" && L.place}
                               </button>
                             )}
                             <button
                               disabled={
+                                (kind === "District" &&
+                                  c.queue.includes(d.id)) ||
                                 (faith ? n.points.Faith || 0 : n.gold) < buy
                               }
                               onClick={() =>
-                                act((a, s, v) => {
-                                  if (finish(w, v, b, a, s, d)) {
-                                    if (faith) a.points.Faith -= buy;
-                                    else a.gold -= buy;
-                                  }
-                                })
+                                kind === "District"
+                                  ? plan(d, buy)
+                                  : act((a, s, v) => {
+                                      if (finish(w, v, b, a, s, d)) {
+                                        if (faith) a.points.Faith -= buy;
+                                        else a.gold -= buy;
+                                      }
+                                    })
                               }
                             >
                               {buy} {faith ? "✦" : "◉"}
@@ -1122,11 +1492,16 @@ function Match({
                 </article>
               )}
               <h3>{labelText("Citizens and faith")}</h3>
-              {Object.entries(c.followers).map(([k, v]) => (
-                <p key={k}>
-                  {g.nations[+k].religion} · {v}
-                </p>
-              ))}
+              <FaithShare g={g} c={c} />
+              <button
+                onClick={() => {
+                  viewFaith(true);
+                  pick(-1);
+                  jump(c.at);
+                }}
+              >
+                {F.map}
+              </button>
               <p>
                 {labelText("Worked tiles")} {worked.join(", ")}
               </p>

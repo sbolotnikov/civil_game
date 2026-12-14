@@ -1,0 +1,58 @@
+{
+  "melee": [
+    "Melee infantry",
+    "Captures cities. Strong against ranged units and artillery."
+  ],
+  "pike": [
+    "Anti-cavalry",
+    "Strong against mounted units on attack and defense."
+  ],
+  "mounted": [
+    "Cavalry",
+    "Excels on open ground and against artillery. Weaker in woods and hills."
+  ],
+  "armor": [
+    "Armor",
+    "Excels on open ground. Weaker in woods and hills."
+  ],
+  "recon": [
+    "Recon",
+    "Extra vision. Fast and strong in woodland."
+  ],
+  "ranged": [
+    "Ranged",
+    "Extra attack from a keep and against unprepared infantry. A keep is a walled city or military district."
+  ],
+  "artillery": [
+    "Artillery",
+    "Strong against cities and garrisons. Weaker in field battles."
+  ],
+  "coastal": [
+    "Coastal fleet",
+    "Stays in coastal waters and lakes. Strong in coastal battles."
+  ],
+  "naval": [
+    "Ocean fleet",
+    "Travels across deep water. Strong against coastal fleets."
+  ],
+  "air": [
+    "Air",
+    "Flies over all terrain. Strong against armor."
+  ],
+  "keep": "Keep",
+  "exposed": "Unprepared infantry",
+  "open": "Open terrain",
+  "rough": "Rough terrain",
+  "match": "Class advantage",
+  "siege": "City battle",
+  "field": "Field battle",
+  "blocked": "Impassable",
+  "line": "Upgrade path",
+  "rangedNote": "Fires in place, ignores rivers and cannot take cities.",
+  "shore": "Ocean",
+  "blockedHere": "This class cannot enter this terrain.",
+  "capture": "Only adjacent close-combat land units can take a city.",
+  "opponent": "Opponent",
+  "classLabel": "Military class",
+  "sailing": "Embarked units must land before attacking."
+}

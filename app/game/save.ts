@@ -23,6 +23,8 @@ export function readGame(raw: unknown, w: World, b: Book): Game {
       specialists: natural,
       queue: ids,
       built: ids,
+      unrest: natural.max(100).default(0),
+      plans: z.record(ref, place).default({}),
       sites: z.record(ref, place),
       followers: z.record(str, natural),
       history: str.array(),
@@ -37,8 +39,13 @@ export function readGame(raw: unknown, w: World, b: Book): Game {
     id: ref,
     at: place,
     mp: num,
+    stance: z.enum(["ready", "fortified", "resting"]).default("ready"),
     hp: num,
     xp: num,
+    promotions: z
+      .array(z.enum(["field", "assault", "guard"]))
+      .max(4)
+      .default([]),
     charges: natural,
   });
   const nation = z.object({
@@ -115,8 +122,14 @@ export function upgradeGame(g: Game) {
     s.replace(/[\u0400-\u04ff]+(?: [\u0400-\u04ff]+)*/g, (v) => legacy[v] ?? v);
   for (const n of g.nations) {
     n.name = convert(n.name);
+    for (const u of n.units) {
+      u.stance ??= "ready";
+      u.promotions ??= [];
+    }
     n.religion = convert(n.religion);
     for (const c of n.cities) {
+      c.plans ??= {};
+      c.unrest ??= 0;
       c.hp ??= 100;
       c.name = convert(c.name);
       c.history = c.history.map(convert);

@@ -1,15 +1,46 @@
-import { World, water, peak, forest } from "../engine/model";
-import { getHexDistance, getNeighbors } from "../engine/hex";
-import type { Game, Nation, Unit } from "./engine";
+import {
+  restricted,
+  fires,
+  keep,
+  attackClass,
+  defenseClass,
+  type Encounter,
+} from "./classes";
+import { bonus, walls, riverRoute, terrain, type Stance } from "./tactics";
+import { World, water, peak } from "../engine/model";
+import { getTilesInRadius, getHexDistance, getNeighbors } from "../engine/hex";
+import type { City, Game, Nation, Unit } from "./engine";
 import type { Book, Def } from "./rules";
+import cfg from "../../public/rules/cities.json";
 import config from "../../public/rules/combat.json";
 import { say } from "./text";
 export const military = (d: Def) =>
   !!d.str && ["Land", "Sea", "Air"].includes(d.domain || "");
+export function posture(
+  w: World,
+  g: Game,
+  b: Book,
+  u: Unit,
+  stance: Exclude<Stance, "ready">,
+) {
+  if (g.winner || u.mp <= 0 || !military(b.by[u.id])) return false;
+  if (
+    stance === "resting"
+      ? u.hp >= 100
+      : b.by[u.id].domain !== "Land" ||
+        water(w.tiles[u.at]) ||
+        u.stance === "fortified"
+  )
+    return false;
+  u.stance = stance;
+  u.mp = 0;
+  return true;
+}
 export function passable(w: World, n: Nation, d: Def, j: number) {
   const t = w.tiles[j];
   return (
     !!t &&
+    !restricted(d, t) &&
     (d.domain === "Air" ||
       (!peak(t) &&
         (d.domain === "Sea" ? water(t) : !water(t) || n.known.includes("T13"))))
@@ -34,6 +65,87 @@ export function openStep(
     )
   );
 }
+
+const factor = (mods: ReturnType<typeof terrain>) =>
+  Math.max(0.1, 1 + mods.reduce((sum, m) => sum + m.value, 0) / 100);
+export function attackStrength(
+  w: World,
+  d: Def,
+  u: Unit,
+  specialty: "assault" | "field",
+  j?: number,
+  ctx?: Encounter,
+) {
+  const attackMods = attackClass(
+    d,
+    w.tiles[u.at],
+    specialty === "assault",
+    ctx,
+  );
+  if (u.xp > 0)
+    attackMods.push({
+      name: say("training"),
+      value:
+        Math.round(((Math.min(100, u.xp) * 100) / config.training) * 10) / 10,
+    });
+
+  if (bonus(u, specialty))
+    attackMods.push({ name: say(specialty), value: bonus(u, specialty) });
+
+  if (j != null) {
+    const tile = w.tiles[j],
+      distance = getHexDistance(w, w.tiles[u.at], tile);
+    if (d.domain === "Land") {
+      if (!fires(d) && distance === 1 && riverRoute(w, u.at, j) === "crossing")
+        attackMods.push({ name: say("crossing"), value: -config.crossing });
+      if (w.tiles[u.at].relief === "Hills" && tile.relief !== "Hills")
+        attackMods.push({ name: say("downhill"), value: config.highGround });
+    }
+  }
+  const base = d.ranged || d.str || 1,
+    health = 0.5 + u.hp / 200;
+  return {
+    base,
+    health,
+    power: base * health * factor(attackMods),
+    attackMods,
+  };
+}
+export function defenseStrength(
+  w: World,
+  b: Book,
+  j: number,
+  defender?: Unit,
+  city?: City,
+  attacker?: Def,
+) {
+  const fort = walls(city?.built ?? []),
+    defenseMods =
+      defender && b.by[defender.id].domain === "Air" ? [] : terrain(w.tiles[j]);
+  if (defender)
+    defenseMods.push(...defenseClass(b.by[defender.id], w.tiles[j], attacker));
+  if (defender && bonus(defender, "guard"))
+    defenseMods.push({ name: say("guard"), value: bonus(defender, "guard") });
+  if (defender?.stance === "fortified")
+    defenseMods.push({ name: say("fortified"), value: config.fortify });
+
+  const base = defender
+    ? military(b.by[defender.id])
+      ? b.by[defender.id].str!
+      : config.civil
+    : config.city + (city?.pop || 1);
+  return {
+    base,
+    fort,
+    defenseMods,
+    resistance: (base + fort) * factor(defenseMods),
+  };
+}
+export function firstDefender(b: Book, stack: Unit[]) {
+  return stack
+    .filter((x) => military(b.by[x.id]))
+    .sort((a, c) => (b.by[c.id].str || 0) - (b.by[a.id].str || 0))[0];
+}
 export function preview(
   w: World,
   g: Game,
@@ -48,6 +160,7 @@ export function preview(
     return;
   const distance = getHexDistance(w, w.tiles[u.at], tile);
   if (distance < 1 || distance > (d.range || 1)) return;
+  if (!fires(d) && restricted(d, tile)) return;
   const enemy = g.nations.find(
     (o, i) =>
       o.cities.length &&
@@ -57,37 +170,38 @@ export function preview(
   if (!enemy) return;
   const stack = enemy.units.filter((x) => x.at === j);
   const city = enemy.cities.find((x) => x.at === j);
-  const defender =
-    stack
-      .filter((x) => military(b.by[x.id]))
-      .sort((a, c) => (b.by[c.id].str || 0) - (b.by[a.id].str || 0))[0] ??
-    (city ? undefined : stack[0]);
-  const fort =
-    city?.built.reduce(
-      (s, id) => s + (config.walls[id as keyof typeof config.walls] || 0),
-      0,
-    ) || 0;
+  const defender = firstDefender(b, stack) ?? (city ? undefined : stack[0]);
   const target = defender || city;
   if (!target) return;
-  const hp = target.hp ?? 100;
-  const holding = forest(tile) || tile.relief === "Hills";
-  const power =
-    (d.ranged || d.str || 1) *
-    (1 + Math.min(100, u.xp) / config.training) *
-    (0.5 + u.hp / 200);
-  const armed = defender && military(b.by[defender.id]);
-  const resistance =
-    (defender
-      ? armed
-        ? b.by[defender.id].str!
-        : config.civil
-      : config.city + fort + (city?.pop || 1)) * (holding ? config.cover : 1);
+  const hp = target.hp ?? 100,
+    armed = defender && military(b.by[defender.id]);
+  const { power, attackMods } = attackStrength(
+    w,
+    d,
+    u,
+    city ? "assault" : "field",
+    j,
+    {
+      keep: keep(n, u.at),
+      protected: keep(enemy, j),
+      target: defender,
+      opponent: defender ? b.by[defender.id] : undefined,
+    },
+  );
+  const { fort, defenseMods, resistance } = defenseStrength(
+    w,
+    b,
+    j,
+    defender,
+    city,
+    d,
+  );
   const damage = Math.min(
     hp,
     Math.max(1, Math.round(config.hit * Math.sqrt(power / resistance))),
   );
   const counter =
-    distance > 1 || (defender && !armed)
+    fires(d) || distance > 1 || (defender && !armed)
       ? 0
       : Math.min(
           u.hp,
@@ -96,17 +210,28 @@ export function preview(
             Math.round(config.counter * Math.sqrt(resistance / power)),
           ),
         );
-  const capture =
-    !defender && distance === 1 && d.domain === "Land" && u.hp > counter;
+  const occupy =
+    !!city &&
+    !defender &&
+    !fires(d) &&
+    distance === 1 &&
+    d.domain === "Land" &&
+    passable(w, n, d, j);
+  const capture = occupy && u.hp > counter;
   return {
     enemy,
     defender,
     city,
     hp,
-    holding,
+    fort,
+    power,
+    resistance,
+    defenseMods,
+    attackMods,
     counter,
     damage: !defender && !capture ? Math.min(damage, hp - 1) : damage,
     name: defender ? b.by[defender.id].name : city!.name,
+    occupy,
     capture,
   };
 }
@@ -117,13 +242,22 @@ export function fight(
   n: Nation,
   u: Unit,
   j: number,
+  occupy = false,
 ) {
   const p = preview(w, g, b, n, u, j);
-  if (!p) return false;
+  if (!p || (occupy && !p.occupy)) return false;
+  if (occupy) {
+    p.damage = 0;
+    p.counter = 0;
+  }
   const { enemy, defender, city, damage, counter, hp } = p;
+  u.stance = "ready";
   u.mp = 0;
   u.hp -= counter;
-  u.xp += n.cards.includes("P16") ? 6 : 5;
+  if (!occupy && damage > 0 && (!defender || military(b.by[defender.id])))
+    u.xp += config.attackXP + Number(n.cards.includes("P16"));
+  if (defender && defender.hp > damage && military(b.by[defender.id]))
+    defender.xp += config.defenseXP + Number(enemy.cards.includes("P16"));
   let outcome = "";
   if (defender) {
     defender.hp -= damage;
@@ -133,7 +267,9 @@ export function fight(
     }
   } else if (city) {
     city.hp = hp - damage;
-    if (city.hp <= 0) {
+    if (occupy || city.hp <= 0) {
+      city.plans = {};
+      city.unrest = occupy ? cfg.occupation : cfg.siege;
       city.hp = config.occupation;
       city.queue = [];
       city.work = 0;
@@ -166,6 +302,10 @@ export function fight(
 }
 // Find the first accessible step toward a hostile settlement or visible army.
 export function pursuit(w: World, g: Game, b: Book, n: Nation, u: Unit) {
+  if (fires(b.by[u.id])) {
+    for (const j of getTilesInRadius(w, w.tiles[u.at], b.by[u.id].range || 1))
+      if (preview(w, g, b, n, u, j)) return j;
+  }
   const enemies = g.nations.filter(
     (o, i) => o.cities.length && n.war.includes(i),
   );
@@ -182,7 +322,10 @@ export function pursuit(w: World, g: Game, b: Book, n: Nation, u: Unit) {
   for (let i = 0; i < queue.length; i++) {
     const { at, first } = queue[i];
     for (const j of getNeighbors(w, w.tiles[at])) {
-      if (goals.has(j)) return first < 0 ? j : first;
+      if (goals.has(j)) {
+        if (!fires(d) && restricted(d, w.tiles[j])) continue;
+        return first < 0 ? j : first;
+      }
       if (seen.has(j) || !passable(w, n, d, j)) continue;
       seen.add(j);
       queue.push({ at: j, first: first < 0 ? j : first });

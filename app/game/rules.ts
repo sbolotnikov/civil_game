@@ -69,6 +69,20 @@ export const definition = z.object({
   slots: z.array(num.nonnegative()).length(6).optional(),
   move: num.optional(),
   vision: num.optional(),
+  role: z
+    .enum([
+      "melee",
+      "pike",
+      "mounted",
+      "armor",
+      "recon",
+      "ranged",
+      "artillery",
+      "coastal",
+      "naval",
+      "air",
+    ])
+    .optional(),
   domain: str.optional(),
   str: num.optional(),
   ranged: num.optional(),
@@ -139,6 +153,26 @@ export const standard = registry({
     .flat()
     .map((x) => translateNote(definition.parse(x))),
 });
+export function restoreRoster(input: Rules) {
+  const book = registry(input);
+  if (book.by.U23.role) return book;
+  for (const stock of standard.items) {
+    if (stock.kind !== "Unit") continue;
+    const d = book.by[stock.id];
+    if (!d) {
+      if (Number(stock.id.slice(1)) >= 68)
+        book.items.push(structuredClone(stock));
+      continue;
+    }
+    if (d.kind !== "Unit") continue;
+    d.role = stock.role;
+    d.upgrade = stock.upgrade;
+    d.vision ??= stock.vision;
+    d.range ??= stock.range;
+    d.ranged ??= stock.ranged;
+  }
+  return registry(book);
+}
 export function plan(
   b: Book,
   id: string,

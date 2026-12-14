@@ -3,11 +3,15 @@ import { draw, hex, rt } from "../art";
 import { say } from "./text";
 import { World } from "../engine/model";
 import { axial, pixel, index, fromPixel } from "../engine/hex";
+import F from "../../public/locales/en/spread.json";
+import { palette, reach, followers } from "./Spread";
+import { movement } from "./tactics";
 import { openStep, preview } from "./battle";
 import { Unit } from "./engine";
 import { Game, territory } from "./engine";
 import { Book, Def } from "./rules";
 export function icon(d: Def) {
+  if (d.kind === "Unit" && d.id === "U4") return "/game/Unit/Settler.svg";
   if (d.kind === "Supply")
     return "/resources/" + encodeURIComponent(d.name) + ".svg";
   return /^([A-Z]\d+|T0[1-9])$/.test(d.id)
@@ -15,6 +19,9 @@ export function icon(d: Def) {
     : "/game/book.svg";
 }
 export function Board({
+  faith,
+  toggleFaith,
+  sites,
   inspect,
   w,
   g,
@@ -25,6 +32,9 @@ export function Board({
   select,
 }: {
   w: World;
+  faith?: boolean;
+  toggleFaith?: () => void;
+  sites?: number[];
   inspect: () => void;
   g: Game;
   b: Book;
@@ -59,7 +69,10 @@ export function Board({
         borders = new Map<number, string>();
       g.nations.forEach((n, k) =>
         n.cities.forEach((c) =>
-          territory(w, g, c).forEach((j) => borders.set(j, colors[k])),
+          territory(w, g, c).forEach((j) => {
+            if (!faith || seen.has(c.at))
+              borders.set(j, faith ? palette[reach(c)] : colors[k]);
+          }),
         ),
       );
       function paint(url: string, x: number, y: number, size: number) {
@@ -97,11 +110,29 @@ export function Board({
             continue;
           }
           if (borders.has(j) || j === target) {
-            ctx.fillStyle = (borders.get(j) || "#ffffff") + "24";
+            ctx.fillStyle =
+              (borders.get(j) || "#ffffff") +
+              (faith && borders.has(j) ? "88" : "24");
             ctx.fill();
             ctx.strokeStyle = j === target ? "white" : borders.get(j)!;
             ctx.lineWidth = j === target ? 0.075 : 0.035;
             ctx.stroke();
+          }
+          if (sites?.includes(j)) {
+            const k = sites.indexOf(j);
+            ctx.fillStyle = k < 3 ? "#ffce5266" : "#46ffae55";
+            ctx.fill();
+            ctx.strokeStyle =
+              j === target ? "white" : k < 3 ? "#ffdb62" : "#56fbb2";
+            ctx.lineWidth = j === target ? 0.13 : 0.06;
+            ctx.stroke();
+            if (k < 3) {
+              ctx.fillStyle = "#19283c";
+              ctx.fillRect(x - 0.24, y - 0.56, 0.48, 0.48);
+              ctx.fillStyle = "#ffdb62";
+              ctx.font = "bold 0.36px sans-serif";
+              ctx.fillText(String(k + 1), x - 0.11, y - 0.18);
+            }
           }
           if (g.roads[j]) {
             ctx.fillStyle = "#72452a";
@@ -124,10 +155,21 @@ export function Board({
                   : "#fff2ad";
               ctx.stroke();
               if (step) {
+                const { cost, route } = movement(w, g, b, active, j);
+                ctx.save();
+                ctx.fillStyle = route === "bank" ? "#006ac2" : "#0c2337";
                 ctx.beginPath();
-                ctx.arc(x, y, 0.11, 0, 7);
-                ctx.fillStyle = "#e2fffa";
+                ctx.roundRect(x - 0.43, y - 0.23, 0.86, 0.46, 0.17);
                 ctx.fill();
+                ctx.strokeStyle = route === "bank" ? "#72cbff" : "#83fff4";
+                ctx.lineWidth = 0.034;
+                ctx.stroke();
+                ctx.textAlign = "center";
+                ctx.textBaseline = "middle";
+                ctx.font = "bold 0.31px sans-serif";
+                ctx.fillStyle = "white";
+                ctx.fillText(String(cost), x, y, 0.78);
+                ctx.restore();
               }
             }
           }
@@ -145,12 +187,14 @@ export function Board({
               const label =
                   c.name +
                   "  ·  " +
-                  c.pop +
+                  (faith
+                    ? g.nations[0].symbol + " " + followers(c) + "/" + c.pop
+                    : c.pop) +
                   ((c.hp ?? 100) < 100 ? " ♥" + c.hp : ""),
                 width = ctx.measureText(label).width + 0.4;
               ctx.fillStyle = "#0b1d2b";
               ctx.fillRect(x - width / 2, y - 0.88 - size, width, size * 1.5);
-              ctx.fillStyle = colors[k];
+              ctx.fillStyle = faith ? palette[reach(c)] : colors[k];
               ctx.fillText(label, x, y - 0.78);
             }
             n.units
@@ -165,6 +209,24 @@ export function Board({
                 ctx.lineWidth = 0.045;
                 ctx.stroke();
                 paint(icon(b.by[u.id]), a, y + 0.42, 0.68);
+                if (u.stance !== "ready") {
+                  ctx.save();
+                  ctx.fillStyle = "#0a1a29";
+                  ctx.beginPath();
+                  ctx.arc(a + 0.2, y + 0.13, 0.21, 0, 7);
+                  ctx.fill();
+                  ctx.textAlign = "center";
+                  ctx.textBaseline = "middle";
+                  ctx.font = "bold 0.33px sans-serif";
+                  ctx.fillStyle =
+                    u.stance === "fortified" ? "#ffda73" : "#86ffba";
+                  ctx.fillText(
+                    u.stance === "fortified" ? "\u265c" : "+",
+                    a + 0.2,
+                    y + 0.13,
+                  );
+                  ctx.restore();
+                }
                 if (u.hp < 100 || active === u) {
                   ctx.fillStyle = "#09171f";
                   ctx.fillRect(a - 0.35, y + 0.78, 0.7, 0.105);
@@ -182,7 +244,7 @@ export function Board({
       cancelAnimationFrame(frame);
       imgs.forEach((i) => (i.onload = null));
     };
-  }, [w, g, z, center, target, active, b]);
+  }, [w, g, z, center, target, active, b, sites, faith]);
   const change = (v: number) => zoom(Math.max(16, Math.min(86, v)));
   return (
     <div className="board">
@@ -220,7 +282,16 @@ export function Board({
         }}
       />
       <div className="magnify">
-        <button onClick={inspect}>{say("inspectTile")}</button>
+        {!sites && <button onClick={inspect}>{say("inspectTile")}</button>}
+        {toggleFaith && (
+          <button
+            className={faith ? "sel" : ""}
+            aria-pressed={!!faith}
+            onClick={toggleFaith}
+          >
+            {faith ? F.hide : F.map}
+          </button>
+        )}
         <button onClick={() => change(z + 8)}>＋</button>
         <button onClick={() => change(z - 8)}>−</button>
       </div>

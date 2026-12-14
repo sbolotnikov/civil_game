@@ -497,3 +497,230 @@
     border-radius: 0;
   }
 }
+
+.stance-panel {
+  padding: 9px 0;
+  margin: 8px 0;
+  border-block: 1px solid #79bab84a;
+}
+.stance-panel strong {
+  color: #ffdc89;
+}
+.stance-panel button {
+  margin: 6px 4px 6px 0;
+}
+
+.rank-track {
+  margin-bottom: 10px;
+  background: #0b1d2e;
+  border-radius: 10px;
+  padding: 10px;
+}
+.rungs {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  margin: 8px 0;
+  gap: 3px;
+  text-align: center;
+  font-size: 0.78em;
+  color: #a5b6cb;
+}
+.rungs span {
+  border-top: 2px solid #345066;
+  padding: 3px 0;
+}
+.rungs .earned {
+  color: #ffdb89;
+  border-color: #f6bf57;
+  background: #edb85210;
+}
+.rungs b {
+  display: block;
+  font-size: 1.5em;
+}
+.rank-track summary {
+  cursor: pointer;
+  color: #a2cee4;
+}
+
+.empires .tile-info {
+  width: min(376px, calc(100% - 24px));
+  scrollbar-color: #628399 #102637;
+}
+.tile-info .tile-close {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: #102637;
+}
+.hex-landmark,
+.hex-unit {
+  margin: 8px 0;
+  padding: 10px;
+  border-radius: 10px;
+  background: #0c202fd9;
+  border: 1px solid #395367;
+}
+.hex-landmark {
+  background: linear-gradient(130deg, #52452c, #1f2e36);
+  border-color: #ba9959;
+  display: flow-root;
+}
+.hex-landmark strong,
+.hex-landmark h3 {
+  color: #ffe4a6;
+}
+.hex-landmark .wonder-scene {
+  float: left;
+  width: 96px;
+  height: auto;
+  margin: 0 10px 4px 0;
+}
+.tile-row .catalog-seal {
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+}
+.hex-unit .tile-row {
+  margin: 0 0 5px;
+}
+.hex-health {
+  height: 4px;
+  background: #3a4851;
+  border-radius: 6px;
+  overflow: hidden;
+  margin-bottom: 6px;
+}
+.hex-health i {
+  display: block;
+  height: 100%;
+}
+.hex-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr) 0.8fr;
+  gap: 3px;
+  margin: 6px 0;
+}
+.hex-stats span {
+  font-size: 0.79em;
+  text-align: center;
+  color: #c3d9e4;
+  background: #193444;
+  border-radius: 5px;
+  padding: 5px 1px;
+}
+.hex-stats b {
+  display: block;
+  color: #ffdb95;
+  font-size: 1.5em;
+}
+.hex-stats span:nth-child(3) b,
+.hex-unit .hex-lead {
+  color: #80e8d7;
+}
+.hex-unit summary {
+  font-size: 0.86em;
+  color: #a8d4eb;
+  cursor: pointer;
+}
+.tile-info p {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 850px) {
+  .empires .tile-info {
+    width: 100%;
+  }
+}
+
+.build-filters,
+.faith-link,
+.faith-key {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.build-filters input {
+  min-width: 0;
+  max-width: 100%;
+}
+.faith-link {
+  margin: 8px 0;
+  color: #ffda8d;
+}
+.faith-report {
+  margin-bottom: 14px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid #637982;
+}
+.faith-summary {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+}
+.faith-summary span {
+  background: #0c2435;
+  border-radius: 6px;
+  padding: 7px 2px;
+  text-align: center;
+  font-size: 0.84em;
+}
+.faith-summary b {
+  display: block;
+  color: #73ead9;
+  font-size: 1.65em;
+}
+.faith-key {
+  font-size: 0.88em;
+}
+.empires .faith-place {
+  display: flex;
+  justify-content: space-between;
+  text-align: left;
+  align-items: center;
+  width: 100%;
+  margin: 6px 0;
+}
+.faith-place span:last-child {
+  text-align: right;
+}
+.faith-place small {
+  margin: 0;
+}
+.faith-share {
+  margin: 6px 0;
+  padding: 6px 8px;
+  border-left: 2px solid #54c3b6;
+  background: #102736;
+  border-radius: 4px;
+}
+.faith-share summary {
+  cursor: pointer;
+  color: #e3f1eb;
+  font-size: 0.93em;
+}
+.faith-share b {
+  font-size: 0.9em;
+}
+.faith-bar {
+  margin-top: 6px;
+  height: 6px;
+  border-radius: 6px;
+  background: #394e61;
+  overflow: hidden;
+}
+.faith-bar i {
+  display: block;
+  height: 100%;
+}
+.magnify {
+  max-width: calc(100% - 20px);
+  left: 10px;
+  flex-wrap: wrap;
+}
+@media (max-width: 500px) {
+  .magnify button {
+    font-size: 12px;
+    padding: 4px 7px;
+  }
+}

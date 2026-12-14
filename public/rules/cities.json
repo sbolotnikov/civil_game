@@ -1,0 +1,24 @@
+{
+  "tech": "T26",
+  "contract": 30,
+  "occupation": 75,
+  "siege": 40,
+  "recovery": 5,
+  "garrison": 5,
+  "aid": 40,
+  "relief": 25,
+  "resources": {
+    "I1": "Wheat Barley Maize Oats Rice Potatoes",
+    "I2": "Buffalo Camels Cattle Horses Llamas Sheep",
+    "I3": "Aluminum Amber Coal Cobalt Copper Diamonds Emeralds Gems Gold Iron Jade Lead Lithium Mercury Nickel Niter Platinum Rubies Salt Sapphires Silver Tin Titanium Uranium Zinc Rare_Earth_Elements",
+    "I4": "Clay Granite Gypsum Limestone Marble Obsidian Stone",
+    "I5": "Bananas Cocoa Coffee Cotton Dyes Incense Rubber Silk Spices Sugar Tea Tobacco",
+    "I6": "Deer Elephants Furs Honey Ivory Reindeer Truffles",
+    "I7": "Crabs Fish Lobsters Pearls Salmon Shrimp Turtles Whales Seaweed",
+    "I8": "Timber",
+    "I9": "Grapes Wine",
+    "I12": "Apples Citrus Olives",
+    "I14": "Oil Natural_Gas",
+    "I25": "Seaweed Fish"
+  }
+}

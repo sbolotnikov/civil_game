@@ -1,3 +1,4 @@
+import { mapId } from "../app/game/recovery";
 import { test, expect } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 test("restore a portable game, a mapless local save and its backup", async ({
@@ -58,7 +59,15 @@ test("inspect stacked units, city buildings and a district", async ({
   await game.getByText("Download game").click();
   const s = JSON.parse(await readFile(await (await wait).path(), "utf8"));
   const c = s.g.nations[0].cities[0];
-  c.built.push("D4", "B33");
+  c.built.push("D4", "B33", "W1", "B18");
+  Object.assign(s.world.tiles[c.at], { features: ["Woods"], relief: "Hills" });
+  Object.assign(s.g.nations[0].units[1], {
+    hp: 80,
+    xp: 10,
+    stance: "fortified",
+    promotions: ["guard"],
+  });
+  s.id = mapId(s.world);
   c.sites.D4 = c.at + 1;
   await game.locator("input[type=file]").setInputFiles({
     name: "city.json",
@@ -66,6 +75,12 @@ test("inspect stacked units, city buildings and a district", async ({
     buffer: Buffer.from(JSON.stringify(s)),
   });
   await canvas.click();
+  await expect(info).toContainText("Stonehenge");
+  await expect(info.locator(".hex-unit")).toHaveCount(2);
+  await expect(info.locator(".hex-stats")).toContainText("28.5");
+  await info.getByText("Strength breakdown").click();
+  await expect(info).toContainText("Fortified +30%");
+  await page.screenshot({ path: "shotStrength.png" });
   await info.getByText(/Research District/).click();
   await expect(info).toContainText("Library");
   await expect(info).not.toContainText("Palace");
@@ -76,6 +91,17 @@ test("inspect stacked units, city buildings and a district", async ({
   await expect(
     game.locator(".sheet input[placeholder=Search]"),
   ).not.toHaveValue("");
+  const categories = game.locator(".build-filters");
+  await categories.getByText("Units", { exact: true }).click();
+  await expect(categories.locator("input")).toHaveValue("");
+  await expect(game.locator(".cards")).toContainText("Settler");
+  await categories.getByText("Buildings", { exact: true }).click();
+  await expect(game.locator(".cards")).toContainText("Monument");
+  await categories.locator("input").fill("Monument");
+  await game.getByText("Back to map", { exact: false }).click();
+  await game.locator(".sidebar button.project").first().click();
+  await expect(categories.locator("input")).toHaveValue("");
+  expect(await game.locator(".cards article").count()).toBeGreaterThan(5);
 });
 test("unit orders and confirmed battle survive saving", async ({ page }) => {
   await page.goto("/");
@@ -94,6 +120,8 @@ test("unit orders and confirmed battle survive saving", async ({ page }) => {
     [n, o] = s.g.nations;
   const j = n.units[1].at + 1;
   o.units = [{ ...n.units[1], at: j }];
+  Object.assign(s.world.tiles[j], { wonder: "Uluru", notes: "Lookout" });
+  s.id = mapId(s.world);
   n.war = [1];
   o.war = [0];
   await game.locator("input[type=file]").setInputFiles({
@@ -107,6 +135,13 @@ test("unit orders and confirmed battle survive saving", async ({ page }) => {
     .click();
   await game.getByText("Advance toward rival").click();
   await expect(game.getByRole("dialog")).toContainText("Battle preview");
+  await game.getByText("Inspect target tile").click();
+  const info = game.locator(".tile-info");
+  await expect(info).toContainText("Uluru");
+  await expect(info).toContainText("Lookout");
+  await expect(info).toContainText("Defense here");
+  await expect(info.locator(".wonder-scene")).toBeVisible();
+  await info.getByText("Battle preview", { exact: true }).click();
   await page.waitForTimeout(600);
   await page.screenshot({ path: "shotBattle.png" });
   await game.getByText("Confirm attack").click();
@@ -153,4 +188,200 @@ test("play and resume on the current map", async ({ page }) => {
   await page.locator(".game-start").click();
   await expect(game.getByText("Turn 2 →")).toBeVisible();
   expect(errors).toEqual([]);
+});
+
+test("select a district site and cancel the reservation", async ({ page }) => {
+  await page.goto("/");
+  await page.locator(".game-start").click();
+  const game = page.locator(".empires");
+  await game.getByText(/District slots/).click();
+  await game
+    .getByText(/Choose site/)
+    .first()
+    .click();
+  await expect(game.getByText(/Site score/)).toBeVisible();
+  await game.getByText("Reserve site", { exact: true }).click();
+  await expect(game.getByText(/District slots 1/)).toBeVisible();
+  await game.getByText(/District slots/).click();
+  await game
+    .locator("button")
+    .filter({ hasText: /#\d+.*\u00d7/ })
+    .first()
+    .click();
+  await game.locator(".tabs").getByText("Map", { exact: true }).click();
+  await expect(game.getByText(/District slots 0/)).toBeVisible();
+});
+
+test("occupy an unguarded city and fund relief", async ({ page }) => {
+  await page.goto("/");
+  await page.locator(".game-start").click();
+  const game = page.locator(".empires");
+  await game.locator(".tabs").getByText("Game", { exact: true }).click();
+  const wait = page.waitForEvent("download");
+  await game.getByText("Download game").click();
+  const s = JSON.parse(await readFile(await (await wait).path(), "utf8"));
+  const [n, o] = s.g.nations,
+    j = n.units[1].at + 1;
+  Object.assign(s.world.tiles[j], { terrain: "Grassland", relief: "Flatland" });
+  o.cities[0].at = j;
+  o.units = [];
+  n.war = [1];
+  o.war = [0];
+  n.gold = 100;
+  await game.locator("input[type=file]").setInputFiles({
+    name: "occupation.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(JSON.stringify(s)),
+  });
+  await game
+    .locator(".sidebar button")
+    .filter({ hasText: "Tribal Guard" })
+    .click();
+  await game.getByText("Advance toward rival").click();
+  await game.getByText(/Occupy without fighting/).click();
+  await expect(
+    game.locator(".sidebar strong").filter({ hasText: "Unrest 75%" }),
+  ).toBeVisible();
+  await game.getByText(/Fund relief/).click();
+  await expect(
+    game.locator(".sidebar strong").filter({ hasText: "Unrest 50%" }),
+  ).toBeVisible();
+});
+
+test("promote and fortify a veteran, then rest", async ({ page }) => {
+  await page.goto("/");
+  await page.locator(".game-start").click();
+  const game = page.locator(".empires");
+  await game.locator(".tabs").getByText("Game", { exact: true }).click();
+  const wait = page.waitForEvent("download");
+  await game.getByText("Download game").click();
+  const s = JSON.parse(await readFile(await (await wait).path(), "utf8"));
+  const u = s.g.nations[0].units[1];
+  u.xp = 25;
+  u.hp = 50;
+  delete u.stance;
+  delete u.promotions;
+  await game.locator("input[type=file]").setInputFiles({
+    name: "veteran.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(JSON.stringify(s)),
+  });
+  const select = () =>
+    game.locator(".sidebar button").filter({ hasText: "Tribal Guard" }).click();
+  await select();
+  const panel = game.locator(".stance-panel");
+  await panel.getByRole("button", { name: /Field attacks/ }).click();
+  await panel.getByRole("button", { name: /Defense/ }).click();
+  await panel.getByRole("button", { name: /Fortify/ }).click();
+  await expect(panel).toContainText("Fortified");
+  await game
+    .getByText(/Turn 1 /)
+    .first()
+    .click();
+  await select();
+  await panel.getByRole("button", { name: /Rest/ }).click();
+  await expect(panel).toContainText("Resting");
+  await game
+    .getByText(/Turn 2 /)
+    .first()
+    .click();
+  await select();
+  await expect(game.locator(".unit-guide")).toContainText("80/100");
+});
+
+test("inspect a destination before moving", async ({ page }) => {
+  await page.goto("/");
+  await page.locator(".game-start").click();
+  const game = page.locator(".empires"),
+    canvas = game.locator(".board canvas");
+  await game
+    .locator(".sidebar button")
+    .filter({ hasText: "Tribal Guard" })
+    .click();
+  const rect = (await canvas.boundingBox())!;
+  await canvas.click({
+    position: { x: rect.width / 2 + 76, y: rect.height / 2 },
+  });
+  await expect(game.locator(".tile-info")).toBeVisible();
+  await game.getByText(/Move here/).click();
+  await expect(game.locator(".tile-info")).toHaveCount(0);
+  await canvas.click({
+    position: { x: rect.width / 2 + 76, y: rect.height / 2 },
+  });
+  await expect(game.locator(".tile-info")).toContainText("Tribal Guard");
+});
+
+test("shows the new Settler artwork and separate military paths", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.locator(".game-start").click();
+  const game = page.locator(".empires");
+  await game.locator(".tabs").getByText("Build", { exact: true }).click();
+  await game.getByRole("button", { name: "Units", exact: true }).click();
+  const settler = game.locator('img[src="/game/Unit/Settler.svg"]');
+  await expect(settler).toBeVisible();
+  await settler.evaluate((img: HTMLImageElement) => img.decode());
+  await settler
+    .locator("xpath=ancestor::article")
+    .screenshot({ path: "shotSettler.png" });
+  const archer = game.locator("article").filter({ hasText: "Archer" }).first();
+  await archer.getByText("Upgrade path").click();
+  await expect(archer).toContainText("Archer → Longbowman");
+  await expect(archer).toContainText("Prism Guard");
+  await game.getByPlaceholder("Search").fill("Artillery");
+  await expect(game.locator(".cards article")).toHaveCount(5);
+});
+
+test("faith map shows local and foreign followers and updates after spread", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.locator(".game-start").click();
+  const game = page.locator(".empires");
+  await game.getByText("Faith map", { exact: true }).click();
+  await expect(game.locator(".faith-report")).toContainText(
+    "Organized Religion",
+  );
+  await game.locator(".tabs").getByText("Game", { exact: true }).click();
+  const wait = page.waitForEvent("download");
+  await game.getByText("Download game").click();
+  const s = JSON.parse(await readFile(await (await wait).path(), "utf8"));
+  const [n, o] = s.g.nations,
+    c = n.cities[0],
+    r = o.cities[0];
+  n.known.push("R3");
+  n.religion = "Sunrise";
+  n.seen.push(r.at);
+  Object.assign(c, { pop: 4, followers: { 0: 2, 1: 1 }, food: 2 });
+  Object.assign(r, { pop: 3, followers: { 0: 2, 1: 1 } });
+  await game.locator("input[type=file]").setInputFiles({
+    name: "faith.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(JSON.stringify(s)),
+  });
+  await game.locator(".tabs").getByText("Faith", { exact: true }).click();
+  await game.locator(".faith-link button").click();
+  const report = game.locator(".faith-report");
+  await expect(report).toContainText("Sunrise");
+  await expect(report).toContainText("2/4 (50%)");
+  await expect(report).toContainText("2/3 (67%)");
+  await expect(report.locator(".faith-place").first()).toContainText("Present");
+  await page.screenshot({ path: "shotFaith.png" });
+  await game
+    .getByText(/Turn 1 /)
+    .first()
+    .click();
+  await expect(report.locator(".faith-place").first()).toContainText(
+    "3/4 (75%)",
+  );
+  await expect(report.locator(".faith-place").first()).toContainText(
+    "Majority",
+  );
+  await report.locator(".faith-place").nth(1).click();
+  const tile = game.locator(".tile-info");
+  await tile.locator(".faith-share summary").click();
+  await expect(tile.locator(".faith-share")).toContainText(o.religion);
+  await game.getByText("Hide faith map").click();
+  await expect(report).toHaveCount(0);
 });
