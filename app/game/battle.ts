@@ -12,6 +12,7 @@ import { getTilesInRadius, getHexDistance, getNeighbors } from "../engine/hex";
 import type { City, Game, Nation, Unit } from "./engine";
 import type { Book, Def } from "./rules";
 import cfg from "../../public/rules/cities.json";
+import { award } from "./rewards";
 import config from "../../public/rules/combat.json";
 import { say } from "./text";
 export const military = (d: Def) =>
@@ -279,7 +280,10 @@ export function fight(
       enemy.units = enemy.units.filter(
         (x) => x.at !== j && enemy.cities.length,
       );
-      outcome = say("captured", { name: city.name });
+      outcome =
+        say("captured", { name: city.name }) +
+        " " +
+        award(g, b, n, enemy, city);
     }
   }
   if (u.hp <= 0) {

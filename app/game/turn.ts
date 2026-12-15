@@ -7,11 +7,11 @@ import { World, water } from "../engine/model";
 import { getHexDistance as distance, getNeighbors } from "../engine/hex";
 import { Book, tracks } from "./rules";
 import {
-  City,
   Game,
   Nation,
   era,
   finish,
+  constructionRate,
   capacity,
   recovery,
   growth,
@@ -21,17 +21,8 @@ import {
   reason,
   found,
 } from "./engine";
-export function convert(c: City, id: number) {
-  const total = Object.values(c.followers).reduce((a, b) => a + b, 0);
-  if (total >= c.pop) {
-    const rival = Object.keys(c.followers).find(
-      (k) => +k !== id && c.followers[k] > 0,
-    );
-    if (!rival) return;
-    c.followers[rival]--;
-  }
-  c.followers[id] = (c.followers[id] || 0) + 1;
-}
+import { convert, preach, renew, contest, home, dist } from "./faith";
+export { convert };
 export function score(n: Nation) {
   return (
     n.known.length * 5 +
@@ -140,7 +131,52 @@ function auto(w: World, g: Game, b: Book, n: Nation) {
         c.queue.push("U4");
       else if (opts.length) c.queue.push(opts[0].id);
     }
+  const clergy = n.units.filter((u) => b.by[u.id].domain === "Faith");
+  if (
+    n.known.includes("R3") &&
+    clergy.length < Math.min(3, n.cities.length + 1)
+  ) {
+    const d = b.by[n.known.includes("R6") ? "U20" : "U16"],
+      c = n.cities[0];
+    if (d && c) {
+      const cost = price(w, g, b, n, d);
+      if (
+        (n.points.Faith || 0) >=
+          cost +
+            (n.queue.some((k) => b.by[k].kind === "Religion") ? cost : 0) &&
+        finish(w, g, b, n, c, d)
+      )
+        n.points.Faith -= cost;
+    }
+  }
   for (const u of [...n.units]) {
+    if (b.by[u.id].domain === "Faith") {
+      const near = getNeighbors(w, w.tiles[u.at]);
+      if (near.some((j) => contest(w, g, b, n, u, j))) continue;
+      const cities = g.nations.flatMap((o) => o.cities);
+      if (
+        cities.some((c) => dist(w, u.at, c.at) <= 1 && preach(w, g, b, n, u, c))
+      )
+        continue;
+      if (
+        (!u.charges || u.resolve < 50) &&
+        home(w, n, u) &&
+        renew(w, g, b, n, u)
+      )
+        continue;
+      const id = g.nations.indexOf(n);
+      const goal = u.charges
+        ? cities.filter((c) => (c.followers[id] || 0) < c.pop)
+        : n.cities;
+      if (goal.length) {
+        const distanceToGoal = (j: number) =>
+          Math.min(...goal.map((c) => dist(w, j, c.at)));
+        near
+          .sort((a, b) => distanceToGoal(a) - distanceToGoal(b))
+          .some((j) => move(w, g, b, n, u, j));
+      }
+      continue;
+    }
     if (u.id === "U4" && found(w, g, n, u)) continue;
     while (u.promotions.length < level(u))
       promote(
@@ -252,7 +288,7 @@ export function turn(w: World, g: Game, b: Book, pilot = false) {
         n.pollution + y.Pollution - (n.known.includes("T114") ? 10 : 0),
       );
       n.renown += Math.max(0, (y.Culture + y.Science) / 10);
-      c.work += Math.max(0, y.Production) * (y.Stability < 30 ? 0.5 : 1);
+      c.work += constructionRate(y);
       const d = b.by[c.queue[0]];
       if (d) {
         const cost = price(w, g, b, n, d);

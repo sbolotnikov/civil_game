@@ -1,5 +1,9 @@
 import { labelText } from "./text";
-import { useRef, useState } from "react";
+import { Badges, Unlocks } from "./UnlockBadges";
+import { unlockIndex } from "./researchRewards";
+import U from "../../public/locales/en/unlocks.json";
+import type { City } from "./engine";
+import { useMemo, useRef, useState } from "react";
 import { Book, Def, groups, plan, registry, tracks } from "./rules";
 import { Game, boosted, enqueue, price } from "./engine";
 import { World } from "../engine/model";
@@ -37,6 +41,7 @@ export function Card({ d }: { d: Def }) {
   );
 }
 export function Codex({
+  city,
   w,
   g,
   b,
@@ -46,6 +51,7 @@ export function Codex({
   play,
   rate,
 }: {
+  city: City;
   w: World;
   g: Game;
   b: Book;
@@ -73,6 +79,7 @@ export function Codex({
     [layout, arrange] = useState(false),
     [link, connect] = useState(false),
     [version, label] = useState("My rules");
+  const { direct, byEra } = useMemo(() => unlockIndex(b), [b]);
   const drag = useRef<number[]>([]),
     scroll = useRef<HTMLDivElement>(null);
   const d = b.by[id] || b.by.T01,
@@ -125,9 +132,17 @@ export function Codex({
   const all = b.items
     .filter((a) => a.kind === kind)
     .sort((a, b) => a.id.localeCompare(b.id, "en", { numeric: true }));
+  const badges = (a: Def) => (tree ? (direct.get(a.id) ?? []) : []);
+  const findUnlock = (a: Def, text: string) =>
+    badges(a).some(
+      (x) => x.name.toLowerCase().includes(text) || x.id.toLowerCase() === text,
+    );
   const matches = (a: Def) =>
     (age < 0 || a.era === age) &&
-    (a.name + a.info + a.id).toLowerCase().includes(query.toLowerCase());
+    ((a.name + " " + a.info + " " + a.id)
+      .toLowerCase()
+      .includes(query.toLowerCase()) ||
+      findUnlock(a, query.toLowerCase()));
   const list = all.filter(matches);
   if (sort === "cost") list.sort((a, b) => a.cost - b.cost);
   if (sort === "name") list.sort((a, b) => a.name.localeCompare(b.name));
@@ -135,20 +150,23 @@ export function Codex({
     lanes = kind === "Tech" ? 6 : kind === "Civic" ? 5 : 1;
   let y = 50;
   for (let lane = 0; lane < lanes; lane++) {
-    let max = 1;
+    let max = 78;
     for (let e = 0; e < 10; e++) {
       const row = all.filter(
         (a) =>
           Math.max(0, Math.min(lanes - 1, Math.floor(a.lane || 0))) === lane &&
           (kind === "Religion" ? Math.min(9, all.indexOf(a)) : a.era) === e,
       );
-      max = Math.max(max, row.length);
-      row.forEach(
-        (a, j) => (xy[a.id] = [a.x ?? e * 265 + 15, a.y ?? y + j * 78]),
-      );
+      let offset = 0;
+      for (const a of row) {
+        xy[a.id] = [a.x ?? e * 265 + 15, a.y ?? y + offset];
+        offset += badges(a).length ? 109 : 78;
+      }
+      max = Math.max(max, offset);
     }
-    y += max * 78 + 20;
+    y += max + 20;
   }
+  y = Math.max(y, ...all.map((a) => (xy[a.id]?.[1] || 0) + 115));
   const current = n.queue.find((i) => b.by[i].kind === tab);
   const details = JSON.stringify(d, null, 2);
   let form: Def | undefined;
@@ -177,16 +195,18 @@ export function Codex({
           </select>
         )}
         <input
-          placeholder={labelText("Search by name or ID")}
+          placeholder={tree ? U.search : labelText("Search by name or ID")}
           value={query}
           onChange={(e) => {
             const value = e.target.value;
             search(value);
-            const a = all.find(
-              (a) =>
-                a.name.toLowerCase().includes(value.toLowerCase()) ||
-                a.id.toLowerCase() === value.toLowerCase(),
-            );
+            const q = value.trim().toLowerCase();
+            const a =
+              all.find(
+                (a) => a.id.toLowerCase() === q || a.name.toLowerCase() === q,
+              ) ||
+              all.find((a) => findUnlock(a, q)) ||
+              all.find((a) => a.name.toLowerCase().includes(q));
             if (tree && a && xy[a.id])
               scroll.current?.scrollTo(
                 xy[a.id][0] * zoom,
@@ -290,7 +310,7 @@ export function Codex({
             className="treeview"
             ref={scroll}
             onPointerDown={(e) => {
-              if ((e.target as HTMLElement).closest("button")) return;
+              if ((e.target as HTMLElement).closest("button, details")) return;
               const el = e.currentTarget;
               el.setPointerCapture(e.pointerId);
               drag.current = [
@@ -342,11 +362,33 @@ export function Codex({
                   height: y,
                 }}
               >
-                {b.balance.eras.map((a, i) => (
-                  <b key={i} style={{ left: i * 265 + 16 }}>
-                    {kind === "Religion" ? "Stage " + (i + 1) : a}
-                  </b>
-                ))}
+                {b.balance.eras.map((a, i) =>
+                  kind === "Religion" || !byEra[i].length ? (
+                    <b key={i} style={{ left: i * 265 + 16 }}>
+                      {kind === "Religion" ? "Stage " + (i + 1) : a}
+                    </b>
+                  ) : (
+                    <details
+                      key={i}
+                      className="era-box"
+                      style={{ left: i * 265 + 14 }}
+                    >
+                      <summary title={U.era}>
+                        {a} <span>+{byEra[i].length}</span>
+                      </summary>
+                      <div>
+                        <small>{U.eraNote}</small>
+                        {byEra[i].map((x) => (
+                          <span key={x.id}>
+                            <img src={icon(x.item!)} alt="" draggable={false} />
+                            {x.name}
+                            <small>{x.kind}</small>
+                          </span>
+                        ))}
+                      </div>
+                    </details>
+                  ),
+                )}
                 <svg width="2700" height={y}>
                   {all.map((a) =>
                     a.requires.map((p) => {
@@ -380,6 +422,7 @@ export function Codex({
                       draggable={layout}
                       onDragStart={(e) => e.dataTransfer.setData("text", a.id)}
                       className={
+                        (badges(a).length ? "has-unlocks " : "") +
                         (a.id === id ? "sel " : "") +
                         (n.known.includes(a.id)
                           ? "done"
@@ -414,6 +457,7 @@ export function Codex({
                               " turn."}
                         </small>
                       </span>
+                      <Badges items={badges(a)} />
                       <progress value={progress} max={cost || 1} />
                     </button>
                   );
@@ -434,7 +478,7 @@ export function Codex({
             ))}
           </div>
         )}
-        <section>
+        <section key={tree ? id : "details"}>
           <h2>
             <img src={icon(d)} alt="" />
             {d.name}
@@ -682,6 +726,16 @@ export function Codex({
               <p>
                 {b.balance.eras[d.era]} · {d.cost} ◈
               </p>
+              {tree && (
+                <Unlocks
+                  items={badges(d)}
+                  era={kind === "Religion" ? [] : byEra[d.era]}
+                  d={d}
+                  b={b}
+                  n={n}
+                  c={city}
+                />
+              )}
               <p>{d.info}</p>
               {d.kind === "Unit" && <p>{guide(d)}</p>}
               <p>{d.history}</p>
@@ -737,11 +791,12 @@ export function Codex({
                   {b.by[i].name}
                 </button>
               ))}
-              <h3>{labelText("Unlocks")}</h3>
+              <h3>{tree ? U.later : labelText("Unlocks")}</h3>
               {b.items
                 .filter(
                   (a) =>
-                    ((!tree || a.kind === tab) && a.requires.includes(id)) ||
+                    ((!tree || (a.kind === tab && !a.disabled)) &&
+                      a.requires.includes(id)) ||
                     (!tree && d.upgrade === a.id),
                 )
                 .map((a) => (

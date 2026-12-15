@@ -228,6 +228,8 @@ test("occupy an unguarded city and fund relief", async ({ page }) => {
   n.war = [1];
   o.war = [0];
   n.gold = 100;
+  o.gold = 150;
+  o.known = ["T02"];
   await game.locator("input[type=file]").setInputFiles({
     name: "occupation.json",
     mimeType: "application/json",
@@ -238,7 +240,11 @@ test("occupy an unguarded city and fund relief", async ({ page }) => {
     .filter({ hasText: "Tribal Guard" })
     .click();
   await game.getByText("Advance toward rival").click();
+  await expect(game.locator(".battle .capture-loot")).toContainText("+30 Gold");
   await game.getByText(/Occupy without fighting/).click();
+  await expect(game.locator(".sidebar .capture-loot")).toContainText(
+    "Stone Working",
+  );
   await expect(
     game.locator(".sidebar strong").filter({ hasText: "Unrest 75%" }),
   ).toBeVisible();
@@ -361,7 +367,10 @@ test("faith map shows local and foreign followers and updates after spread", asy
     buffer: Buffer.from(JSON.stringify(s)),
   });
   await game.locator(".tabs").getByText("Faith", { exact: true }).click();
-  await game.locator(".faith-link button").click();
+  await game
+    .locator(".faith-link")
+    .getByText(/Faith map/)
+    .click();
   const report = game.locator(".faith-report");
   await expect(report).toContainText("Sunrise");
   await expect(report).toContainText("2/4 (50%)");
@@ -384,4 +393,187 @@ test("faith map shows local and foreign followers and updates after spread", asy
   await expect(tile.locator(".faith-share")).toContainText(o.religion);
   await game.getByText("Hide faith map").click();
   await expect(report).toHaveCount(0);
+});
+
+test("switches independent map layers and remembers them", async ({ page }) => {
+  await page.goto("/");
+  await page.locator(".game-start").click();
+  const game = page.locator(".empires"),
+    menu = game.locator(".layer-control>button");
+  await menu.click();
+  const sw = (name: string) => game.getByRole("switch", { name, exact: true });
+  await sw("Production").check();
+  await sw("Food").check();
+  await sw("Resources").uncheck();
+  await sw("Religion spread").check();
+  await expect(game.locator(".faith-report")).toBeVisible();
+  await page.screenshot({ path: "shotLayers.png" });
+  await sw("Religion spread").uncheck();
+  await expect(game.locator(".faith-report")).toHaveCount(0);
+  await expect(sw("Production")).toBeChecked();
+  await page.reload();
+  await page.locator(".game-start").click();
+  await menu.click();
+  await expect(sw("Production")).toBeChecked();
+  await expect(sw("Resources")).not.toBeChecked();
+  await game.getByText("Reset layers").click();
+  await expect(sw("Production")).not.toBeChecked();
+  await expect(sw("Resources")).toBeChecked();
+});
+
+test("compare cities, sort production and manage the selected queue", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.locator(".game-start").click();
+  const game = page.locator(".empires"),
+    tabs = game.locator(".tabs");
+  await tabs.getByText("Game", { exact: true }).click();
+  const wait = page.waitForEvent("download");
+  await game.getByText("Download game").click();
+  const s = JSON.parse(await readFile(await (await wait).path(), "utf8"));
+  const [n, o] = s.g.nations;
+  n.cities.push({
+    ...structuredClone(n.cities[0]),
+    at: n.cities[0].at + 1,
+    name: "Silverport",
+    pop: 4,
+    queue: ["U23"],
+    work: 10,
+  });
+  n.routes = [1];
+  o.routes = [0];
+  await game.locator("input[type=file]").setInputFiles({
+    name: "cities.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(JSON.stringify(s)),
+  });
+  const open = () => tabs.getByText("Cities", { exact: true }).click();
+  await open();
+  const rows = game.locator(".city-report tbody tr");
+  await expect(rows).toHaveCount(2);
+  await game
+    .locator("th")
+    .getByText(/Population/)
+    .click();
+  await expect(rows.first()).toContainText("Silverport");
+  await expect(rows.first()).toContainText("Tribal Guard");
+  await page.screenshot({ path: "shotCities.png" });
+  await game.getByText("Economy", { exact: true }).click();
+  await expect(game.locator("thead")).toContainText("Upkeep");
+  await game.getByText("Overview", { exact: true }).click();
+  await game.locator(".city-tools select").selectOption("idle");
+  await expect(rows).toHaveCount(1);
+  await game.locator(".city-tools select").selectOption("all");
+  await rows.filter({ hasText: "Silverport" }).locator(".city-project").click();
+  await expect(game.locator(".sheet h3").first()).toContainText("Silverport");
+  await open();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await game.getByText("Silverport", { exact: true }).click();
+  await expect(game.locator(".sidebar h2 select")).toHaveValue("1");
+});
+
+test("faith paths, colored badges and a debate at peace", async ({ page }) => {
+  await page.goto("/");
+  await page.locator(".game-start").click();
+  const game = page.locator(".empires"),
+    tabs = game.locator(".tabs");
+  await tabs.getByText("Faith", { exact: true }).click();
+  await game
+    .locator(".faith-link")
+    .getByText(/Faith units/)
+    .click();
+  await expect(game.locator(".cards article")).toHaveCount(8);
+  await expect(game.locator(".cards")).toContainText("Theologian");
+  await tabs.getByText("Game", { exact: true }).click();
+  const wait = page.waitForEvent("download");
+  await game.getByText("Download game").click();
+  const s = JSON.parse(await readFile(await (await wait).path(), "utf8"));
+  const [n, o] = s.g.nations,
+    u = n.units[1];
+  n.known.push("R3", "R4", "R5", "R6");
+  n.points.Faith = 500;
+  Object.assign(u, { id: "U16", xp: 6, charges: 3 });
+  o.units = [{ ...u, id: "U20", resolve: 1, at: u.at + 1 }];
+  await game.locator("input[type=file]").setInputFiles({
+    name: "debate.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(JSON.stringify(s)),
+  });
+  await game.locator(".sidebar button").filter({ hasText: "Priest" }).click();
+  await expect(game.locator(".faith-orders")).toContainText("Theologian");
+  await game
+    .locator(".faith-orders button")
+    .filter({ hasText: "Religious debate" })
+    .click();
+  const dialog = game.getByRole("dialog", { name: "Religious debate" });
+  await expect(dialog).toContainText("Retreat");
+  await expect(dialog.locator("img").first()).toHaveCSS(
+    "background-color",
+    "rgb(255, 215, 127)",
+  );
+  await expect(dialog.locator("img").last()).toHaveCSS(
+    "background-color",
+    "rgb(100, 227, 255)",
+  );
+  await page.screenshot({ path: "shotDebate.png" });
+  await dialog.getByText("Begin debate").click();
+  await expect(game.locator(".chronicle")).toContainText("Religious debate");
+  await expect(game.locator(".unit-guide")).toContainText("XP 10");
+});
+
+test("science and culture show actual unlock icons and era-only items", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.locator(".game-start").click();
+  const game = page.locator(".empires"),
+    tabs = game.locator(".tabs"),
+    nodes = game.locator(".parchment button");
+  await tabs.getByText("Science", { exact: true }).click();
+  await expect(nodes).toHaveCount(118);
+  await expect(
+    nodes.filter({ hasText: "Stone Working" }).getByAltText("Worker"),
+  ).toHaveCount(1);
+  await game.getByPlaceholder("Find an advance or unlock").fill("Library");
+  const writing = nodes.filter({ hasText: "Writing" }).first();
+  await writing.getByAltText("Library").click();
+  await expect(writing.getByAltText("Research District")).toBeVisible();
+  await expect(game.locator(".unlock-list")).toContainText(
+    "Also requires / Research District",
+  );
+  await game.getByPlaceholder("Find an advance or unlock").clear();
+  await writing.scrollIntoViewIfNeeded();
+  await page.screenshot({ path: "shotUnlocks.png" });
+  await tabs.getByText("Culture", { exact: true }).click();
+  const civic = nodes.filter({ hasText: "Political Philosophy" });
+  await civic.getByAltText("Republic").click();
+  await expect(game.locator(".unlock-list")).toContainText("Monarchy");
+  await game.locator(".era-box summary").nth(1).click();
+  await expect(game.locator(".era-box[open]")).toContainText("Archer");
+  await game.locator(".era-box summary").nth(1).click();
+  await game.getByText("Queue with prerequisites").click();
+  await expect(civic).toHaveClass(/pending/);
+});
+
+test("preview a two-tile march and move with one right click", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.locator(".game-start").click();
+  const game = page.locator(".empires"),
+    canvas = game.locator(".board canvas");
+  await game
+    .locator(".sidebar button")
+    .filter({ hasText: "Tribal Guard" })
+    .click();
+  const rect = (await canvas.boundingBox())!;
+  const position = { x: rect.width / 2 + 152, y: rect.height / 2 };
+  await canvas.click({ position });
+  await page.screenshot({ path: "shotMarch.png" });
+  await expect(game.locator(".tile-info")).toContainText("Tiles 2");
+  await canvas.click({ position, button: "right" });
+  await expect(game.locator(".tile-info")).toHaveCount(0);
+  await canvas.click({ position });
+  await expect(game.locator(".tile-info")).toContainText("Tribal Guard");
 });

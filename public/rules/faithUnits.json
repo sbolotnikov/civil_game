@@ -1,0 +1,73 @@
+{
+  "U15": {
+    "requires": "R1",
+    "next": [
+      "U16"
+    ],
+    "xp": 3,
+    "debate": false,
+    "spread": 1
+  },
+  "U16": {
+    "requires": "R3",
+    "next": [
+      "U17",
+      "U18",
+      "U19"
+    ],
+    "xp": 6,
+    "debate": true,
+    "spread": 1
+  },
+  "U17": {
+    "requires": "R4",
+    "next": [
+      "U20"
+    ],
+    "xp": 12,
+    "debate": false,
+    "spread": 2
+  },
+  "U18": {
+    "requires": "R4",
+    "next": [
+      "U20"
+    ],
+    "xp": 12,
+    "debate": true,
+    "spread": 1
+  },
+  "U19": {
+    "requires": "R5",
+    "next": [
+      "U20"
+    ],
+    "xp": 12,
+    "debate": true,
+    "spread": 1
+  },
+  "U20": {
+    "requires": "R6",
+    "next": [
+      "U21",
+      "U22"
+    ],
+    "xp": 24,
+    "debate": true,
+    "spread": 2
+  },
+  "U21": {
+    "requires": "R8",
+    "next": [],
+    "xp": 0,
+    "debate": true,
+    "spread": 3
+  },
+  "U22": {
+    "requires": "R10",
+    "next": [],
+    "xp": 0,
+    "debate": true,
+    "spread": 4
+  }
+}

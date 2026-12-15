@@ -155,6 +155,24 @@ export const standard = registry({
 });
 export function restoreRoster(input: Rules) {
   const book = registry(input);
+  if (!book.items.some((d) => d.domain === "Faith" && d.requires.length))
+    for (const d of book.items)
+      if (d.domain === "Faith" && standard.by[d.id]?.domain === "Faith")
+        d.requires = [...standard.by[d.id].requires];
+  // Recognize the original route table without replacing custom movement values.
+  const oldRoutes = [1.5, 1, 0.75, 0.5, 0.25, 0.25, 0.15, 0.1, 0.05];
+  if (
+    oldRoutes.every((cost, i) => book.by["A" + (i + 1)]?.move === cost) &&
+    !book.by.A9.requires.length &&
+    book.by.T113
+  ) {
+    oldRoutes.forEach((_, i) => {
+      const id = "A" + (i + 1);
+      book.by[id].move = standard.by[id].move;
+    });
+    book.by.A9.requires = [...standard.by.A9.requires];
+    book.by.A9.info = standard.by.A9.info;
+  }
   if (book.by.U23.role) return book;
   for (const stock of standard.items) {
     if (stock.kind !== "Unit") continue;

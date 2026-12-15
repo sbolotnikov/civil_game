@@ -724,3 +724,432 @@
     padding: 4px 7px;
   }
 }
+
+.layer-control {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: flex;
+  align-items: flex-end;
+  flex-direction: column;
+  max-height: calc(100% - 80px);
+  z-index: 2;
+}
+.empires .layer-control > button {
+  background: #102637f5;
+  border-color: #b19258;
+  color: #ffdf9c;
+  flex: none;
+}
+.layer-options {
+  margin-top: 5px;
+  background: linear-gradient(145deg, #193a4a, #0c1b29 90%);
+  padding: 10px;
+  width: min(248px, 85vw);
+  border: 1px solid #907c55;
+  border-radius: 10px;
+  box-shadow: 0 8px 24px #06131db0;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.empires .layer-options label {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 8px;
+  margin: 2px;
+  min-height: 30px;
+  text-align: left;
+}
+.layer-options label img {
+  width: 18px;
+  height: 18px;
+}
+.empires .layer-options input[role="switch"] {
+  appearance: none;
+  width: 33px;
+  height: 18px;
+  padding: 2px;
+  margin: 0 0 0 auto;
+  border-radius: 14px;
+  background: #425767;
+  cursor: pointer;
+  border: 0;
+  flex: none;
+}
+.layer-options input[role="switch"]:before {
+  content: "";
+  display: block;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: white;
+  transition: transform 0.12s;
+}
+.empires .layer-options input[role="switch"]:checked {
+  background: #168d82;
+}
+.layer-options input[role="switch"]:checked:before {
+  transform: translateX(15px);
+}
+.capture-loot {
+  padding: 10px;
+  border: 1px solid #c99751;
+  background: linear-gradient(115deg, #493a24, #1d302f);
+  border-radius: 8px;
+  margin-bottom: 8px;
+}
+.capture-loot b {
+  color: #ffdb8a;
+}
+.capture-loot button {
+  float: right;
+}
+.capture-loot p {
+  color: #fff5da;
+}
+
+.city-report {
+  font-variant-numeric: tabular-nums;
+  max-width: 1650px;
+  margin: auto;
+}
+.city-totals {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 1px;
+  background: #39505b;
+  border: 1px solid #39505b;
+  border-radius: 10px;
+  overflow: hidden;
+}
+.city-totals > div {
+  background: linear-gradient(120deg, #1c394b, #112837);
+  padding: 9px 16px;
+}
+.city-totals b {
+  font: 600 1.5em Georgia;
+  color: #ffda92;
+}
+.city-totals small {
+  margin: 0 0 3px;
+}
+.city-tools {
+  margin: 14px 0;
+  flex-wrap: wrap;
+}
+.empires .city-tools input {
+  margin-left: auto;
+  max-width: 200px;
+}
+.city-scroll {
+  overflow: auto;
+  max-height: 57vh;
+  border-radius: 10px;
+  border: 1px solid #375467;
+  scrollbar-color: #66859b #102537;
+}
+.city-scroll table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  white-space: nowrap;
+  text-align: right;
+  color: #dfebef;
+}
+.city-scroll td,
+.city-scroll th {
+  padding: 9px 7px;
+  border-bottom: 1px solid #30495a;
+  background: #102638;
+}
+.city-scroll th {
+  position: sticky;
+  top: 0;
+  background: #244457;
+  z-index: 2;
+  color: #ffe0a4;
+  padding: 5px;
+}
+.city-scroll th img {
+  width: 1.05em;
+  height: 1.05em;
+  margin-right: 4px;
+  vertical-align: middle;
+}
+.city-scroll tr:nth-child(even) td {
+  background: #152f41;
+}
+.city-scroll tr:hover td {
+  background: #1c3b4d;
+}
+.city-scroll :is(th, td):first-child:not([colspan]) {
+  text-align: left;
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  box-shadow: 2px 0 3px #06152044;
+  padding-left: 12px;
+}
+.city-scroll th:first-child:not([colspan]) {
+  z-index: 3;
+}
+.empires .city-scroll button {
+  background: transparent;
+  border: 1px solid transparent;
+  min-height: 0;
+  padding: 5px;
+  color: inherit;
+  white-space: nowrap;
+}
+.empires .city-scroll button:hover,
+.empires .city-scroll th[aria-sort]:not([aria-sort="none"]) {
+  background: #326079;
+  color: white;
+}
+.city-scroll .locate {
+  display: block;
+  font-weight: 600;
+  font-size: 1.07em;
+}
+.city-scroll .locate span,
+.city-scroll .gold-value {
+  color: #ffda82 !important;
+}
+.empires .city-scroll .city-more {
+  font-size: 0.85em;
+  color: #9ed2dd;
+  padding: 2px 5px;
+}
+.city-scroll .city-project {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  text-align: left;
+  width: 100%;
+}
+.city-scroll .city-project span {
+  flex: 1;
+  min-width: 100px;
+}
+.city-scroll .city-project progress {
+  margin: 4px 0;
+  width: 100%;
+  height: 5px;
+}
+.city-scroll td small {
+  font-size: 0.84em;
+  margin: 0;
+}
+.city-scroll .warn {
+  color: #ffad97 !important;
+}
+.city-scroll .good {
+  color: #87e3bd !important;
+}
+.city-scroll tfoot td {
+  color: #ffdc98;
+  font-weight: 600;
+  background: #1d4053;
+  border-top: 1px solid #497285;
+}
+.city-extra td {
+  text-align: left;
+  white-space: normal;
+}
+.city-extra td > div {
+  position: sticky;
+  left: 10px;
+  width: min(720px, 80vw);
+  padding: 6px 12px;
+  border-left: 2px solid #e1b16a;
+}
+.empires .city-extra button {
+  background: #244c62;
+}
+@media (max-width: 760px) {
+  .city-totals {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .city-totals > div {
+    padding: 6px 10px;
+  }
+  .city-tools {
+    gap: 4px;
+  }
+  .empires .city-tools input {
+    margin: 0;
+    max-width: 45%;
+  }
+  .city-scroll {
+    font-size: 0.9em;
+  }
+  .city-scroll td:first-child:not([colspan]) {
+    max-width: 120px;
+    white-space: normal;
+  }
+  .city-scroll .locate {
+    white-space: normal !important;
+    overflow-wrap: anywhere;
+    max-width: 104px;
+  }
+  .city-scroll th img {
+    display: none;
+  }
+}
+
+.empires img[src^="/game/Unit/"] {
+  background-color: #ffd77f;
+  border: 1px solid #0c1f2b;
+  box-shadow: 0 0 0 1px #ffffff40;
+  padding: 0.2em;
+  box-sizing: border-box;
+  border-radius: 50%;
+  object-fit: contain;
+}
+.faith-orders,
+.faith-path {
+  padding: 10px;
+  border: 1px solid #987bbf80;
+  background: linear-gradient(140deg, #382e51, #102637);
+  border-radius: 10px;
+  margin: 8px 0;
+}
+.empires .faith-orders strong,
+.empires .faith-path strong {
+  color: #ebd5ff;
+  font-size: 1.08em;
+  letter-spacing: 0;
+}
+.faith-orders button {
+  margin: 3px 3px 3px 0;
+}
+.faith-orders progress {
+  accent-color: #c19aff;
+}
+.faith-orders p {
+  color: #f2e9ff;
+}
+
+.empires .parchment button.has-unlocks {
+  height: 99px;
+  padding-bottom: 38px;
+}
+.parchment .unlock-strip {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  bottom: 5px;
+  left: 7px;
+  right: 7px;
+  height: 32px;
+  padding: 2px 5px;
+  border-top: 1px solid #517184;
+  background: #081b2977;
+  color: #ffda91;
+  border-radius: 0 0 5px 5px;
+}
+.empires .parchment .unlock-strip img {
+  width: 26px;
+  height: 26px;
+  object-fit: contain;
+  flex: none;
+  transition: transform 0.12s;
+}
+.empires .parchment .unlock-strip img:hover {
+  transform: scale(1.25);
+}
+.unlock-list h3 {
+  color: #ffdb98;
+  margin: 9px 0 5px;
+}
+.unlock-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: #0b213299;
+  margin: 4px 0;
+  padding: 7px 9px;
+  border: 1px solid #365569;
+  border-radius: 8px;
+}
+.unlock-row img {
+  width: 2.6em;
+  height: 2.6em;
+}
+.unlock-row span {
+  font-weight: 600;
+}
+.unlock-row small {
+  font-weight: 400;
+  margin: 1px 0;
+}
+.unlock-row .unlock-needs {
+  color: #efca92;
+}
+.unlock-list summary {
+  cursor: pointer;
+  color: #a4e3d9;
+  padding: 7px 0;
+}
+
+.parchment .era-box {
+  position: absolute;
+  top: 7px;
+  width: 220px;
+  z-index: 2;
+  color: #ffe0a5;
+}
+.era-box summary {
+  font: 600 17px Georgia;
+  cursor: pointer;
+  padding: 4px;
+}
+.era-box summary span {
+  float: right;
+  background: #254655;
+  border-radius: 6px;
+  padding: 3px 6px;
+  color: #a3e2d1;
+  font: 600 12px sans-serif;
+}
+.era-box > div {
+  background: #102435;
+  border: 1px solid #ad945e;
+  box-shadow: 0 8px 28px #06141ee0;
+  border-radius: 10px;
+  max-height: 36vh;
+  padding: 9px;
+  overflow: auto;
+  touch-action: pan-y;
+}
+.era-box > div > span {
+  font-size: 13px;
+  display: grid;
+  align-items: center;
+  column-gap: 7px;
+  grid-template-columns: 32px 1fr;
+  padding: 5px 0;
+  border-bottom: 1px solid #365569;
+  color: #fff0d8;
+}
+.era-box > div > span img {
+  width: 32px;
+  height: 32px;
+  grid-row: span 2;
+}
+.era-box > div > span small {
+  grid-column: 2;
+}
+
+.empires .tile-info .march-order {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+.empires .tile-info .march-order small {
+  color: #382509;
+  font-weight: 600;
+}

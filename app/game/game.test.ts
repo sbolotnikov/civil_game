@@ -1,3 +1,6 @@
+import { unlockIndex, extraNeeds } from "./researchRewards";
+import { cityReport } from "./cityReport";
+import { city } from "./engine";
 import { readGame } from "./save";
 import { it, expect } from "vitest";
 import { defaults } from "../engine/model";
@@ -98,3 +101,50 @@ it("runs a long simulation without touching the world", () => {
     income(w, g, b, g.nations[0], g.nations[0].cities[0]).y.Science,
   ).toBeGreaterThan(0);
 }, 30000);
+
+it("reports effective production, idle cities, trade and completion times", () => {
+  const g = start(w, b),
+    n = g.nations[0],
+    a = n.cities[0];
+  n.routes = [1];
+  a.queue = ["U23"];
+  a.work = 5;
+  n.cities.push(city(n.units[0].at + 1, "Harbor"));
+  const accounts = n.cities.map((c) => income(w, g, b, n, c));
+  Object.assign(accounts[0].y, { Stability: 29, Production: 10 });
+  const [first, second] = cityReport(w, g, b, accounts);
+  expect(first.values.Production).toBe(5);
+  expect(first.values.Turns).toBe(
+    Math.ceil((price(w, g, b, n, b.by.U23) - 5) / 5),
+  );
+  expect(first.values.Trade).toBe(b.balance.trade);
+  expect(second.values.Trade).toBe(0);
+  expect(second.values.Turns).toBe(Infinity);
+  expect(second.issues).toContain("Choose production");
+});
+
+it("separates direct unlocks from era requirements and follows edited rules", () => {
+  const { direct, byEra } = unlockIndex(b);
+  expect(direct.get("T14")?.map((x) => x.name)).toEqual(
+    expect.arrayContaining([
+      "Library",
+      "Research District",
+      "Scientific Grants",
+    ]),
+  );
+  expect(direct.get("C11")?.map((x) => x.name)).toEqual(
+    expect.arrayContaining(["Monarchy", "Republic"]),
+  );
+  expect(byEra[1].some((x) => x.id === "U27")).toBe(true);
+  const n = start(w, b).nations[0];
+  expect(extraNeeds(b, n, n.cities[0], b.by.T14, b.by.B33)).toContain(
+    "Research District",
+  );
+  const copy = structuredClone(b);
+  copy.by.U27.requires = ["C11", "T14"];
+  copy.by.B33.disabled = true;
+  const edited = unlockIndex(copy);
+  expect(edited.byEra[1].some((x) => x.id === "U27")).toBe(false);
+  expect(edited.direct.get("T14")?.some((x) => x.id === "B33")).toBe(false);
+  expect(edited.direct.get("C11")?.some((x) => x.id === "U27")).toBe(true);
+});

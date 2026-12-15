@@ -20,5 +20,9 @@
     "I12": "Apples Citrus Olives",
     "I14": "Oil Natural_Gas",
     "I25": "Seaweed Fish"
+  },
+  "capture": {
+    "treasuryShare": 0.2,
+    "sciencePerCitizen": 10
   }
 }

@@ -218,7 +218,9 @@
     "cost": 50,
     "info": "Faith",
     "era": 0,
-    "requires": [],
+    "requires": [
+      "R1"
+    ],
     "mods": [],
     "domain": "Faith",
     "move": 2,
@@ -232,7 +234,9 @@
     "cost": 100,
     "info": "Faith",
     "era": 0,
-    "requires": [],
+    "requires": [
+      "R3"
+    ],
     "mods": [],
     "domain": "Faith",
     "move": 3,
@@ -246,7 +250,9 @@
     "cost": 150,
     "info": "Faith",
     "era": 0,
-    "requires": [],
+    "requires": [
+      "R4"
+    ],
     "mods": [],
     "domain": "Faith",
     "move": 4,
@@ -260,7 +266,9 @@
     "cost": 200,
     "info": "Faith",
     "era": 0,
-    "requires": [],
+    "requires": [
+      "R4"
+    ],
     "mods": [],
     "domain": "Faith",
     "move": 3,
@@ -274,7 +282,9 @@
     "cost": 300,
     "info": "Faith",
     "era": 0,
-    "requires": [],
+    "requires": [
+      "R5"
+    ],
     "mods": [],
     "domain": "Faith",
     "move": 4,
@@ -288,7 +298,9 @@
     "cost": 400,
     "info": "Faith",
     "era": 0,
-    "requires": [],
+    "requires": [
+      "R6"
+    ],
     "mods": [],
     "domain": "Faith",
     "move": 4,
@@ -302,7 +314,9 @@
     "cost": 600,
     "info": "Faith",
     "era": 0,
-    "requires": [],
+    "requires": [
+      "R8"
+    ],
     "mods": [],
     "domain": "Faith",
     "move": 4,
@@ -316,7 +330,9 @@
     "cost": 800,
     "info": "Faith",
     "era": 0,
-    "requires": [],
+    "requires": [
+      "R10"
+    ],
     "mods": [],
     "domain": "Faith",
     "move": 3,

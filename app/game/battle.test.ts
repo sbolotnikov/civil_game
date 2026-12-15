@@ -1,3 +1,8 @@
+import { reachable, itinerary, march } from "./reach";
+import { travelCost, price as buildPrice } from "./routes";
+import { spoils, award } from "./rewards";
+import { output } from "./Layers";
+import { debate, contest, advance, preach, tend, renew } from "./faith";
 import { it, expect } from "vitest";
 import { defaults } from "../engine/model";
 import { getNeighbors } from "../engine/hex";
@@ -312,4 +317,158 @@ it("upgrades old rosters with late-era branches and artillery city bonuses", () 
     expect(d.role).toBeTruthy();
     if (d.upgrade) expect(book.by[d.upgrade].era).toBeGreaterThanOrEqual(d.era);
   }
+});
+
+it("transfers actual treasury funds, learns one eligible tech and prevents repeat rewards", () => {
+  const { map, g, n, o, u, j } = arena(),
+    city = o.cities[0];
+  o.units = [];
+  city.at = j;
+  o.gold = 123;
+  n.gold = 10;
+  o.known = ["T118", "T02"];
+  n.queue = ["T02", "C1"];
+  expect(spoils(g, b, n, o, city).gold).toBe(24);
+  expect(fight(map, g, b, n, u, j, true)).toBe(true);
+  expect(o.gold).toBe(99);
+  expect(n.gold).toBe(34);
+  expect(n.known).toContain("T02");
+  expect(n.known).not.toContain("T118");
+  expect(n.queue).toEqual(["C1"]);
+  const saved = readGame(g, map, b);
+  const [a, r] = saved.nations;
+  award(saved, b, a, r, a.cities[1]);
+  expect(a.gold).toBe(34);
+  expect(r.gold).toBe(99);
+  expect(a.points.Science || 0).toBe(0);
+});
+it("earns science for a siege without available tech or funds", () => {
+  const { map, g, n, o, u, j } = arena(),
+    city = o.cities[0];
+  city.at = j;
+  city.hp = 1;
+  city.pop = 3;
+  o.gold = -10;
+  o.units = [];
+  const cash = n.gold;
+  expect(fight(map, g, b, n, u, j)).toBe(true);
+  expect(n.gold).toBe(cash);
+  expect(o.gold).toBe(-10);
+  expect(n.points.Science).toBe(30);
+});
+it("includes tile improvements in output", () => {
+  const { g, t } = arena();
+  const base = output(t, g, b);
+  g.tiles[t.id] = "I3";
+  expect(output(t, g, b).production).toBe(base.production + 2);
+});
+
+it("debates at peace, retreats without HP loss and wins a nearby follower", () => {
+  const { map, g, n, o, u, j, a, def } = arena();
+  n.war = [];
+  o.war = [];
+  n.known.push("R3");
+  u.id = "U16";
+  n.cities[0].at = a.id;
+  expect(debate(map, g, b, n, u, j)).toBeUndefined();
+  def.id = "U20";
+  def.resolve = 1;
+  expect(debate(map, g, b, n, u, j)?.win).toBe(true);
+  expect(contest(map, g, b, n, u, j)).toBe(true);
+  expect(def.at).toBe(o.cities[0].at);
+  expect(def.hp).toBe(100);
+  expect(n.cities[0].followers[0]).toBe(1);
+  expect(u.mp).toBe(0);
+  expect(u.xp).toBe(4);
+  expect(readGame(g, map, b).nations[0].units[1].resolve).toBe(u.resolve);
+  expect(n.war).toEqual([]);
+});
+it("advances a priest through a branch and renews charges", () => {
+  const { map, g, n, u, a } = arena();
+  u.id = "U16";
+  u.xp = 6;
+  n.points.Faith = 500;
+  n.cities[0].at = a.id;
+  expect(advance(g, b, n, u, b.by.U18)).toBe(false);
+  n.known.push("R3", "R4", "R6");
+  expect(advance(g, b, n, u, b.by.U20)).toBe(false);
+  expect(advance(g, b, n, u, b.by.U18)).toBe(true);
+  expect(u.xp).toBe(6);
+  expect(n.points.Faith).toBe(400);
+  const ally = unit("U17", u.at, b);
+  n.units.push(ally);
+  ally.resolve = 40;
+  u.mp = 3;
+  expect(tend(map, g, b, n, u)).toBe(true);
+  expect(ally.resolve).toBe(75);
+  u.mp = 3;
+  expect(renew(map, g, b, n, u)).toBe(true);
+  expect(u.charges).toBe(4);
+  u.mp = 3;
+  u.xp = 12;
+  expect(advance(g, b, n, u, b.by.U20)).toBe(true);
+  u.mp = 3;
+  n.cities[0].pop = 3;
+  expect(preach(map, g, b, n, u, n.cities[0])).toBe(true);
+  expect(n.cities[0].followers[0]).toBe(2);
+});
+
+it("requires continuous routes, limits mixed links and credits upgrades", () => {
+  const { g, n, u, j } = setup();
+  g.nations.forEach((o) => (o.cities = []));
+  g.roads[j] = "A5";
+  expect(movement(w, g, b, u, j).cost).toBeGreaterThan(0.25);
+  g.roads[u.at] = "A3";
+  expect(travelCost(g, b, u.at, j)).toBe(0.6);
+  expect(travelCost(g, b, j, u.at)).toBe(0.6);
+  expect(buildPrice(g, b, u.at, b.by.A5)).toBe(30);
+  delete g.roads[u.at];
+  n.cities.push({ ...start(w, b).nations[0].cities[0], at: u.at });
+  expect(movement(w, g, b, u, j).cost).toBe(0.25);
+});
+
+it("moves through four railway tiles in one order and stops at zero moves", () => {
+  const { map, g, n, u, o } = arena();
+  o.units = [];
+  n.seen = [520, 521, 522, 523, 524, 525];
+  for (const i of n.seen) {
+    Object.assign(map.tiles[i], {
+      terrain: "Grassland",
+      relief: "Flatland",
+      features: [],
+    });
+    g.roads[i] = "A5";
+  }
+  u.mp = 1;
+  const options = reachable(map, g, b, u);
+  expect(options.has(525)).toBe(false);
+  expect(options.get(524)?.cost).toBe(1);
+  expect(itinerary(options, 524)).toEqual([521, 522, 523, 524]);
+  expect(march(map, g, b, u, itinerary(options, 524))).toBe(true);
+  expect(u.at).toBe(524);
+  expect(u.mp).toBe(0);
+  expect(reachable(map, g, b, u).size).toBe(0);
+});
+it("routes around enemy units without attacking or exploring hidden paths", () => {
+  const { map, g, n, u, def } = arena();
+  n.seen = [520, 521, 522, 570, 571, 572];
+  for (const i of n.seen) {
+    Object.assign(map.tiles[i], {
+      terrain: "Grassland",
+      relief: "Flatland",
+      features: [],
+    });
+    g.roads[i] = "A5";
+  }
+  u.mp = 2;
+  const options = reachable(map, g, b, u);
+  expect(options.has(521)).toBe(false);
+  expect(options.has(519)).toBe(false);
+  expect(itinerary(options, 522)).toEqual([570, 571, 522]);
+  expect(march(map, g, b, u, [521])).toBe(false);
+  expect(def.hp).toBe(100);
+  expect(u.at).toBe(520);
+  def.at = 572;
+  delete g.roads[521];
+  expect(itinerary(reachable(map, g, b, u), 522)).toEqual([570, 571, 522]);
 });

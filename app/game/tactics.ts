@@ -1,3 +1,4 @@
+import { travelCost } from "./routes";
 import { dirs, index } from "../engine/hex";
 import { edgeAt, water, forest, type World, type Tile } from "../engine/model";
 import type { Game, Unit } from "./engine";
@@ -29,7 +30,7 @@ export function movement(w: World, g: Game, b: Book, u: Unit, j: number) {
   if (domain === "Air") return { cost: 1, route: undefined };
   const route = riverRoute(w, u.at, j);
   const cost = Math.min(
-    b.by[g.roads[j]]?.move ?? Infinity,
+    travelCost(g, b, u.at, j),
     domain === "Land" && b.by[u.id].role === "recon" && forest(t)
       ? 1
       : forest(t) || t.relief === "Hills"

@@ -10,7 +10,7 @@
       "C1"
     ],
     "mods": [],
-    "move": 1.5
+    "move": 0.9
   },
   {
     "id": "A2",
@@ -23,7 +23,7 @@
       "T16"
     ],
     "mods": [],
-    "move": 1
+    "move": 0.75
   },
   {
     "id": "A3",
@@ -36,7 +36,7 @@
       "T34"
     ],
     "mods": [],
-    "move": 0.75
+    "move": 0.6
   },
   {
     "id": "A4",
@@ -75,7 +75,7 @@
       "T78"
     ],
     "mods": [],
-    "move": 0.25
+    "move": 0.35
   },
   {
     "id": "A7",
@@ -108,9 +108,11 @@
     "kind": "Road",
     "name": "Hyperloop",
     "cost": 250,
-    "info": "Future Transportation",
+    "info": "Quantum Networks",
     "era": 0,
-    "requires": [],
+    "requires": [
+      "T113"
+    ],
     "mods": [],
     "move": 0.05
   }

@@ -92,3 +92,21 @@ Horse units favor open terrain. Recon moves quickly in woodland. Coastal fleets 
 Open Faith map beside Inspect tiles or from the Faith tab. The report counts your followers in explored cities, including foreign ones. Teal marks a strict majority, gold a minority or tie, and slate no followers. Each territory reflects its city's population. Select a city in the report to center the map. Expand the religion row in the inspector for all faiths and unaffiliated residents.
 
 Review in Build filters the suggested project for one visit. Clear search, select any category, or reopen Build to browse the full list.
+
+## Layers and capture rewards
+
+Use Layers in the top right of the map to choose overlays. The Faith map shortcut and Religion spread switch stay synchronized. Production, Food and Gold show potential yields from terrain, improvements and resources available with your technology. City-wide modifiers and the assignment of citizens affect actual income. Hiding an overlay only changes the display. Preferences persist on the device. Reset layers restores the default view.
+
+A civilization's first capture of a city, by occupation or siege, transfers 20% of the former owner's positive gold balance rounded down. The victor learns the lowest-cost unknown technology held by the former owner for which all prerequisites are met. If none qualifies, the victor receives 10 Science per resident. The preview, result and city history show the rewards. The capture section of public/rules/cities.json controls the treasury share and science amount.
+
+## Cities
+
+Use Cities to compare all your cities. Select a header to sort, or filter by idle queues or problems. Overview shows population and housing, happiness, current production and turns remaining. Economy compares trade, upkeep and yields. Growth & faith includes growth estimates, unrest, faith and stability. Expand Details or Issues for the full queue, religion breakdown, district capacity and trade partners.
+
+Select a city's name to locate it, the current project to manage its queue, or a yield to review its sources. Totals always cover the entire empire. Production and estimated turns include the half-speed penalty below 30 stability. Net gold already includes maintenance and any trade income. The capital receives international route income and pays empire-wide unit upkeep.
+
+## Faith units and debates
+
+Choose Faith > Faith units or Build > Faith units. The same Faith reserve pays for research, recruitment and advancement. With Organized Religion, move next to a city to spread your religion, or challenge a rival faith unit on a violet hex. No war declaration is needed. Debates affect Resolve independently of military HP. A unit reaching zero retreats to its capital with 50 Resolve. A sole winner gains one follower in the nearest eligible city within three tiles if available.
+
+The advancement path runs from Shaman to Priest, then Missionary, Monk or Theologian, followed by Apostle and finally Reformer or Great Prophet. Each advance requires the listed research and XP and costs the Faith price difference. Study at home for 1 XP, spread for 3, initiate a debate for 4 or defend for 2. Renew near a friendly city to restore charges and Resolve. Rule data lives in public/rules/faithUnits.json and public/rules/Unit.json. Text is in public/locales/en/faithUnits.json.

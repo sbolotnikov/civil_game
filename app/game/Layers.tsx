@@ -1,0 +1,112 @@
+import { useState } from "react";
+import type { Game } from "./engine";
+import type { Book } from "./rules";
+import { getTileYields, type Tile } from "../engine/model";
+import L from "../../public/locales/en/layers.json";
+export const defaults = {
+  faith: false,
+  production: false,
+  food: false,
+  gold: false,
+  borders: true,
+  resources: true,
+  wonders: true,
+  improvements: true,
+  roads: true,
+  units: true,
+  grid: true,
+  rivers: true,
+};
+export type Layers = typeof defaults;
+const keys = Object.keys(defaults) as (keyof Layers)[];
+const storage = "empires.layers.v1";
+export function useLayers() {
+  const [layers, set] = useState(() => {
+    const settings = { ...defaults };
+    try {
+      const raw = JSON.parse(localStorage.getItem(storage) || "{}");
+      for (const k of keys)
+        if (typeof raw[k] === "boolean") settings[k] = raw[k];
+    } catch {}
+    return settings;
+  });
+  function update(next: Layers) {
+    set(next);
+    try {
+      localStorage.setItem(storage, JSON.stringify(next));
+    } catch {}
+  }
+  return { layers, update };
+}
+export const yields = ["production", "food", "gold"] as const;
+export const markers = { food: "leaf", production: "gear", gold: "gold" };
+export function LayerMenu({
+  layers,
+  update,
+}: {
+  layers: Layers;
+  update: (v: Layers) => void;
+}) {
+  const [open, toggle] = useState(false);
+  return (
+    <div
+      className="layer-control"
+      onKeyDown={(e) => {
+        if (e.key === "Escape") toggle(false);
+      }}
+    >
+      <button aria-expanded={open} onClick={() => toggle(!open)}>
+        {L.layers} {open ? "\u2212" : "+"}
+      </button>
+      {open && (
+        <div className="layer-options">
+          {keys.map((k) => (
+            <label key={k}>
+              {k in markers && (
+                <img
+                  alt=""
+                  src={"/game/" + markers[k as keyof typeof markers] + ".svg"}
+                />
+              )}
+              {L[k]}
+              <input
+                type="checkbox"
+                role="switch"
+                checked={layers[k]}
+                onChange={() => update({ ...layers, [k]: !layers[k] })}
+              />
+            </label>
+          ))}
+          <small>{L.hint}</small>
+          <button onClick={() => update(defaults)}>{L.reset}</button>
+        </div>
+      )}
+    </div>
+  );
+}
+export function output(t: Tile, g: Game, b: Book) {
+  const n = g.nations[0],
+    base = getTileYields(t),
+    values = { production: base.production, food: base.food, gold: 0 };
+  const supply = t.resource
+    ? b.items.find((d) => d.kind === "Supply" && d.name === t.resource)
+    : undefined;
+  for (const d of [supply, b.by[g.tiles[t.id]]]) {
+    if (
+      !d ||
+      d.disabled ||
+      (d.kind === "Supply" && !d.requires.every((k) => n.known.includes(k)))
+    )
+      continue;
+    for (const m of d.mods) {
+      const key = m.key.toLowerCase();
+      if (
+        m.op === "+" &&
+        !m.condition &&
+        (key === "production" || key === "food" || key === "gold")
+      )
+        values[key] += m.value;
+    }
+  }
+  return values;
+}

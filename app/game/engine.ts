@@ -34,6 +34,7 @@ export function city(at: number, name: string, capital = false) {
     queue: [] as string[],
     built: capital ? ["B13"] : ([] as string[]),
     unrest: 0,
+    rewarded: [] as number[],
     plans: {} as Values,
     sites: {} as Values,
     followers: {} as Values,
@@ -48,6 +49,7 @@ export function unit(id: string, at: number, b: Book) {
     id,
     at,
     stance: "ready" as Stance,
+    resolve: 100,
     promotions: [] as Skill[],
     mp: d.move ?? 2,
     hp: 100,
@@ -241,6 +243,8 @@ export function price(w: World, g: Game, b: Book, n: Nation, d: Def) {
       (d.kind === "Building" && n.cards.includes("P2") ? 0.85 : 1),
   );
 }
+export const constructionRate = (y: Values) =>
+  Math.max(0, y.Production) * (y.Stability < 30 ? 0.5 : 1);
 export function growth(b: Book, p: number) {
   const [a, x, y] = b.balance.growth;
   return Math.ceil(a + x * p + y * p * p);
@@ -357,8 +361,9 @@ export function income(w: World, g: Game, b: Book, n: Nation, c: City) {
     }
     if (g.tiles[j]) use(g.tiles[j]);
   }
+  const trade = c === n.cities[0] ? n.routes.length * r.trade : 0;
   if (c === n.cities[0]) {
-    add(labelText("Trade"), "Gold", n.routes.length * r.trade);
+    add(labelText("Trade"), "Gold", trade);
     for (const u of n.units)
       add(
         b.by[u.id].name,
@@ -382,7 +387,8 @@ export function income(w: World, g: Game, b: Book, n: Nation, c: City) {
       tags,
       g.turn,
     );
-  add(labelText("Maintenance"), "Gold", -calc("Maintenance"));
+  const maintenance = calc("Maintenance");
+  add(labelText("Maintenance"), "Gold", -maintenance);
   add(labelText("Pollution"), "Health", -Math.floor(n.pollution / 50));
   add(labelText("Health"), "Happiness", Math.min(0, calc("Health")));
   add(
@@ -403,7 +409,7 @@ export function income(w: World, g: Game, b: Book, n: Nation, c: City) {
   }
   const y: Values = Object.fromEntries(stats.map((k) => [k, calc(k)]));
   y.Stability = Math.max(0, Math.min(100, y.Stability));
-  return { y, sources, worked, land, tags };
+  return { y, sources, worked, land, tags, trade, maintenance };
 }
 export function reason(
   w: World,
@@ -490,13 +496,26 @@ export function issue(
   j: number,
   land = territory(w, g, c),
 ) {
-  if (!land.includes(j)) return L.outside;
+  if (
+    !land.includes(j) &&
+    (d.kind !== "Road" ||
+      g.nations.some((n) =>
+        n.cities.some((o) => territory(w, g, o).includes(j)),
+      ))
+  )
+    return L.outside;
   const t = w.tiles[j],
     id = d.id,
     near = getNeighbors(w, t).map((i) => w.tiles[i]);
   if (t.wonder) return L.protected;
   if (d.terrain && t.terrain !== d.terrain) return d.terrain;
-  if (d.kind === "Road") return water(t) || g.roads[j] === id ? L.land : "";
+  if (d.kind === "Road")
+    return water(t) ||
+      peak(t) ||
+      g.nations.some((n) => n.cities.some((o) => o.at === j)) ||
+      g.roads[j] === id
+      ? L.land
+      : "";
   if (
     j === c.at ||
     g.nations.some((n) =>

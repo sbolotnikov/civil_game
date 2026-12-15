@@ -1,12 +1,18 @@
+import { Cities } from "./Cities";
+import cityWords from "../../public/locales/en/cities.json";
 import { FaithShare, Spread, followers } from "./Spread";
 import F from "../../public/locales/en/spread.json";
+import { useLayers } from "./Layers";
+import { spoils } from "./rewards";
+import layerText from "../../public/locales/en/layers.json";
 import { labelText } from "./text";
 import { AppPanel } from "../pwa";
 import { guide, say as tr } from "./text";
 import { classGuide, fires, line, restricted } from "./classes";
 import names from "../../public/locales/en/classes.json";
 import { restoreRoster } from "./rules";
-import { openStep, preview, military, pursuit } from "./battle";
+import { preview, military, pursuit } from "./battle";
+import { price as buildPrice } from "./routes";
 import { order } from "./orders";
 import cfg from "../../public/rules/cities.json";
 import L from "../../public/locales/en/city.json";
@@ -14,10 +20,14 @@ import { Ladder } from "./Ladder";
 import { level, promote, rank, describe, terrain, percent } from "./tactics";
 import combat from "../../public/rules/combat.json";
 import { fight, posture } from "./battle";
-import { useState, useEffect } from "react";
+import { reachable, itinerary, march } from "./reach";
+import { useState, useEffect, useMemo } from "react";
 import Dexie, { Table } from "dexie";
 import { World, water, peak } from "../engine/model";
-import { getHexDistance } from "../engine/hex";
+import { FaithOrders, DebatePanel } from "./FaithOrders";
+import { contest, debate, path, roleNote } from "./faith";
+import { colors } from "./Colors";
+import R from "../../public/locales/en/faithUnits.json";
 import { Book, Rules, Def, standard, stats, tracks } from "./rules";
 import {
   Game,
@@ -39,7 +49,7 @@ import {
   growth,
   era,
 } from "./engine";
-import { turn, simulate, score, convert } from "./turn";
+import { turn, simulate, score } from "./turn";
 import { Board, icon } from "./Map";
 import { TileInfo, tileSite } from "./TileInfo";
 import { Codex, Card, clean, download } from "./Codex";
@@ -275,6 +285,7 @@ const tabs = [
   "Tech",
   "Civic",
   "Religion",
+  "Cities",
   "Empire",
   "World",
   "Atlas",
@@ -288,6 +299,7 @@ const titles = [
   labelText("Science"),
   labelText("Culture"),
   labelText("Faith"),
+  cityWords.title,
   labelText("Empire"),
   labelText("World"),
   labelText("Atlas"),
@@ -388,7 +400,7 @@ function Match({
     [msg, say] = useState(""),
     [speed, pace] = useState(g.speed),
     [scale, size] = useState(1),
-    [faithMap, viewFaith] = useState(false),
+    [reward, notifyReward] = useState(""),
     [kind, group] = useState("Building"),
     [q, search] = useState(""),
     [metric, inspect] = useState(""),
@@ -402,10 +414,20 @@ function Match({
       .then(() => status("✓"))
       .catch(() => status(labelText("Save failed")));
   }, [g, b, id]);
+  const { layers, update } = useLayers(),
+    faithMap = layers.faith;
+  function viewFaith(faith: boolean) {
+    update({ ...layers, faith });
+  }
   const n = g.nations[0],
     c = n.cities[ci] || n.cities[0],
     u = n.units[ui],
     t = w.tiles[target];
+  const tiles = useMemo(
+    () => reachable(w, g, b, tab === "Map" ? u : undefined),
+    [w, g, b, u, tab],
+  );
+  const movePath = useMemo(() => itinerary(tiles, target), [tiles, target]);
   function play(fn: (v: Game) => void) {
     const v = structuredClone(g);
     say("");
@@ -413,7 +435,7 @@ function Match({
     set(v);
   }
   function reset(v: Game) {
-    viewFaith(false);
+    notifyReward("");
     search("");
     showTile(false);
     set(v);
@@ -442,9 +464,6 @@ function Match({
   }
   function toggleFaith() {
     viewFaith(!faithMap);
-    pick(-1);
-    showTile(false);
-    go("Map");
   }
   function jump(j: number) {
     showTile(false);
@@ -462,8 +481,9 @@ function Match({
         <button onClick={close}>{labelText("Editor")}</button>
       </div>
     );
-  const { y, worked, land, sources, tags } = income(w, g, b, n, c),
-    all = n.cities.map((o) => income(w, g, b, n, o).y),
+  const accounts = n.cities.map((o) => income(w, g, b, n, o)),
+    { y, worked, land, sources, tags } = accounts[ci] || accounts[0],
+    all = accounts.map((a) => a.y),
     total = (k: string) => all.reduce((v, a) => v + a[k], 0);
   function act(
     fn: (
@@ -477,7 +497,13 @@ function Match({
       fn(a, a.cities[ci] || a.cities[0], v);
     });
   }
+  function captured(a: typeof n) {
+    const s = a.cities.at(-1)!;
+    city(a.cities.length - 1);
+    notifyReward(s.name + " / " + s.history.at(-1));
+  }
   const special = u && order(w, g, n, u),
+    challenge = u && debate(w, g, b, n, u, target),
     battle = u && preview(w, g, b, n, u, target);
   function select(j: number, execute = false) {
     aim(j);
@@ -490,15 +516,17 @@ function Match({
       return;
     }
     if (!execute) {
-      showTile(!preview(w, g, b, n, u, j));
+      showTile(!preview(w, g, b, n, u, j) && !debate(w, g, b, n, u, j));
       return;
     }
     showTile(false);
     if (preview(w, g, b, n, u, j)) return;
     if (u && u.at !== j) {
       act((a, c, v) => {
-        if (move(w, v, b, a, a.units[ui], j)) aim(j);
-        else
+        if (march(w, v, b, a.units[ui], itinerary(tiles, j))) {
+          aim(j);
+          if (j !== target && tiles.get(j)?.from !== u.at) center([j]);
+        } else
           say(
             v.nations.some(
               (o, k) =>
@@ -515,7 +543,10 @@ function Match({
     }
   }
   const list = (k: string) =>
-    b.items.filter((d) => d.kind === k && !d.disabled);
+    b.items.filter(
+      (d) =>
+        (k === "Clergy" ? d.domain === "Faith" : d.kind === k) && !d.disabled,
+    );
   const available = (d: Def) => d.requires.every((i) => n.known.includes(i));
   function policy(i: string) {
     const cards = n.cards.includes(i)
@@ -658,16 +689,27 @@ function Match({
           {details && (
             <TileInfo
               action={
-                battle ? (
+                battle || challenge ? (
                   <button className="primary" onClick={() => showTile(false)}>
-                    {tr("preview")}
+                    {challenge ? R.battle : tr("preview")}
                   </button>
-                ) : u && !g.winner && openStep(w, g, b, n, u, target) ? (
+                ) : u && tiles.has(target) ? (
                   <button
-                    className="primary"
+                    className="primary march-order"
                     onClick={() => select(target, true)}
                   >
                     {tr("tileMove")} / {b.by[u.id].name}
+                    <small>
+                      {tr("trip", {
+                        tiles: movePath.length,
+                        cost: Math.min(u.mp, tiles.get(target)!.cost),
+                        left: Math.max(
+                          0,
+                          Math.round((u.mp - tiles.get(target)!.cost) * 100) /
+                            100,
+                        ),
+                      })}
+                    </small>
                   </button>
                 ) : u &&
                   n.seen.includes(target) &&
@@ -700,6 +742,23 @@ function Match({
               }}
             />
           )}
+          {!details && challenge && u && (
+            <DebatePanel
+              w={w}
+              b={b}
+              g={g}
+              ui={ui}
+              p={challenge}
+              inspect={() => showTile(true)}
+              cancel={() => aim(u.at)}
+              confirm={() =>
+                act((a, c, v) => {
+                  contest(w, v, b, a, a.units[ui], target);
+                  jump(a.units[ui].at);
+                })
+              }
+            />
+          )}
           {!details && battle && u && (
             <div className="battle" role="dialog" aria-label={tr("preview")}>
               <h3>
@@ -723,6 +782,14 @@ function Match({
               </div>
               <div className="lineup">
                 <img
+                  style={
+                    battle.defender
+                      ? {
+                          backgroundColor:
+                            colors[g.nations.indexOf(battle.enemy)],
+                        }
+                      : undefined
+                  }
                   src={
                     battle.defender
                       ? icon(b.by[battle.defender.id])
@@ -739,6 +806,13 @@ function Match({
               </div>
               {!battle.defender && (
                 <>
+                  {battle.city && battle.occupy && (
+                    <div className="capture-loot">
+                      <b>{layerText.reward}</b>
+                      <p>{spoils(g, b, n, battle.enemy, battle.city).text}</p>
+                      <small>{layerText.once}</small>
+                    </div>
+                  )}
                   <strong>
                     {L.militia} / {L.unrest} {cfg.siege}%
                   </strong>
@@ -749,7 +823,7 @@ function Match({
                         onClick={() =>
                           act((a, c, v) => {
                             if (fight(w, v, b, a, a.units[ui], target, true)) {
-                              city(a.cities.length - 1);
+                              captured(a);
                               pick(-1);
                             }
                           })
@@ -786,8 +860,7 @@ function Match({
                 onClick={() =>
                   act((a, c, v) => {
                     move(w, v, b, a, a.units[ui], target);
-                    if (a.cities.length > n.cities.length)
-                      city(a.cities.length - 1);
+                    if (a.cities.length > n.cities.length) captured(a);
                     pick(-1);
                   })
                 }
@@ -798,7 +871,8 @@ function Match({
             </div>
           )}
           <Board
-            faith={faithMap}
+            layers={layers}
+            update={update}
             toggleFaith={toggleFaith}
             inspect={() => {
               pick(-1);
@@ -809,11 +883,26 @@ function Match({
             g={g}
             b={b}
             active={u}
+            tiles={tiles}
+            path={movePath}
+            quick={(j) => select(j, tiles.has(j))}
             target={target}
             focus={focus}
             select={select}
           />
           <section className="sidebar" key={ui + "-" + faithMap}>
+            {reward && (
+              <div className="capture-loot" role="status">
+                <button
+                  aria-label={layerText.dismiss}
+                  onClick={() => notifyReward("")}
+                >
+                  &#215;
+                </button>
+                <b>{layerText.reward}</b>
+                <p>{reward}</p>
+              </div>
+            )}
             {faithMap && !u && (
               <Spread
                 w={w}
@@ -866,12 +955,24 @@ function Match({
                     )}
                   </p>
                   <p>
-                    {b.by[u.id].charges && !u.charges
-                      ? tr("exhausted")
-                      : military(b.by[u.id]) && n.war.length
-                        ? tr("battle")
-                        : guide(b.by[u.id])}
+                    {b.by[u.id].domain === "Faith"
+                      ? null
+                      : b.by[u.id].charges && !u.charges
+                        ? tr("exhausted")
+                        : military(b.by[u.id]) && n.war.length
+                          ? tr("battle")
+                          : guide(b.by[u.id])}
                   </p>
+                  {b.by[u.id].domain === "Faith" && (
+                    <FaithOrders
+                      w={w}
+                      g={g}
+                      b={b}
+                      ui={ui}
+                      play={play}
+                      select={select}
+                    />
+                  )}
                   {military(b.by[u.id]) && (
                     <div className="stance-panel">
                       <Ladder
@@ -996,21 +1097,27 @@ function Match({
                   u.id !== "U9" &&
                   b.by[u.id].domain === "Civil" && (
                     <div className="lineup">
+                      <small>{tr("routeHint")}</small>
                       {[...list("Improvement"), ...list("Road")]
                         .filter(
                           (d) =>
                             available(d) &&
                             (u.id !== "U7" || d.kind === "Road") &&
-                            workerCity &&
-                            !issue(w, g, workerCity, d, u.at),
+                            (workerCity || (d.kind === "Road" && c)) &&
+                            (d.kind !== "Road" ||
+                              (d.move ?? Infinity) <
+                                (b.by[g.roads[u.at]]?.move ?? Infinity)) &&
+                            !issue(w, g, workerCity || c, d, u.at),
                         )
                         .map((d) => (
                           <button
                             key={d.id}
-                            disabled={n.gold < d.cost || !u.mp}
+                            disabled={
+                              n.gold < buildPrice(g, b, u.at, d) || !u.mp
+                            }
                             onClick={() =>
                               act((a, c, v) => {
-                                a.gold -= d.cost;
+                                a.gold -= buildPrice(v, b, u.at, d);
                                 (d.kind === "Road" ? v.roads : v.tiles)[u.at] =
                                   d.id;
                                 if (a.units[ui].charges) a.units[ui].charges--;
@@ -1018,46 +1125,20 @@ function Match({
                               })
                             }
                           >
-                            {d.name} · {d.cost}
+                            {d.kind === "Road" && g.roads[u.at]
+                              ? tr("routeUpgrade") + " "
+                              : ""}
+                            {d.name} / {buildPrice(g, b, u.at, d)}{" "}
+                            {tr("routeGold")}
+                            {d.kind === "Road" && (
+                              <small>
+                                {tr("movement")} {d.move}
+                              </small>
+                            )}
                           </button>
                         ))}
                     </div>
                   )}
-                {b.by[u.id].domain === "Faith" &&
-                  u.charges > 0 &&
-                  n.known.includes("R3") &&
-                  g.nations
-                    .flatMap((o) => o.cities)
-                    .filter(
-                      (s) =>
-                        n.seen.includes(s.at) &&
-                        getHexDistance(w, w.tiles[s.at], w.tiles[u.at]) <= 1,
-                    )
-                    .map((s) => (
-                      <div key={s.at}>
-                        <FaithShare g={g} c={s} />
-                        <button
-                          disabled={
-                            !u.mp || !!g.winner || followers(s) >= s.pop
-                          }
-                          onClick={() =>
-                            act((a, c, v) => {
-                              const target = v.nations
-                                .flatMap((o) => o.cities)
-                                .find((x) => x.at === s.at);
-                              if (target && followers(target) < target.pop) {
-                                convert(target, 0);
-                                a.units[ui].mp = 0;
-                                a.units[ui].charges--;
-                              }
-                            })
-                          }
-                        >
-                          {labelText("Spread faith")} / {s.name}{" "}
-                          {followers(s) >= s.pop && F.full}
-                        </button>
-                      </div>
-                    ))}
                 {b.by[u.id].upgrade &&
                   (() => {
                     const d = b.by[b.by[u.id].upgrade!];
@@ -1259,8 +1340,34 @@ function Match({
               {labelText("× Back to map")}
             </button>
           </div>
+          {tab === "Cities" && (
+            <Cities
+              g={g}
+              w={w}
+              b={b}
+              accounts={accounts}
+              visit={(i, k, metric) => {
+                city(i);
+                pick(-1);
+                center([n.cities[i].at]);
+                aim(n.cities[i].at);
+                if (k === "Build")
+                  group(b.by[n.cities[i].queue[0]]?.kind || "Building");
+                go(k);
+                if (metric) inspect(metric);
+              }}
+            />
+          )}
           {tab === "Religion" && (
             <div className="faith-link">
+              <button
+                onClick={() => {
+                  group("Clergy");
+                  go("Build");
+                }}
+              >
+                {R.title} / {fmt(n.points.Faith || 0)} &#10022;
+              </button>
               <button
                 onClick={() => {
                   viewFaith(true);
@@ -1282,6 +1389,7 @@ function Match({
           )}
           {[...tracks, "Balance", "Atlas"].includes(tab) && (
             <Codex
+              city={c}
               key={tab}
               w={w}
               g={g}
@@ -1301,25 +1409,28 @@ function Match({
           {tab === "Build" && (
             <>
               <div className="lineup build-filters">
-                {["Building", "District", "Unit", "Wonder"].map((k, i) => (
-                  <button
-                    className={k === kind ? "sel" : ""}
-                    key={k}
-                    onClick={() => {
-                      group(k);
-                      search("");
-                    }}
-                  >
-                    {
-                      [
-                        labelText("Buildings"),
-                        labelText("Districts"),
-                        labelText("Units"),
-                        labelText("Wonders"),
-                      ][i]
-                    }
-                  </button>
-                ))}
+                {["Building", "District", "Unit", "Clergy", "Wonder"].map(
+                  (k, i) => (
+                    <button
+                      className={k === kind ? "sel" : ""}
+                      key={k}
+                      onClick={() => {
+                        group(k);
+                        search("");
+                      }}
+                    >
+                      {
+                        [
+                          labelText("Buildings"),
+                          labelText("Districts"),
+                          labelText("Units"),
+                          R.title,
+                          labelText("Wonders"),
+                        ][i]
+                      }
+                    </button>
+                  ),
+                )}
                 <input
                   placeholder={labelText("Search")}
                   value={q}
@@ -1330,6 +1441,16 @@ function Match({
               <h3>
                 {c.name} · {fmt(c.work)} {labelText("⚙ · queue")}
               </h3>
+              {kind === "Clergy" && (
+                <div className="faith-path">
+                  <strong>
+                    {R.path} / {fmt(n.points.Faith || 0)} &#10022;
+                  </strong>
+                  <small>
+                    {R.info} {R.xp} {R.rules}
+                  </small>
+                </div>
+              )}
               {c.queue.map((x, i) => (
                 <button
                   key={i}
@@ -1361,12 +1482,29 @@ function Match({
                           <Card d={d} />
                         </div>
                         <p>
-                          {d.kind === "Unit"
-                            ? d.role
-                              ? classGuide(d)
-                              : guide(d)
-                            : d.info}
+                          {faith
+                            ? roleNote(d.id)
+                            : d.kind === "Unit"
+                              ? d.role
+                                ? classGuide(d)
+                                : guide(d)
+                              : d.info}
                         </p>
+                        {faith && (
+                          <>
+                            <small>
+                              {R.power} {d.str} / {R.remaining} {d.charges}
+                            </small>
+                            {!!path(d.id)?.next.length && (
+                              <small>
+                                {R.advance} ({path(d.id).xp} XP) /{" "}
+                                {path(d.id)
+                                  .next.map((id) => b.by[id]?.name)
+                                  .join(", ")}
+                              </small>
+                            )}
+                          </>
+                        )}
                         {d.role && (
                           <>
                             <small>

@@ -1,12 +1,24 @@
 import { useEffect, useRef, useState } from "react";
 import { draw, hex, rt } from "../art";
+import { drawRoutes } from "./drawRoutes";
 import { say } from "./text";
 import { World } from "../engine/model";
-import { axial, pixel, index, fromPixel } from "../engine/hex";
+import { dirs, axial, pixel, index, fromPixel } from "../engine/hex";
+import {
+  LayerMenu,
+  defaults,
+  markers,
+  output,
+  yields,
+  type Layers,
+} from "./Layers";
+import { peak } from "../engine/model";
 import F from "../../public/locales/en/spread.json";
 import { palette, reach, followers } from "./Spread";
-import { movement } from "./tactics";
-import { openStep, preview } from "./battle";
+import { colors } from "./Colors";
+import { debate } from "./faith";
+import type { Destinations } from "./reach";
+import { preview } from "./battle";
 import { Unit } from "./engine";
 import { Game, territory } from "./engine";
 import { Book, Def } from "./rules";
@@ -19,7 +31,8 @@ export function icon(d: Def) {
     : "/game/book.svg";
 }
 export function Board({
-  faith,
+  layers = defaults,
+  update,
   toggleFaith,
   sites,
   inspect,
@@ -27,22 +40,30 @@ export function Board({
   g,
   b,
   active,
+  tiles,
+  path,
+  quick,
   target,
   focus,
   select,
 }: {
   w: World;
-  faith?: boolean;
+  layers?: Layers;
+  update?: (v: Layers) => void;
   toggleFaith?: () => void;
   sites?: number[];
   inspect: () => void;
   g: Game;
   b: Book;
   active?: Unit;
+  tiles?: Destinations;
+  path?: number[];
+  quick?: (j: number) => void;
   target: number;
   focus: number[];
   select: (j: number) => void;
 }) {
+  const faith = layers.faith;
   const ref = useRef<HTMLCanvasElement>(null),
     [center, pan] = useState(pixel(w.tiles[focus[0]])),
     [z, zoom] = useState(44),
@@ -63,18 +84,36 @@ export function Board({
         t = center.y - H / 2 / z;
       ctx.scale(z * dpr, z * dpr);
       ctx.translate(-l, -t);
-      draw(ctx, w, 0, [0, 1, 2, 3, 4, 5], l, t, l + W / z, t + H / z, z);
-      const seen = new Set(g.nations[0].seen),
-        colors = ["#ffd77f", "#64e3ff", "#ff9078", "#8af8ad"],
+      draw(
+        ctx,
+        w,
+        0,
+        [
+          layers.grid,
+          layers.rivers,
+          true,
+          true,
+          layers.resources,
+          layers.wonders,
+        ].flatMap((on, i) => (on ? [i] : [])),
+        l,
+        t,
+        l + W / z,
+        t + H / z,
+        z,
+      );
+      const hubs = new Set(g.nations.flatMap((n) => n.cities.map((c) => c.at))),
+        seen = new Set(g.nations[0].seen),
         borders = new Map<number, string>();
       g.nations.forEach((n, k) =>
         n.cities.forEach((c) =>
           territory(w, g, c).forEach((j) => {
-            if (!faith || seen.has(c.at))
+            if (faith ? seen.has(c.at) : layers.borders)
               borders.set(j, faith ? palette[reach(c)] : colors[k]);
           }),
         ),
       );
+      const trail = new Set(path);
       function paint(url: string, x: number, y: number, size: number) {
         if (!imgs.has(url)) {
           const img = new Image();
@@ -134,30 +173,46 @@ export function Board({
               ctx.fillText(String(k + 1), x - 0.11, y - 0.18);
             }
           }
-          if (g.roads[j]) {
-            ctx.fillStyle = "#72452a";
-            ctx.fillRect(x - 0.8, y - 0.05, 1.6, 0.1);
-          }
-          if (g.tiles[j])
+          if (layers.roads && (g.roads[j] || hubs.has(j)))
+            drawRoutes(ctx, w, g, j, x, y, seen);
+          if (layers.improvements && g.tiles[j])
             paint(icon(b.by[g.tiles[j]]), x - 0.4, y + 0.27, 0.75);
           if (active) {
-            const attack = preview(w, g, b, g.nations[0], active, j);
-            const step = openStep(w, g, b, g.nations[0], active, j);
+            const challenge = debate(w, g, b, g.nations[0], active, j);
+            const attack =
+              challenge || preview(w, g, b, g.nations[0], active, j);
+            const step = tiles?.get(j);
+            const selected = trail.has(j);
             if (step || attack || active.at === j) {
               hex(ctx, x, y, 0.92);
-              ctx.fillStyle = attack ? "#f43c3755" : "#56eeee33";
+              ctx.fillStyle = challenge
+                ? "#bb7bff66"
+                : attack
+                  ? "#f43c3755"
+                  : selected
+                    ? "#ffcb5066"
+                    : "#56eeee33";
               ctx.fill();
               ctx.lineWidth = 0.071;
-              ctx.strokeStyle = attack
-                ? "#ff6654"
-                : step
-                  ? "#83fff4"
-                  : "#fff2ad";
+              ctx.strokeStyle = challenge
+                ? "#e0b1ff"
+                : attack
+                  ? "#ff6654"
+                  : step
+                    ? selected
+                      ? "#ffe087"
+                      : "#83fff4"
+                    : "#fff2ad";
               ctx.stroke();
               if (step) {
-                const { cost, route } = movement(w, g, b, active, j);
+                const cost = Math.min(active.mp, step.cost),
+                  route = step.bank ? "bank" : "";
                 ctx.save();
-                ctx.fillStyle = route === "bank" ? "#006ac2" : "#0c2337";
+                ctx.fillStyle = selected
+                  ? "#603b09"
+                  : route === "bank"
+                    ? "#006ac2"
+                    : "#0c2337";
                 ctx.beginPath();
                 ctx.roundRect(x - 0.43, y - 0.23, 0.86, 0.46, 0.17);
                 ctx.fill();
@@ -197,44 +252,103 @@ export function Board({
               ctx.fillStyle = faith ? palette[reach(c)] : colors[k];
               ctx.fillText(label, x, y - 0.78);
             }
-            n.units
-              .filter((u) => u.at === j)
-              .forEach((u, i) => {
-                const a = x + 0.52 - i * 0.5;
-                ctx.beginPath();
-                ctx.arc(a, y + 0.42, 0.37, 0, 7);
-                ctx.fillStyle = "#142331";
-                ctx.fill();
-                ctx.strokeStyle = colors[k];
-                ctx.lineWidth = 0.045;
-                ctx.stroke();
-                paint(icon(b.by[u.id]), a, y + 0.42, 0.68);
-                if (u.stance !== "ready") {
-                  ctx.save();
-                  ctx.fillStyle = "#0a1a29";
+            if (layers.units)
+              n.units
+                .filter((u) => u.at === j)
+                .forEach((u, i) => {
+                  const a = x + 0.52 - i * 0.5;
                   ctx.beginPath();
-                  ctx.arc(a + 0.2, y + 0.13, 0.21, 0, 7);
+                  ctx.arc(a, y + 0.42, 0.37, 0, 7);
+                  ctx.fillStyle = colors[k];
                   ctx.fill();
-                  ctx.textAlign = "center";
-                  ctx.textBaseline = "middle";
-                  ctx.font = "bold 0.33px sans-serif";
-                  ctx.fillStyle =
-                    u.stance === "fortified" ? "#ffda73" : "#86ffba";
-                  ctx.fillText(
-                    u.stance === "fortified" ? "\u265c" : "+",
-                    a + 0.2,
-                    y + 0.13,
-                  );
-                  ctx.restore();
-                }
-                if (u.hp < 100 || active === u) {
-                  ctx.fillStyle = "#09171f";
-                  ctx.fillRect(a - 0.35, y + 0.78, 0.7, 0.105);
-                  ctx.fillStyle = u.hp < 40 ? "#ff8263" : "#6effb1";
-                  ctx.fillRect(a - 0.35, y + 0.78, 0.007 * u.hp, 0.1);
-                }
-              });
+                  ctx.strokeStyle = "#092032";
+                  ctx.lineWidth = 0.045;
+                  ctx.stroke();
+                  paint(icon(b.by[u.id]), a, y + 0.42, 0.57);
+                  if (b.by[u.id].domain === "Faith") {
+                    ctx.fillStyle = "#312441";
+                    ctx.fillRect(a - 0.32, y + 0.77, 0.64, 0.08);
+                    ctx.fillStyle = "#dcafff";
+                    ctx.fillRect(a - 0.32, y + 0.77, 0.0064 * u.resolve, 0.08);
+                  }
+                  if (u.stance !== "ready") {
+                    ctx.save();
+                    ctx.fillStyle = "#0a1a29";
+                    ctx.beginPath();
+                    ctx.arc(a + 0.2, y + 0.13, 0.21, 0, 7);
+                    ctx.fill();
+                    ctx.textAlign = "center";
+                    ctx.textBaseline = "middle";
+                    ctx.font = "bold 0.33px sans-serif";
+                    ctx.fillStyle =
+                      u.stance === "fortified" ? "#ffda73" : "#86ffba";
+                    ctx.fillText(
+                      u.stance === "fortified" ? "\u265c" : "+",
+                      a + 0.2,
+                      y + 0.13,
+                    );
+                    ctx.restore();
+                  }
+                  if (u.hp < 100 || active === u) {
+                    ctx.fillStyle = "#09171f";
+                    ctx.fillRect(a - 0.35, y + 0.78, 0.7, 0.105);
+                    ctx.fillStyle = u.hp < 40 ? "#ff8263" : "#6effb1";
+                    ctx.fillRect(a - 0.35, y + 0.78, 0.007 * u.hp, 0.1);
+                  }
+                });
           });
+          const enabled = yields.filter((k) => layers[k]);
+          if (enabled.length && !peak(w.tiles[j])) {
+            const v = output(w.tiles[j], g, b),
+              size = Math.min(0.51, 1.48 / enabled.length),
+              width = size * enabled.length,
+              top = y - 0.68;
+            ctx.save();
+            ctx.fillStyle = "#071b29ed";
+            ctx.beginPath();
+            ctx.roundRect(x - width / 2 - 0.045, top, width + 0.09, 0.36, 0.1);
+            ctx.fill();
+            ctx.textAlign = "left";
+            ctx.textBaseline = "middle";
+            ctx.font = "bold .25px sans-serif";
+            enabled.forEach((key, i) => {
+              const left = x - width / 2 + i * size;
+              paint("/game/" + markers[key] + ".svg", left, top + 0.05, 0.25);
+              ctx.fillStyle = v[key] ? "#fff4d1" : "#a7bac4";
+              ctx.fillText(
+                String(v[key]),
+                left + 0.265,
+                top + 0.19,
+                size - 0.26,
+              );
+            });
+            ctx.restore();
+          }
+          if (trail.has(j) && tiles) {
+            const from = tiles.get(j)!.from;
+            const d = dirs.find(
+              ([q, r]) => index(w, { q: p.q + q, r: p.r + r }) === from,
+            );
+            if (d) {
+              const delta = pixel({ q: d[0], r: d[1] });
+              ctx.save();
+              ctx.translate(x + delta.x * 0.42, y + delta.y * 0.42);
+              ctx.rotate(Math.atan2(-delta.y, -delta.x));
+              ctx.beginPath();
+              ctx.moveTo(0.19, 0);
+              ctx.lineTo(-0.13, -0.155);
+              ctx.lineTo(-0.07, 0);
+              ctx.lineTo(-0.13, 0.155);
+              ctx.closePath();
+              ctx.lineWidth = 0.065;
+              ctx.lineJoin = "round";
+              ctx.strokeStyle = "#35220a";
+              ctx.stroke();
+              ctx.fillStyle = "#ffe078";
+              ctx.fill();
+              ctx.restore();
+            }
+          }
         }
     }
     const ro = new ResizeObserver(render);
@@ -244,12 +358,15 @@ export function Board({
       cancelAnimationFrame(frame);
       imgs.forEach((i) => (i.onload = null));
     };
-  }, [w, g, z, center, target, active, b, sites, faith]);
+  }, [w, g, z, center, target, active, b, sites, faith, layers, tiles, path]);
   const change = (v: number) => zoom(Math.max(16, Math.min(86, v)));
   return (
     <div className="board">
       <canvas
         ref={ref}
+        onContextMenu={(e) => {
+          if (quick && active) e.preventDefault();
+        }}
         onWheel={(e) => change(z * Math.exp(-e.deltaY * 0.001))}
         onPointerDown={(e) => {
           e.currentTarget.setPointerCapture(e.pointerId);
@@ -278,9 +395,13 @@ export function Board({
                 center.y + (y - rect.top - rect.height / 2) / z,
               ),
             );
-          if (j >= 0) select(j);
+          if (j >= 0) {
+            if (quick && active && (e.button === 2 || e.shiftKey)) quick(j);
+            else if (e.button === 0) select(j);
+          }
         }}
       />
+      {update && <LayerMenu layers={layers} update={update} />}
       <div className="magnify">
         {!sites && <button onClick={inspect}>{say("inspectTile")}</button>}
         {toggleFaith && (

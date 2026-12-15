@@ -1,9 +1,15 @@
 import { keep, classGuide } from "./classes";
+import { colors } from "./Colors";
+import { roleNote, faithRank, strength } from "./faith";
+import R from "../../public/locales/en/faithUnits.json";
 import { FaithShare } from "./Spread";
+import { output } from "./Layers";
+import layerText from "../../public/locales/en/layers.json";
 import { Seal } from "../illustrations/Seal";
 import { lookupDefinition } from "../engine/catalog";
 import { edgeAt, World, getTileYields, water, peak } from "../engine/model";
-import { getHexDistance } from "../engine/hex";
+import { link } from "./routes";
+import { getNeighbors, getHexDistance } from "../engine/hex";
 import cfg from "../../public/rules/cities.json";
 import L from "../../public/locales/en/city.json";
 import { projects, Game, territory, income, price, reason } from "./engine";
@@ -273,7 +279,11 @@ export function TileInfo({
               ) === u;
             const row = (
               <>
-                <img src={icon(d)} alt="" />
+                <img
+                  style={{ backgroundColor: colors[g.nations.indexOf(o)] }}
+                  src={icon(d)}
+                  alt=""
+                />
                 <span>
                   {d.name} &middot; {o.name}
                   <small>
@@ -363,7 +373,19 @@ export function TileInfo({
                   </>
                 ) : (
                   <small>
-                    {tr("unitRole")} / {guide(d)}
+                    {d.domain === "Faith" ? (
+                      <>
+                        {o.symbol} {o.religion} / {faithRank(u)} /{" "}
+                        {R.conviction} {u.resolve}/100 / {R.power}{" "}
+                        {strength(w, g, b, o, u)}
+                        <br />
+                        {roleNote(u.id)}
+                      </>
+                    ) : (
+                      <>
+                        {tr("unitRole")} / {guide(d)}
+                      </>
+                    )}
                   </small>
                 )}
               </div>
@@ -441,7 +463,12 @@ export function TileInfo({
       )}
       {g.roads[j] && (
         <small>
-          {tr("routeCost")} {b.by[g.roads[j]].move}
+          {tr("routeCost")} {b.by[g.roads[j]].move} /{" "}
+          {getNeighbors(w, w.tiles[j]).some(
+            (i) => n.seen.includes(i) && link(g, j, i),
+          )
+            ? tr("routeHint")
+            : tr("routeIsolated")}
         </small>
       )}
       {[g.tiles[j], g.roads[j]].filter(Boolean).map((id) => entry(b.by[id]))}
@@ -452,6 +479,17 @@ export function TileInfo({
           .map(([k, v]) => k + " +" + v)
           .join(" · ") || "—"}
       </small>
+      {!peak(t) && (
+        <small>
+          {layerText.output} /{" "}
+          {Object.entries(output(t, g, b))
+            .map(
+              ([key, v]) =>
+                layerText[key as "production" | "food" | "gold"] + " " + v,
+            )
+            .join(" / ")}
+        </small>
+      )}
       {own && city && (
         <small>
           {tr(
