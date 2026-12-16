@@ -2,16 +2,16 @@
   "keep": 25,
   "exposed": 20,
   "openMounted": 25,
-  "roughMounted": -25,
+  "roughMounted": -30,
   "openArmor": 20,
   "woodland": 25,
   "pike": 40,
   "artilleryCity": 45,
-  "artilleryField": -20,
-  "flank": 20,
+  "artilleryField": -30,
+  "flank": 30,
   "naval": 15,
-  "air": 20,
-  "infantry": 15,
+  "air": 25,
+  "infantry": 20,
   "blocked": {
     "mounted": [
       "Marsh",
@@ -25,5 +25,8 @@
     "armor": [
       "Marsh"
     ]
-  }
+  },
+  "intercept": 30,
+  "skirmish": 20,
+  "breakthrough": 18
 }

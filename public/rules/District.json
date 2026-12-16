@@ -37,8 +37,10 @@
     "name": "Commercial District",
     "cost": 70,
     "info": "Gold",
-    "era": 0,
-    "requires": [],
+    "era": 2,
+    "requires": [
+      "T24"
+    ],
     "mods": [
       {
         "key": "Gold",
@@ -53,7 +55,7 @@
     "name": "Research District",
     "cost": 80,
     "info": "Science",
-    "era": 0,
+    "era": 1,
     "requires": [
       "T14"
     ],
@@ -72,7 +74,9 @@
     "cost": 60,
     "info": "Faith",
     "era": 0,
-    "requires": [],
+    "requires": [
+      "C5"
+    ],
     "mods": [
       {
         "key": "Faith",
@@ -87,8 +91,10 @@
     "name": "Cultural District",
     "cost": 80,
     "info": "Culture",
-    "era": 0,
-    "requires": [],
+    "era": 2,
+    "requires": [
+      "C13"
+    ],
     "mods": [
       {
         "key": "Culture",
@@ -103,8 +109,10 @@
     "name": "Industrial District",
     "cost": 100,
     "info": "Production",
-    "era": 0,
-    "requires": [],
+    "era": 1,
+    "requires": [
+      "T21"
+    ],
     "mods": [
       {
         "key": "Production",
@@ -119,8 +127,10 @@
     "name": "Harbor",
     "cost": 90,
     "info": "Maritime trade",
-    "era": 0,
-    "requires": [],
+    "era": 1,
+    "requires": [
+      "T13"
+    ],
     "mods": [
       {
         "key": "Production",
@@ -135,8 +145,10 @@
     "name": "Administrative District",
     "cost": 100,
     "info": "Stability",
-    "era": 0,
-    "requires": [],
+    "era": 1,
+    "requires": [
+      "C8"
+    ],
     "mods": [
       {
         "key": "Stability",
@@ -151,8 +163,10 @@
     "name": "Military District",
     "cost": 90,
     "info": "Military units",
-    "era": 0,
-    "requires": [],
+    "era": 1,
+    "requires": [
+      "T17"
+    ],
     "mods": [
       {
         "key": "Production",
@@ -167,8 +181,10 @@
     "name": "Entertainment District",
     "cost": 100,
     "info": "Happiness",
-    "era": 0,
-    "requires": [],
+    "era": 2,
+    "requires": [
+      "C12"
+    ],
     "mods": [
       {
         "key": "Happiness",
@@ -183,8 +199,10 @@
     "name": "Diplomatic District",
     "cost": 130,
     "info": "Influence",
-    "era": 0,
-    "requires": [],
+    "era": 2,
+    "requires": [
+      "C17"
+    ],
     "mods": [
       {
         "key": "Influence",
@@ -199,8 +217,10 @@
     "name": "Medical District",
     "cost": 150,
     "info": "Health",
-    "era": 0,
-    "requires": [],
+    "era": 2,
+    "requires": [
+      "T29"
+    ],
     "mods": [
       {
         "key": "Health",
@@ -215,8 +235,10 @@
     "name": "Transportation District",
     "cost": 180,
     "info": "Logistics",
-    "era": 0,
-    "requires": [],
+    "era": 5,
+    "requires": [
+      "T61"
+    ],
     "mods": [
       {
         "key": "Logistics",
@@ -231,8 +253,10 @@
     "name": "Energy District",
     "cost": 220,
     "info": "Energy",
-    "era": 0,
-    "requires": [],
+    "era": 5,
+    "requires": [
+      "T62"
+    ],
     "mods": [
       {
         "key": "Energy",
@@ -247,8 +271,10 @@
     "name": "Financial District",
     "cost": 250,
     "info": "Gold",
-    "era": 0,
-    "requires": [],
+    "era": 3,
+    "requires": [
+      "T38"
+    ],
     "mods": [
       {
         "key": "Gold",
@@ -263,7 +289,7 @@
     "name": "Airport",
     "cost": 350,
     "info": "Air transport",
-    "era": 0,
+    "era": 6,
     "requires": [
       "T71"
     ],
@@ -281,7 +307,7 @@
     "name": "Spaceport",
     "cost": 1000,
     "info": "Space",
-    "era": 0,
+    "era": 7,
     "requires": [
       "T86"
     ],
@@ -299,8 +325,10 @@
     "name": "Nature Reserve",
     "cost": 120,
     "info": "Tourism, Ecology",
-    "era": 0,
-    "requires": [],
+    "era": 7,
+    "requires": [
+      "C45"
+    ],
     "mods": [
       {
         "key": "Tourism",
@@ -315,8 +343,10 @@
     "name": "Digital District",
     "cost": 400,
     "info": "Science, Economy",
-    "era": 0,
-    "requires": [],
+    "era": 8,
+    "requires": [
+      "T95"
+    ],
     "mods": [
       {
         "key": "Science",
@@ -331,8 +361,10 @@
     "name": "Ocean Platform",
     "cost": 800,
     "info": "Maritime development",
-    "era": 0,
-    "requires": [],
+    "era": 9,
+    "requires": [
+      "T110"
+    ],
     "mods": [
       {
         "key": "Production",

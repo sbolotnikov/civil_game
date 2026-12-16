@@ -160,7 +160,9 @@
     "cost": 0,
     "info": "Stock",
     "era": 0,
-    "requires": [],
+    "requires": [
+      "T02"
+    ],
     "mods": [
       {
         "key": "Gold",
@@ -230,7 +232,9 @@
     "cost": 0,
     "info": "Stock",
     "era": 0,
-    "requires": [],
+    "requires": [
+      "T43"
+    ],
     "mods": [
       {
         "key": "Gold",
@@ -246,7 +250,9 @@
     "cost": 0,
     "info": "Stock",
     "era": 0,
-    "requires": [],
+    "requires": [
+      "T59"
+    ],
     "mods": [
       {
         "key": "Gold",
@@ -766,7 +772,9 @@
     "cost": 0,
     "info": "Stock",
     "era": 0,
-    "requires": [],
+    "requires": [
+      "T11"
+    ],
     "mods": [
       {
         "key": "Gold",
@@ -912,7 +920,9 @@
     "cost": 0,
     "info": "Stock",
     "era": 0,
-    "requires": [],
+    "requires": [
+      "T76"
+    ],
     "mods": [
       {
         "key": "Gold",
@@ -928,7 +938,9 @@
     "cost": 0,
     "info": "Stock",
     "era": 0,
-    "requires": [],
+    "requires": [
+      "T69"
+    ],
     "mods": [
       {
         "key": "Gold",
@@ -944,7 +956,9 @@
     "cost": 0,
     "info": "Stock",
     "era": 0,
-    "requires": [],
+    "requires": [
+      "T74"
+    ],
     "mods": [
       {
         "key": "Gold",
@@ -976,7 +990,9 @@
     "cost": 0,
     "info": "Stock",
     "era": 0,
-    "requires": [],
+    "requires": [
+      "T09"
+    ],
     "mods": [
       {
         "key": "Gold",
@@ -1344,7 +1360,9 @@
     "cost": 0,
     "info": "Stock",
     "era": 0,
-    "requires": [],
+    "requires": [
+      "C24"
+    ],
     "mods": [
       {
         "key": "Gold",
@@ -1360,7 +1378,9 @@
     "cost": 0,
     "info": "Stock",
     "era": 0,
-    "requires": [],
+    "requires": [
+      "C28"
+    ],
     "mods": [
       {
         "key": "Gold",
@@ -1408,7 +1428,9 @@
     "cost": 0,
     "info": "Stock",
     "era": 0,
-    "requires": [],
+    "requires": [
+      "T50"
+    ],
     "mods": [
       {
         "key": "Gold",

@@ -2,7 +2,7 @@ import { travelCost } from "./routes";
 import { dirs, index } from "../engine/hex";
 import { edgeAt, water, forest, type World, type Tile } from "../engine/model";
 import type { Game, Unit } from "./engine";
-import type { Book } from "./rules";
+import type { Book, Def } from "./rules";
 import config from "../../public/rules/combat.json";
 import { say } from "./text";
 export type Stance = "ready" | "fortified" | "resting";
@@ -24,6 +24,17 @@ export function riverRoute(w: World, from: number, to: number) {
       return "bank";
   }
 }
+export function allowance(
+  d: Def,
+  n?: { cities: { built: string[] }[] },
+): number {
+  return (
+    (d.move ?? 2) +
+    Number(
+      d.domain === "Sea" && !!n?.cities.some((c) => c.built.includes("W7")),
+    )
+  );
+}
 export function movement(w: World, g: Game, b: Book, u: Unit, j: number) {
   const t = w.tiles[j],
     domain = b.by[u.id].domain;
@@ -31,7 +42,8 @@ export function movement(w: World, g: Game, b: Book, u: Unit, j: number) {
   const route = riverRoute(w, u.at, j);
   const cost = Math.min(
     travelCost(g, b, u.at, j),
-    domain === "Land" && b.by[u.id].role === "recon" && forest(t)
+    (b.by[u.id].role === "recon" || u.id === "U8") &&
+      (forest(t) || t.relief === "Hills")
       ? 1
       : forest(t) || t.relief === "Hills"
         ? 2

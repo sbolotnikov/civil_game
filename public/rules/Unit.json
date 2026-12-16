@@ -9,7 +9,7 @@
     "requires": [],
     "mods": [],
     "domain": "Civil",
-    "move": 2,
+    "move": 3,
     "vision": 2,
     "maintenance": 0,
     "charges": 0
@@ -26,7 +26,7 @@
     ],
     "mods": [],
     "domain": "Civil",
-    "move": 2,
+    "move": 3,
     "vision": 2,
     "maintenance": 0,
     "charges": 3
@@ -38,10 +38,12 @@
     "cost": 50,
     "info": "4 improvements",
     "era": 1,
-    "requires": [],
+    "requires": [
+      "C7"
+    ],
     "mods": [],
     "domain": "Civil",
-    "move": 2,
+    "move": 3,
     "vision": 2,
     "maintenance": 0,
     "charges": 4
@@ -56,7 +58,7 @@
     "requires": [],
     "mods": [],
     "domain": "Civil",
-    "move": 2,
+    "move": 3,
     "vision": 2,
     "maintenance": 0,
     "charges": 0
@@ -68,7 +70,9 @@
     "cost": 65,
     "info": "Trade route",
     "era": 1,
-    "requires": [],
+    "requires": [
+      "C9"
+    ],
     "mods": [],
     "domain": "Civil",
     "move": 3,
@@ -82,8 +86,10 @@
     "name": "Caravan",
     "cost": 100,
     "info": "Long-distance trade",
-    "era": 2,
-    "requires": [],
+    "era": 3,
+    "requires": [
+      "C23"
+    ],
     "mods": [],
     "domain": "Civil",
     "move": 3,
@@ -97,8 +103,10 @@
     "name": "Engineer",
     "cost": 150,
     "info": "Infrastructure",
-    "era": 3,
-    "requires": [],
+    "era": 2,
+    "requires": [
+      "T34"
+    ],
     "mods": [],
     "domain": "Civil",
     "move": 3,
@@ -113,10 +121,12 @@
     "cost": 120,
     "info": "Exploration",
     "era": 2,
-    "requires": [],
+    "requires": [
+      "T32"
+    ],
     "mods": [],
     "domain": "Civil",
-    "move": 4,
+    "move": 5,
     "vision": 4,
     "maintenance": 1,
     "charges": 0
@@ -127,8 +137,10 @@
     "name": "Archaeologist",
     "cost": 300,
     "info": "3 excavations",
-    "era": 5,
-    "requires": [],
+    "era": 4,
+    "requires": [
+      "C24"
+    ],
     "mods": [],
     "domain": "Civil",
     "move": 3,
@@ -143,7 +155,9 @@
     "cost": 180,
     "info": "Diplomatic missions",
     "era": 2,
-    "requires": [],
+    "requires": [
+      "C17"
+    ],
     "mods": [],
     "domain": "Civil",
     "move": 3,
@@ -157,8 +171,10 @@
     "name": "Naturalist",
     "cost": 350,
     "info": "National Park",
-    "era": 5,
-    "requires": [],
+    "era": 7,
+    "requires": [
+      "C45"
+    ],
     "mods": [],
     "domain": "Civil",
     "move": 3,
@@ -173,7 +189,9 @@
     "cost": 450,
     "info": "Environmental restoration",
     "era": 7,
-    "requires": [],
+    "requires": [
+      "T91"
+    ],
     "mods": [],
     "domain": "Civil",
     "move": 4,
@@ -188,7 +206,9 @@
     "cost": 600,
     "info": "10 improvements",
     "era": 8,
-    "requires": [],
+    "requires": [
+      "T103"
+    ],
     "mods": [],
     "domain": "Civil",
     "move": 5,
@@ -203,7 +223,9 @@
     "cost": 1800,
     "info": "Space colony",
     "era": 9,
-    "requires": [],
+    "requires": [
+      "T112"
+    ],
     "mods": [],
     "domain": "Civil",
     "move": 3,
@@ -223,7 +245,7 @@
     ],
     "mods": [],
     "domain": "Faith",
-    "move": 2,
+    "move": 3,
     "charges": 2,
     "str": 20
   },
@@ -351,7 +373,7 @@
     "domain": "Land",
     "str": 10,
     "ranged": 0,
-    "move": 2,
+    "move": 3,
     "range": 1,
     "maintenance": 0,
     "upgrade": "U25",
@@ -371,7 +393,7 @@
     "domain": "Land",
     "str": 8,
     "ranged": 12,
-    "move": 2,
+    "move": 3,
     "range": 1,
     "maintenance": 0,
     "upgrade": "U27",
@@ -383,13 +405,15 @@
     "name": "Warrior",
     "cost": 40,
     "info": "Land",
-    "era": 1,
-    "requires": [],
+    "era": 0,
+    "requires": [
+      "T02"
+    ],
     "mods": [],
     "domain": "Land",
-    "str": 18,
+    "str": 16,
     "ranged": 0,
-    "move": 2,
+    "move": 3,
     "range": 1,
     "maintenance": 1,
     "upgrade": "U30",
@@ -401,13 +425,15 @@
     "name": "Scout",
     "cost": 30,
     "info": "Land",
-    "era": 1,
-    "requires": [],
+    "era": 0,
+    "requires": [
+      "T03"
+    ],
     "mods": [],
     "domain": "Land",
     "str": 10,
     "ranged": 0,
-    "move": 4,
+    "move": 5,
     "range": 1,
     "maintenance": 0,
     "upgrade": "U32",
@@ -421,12 +447,15 @@
     "cost": 55,
     "info": "Land",
     "era": 1,
-    "requires": [],
+    "requires": [
+      "T20",
+      "T04"
+    ],
     "mods": [],
     "domain": "Land",
-    "str": 12,
-    "ranged": 22,
-    "move": 2,
+    "str": 11,
+    "ranged": 20,
+    "move": 3,
     "range": 2,
     "maintenance": 1,
     "upgrade": "U35",
@@ -439,12 +468,14 @@
     "cost": 65,
     "info": "Land",
     "era": 1,
-    "requires": [],
+    "requires": [
+      "T17"
+    ],
     "mods": [],
     "domain": "Land",
-    "str": 24,
+    "str": 22,
     "ranged": 0,
-    "move": 2,
+    "move": 3,
     "range": 1,
     "maintenance": 1,
     "upgrade": "U79",
@@ -457,15 +488,17 @@
     "cost": 85,
     "info": "Land",
     "era": 1,
-    "requires": [],
+    "requires": [
+      "T19"
+    ],
     "mods": [],
     "domain": "Land",
-    "str": 28,
+    "str": 26,
     "ranged": 0,
-    "move": 4,
+    "move": 5,
     "range": 1,
     "maintenance": 2,
-    "upgrade": "U31",
+    "upgrade": "U34",
     "resource": "Horses",
     "role": "mounted"
   },
@@ -476,12 +509,14 @@
     "cost": 100,
     "info": "Land",
     "era": 2,
-    "requires": [],
+    "requires": [
+      "T25"
+    ],
     "mods": [],
     "domain": "Land",
-    "str": 34,
+    "str": 32,
     "ranged": 0,
-    "move": 2,
+    "move": 3,
     "range": 1,
     "maintenance": 2,
     "upgrade": "U33",
@@ -495,7 +530,10 @@
     "cost": 140,
     "info": "Land",
     "era": 2,
-    "requires": [],
+    "requires": [
+      "T19",
+      "T25"
+    ],
     "mods": [],
     "domain": "Land",
     "str": 39,
@@ -504,7 +542,10 @@
     "range": 1,
     "maintenance": 3,
     "upgrade": "U34",
-    "role": "mounted"
+    "role": "mounted",
+    "resource": "Horses",
+    "secondary": "Iron",
+    "disabled": true
   },
   {
     "id": "U32",
@@ -512,13 +553,15 @@
     "name": "Ranger",
     "cost": 110,
     "info": "Land",
-    "era": 2,
-    "requires": [],
+    "era": 3,
+    "requires": [
+      "T39"
+    ],
     "mods": [],
     "domain": "Land",
     "str": 20,
     "ranged": 32,
-    "move": 3,
+    "move": 5,
     "range": 2,
     "maintenance": 2,
     "upgrade": "U77",
@@ -532,16 +575,19 @@
     "cost": 170,
     "info": "Land",
     "era": 3,
-    "requires": [],
+    "requires": [
+      "T36"
+    ],
     "mods": [],
     "domain": "Land",
-    "str": 46,
+    "str": 43,
     "ranged": 0,
-    "move": 2,
+    "move": 3,
     "range": 1,
     "maintenance": 3,
-    "upgrade": "U36",
-    "role": "melee"
+    "upgrade": "U38",
+    "role": "melee",
+    "resource": "Iron"
   },
   {
     "id": "U34",
@@ -550,16 +596,22 @@
     "cost": 210,
     "info": "Land",
     "era": 3,
-    "requires": [],
+    "requires": [
+      "C21",
+      "T36",
+      "T19"
+    ],
     "mods": [],
     "domain": "Land",
-    "str": 52,
+    "str": 48,
     "ranged": 0,
     "move": 4,
     "range": 1,
     "maintenance": 4,
-    "upgrade": "U37",
-    "role": "mounted"
+    "upgrade": "U39",
+    "role": "mounted",
+    "resource": "Horses",
+    "secondary": "Iron"
   },
   {
     "id": "U35",
@@ -567,16 +619,18 @@
     "name": "Longbowman",
     "cost": 180,
     "info": "Land",
-    "era": 3,
-    "requires": [],
+    "era": 2,
+    "requires": [
+      "T33"
+    ],
     "mods": [],
     "domain": "Land",
-    "str": 30,
-    "ranged": 48,
-    "move": 2,
+    "str": 26,
+    "ranged": 43,
+    "move": 3,
     "range": 2,
     "maintenance": 3,
-    "upgrade": "U73",
+    "upgrade": "U74",
     "role": "ranged"
   },
   {
@@ -585,17 +639,20 @@
     "name": "Royal Guard",
     "cost": 240,
     "info": "Land",
-    "era": 4,
-    "requires": [],
+    "era": 5,
+    "requires": [
+      "C30"
+    ],
     "mods": [],
     "domain": "Land",
     "str": 58,
     "ranged": 0,
-    "move": 2,
+    "move": 3,
     "range": 1,
     "maintenance": 4,
-    "upgrade": "U38",
-    "role": "melee"
+    "upgrade": "U40",
+    "role": "melee",
+    "disabled": true
   },
   {
     "id": "U37",
@@ -603,8 +660,10 @@
     "name": "Mounted Guard",
     "cost": 280,
     "info": "Land",
-    "era": 4,
-    "requires": [],
+    "era": 3,
+    "requires": [
+      "C21"
+    ],
     "mods": [],
     "domain": "Land",
     "str": 62,
@@ -613,7 +672,9 @@
     "range": 1,
     "maintenance": 5,
     "upgrade": "U39",
-    "role": "mounted"
+    "role": "mounted",
+    "resource": "Horses",
+    "disabled": true
   },
   {
     "id": "U38",
@@ -621,13 +682,15 @@
     "name": "Line Infantry",
     "cost": 330,
     "info": "Land",
-    "era": 5,
-    "requires": [],
+    "era": 4,
+    "requires": [
+      "T52"
+    ],
     "mods": [],
     "domain": "Land",
-    "str": 68,
+    "str": 62,
     "ranged": 0,
-    "move": 2,
+    "move": 3,
     "range": 1,
     "maintenance": 5,
     "upgrade": "U40",
@@ -640,16 +703,20 @@
     "cost": 350,
     "info": "Land",
     "era": 5,
-    "requires": [],
+    "requires": [
+      "T64",
+      "T19"
+    ],
     "mods": [],
     "domain": "Land",
-    "str": 72,
+    "str": 64,
     "ranged": 0,
-    "move": 4,
+    "move": 6,
     "range": 1,
     "maintenance": 6,
     "role": "mounted",
-    "upgrade": "U41"
+    "upgrade": "U41",
+    "resource": "Horses"
   },
   {
     "id": "U40",
@@ -658,15 +725,18 @@
     "cost": 420,
     "info": "Land",
     "era": 6,
-    "requires": [],
+    "requires": [
+      "T73"
+    ],
     "mods": [],
     "domain": "Land",
-    "str": 78,
+    "str": 76,
     "ranged": 0,
-    "move": 2,
+    "move": 4,
     "range": 1,
     "maintenance": 6,
-    "role": "melee"
+    "role": "melee",
+    "upgrade": "U46"
   },
   {
     "id": "U41",
@@ -674,16 +744,21 @@
     "name": "Armored Unit",
     "cost": 500,
     "info": "Land",
-    "era": 6,
-    "requires": [],
+    "era": 5,
+    "requires": [
+      "T70"
+    ],
     "mods": [],
     "domain": "Land",
-    "str": 85,
+    "str": 80,
     "ranged": 0,
-    "move": 4,
+    "move": 5,
     "range": 1,
     "maintenance": 8,
-    "role": "armor"
+    "role": "armor",
+    "resource": "Oil",
+    "secondary": "Iron",
+    "upgrade": "U43"
   },
   {
     "id": "U42",
@@ -691,17 +766,20 @@
     "name": "Modern Infantry",
     "cost": 550,
     "info": "Land",
-    "era": 7,
-    "requires": [],
+    "era": 6,
+    "requires": [
+      "T76"
+    ],
     "mods": [],
     "domain": "Land",
     "str": 90,
     "ranged": 0,
-    "move": 3,
+    "move": 4,
     "range": 1,
     "maintenance": 8,
-    "upgrade": "U45",
-    "role": "melee"
+    "upgrade": "U46",
+    "role": "melee",
+    "disabled": true
   },
   {
     "id": "U43",
@@ -710,16 +788,20 @@
     "cost": 650,
     "info": "Land",
     "era": 7,
-    "requires": [],
+    "requires": [
+      "T94"
+    ],
     "mods": [],
     "domain": "Land",
-    "str": 96,
+    "str": 92,
     "ranged": 0,
     "move": 4,
     "range": 1,
     "maintenance": 10,
     "upgrade": "U44",
-    "role": "armor"
+    "role": "armor",
+    "resource": "Oil",
+    "secondary": "Aluminum"
   },
   {
     "id": "U44",
@@ -727,17 +809,20 @@
     "name": "Mechanized Unit",
     "cost": 750,
     "info": "Land",
-    "era": 8,
-    "requires": [],
+    "era": 7,
+    "requires": [
+      "T90"
+    ],
     "mods": [],
     "domain": "Land",
-    "str": 103,
+    "str": 105,
     "ranged": 0,
-    "move": 4,
+    "move": 6,
     "range": 1,
     "maintenance": 12,
     "upgrade": "U47",
-    "role": "armor"
+    "role": "armor",
+    "resource": "Aluminum"
   },
   {
     "id": "U45",
@@ -746,16 +831,19 @@
     "cost": 800,
     "info": "Land",
     "era": 8,
-    "requires": [],
+    "requires": [
+      "T96"
+    ],
     "mods": [],
     "domain": "Land",
     "str": 108,
     "ranged": 0,
-    "move": 3,
+    "move": 4,
     "range": 1,
     "maintenance": 12,
     "upgrade": "U46",
-    "role": "melee"
+    "role": "melee",
+    "disabled": true
   },
   {
     "id": "U46",
@@ -764,12 +852,14 @@
     "cost": 1100,
     "info": "Land",
     "era": 9,
-    "requires": [],
+    "requires": [
+      "T109"
+    ],
     "mods": [],
     "domain": "Land",
-    "str": 118,
+    "str": 116,
     "ranged": 0,
-    "move": 4,
+    "move": 5,
     "range": 1,
     "maintenance": 16,
     "role": "melee"
@@ -781,15 +871,18 @@
     "cost": 1600,
     "info": "Land",
     "era": 9,
-    "requires": [],
+    "requires": [
+      "T116"
+    ],
     "mods": [],
     "domain": "Land",
     "str": 130,
     "ranged": 0,
-    "move": 4,
+    "move": 5,
     "range": 1,
     "maintenance": 22,
-    "role": "armor"
+    "role": "armor",
+    "resource": "Aluminum"
   },
   {
     "id": "U48",
@@ -798,11 +891,13 @@
     "cost": 25,
     "info": "Sea",
     "era": 0,
-    "requires": [],
+    "requires": [
+      "T05"
+    ],
     "mods": [],
     "domain": "Sea",
     "str": 5,
-    "move": 2,
+    "move": 3,
     "maintenance": 0,
     "upgrade": "U50",
     "role": "coastal"
@@ -814,7 +909,9 @@
     "cost": 40,
     "info": "Sea",
     "era": 1,
-    "requires": [],
+    "requires": [
+      "T13"
+    ],
     "mods": [],
     "domain": "Sea",
     "str": 0,
@@ -828,11 +925,13 @@
     "cost": 70,
     "info": "Sea",
     "era": 1,
-    "requires": [],
+    "requires": [
+      "T13"
+    ],
     "mods": [],
     "domain": "Sea",
     "str": 22,
-    "move": 3,
+    "move": 4,
     "maintenance": 1,
     "upgrade": "U52",
     "role": "coastal"
@@ -844,7 +943,9 @@
     "cost": 100,
     "info": "Sea",
     "era": 2,
-    "requires": [],
+    "requires": [
+      "T27"
+    ],
     "mods": [],
     "domain": "Sea",
     "str": 0,
@@ -858,13 +959,15 @@
     "cost": 120,
     "info": "Sea",
     "era": 2,
-    "requires": [],
+    "requires": [
+      "T27"
+    ],
     "mods": [],
     "domain": "Sea",
     "str": 35,
     "move": 4,
     "maintenance": 2,
-    "upgrade": "U53",
+    "upgrade": "U54",
     "role": "coastal"
   },
   {
@@ -874,14 +977,17 @@
     "cost": 180,
     "info": "Sea",
     "era": 3,
-    "requires": [],
+    "requires": [
+      "T39"
+    ],
     "mods": [],
     "domain": "Sea",
     "str": 45,
     "move": 5,
     "maintenance": 3,
     "role": "coastal",
-    "upgrade": "U54"
+    "upgrade": "U54",
+    "disabled": true
   },
   {
     "id": "U54",
@@ -890,13 +996,16 @@
     "cost": 240,
     "info": "Sea",
     "era": 4,
-    "requires": [],
+    "requires": [
+      "T48"
+    ],
     "mods": [],
     "domain": "Sea",
     "str": 55,
     "move": 5,
     "maintenance": 4,
-    "role": "naval"
+    "role": "naval",
+    "upgrade": "U55"
   },
   {
     "id": "U55",
@@ -905,11 +1014,13 @@
     "cost": 300,
     "info": "Sea",
     "era": 4,
-    "requires": [],
+    "requires": [
+      "T57"
+    ],
     "mods": [],
     "domain": "Sea",
     "str": 60,
-    "move": 4,
+    "move": 5,
     "maintenance": 5,
     "upgrade": "U56",
     "role": "naval",
@@ -923,16 +1034,21 @@
     "cost": 380,
     "info": "Sea",
     "era": 5,
-    "requires": [],
+    "requires": [
+      "T59",
+      "T25"
+    ],
     "mods": [],
     "domain": "Sea",
-    "str": 70,
-    "move": 5,
+    "str": 58,
+    "move": 6,
     "maintenance": 6,
     "upgrade": "U58",
     "role": "naval",
     "range": 2,
-    "ranged": 70
+    "ranged": 68,
+    "resource": "Coal",
+    "secondary": "Iron"
   },
   {
     "id": "U57",
@@ -940,13 +1056,17 @@
     "name": "Ocean Liner",
     "cost": 420,
     "info": "Sea",
-    "era": 6,
-    "requires": [],
+    "era": 5,
+    "requires": [
+      "T65"
+    ],
     "mods": [],
     "domain": "Sea",
     "str": 0,
     "move": 6,
-    "maintenance": 4
+    "maintenance": 4,
+    "resource": "Coal",
+    "disabled": true
   },
   {
     "id": "U58",
@@ -954,18 +1074,22 @@
     "name": "Modern Fleet",
     "cost": 650,
     "info": "Sea",
-    "era": 7,
-    "requires": [],
+    "era": 6,
+    "requires": [
+      "T78"
+    ],
     "mods": [],
     "domain": "Sea",
     "str": 95,
-    "move": 6,
+    "move": 7,
     "maintenance": 10,
     "upgrade": "U59",
     "role": "naval",
     "range": 3,
     "ranged": 95,
-    "vision": 3
+    "vision": 3,
+    "resource": "Oil",
+    "secondary": "Iron"
   },
   {
     "id": "U59",
@@ -974,7 +1098,9 @@
     "cost": 1200,
     "info": "Sea",
     "era": 9,
-    "requires": [],
+    "requires": [
+      "T108"
+    ],
     "mods": [],
     "domain": "Sea",
     "str": 120,
@@ -983,7 +1109,8 @@
     "role": "naval",
     "range": 4,
     "ranged": 120,
-    "vision": 4
+    "vision": 4,
+    "resource": "Aluminum"
   },
   {
     "id": "U60",
@@ -991,14 +1118,16 @@
     "name": "Observation Balloon",
     "cost": 200,
     "info": "Air",
-    "era": 6,
-    "requires": [],
+    "era": 4,
+    "requires": [
+      "T58"
+    ],
     "mods": [],
     "domain": "Air",
     "str": 10,
     "move": 4,
     "maintenance": 2,
-    "upgrade": "U61",
+    "upgrade": "U63",
     "role": "air",
     "range": 2,
     "ranged": 10
@@ -1010,7 +1139,9 @@
     "cost": 350,
     "info": "Air",
     "era": 6,
-    "requires": [],
+    "requires": [
+      "T71"
+    ],
     "mods": [],
     "domain": "Air",
     "str": 25,
@@ -1019,7 +1150,8 @@
     "upgrade": "U63",
     "role": "air",
     "range": 2,
-    "ranged": 25
+    "ranged": 25,
+    "disabled": true
   },
   {
     "id": "U62",
@@ -1044,7 +1176,9 @@
     "cost": 600,
     "info": "Air",
     "era": 6,
-    "requires": [],
+    "requires": [
+      "T79"
+    ],
     "mods": [],
     "domain": "Air",
     "str": 85,
@@ -1054,7 +1188,9 @@
     "role": "air",
     "range": 3,
     "ranged": 85,
-    "vision": 3
+    "vision": 3,
+    "resource": "Aluminum",
+    "secondary": "Oil"
   },
   {
     "id": "U64",
@@ -1063,7 +1199,9 @@
     "cost": 850,
     "info": "Air",
     "era": 8,
-    "requires": [],
+    "requires": [
+      "T101"
+    ],
     "mods": [],
     "domain": "Air",
     "str": 105,
@@ -1072,7 +1210,8 @@
     "role": "air",
     "range": 4,
     "ranged": 105,
-    "vision": 4
+    "vision": 4,
+    "resource": "Aluminum"
   },
   {
     "id": "U65",
@@ -1080,8 +1219,10 @@
     "name": "Cargo Spacecraft",
     "cost": 1400,
     "info": "Air",
-    "era": 9,
-    "requires": [],
+    "era": 8,
+    "requires": [
+      "T105"
+    ],
     "mods": [],
     "domain": "Air",
     "str": 0,
@@ -1095,7 +1236,9 @@
     "cost": 1800,
     "info": "Air",
     "era": 9,
-    "requires": [],
+    "requires": [
+      "T115"
+    ],
     "mods": [],
     "domain": "Air",
     "str": 0,
@@ -1107,9 +1250,12 @@
     "kind": "Unit",
     "name": "Colony Ship",
     "cost": 3500,
-    "info": "Air",
+    "info": "Build in a city with a Spaceport for a Science victory",
     "era": 9,
-    "requires": [],
+    "requires": [
+      "T115",
+      "D18"
+    ],
     "mods": [],
     "domain": "Air",
     "str": 0,
@@ -1123,13 +1269,15 @@
     "cost": 125,
     "info": "Land",
     "era": 2,
-    "requires": [],
+    "requires": [
+      "T26"
+    ],
     "mods": [],
     "domain": "Land",
-    "str": 16,
-    "ranged": 29,
+    "str": 13,
+    "ranged": 28,
     "range": 2,
-    "move": 2,
+    "move": 3,
     "maintenance": 3,
     "upgrade": "U69",
     "role": "artillery"
@@ -1141,13 +1289,15 @@
     "cost": 285,
     "info": "Land",
     "era": 4,
-    "requires": [],
+    "requires": [
+      "T52"
+    ],
     "mods": [],
     "domain": "Land",
-    "str": 34,
-    "ranged": 54,
+    "str": 27,
+    "ranged": 52,
     "range": 2,
-    "move": 2,
+    "move": 3,
     "maintenance": 5,
     "upgrade": "U70",
     "role": "artillery"
@@ -1159,17 +1309,20 @@
     "cost": 385,
     "info": "Land",
     "era": 5,
-    "requires": [],
+    "requires": [
+      "T64"
+    ],
     "mods": [],
     "domain": "Land",
-    "str": 44,
-    "ranged": 68,
+    "str": 38,
+    "ranged": 66,
     "range": 3,
-    "move": 2,
+    "move": 3,
     "maintenance": 6,
     "upgrade": "U71",
     "role": "artillery",
-    "vision": 3
+    "vision": 3,
+    "resource": "Iron"
   },
   {
     "id": "U71",
@@ -1178,17 +1331,20 @@
     "cost": 720,
     "info": "Land",
     "era": 7,
-    "requires": [],
+    "requires": [
+      "T90"
+    ],
     "mods": [],
     "domain": "Land",
-    "str": 62,
-    "ranged": 93,
+    "str": 55,
+    "ranged": 91,
     "range": 3,
-    "move": 3,
+    "move": 4,
     "maintenance": 8,
     "upgrade": "U72",
     "role": "artillery",
-    "vision": 3
+    "vision": 3,
+    "resource": "Oil"
   },
   {
     "id": "U72",
@@ -1197,13 +1353,15 @@
     "cost": 1300,
     "info": "Land",
     "era": 9,
-    "requires": [],
+    "requires": [
+      "T107"
+    ],
     "mods": [],
     "domain": "Land",
-    "str": 86,
-    "ranged": 121,
+    "str": 77,
+    "ranged": 114,
     "range": 4,
-    "move": 3,
+    "move": 5,
     "maintenance": 10,
     "role": "artillery",
     "vision": 4
@@ -1215,16 +1373,19 @@
     "cost": 250,
     "info": "Land",
     "era": 4,
-    "requires": [],
+    "requires": [
+      "T47"
+    ],
     "mods": [],
     "domain": "Land",
     "str": 41,
     "ranged": 58,
     "range": 2,
-    "move": 2,
+    "move": 3,
     "maintenance": 5,
     "upgrade": "U74",
-    "role": "ranged"
+    "role": "ranged",
+    "disabled": true
   },
   {
     "id": "U74",
@@ -1232,14 +1393,16 @@
     "name": "Ranged Corps",
     "cost": 360,
     "info": "Land",
-    "era": 5,
-    "requires": [],
+    "era": 6,
+    "requires": [
+      "T73"
+    ],
     "mods": [],
     "domain": "Land",
-    "str": 49,
-    "ranged": 71,
+    "str": 45,
+    "ranged": 65,
     "range": 2,
-    "move": 2,
+    "move": 3,
     "maintenance": 6,
     "upgrade": "U75",
     "role": "ranged"
@@ -1251,13 +1414,15 @@
     "cost": 610,
     "info": "Land",
     "era": 7,
-    "requires": [],
+    "requires": [
+      "T93"
+    ],
     "mods": [],
     "domain": "Land",
-    "str": 65,
-    "ranged": 92,
+    "str": 58,
+    "ranged": 85,
     "range": 3,
-    "move": 3,
+    "move": 4,
     "maintenance": 8,
     "upgrade": "U76",
     "role": "ranged",
@@ -1269,14 +1434,16 @@
     "name": "Prism Guard",
     "cost": 1120,
     "info": "Land",
-    "era": 9,
-    "requires": [],
+    "era": 8,
+    "requires": [
+      "T102"
+    ],
     "mods": [],
     "domain": "Land",
-    "str": 89,
-    "ranged": 119,
+    "str": 82,
+    "ranged": 110,
     "range": 3,
-    "move": 3,
+    "move": 4,
     "maintenance": 10,
     "role": "ranged",
     "vision": 3
@@ -1287,14 +1454,16 @@
     "name": "Pathfinder",
     "cost": 310,
     "info": "Land",
-    "era": 5,
-    "requires": [],
+    "era": 7,
+    "requires": [
+      "T88"
+    ],
     "mods": [],
     "domain": "Land",
     "str": 52,
     "ranged": 63,
     "range": 2,
-    "move": 5,
+    "move": 6,
     "maintenance": 6,
     "upgrade": "U78",
     "role": "recon",
@@ -1306,14 +1475,16 @@
     "name": "Horizon Scout",
     "cost": 990,
     "info": "Land",
-    "era": 9,
-    "requires": [],
+    "era": 8,
+    "requires": [
+      "T104"
+    ],
     "mods": [],
     "domain": "Land",
     "str": 94,
     "ranged": 105,
     "range": 3,
-    "move": 5,
+    "move": 7,
     "maintenance": 10,
     "role": "recon",
     "vision": 4
@@ -1325,13 +1496,15 @@
     "cost": 185,
     "info": "Land",
     "era": 3,
-    "requires": [],
+    "requires": [
+      "C18"
+    ],
     "mods": [],
     "domain": "Land",
     "str": 44,
     "ranged": 0,
     "range": 1,
-    "move": 2,
+    "move": 3,
     "maintenance": 4,
     "upgrade": "U80",
     "role": "pike"
@@ -1343,13 +1516,15 @@
     "cost": 345,
     "info": "Land",
     "era": 5,
-    "requires": [],
+    "requires": [
+      "T63"
+    ],
     "mods": [],
     "domain": "Land",
     "str": 65,
     "ranged": 0,
     "range": 1,
-    "move": 2,
+    "move": 4,
     "maintenance": 6,
     "role": "pike",
     "upgrade": "U40"

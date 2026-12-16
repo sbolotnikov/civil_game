@@ -1,43 +1,43 @@
 {
   "melee": [
     "Melee infantry",
-    "Captures cities. Strong against ranged units and artillery."
+    "Captures cities. +{infantry}% against ranged units and artillery."
   ],
   "pike": [
     "Anti-cavalry",
-    "Strong against mounted units on attack and defense."
+    "+{pike}% against cavalry on attack and defense."
   ],
   "mounted": [
     "Cavalry",
-    "Excels on open ground and against artillery. Weaker in woods and hills."
+    "Open ground +{openMounted}%, rough ground {roughMounted}%. +{flank}% against artillery."
   ],
   "armor": [
     "Armor",
-    "Excels on open ground. Weaker in woods and hills."
+    "Open ground +{openArmor}%, rough ground {roughMounted}%. +{breakthrough}% against infantry on open ground."
   ],
   "recon": [
     "Recon",
-    "Extra vision. Fast and strong in woodland."
+    "Extra vision. Woodland +{woodland}%. +{skirmish}% against ranged units."
   ],
   "ranged": [
     "Ranged",
-    "Extra attack from a keep and against unprepared infantry. A keep is a walled city or military district."
+    "Attack +{keep}% from walls or a military district. +{exposed}% against exposed infantry."
   ],
   "artillery": [
     "Artillery",
-    "Strong against cities and garrisons. Weaker in field battles."
+    "City assault +{artilleryCity}%. Field attack {artilleryField}%."
   ],
   "coastal": [
     "Coastal fleet",
-    "Stays in coastal waters and lakes. Strong in coastal battles."
+    "Coastal waters and lakes. +{naval}% in coastal waters."
   ],
   "naval": [
     "Ocean fleet",
-    "Travels across deep water. Strong against coastal fleets."
+    "Ocean travel. +{naval}% against coastal fleets."
   ],
   "air": [
     "Air",
-    "Flies over all terrain. Strong against armor."
+    "Flies across terrain. +{air}% against armor."
   ],
   "keep": "Keep",
   "exposed": "Unprepared infantry",
@@ -54,5 +54,6 @@
   "capture": "Only adjacent close-combat land units can take a city.",
   "opponent": "Opponent",
   "classLabel": "Military class",
-  "sailing": "Embarked units must land before attacking."
+  "sailing": "Embarked units must land before attacking.",
+  "sentinel": "+{intercept}% against armor."
 }

@@ -736,7 +736,7 @@ export function Codex({
                   c={city}
                 />
               )}
-              <p>{d.info}</p>
+              {d.kind !== "Tech" && d.kind !== "Civic" && <p>{d.info}</p>}
               {d.kind === "Unit" && <p>{guide(d)}</p>}
               <p>{d.history}</p>
               {d.mods.map((m, j) => (

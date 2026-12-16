@@ -79,7 +79,7 @@ for (const file of rules) {
   const defs = JSON.parse(fs.readFileSync("public/rules/" + file));
   if (!Array.isArray(defs)) continue;
   for (const d of defs) {
-    if (d.kind === "Supply") continue;
+    if (d.kind === "Supply" || (d.kind==="Unit" && (d.role==="armor" || ["Sea","Air"].includes(d.domain)))) continue;
     const p = "public/game/" + d.kind;
     fs.mkdirSync(p, { recursive: true });
     const i = Number(d.id.slice(1)),

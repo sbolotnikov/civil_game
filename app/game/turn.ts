@@ -1,6 +1,8 @@
+import { goals } from "./goals";
+import { missing } from "./market";
 import { labelText } from "./text";
 import L from "../../public/locales/en/city.json";
-import { level, promote, replenish } from "./tactics";
+import { allowance, level, promote, replenish } from "./tactics";
 import { fires } from "./classes";
 import { posture, military, preview, pursuit } from "./battle";
 import { World, water } from "../engine/model";
@@ -32,28 +34,10 @@ export function score(n: Nation) {
 }
 export function victory(g: Game, b: Book, n: Nation) {
   const t = b.balance.thresholds,
-    all = g.nations.filter((o) => o.cities.length),
-    i = g.nations.indexOf(n);
+    all = g.nations.filter((o) => o.cities.length);
   if (!n.cities.length) return "";
-  if (
-    n.known.includes("T118") &&
-    n.units.some((u) => b.by[u.id].name === "Colony Ship")
-  )
-    return labelText("Scientific");
-  if (
-    n.tourism >= t.tourism &&
-    all.every((o) => o === n || n.tourism > o.tourism * 1.5)
-  )
-    return labelText("Cultural");
-  if (
-    n.known.includes("R3") &&
-    all.every(
-      (o) =>
-        o.cities.filter((c) => c.followers[i] > c.pop / 2).length >
-        o.cities.length / 2,
-    )
-  )
-    return labelText("Religious");
+  const achieved = goals(g, b, n).find((x) => x.ready && x.value >= x.total);
+  if (achieved) return achieved.title;
   if (
     n.influence >= t.influence &&
     n.gov === "G15" &&
@@ -62,7 +46,7 @@ export function victory(g: Game, b: Book, n: Nation) {
     return labelText("Diplomatic");
   if (n.gold >= t.gold && n.gold > all.reduce((v, o) => v + o.gold, 0) * 0.6)
     return labelText("Economic");
-  if (g.nations.length > 1 && all.length === 1) return labelText("Territorial");
+
   if (
     n.known.includes("T114") &&
     n.known.includes("C56") &&
@@ -116,6 +100,20 @@ function auto(w: World, g: Game, b: Book, n: Nation) {
           continue;
         }
       }
+      // Reserve space production once the empire can complete the expedition.
+      const space = n.cities.some((x) => x.built.includes("D18"))
+        ? "U67"
+        : "D18";
+      if (
+        n.known.includes("T86") &&
+        b.by[space] &&
+        !n.units.some((x) => x.id === "U67") &&
+        !n.cities.some((x) => x.queue.includes(space)) &&
+        !reason(w, g, b, n, c, b.by[space])
+      ) {
+        c.queue.push(space);
+        continue;
+      }
       const opts = b.items
         .filter(
           (d) =>
@@ -150,73 +148,85 @@ function auto(w: World, g: Game, b: Book, n: Nation) {
     }
   }
   for (const u of [...n.units]) {
-    if (b.by[u.id].domain === "Faith") {
-      const near = getNeighbors(w, w.tiles[u.at]);
-      if (near.some((j) => contest(w, g, b, n, u, j))) continue;
-      const cities = g.nations.flatMap((o) => o.cities);
-      if (
-        cities.some((c) => dist(w, u.at, c.at) <= 1 && preach(w, g, b, n, u, c))
-      )
-        continue;
-      if (
-        (!u.charges || u.resolve < 50) &&
-        home(w, n, u) &&
-        renew(w, g, b, n, u)
-      )
-        continue;
-      const id = g.nations.indexOf(n);
-      const goal = u.charges
-        ? cities.filter((c) => (c.followers[id] || 0) < c.pop)
-        : n.cities;
-      if (goal.length) {
-        const distanceToGoal = (j: number) =>
-          Math.min(...goal.map((c) => dist(w, j, c.at)));
-        near
-          .sort((a, b) => distanceToGoal(a) - distanceToGoal(b))
-          .some((j) => move(w, g, b, n, u, j));
-      }
-      continue;
-    }
-    if (u.id === "U4" && found(w, g, n, u)) continue;
-    while (u.promotions.length < level(u))
-      promote(
-        u,
-        n.cities.some((c) => c.at === u.at)
-          ? "guard"
-          : u.promotions.length % 2
-            ? "assault"
-            : "field",
-      );
-    if (u.hp < 45 && posture(w, g, b, u, "resting")) continue;
-    if (n.war.length && military(b.by[u.id])) {
-      const foes = g.nations
-        .filter((o, i) => n.war.includes(i))
-        .flatMap((o) => [...o.units, ...o.cities]);
-      const dest =
-        foes.find((x) => preview(w, g, b, n, u, x.at))?.at ??
-        pursuit(w, g, b, n, u);
-      if (dest < 0 || !move(w, g, b, n, u, dest))
-        posture(w, g, b, u, "fortified");
-      continue;
-    }
-    const targets = g.nations
-      .filter((o, i) => n.war.includes(i))
-      .flatMap((o) => o.cities);
-    const rank = (j: number) =>
-      targets.length && u.id === "U23"
-        ? -Math.min(
-            ...targets.map((c) => distance(w, w.tiles[j], w.tiles[c.at])),
+    const visited = new Set<number>();
+    while (u.mp > 0 && n.units.includes(u) && !visited.has(u.at)) {
+      visited.add(u.at);
+      if (b.by[u.id].domain === "Faith") {
+        const near = getNeighbors(w, w.tiles[u.at]);
+        if (near.some((j) => contest(w, g, b, n, u, j))) continue;
+        const cities = g.nations.flatMap((o) => o.cities);
+        if (
+          cities.some(
+            (c) => dist(w, u.at, c.at) <= 1 && preach(w, g, b, n, u, c),
           )
-        : Math.min(
-            ...n.cities.map((c) => distance(w, w.tiles[j], w.tiles[c.at])),
-          ) +
-          Number(!n.seen.includes(j)) * 5;
-    const options = getNeighbors(w, w.tiles[u.at])
-      .filter((j) => !water(w.tiles[j]))
-      .sort((a, b) => rank(b) - rank(a));
-    if (u.id !== "U23" || targets.length)
-      options.some((j) => move(w, g, b, n, u, j));
-    else posture(w, g, b, u, "fortified");
+        )
+          continue;
+        if (
+          (!u.charges || u.resolve < 50) &&
+          home(w, n, u) &&
+          renew(w, g, b, n, u)
+        )
+          continue;
+        const id = g.nations.indexOf(n);
+        const goal = u.charges
+          ? cities.filter((c) => (c.followers[id] || 0) < c.pop)
+          : n.cities;
+        if (goal.length) {
+          const distanceToGoal = (j: number) =>
+            Math.min(...goal.map((c) => dist(w, j, c.at)));
+          near
+            .filter((j) => !visited.has(j))
+            .sort((a, b) => distanceToGoal(a) - distanceToGoal(b))
+            .some((j) => move(w, g, b, n, u, j));
+        }
+        continue;
+      }
+      if (u.id === "U4" && found(w, g, n, u)) continue;
+      while (u.promotions.length < level(u))
+        promote(
+          u,
+          n.cities.some((c) => c.at === u.at)
+            ? "guard"
+            : u.promotions.length % 2
+              ? "assault"
+              : "field",
+        );
+      if (u.hp < 45 && posture(w, g, b, u, "resting")) continue;
+      if (n.war.length && military(b.by[u.id])) {
+        const foes = g.nations
+          .filter((o, i) => n.war.includes(i))
+          .flatMap((o) => [...o.units, ...o.cities]);
+        const dest =
+          foes.find((x) => preview(w, g, b, n, u, x.at))?.at ??
+          pursuit(w, g, b, n, u);
+        if (dest < 0 || !move(w, g, b, n, u, dest))
+          posture(w, g, b, u, "fortified");
+        continue;
+      }
+      const targets = g.nations
+        .filter((o, i) => n.war.includes(i))
+        .flatMap((o) => o.cities);
+      const rank = (j: number) =>
+        targets.length && u.id === "U23"
+          ? -Math.min(
+              ...targets.map((c) => distance(w, w.tiles[j], w.tiles[c.at])),
+            )
+          : Math.min(
+              ...n.cities.map((c) => distance(w, w.tiles[j], w.tiles[c.at])),
+            ) +
+            Number(!n.seen.includes(j)) * 5;
+      const options = getNeighbors(w, w.tiles[u.at])
+        .filter(
+          (j) =>
+            !visited.has(j) &&
+            (b.by[u.id].domain === "Air" ||
+              (b.by[u.id].domain === "Sea") === water(w.tiles[j])),
+        )
+        .sort((a, b) => rank(b) - rank(a));
+      if (u.id !== "U23" || targets.length)
+        options.some((j) => move(w, g, b, n, u, j));
+      else posture(w, g, b, u, "fortified");
+    }
   }
   if (n.renown >= 100) {
     const hero = b.items.find(
@@ -235,12 +245,7 @@ export function turn(w: World, g: Game, b: Book, pilot = false) {
     if (!n.cities.length) continue;
     if (i || pilot) auto(w, g, b, n);
     for (const u of n.units) {
-      u.mp =
-        (b.by[u.id].move ?? 2) +
-        Number(
-          b.by[u.id].domain === "Sea" &&
-            n.cities.some((x) => x.built.includes("W7")),
-        );
+      u.mp = allowance(b.by[u.id], n);
       replenish(u);
     }
     const snapshots = n.cities.map((c) => ({ c, ...income(w, g, b, n, c) }));
@@ -288,9 +293,9 @@ export function turn(w: World, g: Game, b: Book, pilot = false) {
         n.pollution + y.Pollution - (n.known.includes("T114") ? 10 : 0),
       );
       n.renown += Math.max(0, (y.Culture + y.Science) / 10);
-      c.work += constructionRate(y);
       const d = b.by[c.queue[0]];
-      if (d) {
+      if (!d || !missing(n, d).length) c.work += constructionRate(y);
+      if (d && !missing(n, d).length) {
         const cost = price(w, g, b, n, d);
         if (reason(w, g, b, n, c, d)) {
           if (d.kind === "District") {

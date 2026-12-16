@@ -18,6 +18,7 @@ test("install, share and resume offline", async ({ page, context }) => {
   await page.locator(".game-start").click();
   const game = page.locator(".empires");
   await game.getByText("Turn 1 →").click();
+  await game.getByRole("button", { name: "End turn", exact: true }).click();
   await game.locator(".tabs").getByText("Game", { exact: true }).click();
   await expect(game.getByText("Ready offline"))
     .toBeVisible({ timeout: 100000 })
@@ -38,6 +39,7 @@ test("install, share and resume offline", async ({ page, context }) => {
   await fresh.goto("/?offline=1");
   await fresh.locator(".game-start").click();
   await fresh.getByText("Turn 2 →").click();
+  await fresh.getByRole("button", { name: "End turn", exact: true }).click();
   await expect(fresh.getByText("Turn 3 →")).toBeVisible();
   await fresh.locator(".tabs").getByText("Science", { exact: true }).click();
   await expect(fresh.locator(".parchment button")).toHaveCount(118);

@@ -26,7 +26,10 @@ export function classGuide(d: Def) {
     limits = blocked(d);
   return [
     name,
-    hint,
+    (hint + (d.id === "U80" ? " " + names.sentinel : "")).replace(
+      /\{(\w+)\}/g,
+      (_, k: keyof typeof cfg) => String(cfg[k]),
+    ),
     fires(d) ? names.rangedNote : "",
     limits.length ? names.blocked + " / " + limits.join(", ") : "",
   ]
@@ -92,22 +95,30 @@ export function attackClass(
   )
     mods.push({ name: names.exposed, value: cfg.exposed });
   const value =
-    r === "pike" && other === "mounted"
-      ? cfg.pike
-      : r === "mounted" && other === "artillery"
-        ? cfg.flank
-        : r === "melee" && (other === "ranged" || other === "artillery")
-          ? cfg.infantry
-          : r === "naval" && other === "coastal"
-            ? cfg.naval
-            : r === "air" && other === "armor"
-              ? cfg.air
-              : 0;
+    d.id === "U80" && other === "armor"
+      ? cfg.intercept
+      : r === "recon" && other === "ranged"
+        ? cfg.skirmish
+        : r === "armor" && other === "melee" && mods.some((m) => m.value > 0)
+          ? cfg.breakthrough
+          : r === "pike" && other === "mounted"
+            ? cfg.pike
+            : r === "mounted" && other === "artillery"
+              ? cfg.flank
+              : r === "melee" && (other === "ranged" || other === "artillery")
+                ? cfg.infantry
+                : r === "naval" && other === "coastal"
+                  ? cfg.naval
+                  : r === "air" && other === "armor"
+                    ? cfg.air
+                    : 0;
   if (value) mods.push({ name: names.match, value });
   return mods;
 }
 export function defenseClass(d: Def, t: Tile, attacker?: Def) {
   const mods = ground(d, t);
+  if (d.id === "U80" && attacker?.role === "armor")
+    mods.push({ name: names.match, value: cfg.intercept });
   if (d.role === "pike" && attacker?.role === "mounted")
     mods.push({ name: names.match, value: cfg.pike });
   return mods;

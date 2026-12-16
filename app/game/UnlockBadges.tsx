@@ -1,6 +1,8 @@
 import type { Def, Book } from "./rules";
 import type { Nation, City } from "./engine";
 import { extraNeeds, type Unlock } from "./researchRewards";
+import { materials } from "./market";
+import S from "../../public/locales/en/strategy.json";
 import { icon } from "./Map";
 import L from "../../public/locales/en/unlocks.json";
 function fallback(e: React.SyntheticEvent<HTMLImageElement>) {
@@ -62,6 +64,11 @@ export function Unlocks({
             {x.kind}
             {x.item?.cost ? " / " + x.item.cost : ""}
           </small>
+          {x.item && materials(x.item).length > 0 && (
+            <small>
+              {S.supply} / {materials(x.item).join(" + ")}
+            </small>
+          )}
           {needs.length > 0 && (
             <small className="unlock-needs">
               {L.other} / {needs.join(", ")}

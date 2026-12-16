@@ -120,7 +120,7 @@
     "info": "Legal Policies",
     "era": 1,
     "requires": [
-      "C1"
+      "C4"
     ],
     "mods": [
       {
@@ -141,7 +141,7 @@
     "info": "+15% Builder Production",
     "era": 1,
     "requires": [
-      "C2"
+      "C3"
     ],
     "mods": [
       {
@@ -162,7 +162,8 @@
     "info": "Chiefdom",
     "era": 1,
     "requires": [
-      "C3"
+      "C4",
+      "C7"
     ],
     "mods": [
       {
@@ -180,10 +181,10 @@
     "kind": "Civic",
     "name": "Trade Customs",
     "cost": 70,
-    "info": "+1 Trade Route",
+    "info": "Open trade routes and exchange stockpiles",
     "era": 1,
     "requires": [
-      "C4"
+      "C3"
     ],
     "mods": [
       {
@@ -225,7 +226,8 @@
     "info": "Republic, Monarchy",
     "era": 1,
     "requires": [
-      "C6"
+      "C6",
+      "C8"
     ],
     "mods": [
       {
@@ -246,7 +248,7 @@
     "info": "+1 Happiness",
     "era": 2,
     "requires": [
-      "C7"
+      "C6"
     ],
     "mods": [
       {
@@ -272,7 +274,8 @@
     "info": "Theater",
     "era": 2,
     "requires": [
-      "C8"
+      "C2",
+      "C12"
     ],
     "mods": [
       {
@@ -293,7 +296,7 @@
     "info": "Governors",
     "era": 2,
     "requires": [
-      "C9"
+      "C8"
     ],
     "mods": [
       {
@@ -314,7 +317,8 @@
     "info": "Courthouse",
     "era": 2,
     "requires": [
-      "C10"
+      "C6",
+      "C14"
     ],
     "mods": [
       {
@@ -335,7 +339,8 @@
     "info": "Empire",
     "era": 2,
     "requires": [
-      "C11"
+      "C11",
+      "C14"
     ],
     "mods": [
       {
@@ -356,7 +361,8 @@
     "info": "Embassy, Alliance",
     "era": 2,
     "requires": [
-      "C12"
+      "C9",
+      "C11"
     ],
     "mods": [
       {
@@ -377,7 +383,7 @@
     "info": "Feudal Monarchy",
     "era": 3,
     "requires": [
-      "C13"
+      "C16"
     ],
     "mods": [
       {
@@ -398,7 +404,8 @@
     "info": "Guild Hall",
     "era": 3,
     "requires": [
-      "C14"
+      "C7",
+      "C9"
     ],
     "mods": [
       {
@@ -419,7 +426,8 @@
     "info": "Theocracy",
     "era": 3,
     "requires": [
-      "C15"
+      "C10",
+      "C11"
     ],
     "mods": [
       {
@@ -440,7 +448,7 @@
     "info": "Noble Estates",
     "era": 3,
     "requires": [
-      "C16"
+      "C18"
     ],
     "mods": [
       {
@@ -461,13 +469,20 @@
     "info": "+15% University Science",
     "era": 3,
     "requires": [
-      "C17"
+      "C20",
+      "C13"
     ],
     "mods": [
       {
         "key": "Culture",
         "op": "+",
         "value": 4
+      },
+      {
+        "key": "Science",
+        "value": 15,
+        "op": "%",
+        "condition": "B35"
       }
     ],
     "lane": 1,
@@ -482,7 +497,8 @@
     "info": "Merchant republic",
     "era": 3,
     "requires": [
-      "C18"
+      "C19",
+      "C17"
     ],
     "mods": [
       {
@@ -503,7 +519,7 @@
     "info": "Museum, Great Artists",
     "era": 4,
     "requires": [
-      "C19"
+      "C22"
     ],
     "mods": [
       {
@@ -524,7 +540,8 @@
     "info": "Religious reform",
     "era": 4,
     "requires": [
-      "C20"
+      "C20",
+      "C24"
     ],
     "mods": [
       {
@@ -545,7 +562,8 @@
     "info": "Opera House",
     "era": 4,
     "requires": [
-      "C21"
+      "C24",
+      "C19"
     ],
     "mods": [
       {
@@ -566,13 +584,19 @@
     "info": "International Trade Bonus",
     "era": 4,
     "requires": [
-      "C22"
+      "C23"
     ],
     "mods": [
       {
         "key": "Culture",
         "op": "+",
         "value": 7
+      },
+      {
+        "key": "Gold",
+        "value": 10,
+        "op": "%",
+        "condition": "trade"
       }
     ],
     "lane": 1,
@@ -587,6 +611,7 @@
     "info": "Colonial Administration",
     "era": 4,
     "requires": [
+      "C17",
       "C23"
     ],
     "mods": [
@@ -608,7 +633,8 @@
     "info": "+10% Science",
     "era": 4,
     "requires": [
-      "C24"
+      "C24",
+      "C25"
     ],
     "mods": [
       {
@@ -634,7 +660,8 @@
     "info": "National Monument",
     "era": 5,
     "requires": [
-      "C25"
+      "C16",
+      "C28"
     ],
     "mods": [
       {
@@ -655,7 +682,8 @@
     "info": "Constitutional Monarchy",
     "era": 5,
     "requires": [
-      "C26"
+      "C15",
+      "C29"
     ],
     "mods": [
       {
@@ -676,7 +704,7 @@
     "info": "+2 Happiness",
     "era": 5,
     "requires": [
-      "C27"
+      "C31"
     ],
     "mods": [
       {
@@ -702,7 +730,7 @@
     "info": "Private Enterprise",
     "era": 5,
     "requires": [
-      "C28"
+      "C27"
     ],
     "mods": [
       {
@@ -723,13 +751,18 @@
     "info": "Public Housing",
     "era": 5,
     "requires": [
-      "C29"
+      "C32"
     ],
     "mods": [
       {
         "key": "Culture",
         "op": "+",
         "value": 11
+      },
+      {
+        "key": "Housing",
+        "value": 3,
+        "op": "+"
       }
     ],
     "lane": 3,
@@ -744,7 +777,7 @@
     "info": "+2 Health, +1 Stability",
     "era": 5,
     "requires": [
-      "C30"
+      "C33"
     ],
     "mods": [
       {
@@ -775,7 +808,8 @@
     "info": "Democratic Government",
     "era": 6,
     "requires": [
-      "C31"
+      "C31",
+      "C32"
     ],
     "mods": [
       {
@@ -796,13 +830,19 @@
     "info": "Planned Economy",
     "era": 6,
     "requires": [
-      "C32"
+      "C35"
     ],
     "mods": [
       {
         "key": "Culture",
         "op": "+",
         "value": 16
+      },
+      {
+        "key": "Production",
+        "value": 12,
+        "op": "%",
+        "condition": "D7"
       }
     ],
     "lane": 1,
@@ -817,13 +857,20 @@
     "info": "Welfare State",
     "era": 6,
     "requires": [
-      "C33"
+      "C34",
+      "C35"
     ],
     "mods": [
       {
         "key": "Culture",
         "op": "+",
         "value": 16
+      },
+      {
+        "key": "Happiness",
+        "value": 2,
+        "op": "+",
+        "condition": "D2"
       }
     ],
     "lane": 2,
@@ -838,7 +885,8 @@
     "info": "Broadcast Policies",
     "era": 6,
     "requires": [
-      "C34"
+      "C26",
+      "C30"
     ],
     "mods": [
       {
@@ -859,13 +907,20 @@
     "info": "World Congress",
     "era": 6,
     "requires": [
-      "C35"
+      "C17",
+      "C31"
     ],
     "mods": [
       {
         "key": "Culture",
         "op": "+",
         "value": 16
+      },
+      {
+        "key": "Influence",
+        "value": 3,
+        "op": "+",
+        "condition": "trade"
       }
     ],
     "lane": 4,
@@ -880,7 +935,8 @@
     "info": "+15% Science",
     "era": 6,
     "requires": [
-      "C36"
+      "C34",
+      "C29"
     ],
     "mods": [
       {
@@ -906,7 +962,8 @@
     "info": "+2 Stability",
     "era": 7,
     "requires": [
-      "C37"
+      "C40",
+      "C32"
     ],
     "mods": [
       {
@@ -932,13 +989,20 @@
     "info": "Diplomatic blocs",
     "era": 7,
     "requires": [
-      "C38"
+      "C40",
+      "C30"
     ],
     "mods": [
       {
         "key": "Culture",
         "op": "+",
         "value": 22
+      },
+      {
+        "key": "Stability",
+        "value": 6,
+        "op": "+",
+        "condition": "border"
       }
     ],
     "lane": 2,
@@ -953,7 +1017,8 @@
     "info": "Luxury bonuses",
     "era": 7,
     "requires": [
-      "C39"
+      "C39",
+      "C33"
     ],
     "mods": [
       {
@@ -974,7 +1039,7 @@
     "info": "National Park",
     "era": 7,
     "requires": [
-      "C40"
+      "C41"
     ],
     "mods": [
       {
@@ -995,13 +1060,19 @@
     "info": "International Organizations",
     "era": 7,
     "requires": [
-      "C41"
+      "C42",
+      "C43"
     ],
     "mods": [
       {
         "key": "Culture",
         "op": "+",
         "value": 22
+      },
+      {
+        "key": "Influence",
+        "value": 20,
+        "op": "%"
       }
     ],
     "lane": 0,
@@ -1016,13 +1087,20 @@
     "info": "Joint Space Projects",
     "era": 7,
     "requires": [
-      "C42"
+      "C46",
+      "C41"
     ],
     "mods": [
       {
         "key": "Culture",
         "op": "+",
         "value": 22
+      },
+      {
+        "key": "Production",
+        "value": 25,
+        "op": "%",
+        "condition": "space"
       }
     ],
     "lane": 1,
@@ -1037,7 +1115,8 @@
     "info": "Digital Government",
     "era": 8,
     "requires": [
-      "C43"
+      "C39",
+      "C36"
     ],
     "mods": [
       {
@@ -1058,6 +1137,7 @@
     "info": "+25% International Trade",
     "era": 8,
     "requires": [
+      "C46",
       "C44"
     ],
     "mods": [
@@ -1065,6 +1145,12 @@
         "key": "Culture",
         "op": "+",
         "value": 35
+      },
+      {
+        "key": "Gold",
+        "value": 25,
+        "op": "%",
+        "condition": "trade"
       }
     ],
     "lane": 3,
@@ -1079,13 +1165,20 @@
     "info": "Cultural integration",
     "era": 8,
     "requires": [
-      "C45"
+      "C42",
+      "C39"
     ],
     "mods": [
       {
         "key": "Culture",
         "op": "+",
         "value": 35
+      },
+      {
+        "key": "Tourism",
+        "value": 20,
+        "op": "%",
+        "condition": "trade"
       }
     ],
     "lane": 4,
@@ -1100,6 +1193,7 @@
     "info": "Pollution reduction",
     "era": 8,
     "requires": [
+      "C45",
       "C46"
     ],
     "mods": [
@@ -1107,6 +1201,11 @@
         "key": "Culture",
         "op": "+",
         "value": 35
+      },
+      {
+        "key": "Pollution",
+        "value": -3,
+        "op": "+"
       }
     ],
     "lane": 0,
@@ -1121,7 +1220,8 @@
     "info": "+15% Science and Culture",
     "era": 8,
     "requires": [
-      "C47"
+      "C48",
+      "C42"
     ],
     "mods": [
       {
@@ -1147,7 +1247,8 @@
     "info": "International Influence",
     "era": 8,
     "requires": [
-      "C48"
+      "C49",
+      "C50"
     ],
     "mods": [
       {
@@ -1168,13 +1269,20 @@
     "info": "Automated Administration",
     "era": 9,
     "requires": [
-      "C49"
+      "C48",
+      "C52"
     ],
     "mods": [
       {
         "key": "Culture",
         "op": "+",
         "value": 50
+      },
+      {
+        "key": "Production",
+        "value": 15,
+        "op": "%",
+        "condition": "D20"
       }
     ],
     "lane": 3,
@@ -1189,7 +1297,8 @@
     "info": "+3 Happiness",
     "era": 9,
     "requires": [
-      "C50"
+      "C38",
+      "C49"
     ],
     "mods": [
       {
@@ -1236,13 +1345,19 @@
     "info": "World Federation",
     "era": 9,
     "requires": [
-      "C52"
+      "C53",
+      "C54"
     ],
     "mods": [
       {
         "key": "Culture",
         "op": "+",
         "value": 50
+      },
+      {
+        "key": "Stability",
+        "value": 5,
+        "op": "+"
       }
     ],
     "lane": 1,
@@ -1257,7 +1372,8 @@
     "info": "Space Government",
     "era": 9,
     "requires": [
-      "C53"
+      "C47",
+      "C57"
     ],
     "mods": [
       {

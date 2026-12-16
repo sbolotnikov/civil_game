@@ -8,10 +8,14 @@ import layerText from "../../public/locales/en/layers.json";
 import { labelText } from "./text";
 import { AppPanel } from "../pwa";
 import { guide, say as tr } from "./text";
+import { materials, consume, exchange, missing } from "./market";
+import { Strategy, Market } from "./Strategy";
+import S from "../../public/locales/en/strategy.json";
 import { classGuide, fires, line, restricted } from "./classes";
 import names from "../../public/locales/en/classes.json";
 import { restoreRoster } from "./rules";
-import { preview, military, pursuit } from "./battle";
+import { allowance } from "./tactics";
+import { preview, military, pursuit, openStep } from "./battle";
 import { price as buildPrice } from "./routes";
 import { order } from "./orders";
 import cfg from "../../public/rules/cities.json";
@@ -21,14 +25,22 @@ import { level, promote, rank, describe, terrain, percent } from "./tactics";
 import combat from "../../public/rules/combat.json";
 import { fight, posture } from "./battle";
 import { reachable, itinerary, march } from "./reach";
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useMemo, useRef } from "react";
 import Dexie, { Table } from "dexie";
 import { World, water, peak } from "../engine/model";
 import { FaithOrders, DebatePanel } from "./FaithOrders";
 import { contest, debate, path, roleNote } from "./faith";
 import { colors } from "./Colors";
 import R from "../../public/locales/en/faithUnits.json";
-import { Book, Rules, Def, standard, stats, tracks } from "./rules";
+import {
+  Book,
+  Rules,
+  Def,
+  standard,
+  stats,
+  tracks,
+  plan as researchPlan,
+} from "./rules";
 import {
   Game,
   start,
@@ -388,7 +400,18 @@ function Match({
   w: World;
   close: () => void;
 }) {
-  const [g, set] = useState(initial),
+  const turnDialog = useRef<HTMLDialogElement>(null);
+  const [g, set] = useState(() => {
+      const next = structuredClone(initial);
+      for (const nation of next.nations) {
+        const order: string[] = [];
+        for (const id of nation.queue)
+          if (rules.by[id] && !rules.by[id].disabled)
+            researchPlan(rules, id, nation.known, order);
+        nation.queue = order;
+      }
+      return next;
+    }),
     [b, book] = useState(rules),
     [tab, open] = useState("Map"),
     [ci, city] = useState(0),
@@ -665,14 +688,36 @@ function Match({
         <button
           className="primary"
           disabled={!!g.winner}
-          onClick={() => {
-            play((v) => turn(w, v, b));
-            pick(-1);
-          }}
+          aria-haspopup="dialog"
+          onClick={() => turnDialog.current?.showModal()}
         >
           {labelText("Turn")} {g.turn} →
         </button>
       </div>
+      <dialog
+        className="turn-confirm"
+        ref={turnDialog}
+        aria-labelledby="turn-question"
+      >
+        <h2 id="turn-question">{tr("endQuestion", { turn: g.turn })}</h2>
+        <p>{tr("endNote", { next: g.turn + 1 })}</p>
+        <div>
+          <button onClick={() => turnDialog.current?.close()}>
+            {tr("cancel")}
+          </button>
+          <button
+            className="primary"
+            onClick={() => {
+              if (!turnDialog.current?.open || g.winner) return;
+              turnDialog.current.close();
+              play((v) => turn(w, v, b));
+              pick(-1);
+            }}
+          >
+            {tr("endTurn")}
+          </button>
+        </div>
+      </dialog>
       <div className="tabs">
         {tabs.map((k, i) => (
           <button
@@ -924,8 +969,8 @@ function Match({
                     <strong>{b.by[u.id].name}</strong>
                   </div>
                   <small>
-                    ♥ {u.hp}/100 · {tr("movement")} {u.mp} {labelText("· XP")}{" "}
-                    {u.xp}{" "}
+                    ♥ {u.hp}/100 · {tr("movement")} {u.mp}/
+                    {allowance(b.by[u.id], n)} {labelText("· XP")} {u.xp}{" "}
                     {b.by[u.id].charges
                       ? " · " + tr("charges") + " " + u.charges
                       : ""}
@@ -1053,11 +1098,28 @@ function Match({
                   {military(b.by[u.id]) && n.war.length > 0 && u.mp > 0 && (
                     <button
                       onClick={() => {
-                        const j = pursuit(w, g, b, n, u);
-                        if (j >= 0) {
-                          center([j]);
-                          select(j, true);
-                        } else say(tr("noPath"));
+                        act((a, c, v) => {
+                          const x = a.units[ui],
+                            visited = new Set<number>();
+                          while (x.mp > 0 && !visited.has(x.at)) {
+                            visited.add(x.at);
+                            const j = pursuit(w, v, b, a, x);
+                            if (j < 0 || visited.has(j)) break;
+                            if (preview(w, v, b, a, x, j)) {
+                              center([x.at]);
+                              aim(j);
+                              showTile(false);
+                              return;
+                            }
+                            if (
+                              !openStep(w, v, b, a, x, j) ||
+                              !move(w, v, b, a, x, j)
+                            )
+                              break;
+                          }
+                          if (x.at === u.at) say(tr("noPath"));
+                          else jump(x.at);
+                        });
                       }}
                     >
                       {tr("next")}
@@ -1156,11 +1218,11 @@ function Match({
                             a.gold -= gold;
                             a.units[ui].id = d.id;
                             a.units[ui].mp = 0;
-                            if (d.resource) a.stock[d.resource]--;
+                            consume(a, d);
                           })
                         }
                       >
-                        ↑ {d.name} · {gold} ◉
+                        ↑ {d.name} · {gold} {materials(d).join(" + ")} ◉
                       </button>
                     );
                   })()}
@@ -1283,7 +1345,7 @@ function Match({
                   }}
                 >
                   <img src={icon(b.by[x.id])} alt="" />
-                  {b.by[x.id].name} · {x.mp}{" "}
+                  {b.by[x.id].name} · {x.mp}/{allowance(b.by[x.id], n)}{" "}
                   {military(b.by[x.id]) &&
                     level(x) > x.promotions.length &&
                     tr("skill")}{" "}
@@ -1451,6 +1513,11 @@ function Match({
                   </small>
                 </div>
               )}
+              {project && missing(n, project).length > 0 && (
+                <p className="supply-line">
+                  {S.hold} / {missing(n, project).join(", ")}
+                </p>
+              )}
               {c.queue.map((x, i) => (
                 <button
                   key={i}
@@ -1504,6 +1571,29 @@ function Match({
                               </small>
                             )}
                           </>
+                        )}
+                        {d.kind === "Unit" && (
+                          <small>
+                            {tr("movement")} {allowance(d, n)}
+                          </small>
+                        )}
+                        {materials(d).length > 0 && (
+                          <small className="supply-line">
+                            {S.needs} /{" "}
+                            {materials(d).map((x) => (
+                              <span key={x}>
+                                <img
+                                  alt=""
+                                  src={
+                                    "/resources/" +
+                                    encodeURIComponent(x) +
+                                    ".svg"
+                                  }
+                                />
+                                {x} ({n.stock[x] || 0}){" "}
+                              </span>
+                            ))}
+                          </small>
                         )}
                         {d.role && (
                           <>
@@ -1805,6 +1895,7 @@ function Match({
           )}
           {tab === "World" && (
             <>
+              <Strategy g={g} b={b} />
               <div className="cards">
                 {g.nations.map((o, i) => (
                   <article key={i}>
@@ -1814,6 +1905,13 @@ function Match({
                     {b.balance.eras[era(b, o)]} · {score(o)}{" "}
                     {labelText("points")}
                     <p>
+                      {o.cities
+                        .filter((city) => city.built.includes("B13"))
+                        .map((city) => (
+                          <small key={city.at}>
+                            {S.control} / {city.name}{" "}
+                          </small>
+                        ))}
                       {o.cities.length} {labelText("cities ·")} {fmt(o.gold)} ◉
                     </p>
                     {i > 0 && o.cities.length > 0 && (
@@ -1872,6 +1970,14 @@ function Match({
                             ? labelText("Make peace")
                             : labelText("Declare war")}
                         </button>
+                        <Market
+                          g={g}
+                          b={b}
+                          i={i}
+                          trade={(key, buy) =>
+                            play((v) => exchange(v, b, i, key, buy))
+                          }
+                        />
                       </>
                     )}
                   </article>

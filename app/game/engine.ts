@@ -51,7 +51,7 @@ export function unit(id: string, at: number, b: Book) {
     stance: "ready" as Stance,
     resolve: 100,
     promotions: [] as Skill[],
-    mp: d.move ?? 2,
+    mp: allowance(d),
     hp: 100,
     xp: 0,
     charges: d.charges ?? 0,
@@ -411,6 +411,8 @@ export function income(w: World, g: Game, b: Book, n: Nation, c: City) {
   y.Stability = Math.max(0, Math.min(100, y.Stability));
   return { y, sources, worked, land, tags, trade, maintenance };
 }
+import { allowance } from "./tactics";
+import { missing, consume } from "./market";
 export function reason(
   w: World,
   g: Game,
@@ -428,7 +430,8 @@ export function reason(
   if (d.era > era(b, n)) return b.balance.eras[d.era];
   if (d.district && !c.built.some((id) => b.by[id].name === d.district))
     return d.district;
-  if (d.resource && !n.stock[d.resource]) return d.resource;
+  const shortage = missing(n, d);
+  if (shortage.length) return shortage.join(", ");
   if (
     d.terrain &&
     !territory(w, g, c).some((i) => w.tiles[i].terrain === d.terrain)
@@ -622,6 +625,7 @@ export function finish(w: World, g: Game, b: Book, n: Nation, c: City, d: Def) {
         b,
       ),
     );
+    n.units.at(-1)!.mp = allowance(d, n);
     if (d.id === "U4") n.settlers++;
     if (
       d.domain === "Civil" &&
@@ -637,7 +641,7 @@ export function finish(w: World, g: Game, b: Book, n: Nation, c: City, d: Def) {
       delete c.plans[d.id];
     }
   }
-  if (d.resource) n.stock[d.resource]--;
+  consume(n, d);
   c.history.push(g.turn + " · " + d.name);
   g.log.push(c.name + " · " + d.name);
   return true;

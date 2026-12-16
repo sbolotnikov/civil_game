@@ -1,3 +1,6 @@
+import { exchange } from "./market";
+import { getNeighbors } from "../engine/hex";
+import { restoreRoster } from "./rules";
 import { unlockIndex, extraNeeds } from "./researchRewards";
 import { cityReport } from "./cityReport";
 import { city } from "./engine";
@@ -21,7 +24,8 @@ const w = generateWorld({ ...defaults, width: 50, height: 36 });
 it("all trees have valid dependency paths", () => {
   expect(b.items.filter((a) => a.kind === "Tech")).toHaveLength(118);
   expect(b.items.filter((a) => a.kind === "Civic")).toHaveLength(58);
-  for (const d of b.items) expect(plan(b, d.id, []).at(-1)).toBe(d.id);
+  for (const d of b.items.filter((x) => !x.disabled))
+    expect(plan(b, d.id, []).at(-1)).toBe(d.id);
   expect(() =>
     registry({
       ...b,
@@ -135,7 +139,8 @@ it("separates direct unlocks from era requirements and follows edited rules", ()
   expect(direct.get("C11")?.map((x) => x.name)).toEqual(
     expect.arrayContaining(["Monarchy", "Republic"]),
   );
-  expect(byEra[1].some((x) => x.id === "U27")).toBe(true);
+  expect(byEra[0].some((x) => x.id === "U23")).toBe(true);
+  expect(direct.get("T20")?.some((x) => x.id === "U27")).toBe(true);
   const n = start(w, b).nations[0];
   expect(extraNeeds(b, n, n.cities[0], b.by.T14, b.by.B33)).toContain(
     "Research District",
@@ -147,4 +152,82 @@ it("separates direct unlocks from era requirements and follows edited rules", ()
   expect(edited.byEra[1].some((x) => x.id === "U27")).toBe(false);
   expect(edited.direct.get("T14")?.some((x) => x.id === "B33")).toBe(false);
   expect(edited.direct.get("C11")?.some((x) => x.id === "U27")).toBe(true);
+});
+
+it("gives every advance an active unlock or a distinct non-baseline bonus", () => {
+  const { direct } = unlockIndex(b);
+  const advances = b.items.filter((d) => ["Tech", "Civic"].includes(d.kind));
+  expect(advances).toHaveLength(176);
+  expect(
+    advances.filter((d) => !direct.get(d.id)?.length).map((d) => d.name),
+  ).toEqual([]);
+  expect(
+    b.items.filter((d) => !d.disabled && d.upgrade && b.by[d.upgrade].disabled),
+  ).toEqual([]);
+});
+it("migrates the old tree without erasing customized unit stats", () => {
+  const old = structuredClone(b);
+  old.by.C58.requires = ["C53"];
+  old.by.U56.requires = [];
+  delete old.by.U56.resource;
+  delete old.by.U56.secondary;
+  old.by.U56.str = 99;
+  const book = restoreRoster(old);
+  expect(book.by.U56.str).toBe(99);
+  expect(book.by.U56.secondary).toBe("Iron");
+  expect(book.by.C58.requires).toContain("C57");
+});
+it("trades real stock through peaceful routes and consumes both ship inputs", () => {
+  const map = structuredClone(w),
+    g = start(map, b),
+    [n, o] = g.nations,
+    c = n.cities[0];
+  n.known = ["C9", "T59", "T25", "T19"];
+  n.gold = 100;
+  o.stock.Coal = 1;
+  expect(exchange(g, b, 1, "Coal", true)).toBe(false);
+  n.routes = [1];
+  o.routes = [0];
+  const cash = n.gold + o.gold;
+  expect(exchange(g, b, 1, "Coal", true)).toBe(true);
+  expect(o.stock.Coal).toBe(0);
+  expect(n.gold + o.gold).toBe(cash);
+  expect(exchange(g, b, 1, "Coal", true)).toBe(false);
+  n.war = [1];
+  expect(exchange(g, b, 1, "Coal", false)).toBe(false);
+  n.war = [];
+  const j = getNeighbors(map, map.tiles[c.at])[0];
+  Object.assign(map.tiles[j], { terrain: "Coast", relief: "Flatland" });
+  expect(finish(map, g, b, n, c, b.by.U56)).toBe(false);
+  expect(n.stock.Coal).toBe(1);
+  n.stock.Iron = 1;
+  expect(finish(map, g, b, n, c, b.by.U56)).toBe(true);
+  expect(n.stock.Iron + n.stock.Coal).toBe(0);
+  expect(n.units.at(-1)?.id).toBe("U56");
+  expect(finish(map, g, b, n, c, b.by.U29)).toBe(false);
+  n.stock.Horses = 1;
+  expect(finish(map, g, b, n, c, b.by.U29)).toBe(true);
+  expect(n.stock.Horses).toBe(0);
+});
+it("tracks original capitals, a space program, tourism and majority faith separately", () => {
+  const g = start(w, b),
+    [n, o] = g.nations;
+  n.known = ["T118"];
+  n.units.push({ ...n.units[0], id: "U67" });
+  expect(victory(g, b, n)).toBe("");
+  n.cities[0].built.push("D18");
+  expect(victory(g, b, n)).toBe("Science");
+  n.known = ["R3"];
+  n.tourism = b.balance.thresholds.tourism;
+  expect(victory(g, b, n)).toBe("Cultural");
+  o.tourism = n.tourism;
+  expect(victory(g, b, n)).toBe("");
+  for (const rival of g.nations)
+    rival.cities[0].followers = { 0: rival.cities[0].pop };
+  expect(victory(g, b, n)).toBe("Religious");
+  for (const rival of g.nations.slice(1)) {
+    n.cities.push(rival.cities.shift()!);
+    rival.cities.push(city(2, "Outpost"));
+  }
+  expect(victory(g, b, n)).toBe("Military");
 });

@@ -6,7 +6,9 @@
     "cost": 35,
     "info": "+1 Faith",
     "era": 0,
-    "requires": [],
+    "requires": [
+      "C5"
+    ],
     "mods": [
       {
         "key": "Faith",
@@ -24,7 +26,9 @@
     "cost": 60,
     "info": "+2 Faith",
     "era": 0,
-    "requires": [],
+    "requires": [
+      "C5"
+    ],
     "mods": [
       {
         "key": "Faith",
@@ -42,7 +46,9 @@
     "cost": 120,
     "info": "+4 Faith",
     "era": 1,
-    "requires": [],
+    "requires": [
+      "C10"
+    ],
     "mods": [
       {
         "key": "Faith",
@@ -59,8 +65,10 @@
     "name": "Monastery",
     "cost": 180,
     "info": "+3 Faith, +2 Science",
-    "era": 1,
-    "requires": [],
+    "era": 3,
+    "requires": [
+      "C22"
+    ],
     "mods": [
       {
         "key": "Faith",
@@ -82,8 +90,10 @@
     "name": "Church",
     "cost": 200,
     "info": "+5 Faith, +1 Happiness",
-    "era": 1,
-    "requires": [],
+    "era": 3,
+    "requires": [
+      "C20"
+    ],
     "mods": [
       {
         "key": "Faith",
@@ -105,8 +115,10 @@
     "name": "Mosque",
     "cost": 200,
     "info": "+5 Faith, +1 Culture",
-    "era": 1,
-    "requires": [],
+    "era": 3,
+    "requires": [
+      "C20"
+    ],
     "mods": [
       {
         "key": "Faith",
@@ -129,7 +141,9 @@
     "cost": 200,
     "info": "+4 Faith, +2 Science",
     "era": 1,
-    "requires": [],
+    "requires": [
+      "C10"
+    ],
     "mods": [
       {
         "key": "Faith",
@@ -151,8 +165,10 @@
     "name": "Pagoda",
     "cost": 200,
     "info": "+4 Faith, +1 Housing",
-    "era": 1,
-    "requires": [],
+    "era": 3,
+    "requires": [
+      "C20"
+    ],
     "mods": [
       {
         "key": "Faith",
@@ -175,7 +191,9 @@
     "cost": 200,
     "info": "+4 Faith, +2 Happiness",
     "era": 1,
-    "requires": [],
+    "requires": [
+      "C10"
+    ],
     "mods": [
       {
         "key": "Faith",
@@ -197,7 +215,7 @@
     "name": "Cathedral",
     "cost": 320,
     "info": "+6 Faith, +4 Culture",
-    "era": 0,
+    "era": 3,
     "requires": [
       "T40"
     ],
@@ -222,8 +240,10 @@
     "name": "Grand Sanctuary",
     "cost": 500,
     "info": "+10 Faith, +5 Tourism",
-    "era": 6,
-    "requires": [],
+    "era": 4,
+    "requires": [
+      "C25"
+    ],
     "mods": [
       {
         "key": "Faith",
@@ -341,7 +361,7 @@
     "name": "Water Mill",
     "cost": 85,
     "info": "+2 Food, +1 Production",
-    "era": 0,
+    "era": 2,
     "requires": [
       "T30"
     ],
@@ -366,8 +386,10 @@
     "name": "Well",
     "cost": 50,
     "info": "+2 Housing",
-    "era": 0,
-    "requires": [],
+    "era": 1,
+    "requires": [
+      "T12"
+    ],
     "mods": [
       {
         "key": "Housing",
@@ -384,8 +406,10 @@
     "name": "Ancient Walls",
     "cost": 90,
     "info": "+5 defense strength for city and garrison",
-    "era": 0,
-    "requires": [],
+    "era": 1,
+    "requires": [
+      "T15"
+    ],
     "mods": [],
     "district": "",
     "maintenance": 1
@@ -396,8 +420,10 @@
     "name": "Medieval Walls",
     "cost": 180,
     "info": "+10 defense strength for city and garrison",
-    "era": 1,
-    "requires": [],
+    "era": 2,
+    "requires": [
+      "T34"
+    ],
     "mods": [],
     "district": "",
     "maintenance": 2
@@ -409,7 +435,9 @@
     "cost": 280,
     "info": "+15 defense strength for city and garrison",
     "era": 3,
-    "requires": [],
+    "requires": [
+      "T40"
+    ],
     "mods": [],
     "district": "",
     "maintenance": 3
@@ -420,7 +448,7 @@
     "name": "Aqueduct",
     "cost": 150,
     "info": "+4 Housing",
-    "era": 0,
+    "era": 2,
     "requires": [
       "T26"
     ],
@@ -440,8 +468,10 @@
     "name": "Sewer",
     "cost": 220,
     "info": "+3 Housing, +2 Health",
-    "era": 1,
-    "requires": [],
+    "era": 3,
+    "requires": [
+      "T46"
+    ],
     "mods": [
       {
         "key": "Housing",
@@ -463,8 +493,10 @@
     "name": "City Hall",
     "cost": 150,
     "info": "+2 Stability",
-    "era": 1,
-    "requires": [],
+    "era": 2,
+    "requires": [
+      "C15"
+    ],
     "mods": [
       {
         "key": "Stability",
@@ -481,8 +513,10 @@
     "name": "Public Transport",
     "cost": 350,
     "info": "+3 Housing, +2 Happiness",
-    "era": 3,
-    "requires": [],
+    "era": 5,
+    "requires": [
+      "T70"
+    ],
     "mods": [
       {
         "key": "Housing",
@@ -504,7 +538,7 @@
     "name": "Smart Infrastructure",
     "cost": 600,
     "info": "+10% to all core yields",
-    "era": 0,
+    "era": 8,
     "requires": [
       "T99"
     ],
@@ -550,7 +584,9 @@
     "cost": 45,
     "info": "+2 Food",
     "era": 0,
-    "requires": [],
+    "requires": [
+      "T07"
+    ],
     "mods": [
       {
         "key": "Food",
@@ -567,8 +603,10 @@
     "name": "Irrigation Center",
     "cost": 85,
     "info": "+1 Food Farms",
-    "era": 0,
-    "requires": [],
+    "era": 1,
+    "requires": [
+      "T12"
+    ],
     "mods": [
       {
         "key": "Food",
@@ -586,7 +624,7 @@
     "name": "Windmill",
     "cost": 120,
     "info": "+2 Food, +2 Production",
-    "era": 0,
+    "era": 3,
     "requires": [
       "T41"
     ],
@@ -612,7 +650,9 @@
     "cost": 160,
     "info": "+3 Food, +2 Gold",
     "era": 1,
-    "requires": [],
+    "requires": [
+      "T18"
+    ],
     "mods": [
       {
         "key": "Food",
@@ -634,7 +674,7 @@
     "name": "Fertilizer Plant",
     "cost": 300,
     "info": "+15% Food",
-    "era": 0,
+    "era": 5,
     "requires": [
       "T68"
     ],
@@ -654,8 +694,10 @@
     "name": "Greenhouse",
     "cost": 400,
     "info": "+6 Food",
-    "era": 3,
-    "requires": [],
+    "era": 7,
+    "requires": [
+      "T87"
+    ],
     "mods": [
       {
         "key": "Food",
@@ -672,7 +714,7 @@
     "name": "Vertical Farm",
     "cost": 700,
     "info": "+12 Food, +3 Housing",
-    "era": 0,
+    "era": 9,
     "requires": [
       "T111"
     ],
@@ -697,7 +739,7 @@
     "name": "Library",
     "cost": 80,
     "info": "+3 Science",
-    "era": 0,
+    "era": 1,
     "requires": [
       "T14"
     ],
@@ -717,7 +759,7 @@
     "name": "Academy",
     "cost": 140,
     "info": "+4 Science",
-    "era": 0,
+    "era": 2,
     "requires": [
       "T28"
     ],
@@ -737,7 +779,7 @@
     "name": "University",
     "cost": 240,
     "info": "+6 Science",
-    "era": 0,
+    "era": 3,
     "requires": [
       "T37"
     ],
@@ -757,7 +799,7 @@
     "name": "Observatory",
     "cost": 220,
     "info": "+5 Science",
-    "era": 0,
+    "era": 1,
     "requires": [
       "T22"
     ],
@@ -778,7 +820,9 @@
     "cost": 400,
     "info": "+9 Science",
     "era": 3,
-    "requires": [],
+    "requires": [
+      "T43"
+    ],
     "mods": [
       {
         "key": "Science",
@@ -800,7 +844,7 @@
     "name": "Research Institute",
     "cost": 500,
     "info": "+12 Science",
-    "era": 0,
+    "era": 4,
     "requires": [
       "T49"
     ],
@@ -825,7 +869,7 @@
     "name": "Computer Center",
     "cost": 600,
     "info": "+15 Science",
-    "era": 0,
+    "era": 7,
     "requires": [
       "T84"
     ],
@@ -850,7 +894,7 @@
     "name": "AI Research Center",
     "cost": 850,
     "info": "+20 Science",
-    "era": 0,
+    "era": 8,
     "requires": [
       "T96"
     ],
@@ -875,8 +919,10 @@
     "name": "Quantum Laboratory",
     "cost": 1200,
     "info": "+30 Science",
-    "era": 6,
-    "requires": [],
+    "era": 8,
+    "requires": [
+      "T104"
+    ],
     "mods": [
       {
         "key": "Science",
@@ -898,8 +944,10 @@
     "name": "Bazaar",
     "cost": 60,
     "info": "+3 Gold",
-    "era": 0,
-    "requires": [],
+    "era": 1,
+    "requires": [
+      "C9"
+    ],
     "mods": [
       {
         "key": "Gold",
@@ -916,7 +964,7 @@
     "name": "Market",
     "cost": 100,
     "info": "+4 Gold, +1 Trade Route",
-    "era": 0,
+    "era": 2,
     "requires": [
       "T24"
     ],
@@ -936,7 +984,7 @@
     "name": "Guild Hall",
     "cost": 160,
     "info": "+6 Gold",
-    "era": 0,
+    "era": 3,
     "requires": [
       "C19"
     ],
@@ -956,7 +1004,7 @@
     "name": "Bank",
     "cost": 240,
     "info": "+9 Gold",
-    "era": 0,
+    "era": 3,
     "requires": [
       "T38"
     ],
@@ -976,7 +1024,7 @@
     "name": "Stock Exchange",
     "cost": 400,
     "info": "+14 Gold",
-    "era": 0,
+    "era": 4,
     "requires": [
       "T55"
     ],
@@ -996,8 +1044,10 @@
     "name": "Insurance Office",
     "cost": 350,
     "info": "Reduces economic losses",
-    "era": 3,
-    "requires": [],
+    "era": 4,
+    "requires": [
+      "C27"
+    ],
     "mods": [
       {
         "key": "Maintenance",
@@ -1014,8 +1064,10 @@
     "name": "Financial Center",
     "cost": 650,
     "info": "+22 Gold",
-    "era": 6,
-    "requires": [],
+    "era": 5,
+    "requires": [
+      "C33"
+    ],
     "mods": [
       {
         "key": "Gold",
@@ -1032,8 +1084,10 @@
     "name": "Digital Exchange",
     "cost": 850,
     "info": "+30 Gold",
-    "era": 6,
-    "requires": [],
+    "era": 8,
+    "requires": [
+      "C48"
+    ],
     "mods": [
       {
         "key": "Gold",
@@ -1050,8 +1104,10 @@
     "name": "Global Trade Center",
     "cost": 1000,
     "info": "+15% international trade",
-    "era": 6,
-    "requires": [],
+    "era": 8,
+    "requires": [
+      "C49"
+    ],
     "mods": [
       {
         "key": "Gold",
@@ -1070,7 +1126,9 @@
     "cost": 100,
     "info": "+3 Production",
     "era": 1,
-    "requires": [],
+    "requires": [
+      "T21"
+    ],
     "mods": [
       {
         "key": "Production",
@@ -1087,7 +1145,7 @@
     "name": "Foundry",
     "cost": 160,
     "info": "+5 Production",
-    "era": 0,
+    "era": 3,
     "requires": [
       "T36"
     ],
@@ -1107,7 +1165,7 @@
     "name": "Mechanical Workshop",
     "cost": 220,
     "info": "+7 Production",
-    "era": 0,
+    "era": 2,
     "requires": [
       "T33"
     ],
@@ -1127,7 +1185,7 @@
     "name": "Factory",
     "cost": 350,
     "info": "+10 Production",
-    "era": 0,
+    "era": 5,
     "requires": [
       "T60"
     ],
@@ -1152,7 +1210,7 @@
     "name": "Steel Mill",
     "cost": 400,
     "info": "+12 Production",
-    "era": 0,
+    "era": 5,
     "requires": [
       "T64"
     ],
@@ -1178,7 +1236,9 @@
     "cost": 500,
     "info": "+15 Production",
     "era": 6,
-    "requires": [],
+    "requires": [
+      "T73"
+    ],
     "mods": [
       {
         "key": "Production",
@@ -1200,7 +1260,7 @@
     "name": "Automated Factory",
     "cost": 750,
     "info": "+20 Production",
-    "era": 0,
+    "era": 7,
     "requires": [
       "T90"
     ],
@@ -1225,8 +1285,10 @@
     "name": "Robotics Plant",
     "cost": 950,
     "info": "+25 Production",
-    "era": 6,
-    "requires": [],
+    "era": 8,
+    "requires": [
+      "T103"
+    ],
     "mods": [
       {
         "key": "Production",
@@ -1248,8 +1310,10 @@
     "name": "Autonomous Industry",
     "cost": 1400,
     "info": "+35 Production",
-    "era": 6,
-    "requires": [],
+    "era": 9,
+    "requires": [
+      "T108"
+    ],
     "mods": [
       {
         "key": "Production",
@@ -1271,8 +1335,10 @@
     "name": "Amphitheater",
     "cost": 90,
     "info": "+3 Culture",
-    "era": 0,
-    "requires": [],
+    "era": 2,
+    "requires": [
+      "C13"
+    ],
     "mods": [
       {
         "key": "Culture",
@@ -1289,7 +1355,7 @@
     "name": "Theater",
     "cost": 150,
     "info": "+5 Culture",
-    "era": 0,
+    "era": 2,
     "requires": [
       "C13"
     ],
@@ -1309,8 +1375,10 @@
     "name": "Art Gallery",
     "cost": 200,
     "info": "+5 Culture, +2 Tourism",
-    "era": 1,
-    "requires": [],
+    "era": 4,
+    "requires": [
+      "C24"
+    ],
     "mods": [
       {
         "key": "Culture",
@@ -1332,7 +1400,7 @@
     "name": "Museum",
     "cost": 260,
     "info": "+6 Culture, 3 Artifact Slots",
-    "era": 0,
+    "era": 4,
     "requires": [
       "C24"
     ],
@@ -1352,7 +1420,7 @@
     "name": "Opera House",
     "cost": 320,
     "info": "+8 Culture, +4 Tourism",
-    "era": 0,
+    "era": 4,
     "requires": [
       "C26"
     ],
@@ -1377,8 +1445,10 @@
     "name": "Concert Hall",
     "cost": 350,
     "info": "+8 Culture, +5 Tourism",
-    "era": 3,
-    "requires": [],
+    "era": 6,
+    "requires": [
+      "T72"
+    ],
     "mods": [
       {
         "key": "Culture",
@@ -1400,8 +1470,10 @@
     "name": "Dance Academy",
     "cost": 300,
     "info": "+6 Culture, +2 Happiness",
-    "era": 3,
-    "requires": [],
+    "era": 4,
+    "requires": [
+      "C26"
+    ],
     "mods": [
       {
         "key": "Culture",
@@ -1424,7 +1496,9 @@
     "cost": 400,
     "info": "+8 Culture, +8 Tourism",
     "era": 3,
-    "requires": [],
+    "requires": [
+      "C21"
+    ],
     "mods": [
       {
         "key": "Culture",
@@ -1447,7 +1521,9 @@
     "cost": 500,
     "info": "+10 Culture, +10 Tourism",
     "era": 6,
-    "requires": [],
+    "requires": [
+      "T81"
+    ],
     "mods": [
       {
         "key": "Culture",
@@ -1469,8 +1545,10 @@
     "name": "National Theater",
     "cost": 650,
     "info": "+15 Culture, +12 Tourism",
-    "era": 6,
-    "requires": [],
+    "era": 5,
+    "requires": [
+      "C30"
+    ],
     "mods": [
       {
         "key": "Culture",
@@ -1492,8 +1570,10 @@
     "name": "Digital Arts Center",
     "cost": 850,
     "info": "+20 Culture, +15 Tourism",
-    "era": 6,
-    "requires": [],
+    "era": 8,
+    "requires": [
+      "C52"
+    ],
     "mods": [
       {
         "key": "Culture",
@@ -1516,7 +1596,9 @@
     "cost": 80,
     "info": "+1 Happiness",
     "era": 0,
-    "requires": [],
+    "requires": [
+      "C2"
+    ],
     "mods": [
       {
         "key": "Happiness",
@@ -1533,8 +1615,10 @@
     "name": "Arena",
     "cost": 150,
     "info": "+2 Happiness",
-    "era": 1,
-    "requires": [],
+    "era": 2,
+    "requires": [
+      "C12"
+    ],
     "mods": [
       {
         "key": "Happiness",
@@ -1551,8 +1635,10 @@
     "name": "Public Baths",
     "cost": 180,
     "info": "+2 Happiness, +1 Health",
-    "era": 1,
-    "requires": [],
+    "era": 3,
+    "requires": [
+      "T46"
+    ],
     "mods": [
       {
         "key": "Happiness",
@@ -1574,8 +1660,10 @@
     "name": "Zoo",
     "cost": 300,
     "info": "+3 Happiness",
-    "era": 3,
-    "requires": [],
+    "era": 4,
+    "requires": [
+      "T54"
+    ],
     "mods": [
       {
         "key": "Happiness",
@@ -1593,7 +1681,9 @@
     "cost": 250,
     "info": "+2 Happiness, +2 Science",
     "era": 3,
-    "requires": [],
+    "requires": [
+      "T35"
+    ],
     "mods": [
       {
         "key": "Happiness",
@@ -1615,8 +1705,10 @@
     "name": "Aquarium",
     "cost": 350,
     "info": "+3 Happiness, +3 Tourism",
-    "era": 3,
-    "requires": [],
+    "era": 5,
+    "requires": [
+      "T66"
+    ],
     "mods": [
       {
         "key": "Happiness",
@@ -1639,7 +1731,9 @@
     "cost": 500,
     "info": "+5 Happiness",
     "era": 6,
-    "requires": [],
+    "requires": [
+      "C39"
+    ],
     "mods": [
       {
         "key": "Happiness",
@@ -1656,8 +1750,10 @@
     "name": "Theme Park",
     "cost": 600,
     "info": "+5 Happiness, +8 Tourism",
-    "era": 6,
-    "requires": [],
+    "era": 7,
+    "requires": [
+      "C44"
+    ],
     "mods": [
       {
         "key": "Happiness",
@@ -1679,8 +1775,10 @@
     "name": "International Sports Center",
     "cost": 900,
     "info": "+7 Happiness, +10 Tourism",
-    "era": 6,
-    "requires": [],
+    "era": 8,
+    "requires": [
+      "C53"
+    ],
     "mods": [
       {
         "key": "Happiness",
@@ -1703,7 +1801,9 @@
     "cost": 60,
     "info": "+2 Food",
     "era": 0,
-    "requires": [],
+    "requires": [
+      "T05"
+    ],
     "mods": [
       {
         "key": "Food",
@@ -1721,7 +1821,9 @@
     "cost": 100,
     "info": "+2 Food, +1 Trade Route",
     "era": 1,
-    "requires": [],
+    "requires": [
+      "T22"
+    ],
     "mods": [
       {
         "key": "Food",
@@ -1738,7 +1840,7 @@
     "name": "Shipyard",
     "cost": 200,
     "info": "+5 Production",
-    "era": 0,
+    "era": 2,
     "requires": [
       "T27"
     ],
@@ -1758,8 +1860,10 @@
     "name": "Customs House",
     "cost": 250,
     "info": "+7 Gold",
-    "era": 3,
-    "requires": [],
+    "era": 1,
+    "requires": [
+      "C9"
+    ],
     "mods": [
       {
         "key": "Gold",
@@ -1776,8 +1880,10 @@
     "name": "Dry Dock",
     "cost": 350,
     "info": "+8 Production",
-    "era": 3,
-    "requires": [],
+    "era": 4,
+    "requires": [
+      "T57"
+    ],
     "mods": [
       {
         "key": "Production",
@@ -1794,8 +1900,10 @@
     "name": "Seaport",
     "cost": 450,
     "info": "+12 Gold",
-    "era": 3,
-    "requires": [],
+    "era": 4,
+    "requires": [
+      "T48"
+    ],
     "mods": [
       {
         "key": "Gold",
@@ -1813,7 +1921,9 @@
     "cost": 650,
     "info": "+2 Trade Routes",
     "era": 6,
-    "requires": [],
+    "requires": [
+      "T78"
+    ],
     "mods": [],
     "district": "Harbor",
     "maintenance": 6
@@ -1824,8 +1934,10 @@
     "name": "Automated Port",
     "cost": 900,
     "info": "+20 Gold, +10 Production",
-    "era": 6,
-    "requires": [],
+    "era": 8,
+    "requires": [
+      "T103"
+    ],
     "mods": [
       {
         "key": "Gold",
@@ -1867,7 +1979,7 @@
     "name": "Clinic",
     "cost": 120,
     "info": "+2 Health",
-    "era": 0,
+    "era": 2,
     "requires": [
       "T29"
     ],
@@ -1887,8 +1999,10 @@
     "name": "Hospital",
     "cost": 260,
     "info": "+4 Health",
-    "era": 3,
-    "requires": [],
+    "era": 4,
+    "requires": [
+      "T54"
+    ],
     "mods": [
       {
         "key": "Health",
@@ -1905,7 +2019,7 @@
     "name": "Medical Institute",
     "cost": 400,
     "info": "+5 Health, +5 Science",
-    "era": 0,
+    "era": 5,
     "requires": [
       "T67"
     ],
@@ -1931,7 +2045,9 @@
     "cost": 550,
     "info": "+7 Health",
     "era": 6,
-    "requires": [],
+    "requires": [
+      "T75"
+    ],
     "mods": [
       {
         "key": "Health",
@@ -1948,7 +2064,7 @@
     "name": "Advanced Medical Center",
     "cost": 900,
     "info": "+10 Health, +5% Growth",
-    "era": 0,
+    "era": 8,
     "requires": [
       "T100"
     ],
@@ -1968,8 +2084,10 @@
     "name": "Coal Power Plant",
     "cost": 350,
     "info": "+12 Energy, +10 Pollution",
-    "era": 3,
-    "requires": [],
+    "era": 5,
+    "requires": [
+      "T59"
+    ],
     "mods": [
       {
         "key": "Energy",
@@ -1991,8 +2109,10 @@
     "name": "Oil Power Plant",
     "cost": 400,
     "info": "+16 Energy, +8 Pollution",
-    "era": 3,
-    "requires": [],
+    "era": 5,
+    "requires": [
+      "T69"
+    ],
     "mods": [
       {
         "key": "Energy",
@@ -2014,8 +2134,10 @@
     "name": "Gas Power Plant",
     "cost": 450,
     "info": "+18 Energy, +5 Pollution",
-    "era": 3,
-    "requires": [],
+    "era": 6,
+    "requires": [
+      "T82"
+    ],
     "mods": [
       {
         "key": "Energy",
@@ -2037,8 +2159,10 @@
     "name": "Hydroelectric Dam",
     "cost": 550,
     "info": "+15 Energy, +0 Pollution",
-    "era": 6,
-    "requires": [],
+    "era": 4,
+    "requires": [
+      "T53"
+    ],
     "mods": [
       {
         "key": "Energy",
@@ -2060,7 +2184,7 @@
     "name": "Nuclear Power Plant",
     "cost": 800,
     "info": "+35 Energy, +1 Pollution",
-    "era": 0,
+    "era": 7,
     "requires": [
       "T83"
     ],
@@ -2085,7 +2209,7 @@
     "name": "Solar Farm",
     "cost": 300,
     "info": "+6 Energy, +0 Pollution",
-    "era": 0,
+    "era": 7,
     "requires": [
       "T92"
     ],
@@ -2110,8 +2234,10 @@
     "name": "Wind Farm",
     "cost": 300,
     "info": "+7 Energy, +0 Pollution",
-    "era": 3,
-    "requires": [],
+    "era": 6,
+    "requires": [
+      "T82"
+    ],
     "mods": [
       {
         "key": "Energy",
@@ -2133,7 +2259,7 @@
     "name": "Offshore Wind Farm",
     "cost": 450,
     "info": "+10 Energy, +0 Pollution",
-    "era": 0,
+    "era": 8,
     "requires": [
       "T97"
     ],
@@ -2158,8 +2284,10 @@
     "name": "Geothermal Plant",
     "cost": 400,
     "info": "+12 Energy, +0 Pollution",
-    "era": 3,
-    "requires": [],
+    "era": 8,
+    "requires": [
+      "T106"
+    ],
     "mods": [
       {
         "key": "Energy",
@@ -2181,7 +2309,7 @@
     "name": "Fusion Reactor",
     "cost": 1600,
     "info": "+80 Energy, +0 Pollution",
-    "era": 0,
+    "era": 9,
     "requires": [
       "T107"
     ],

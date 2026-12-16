@@ -1,3 +1,5 @@
+import { missing } from "./market";
+import S from "../../public/locales/en/strategy.json";
 import { tracks, type Book, type Def } from "./rules";
 import type { City, Nation } from "./engine";
 import config from "../../public/rules/cities.json";
@@ -39,6 +41,7 @@ export function unlockIndex(b: Book) {
     ["T45", L.T45, "unit"],
     ["T112", L.T112, "rocket"],
     ["T114", L.T114, "leaf"],
+    ["T118", S.end, "rocket"],
     ["C9", L.C9, "gold"],
     [config.tech, L.contract, "gear"],
     ["R3", L.R3, "faith"],
@@ -49,6 +52,49 @@ export function unlockIndex(b: Book) {
       kind: L.ability,
       image: "/game/" + image + ".svg",
     });
+  }
+  for (const d of b.items) {
+    if (!["Tech", "Civic"].includes(d.kind) || d.disabled) continue;
+    for (const [i, m] of d.mods.entries()) {
+      if (
+        m.key === (d.kind === "Tech" ? "Science" : "Culture") &&
+        m.op === "+" &&
+        !m.condition
+      )
+        continue;
+      const cond = m.condition,
+        place = cond
+          ? b.by[cond]?.name || (S as Record<string, string>)[cond] || cond
+          : "";
+      const name =
+        (m.value > 0 ? "+" : "") +
+        m.value +
+        (m.op === "%" ? "%" : "") +
+        " " +
+        m.key +
+        (place ? " / " + place : "");
+      const symbol =
+        (
+          {
+            Production: "gear",
+            Science: "flask",
+            Health: "health",
+            Gold: "gold",
+            Stability: "shield",
+            Pollution: "leaf",
+            Housing: "city",
+            Tourism: "gem",
+            Food: "pot",
+            Influence: "temple",
+          } as Record<string, string>
+        )[m.key] || "book";
+      add(d.id, {
+        id: "bonus-" + i,
+        kind: S.bonus,
+        name,
+        image: "/game/" + symbol + ".svg",
+      });
+    }
   }
   return { direct, byEra };
 }
@@ -65,7 +111,7 @@ export function extraNeeds(
     .map((i) => b.by[i].name);
   if (item.district && !c.built.some((k) => b.by[k].name === item.district))
     needs.push(item.district);
-  if (item.resource && !n.stock[item.resource]) needs.push(item.resource);
+  needs.push(...missing(n, item));
   if (item.terrain) needs.push(item.terrain);
   if (
     ["Unit", "Building", "District", "Wonder"].includes(item.kind) &&

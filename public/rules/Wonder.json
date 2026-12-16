@@ -6,7 +6,9 @@
     "cost": 180,
     "info": "+5 Faith, +2 Science",
     "era": 1,
-    "requires": [],
+    "requires": [
+      "T18"
+    ],
     "mods": [
       {
         "key": "Faith",
@@ -27,7 +29,9 @@
     "cost": 220,
     "info": "+1 Builder Charge",
     "era": 1,
-    "requires": [],
+    "requires": [
+      "T15"
+    ],
     "mods": []
   },
   {
@@ -37,7 +41,9 @@
     "cost": 200,
     "info": "+15% Population Growth",
     "era": 1,
-    "requires": [],
+    "requires": [
+      "T12"
+    ],
     "mods": [
       {
         "key": "Food",
@@ -53,7 +59,9 @@
     "cost": 190,
     "info": "+4 Culture, +3 Faith",
     "era": 1,
-    "requires": [],
+    "requires": [
+      "C8"
+    ],
     "mods": [
       {
         "key": "Culture",
@@ -74,7 +82,9 @@
     "cost": 350,
     "info": "+8 Science",
     "era": 2,
-    "requires": [],
+    "requires": [
+      "T23"
+    ],
     "mods": [
       {
         "key": "Science",
@@ -89,8 +99,10 @@
     "name": "Colossus of Rhodes",
     "cost": 350,
     "info": "+2 Trade Routes",
-    "era": 2,
-    "requires": [],
+    "era": 1,
+    "requires": [
+      "T17"
+    ],
     "mods": []
   },
   {
@@ -99,8 +111,10 @@
     "name": "Lighthouse of Alexandria",
     "cost": 320,
     "info": "+1 Naval Movement",
-    "era": 2,
-    "requires": [],
+    "era": 1,
+    "requires": [
+      "T22"
+    ],
     "mods": []
   },
   {
@@ -109,8 +123,10 @@
     "name": "Parthenon",
     "cost": 380,
     "info": "+8 Culture",
-    "era": 2,
-    "requires": [],
+    "era": 1,
+    "requires": [
+      "C11"
+    ],
     "mods": [
       {
         "key": "Culture",
@@ -126,7 +142,9 @@
     "cost": 400,
     "info": "+3 Happiness in nearby cities",
     "era": 2,
-    "requires": [],
+    "requires": [
+      "T31"
+    ],
     "mods": [
       {
         "key": "Happiness",
@@ -143,7 +161,9 @@
     "cost": 400,
     "info": "Improved desert tiles",
     "era": 2,
-    "requires": [],
+    "requires": [
+      "T32"
+    ],
     "mods": [
       {
         "key": "Food",
@@ -159,8 +179,10 @@
     "name": "Great Wall",
     "cost": 450,
     "info": "Improved border districts",
-    "era": 2,
-    "requires": [],
+    "era": 1,
+    "requires": [
+      "T21"
+    ],
     "mods": [
       {
         "key": "Stability",
@@ -177,7 +199,9 @@
     "cost": 650,
     "info": "+10 Faith, +5 Culture",
     "era": 3,
-    "requires": [],
+    "requires": [
+      "C20"
+    ],
     "mods": [
       {
         "key": "Faith",
@@ -197,8 +221,10 @@
     "name": "Angkor Wat",
     "cost": 700,
     "info": "+1 Population in all cities",
-    "era": 3,
-    "requires": [],
+    "era": 2,
+    "requires": [
+      "T34"
+    ],
     "mods": []
   },
   {
@@ -208,7 +234,9 @@
     "cost": 650,
     "info": "Mountain city bonuses",
     "era": 3,
-    "requires": [],
+    "requires": [
+      "T35"
+    ],
     "mods": [
       {
         "key": "Production",
@@ -225,7 +253,9 @@
     "cost": 680,
     "info": "+12 Faith",
     "era": 3,
-    "requires": [],
+    "requires": [
+      "C22"
+    ],
     "mods": [
       {
         "key": "Faith",
@@ -241,7 +271,9 @@
     "cost": 750,
     "info": "+6 Happiness, +8 Culture",
     "era": 3,
-    "requires": [],
+    "requires": [
+      "T40"
+    ],
     "mods": [
       {
         "key": "Happiness",
@@ -261,8 +293,10 @@
     "name": "Forbidden City",
     "cost": 950,
     "info": "+1 Wildcard Policy",
-    "era": 4,
-    "requires": [],
+    "era": 2,
+    "requires": [
+      "C16"
+    ],
     "mods": []
   },
   {
@@ -272,7 +306,9 @@
     "cost": 1000,
     "info": "+15 Culture, +15 Tourism",
     "era": 4,
-    "requires": [],
+    "requires": [
+      "C26"
+    ],
     "mods": [
       {
         "key": "Culture",
@@ -293,7 +329,9 @@
     "cost": 1100,
     "info": "+20 Faith",
     "era": 4,
-    "requires": [],
+    "requires": [
+      "C25"
+    ],
     "mods": [
       {
         "key": "Faith",
@@ -308,8 +346,10 @@
     "name": "Saint Basil's Cathedral",
     "cost": 1050,
     "info": "Improved northern cities",
-    "era": 4,
-    "requires": [],
+    "era": 3,
+    "requires": [
+      "C21"
+    ],
     "mods": [
       {
         "key": "Food",
@@ -325,8 +365,10 @@
     "name": "Versailles",
     "cost": 1200,
     "info": "+15 Culture, +10 Influence",
-    "era": 4,
-    "requires": [],
+    "era": 5,
+    "requires": [
+      "C31"
+    ],
     "mods": [
       {
         "key": "Culture",
@@ -346,8 +388,10 @@
     "name": "Big Ben",
     "cost": 1500,
     "info": "+20% Gold in this city",
-    "era": 5,
-    "requires": [],
+    "era": 3,
+    "requires": [
+      "T44"
+    ],
     "mods": [
       {
         "key": "Gold",
@@ -363,7 +407,9 @@
     "cost": 1600,
     "info": "+2 Appeal",
     "era": 5,
-    "requires": [],
+    "requires": [
+      "T64"
+    ],
     "mods": [
       {
         "key": "Tourism",
@@ -379,7 +425,9 @@
     "cost": 1700,
     "info": "+10 Influence, +5 Stability",
     "era": 5,
-    "requires": [],
+    "requires": [
+      "C32"
+    ],
     "mods": [
       {
         "key": "Influence",
@@ -400,7 +448,9 @@
     "cost": 1800,
     "info": "Stronger domestic routes",
     "era": 5,
-    "requires": [],
+    "requires": [
+      "T61"
+    ],
     "mods": [
       {
         "key": "Gold",
@@ -416,8 +466,10 @@
     "name": "Panama Canal",
     "cost": 2000,
     "info": "Connects bodies of water",
-    "era": 6,
-    "requires": [],
+    "era": 4,
+    "requires": [
+      "T53"
+    ],
     "mods": [
       {
         "key": "Logistics",
@@ -433,7 +485,9 @@
     "cost": 2200,
     "info": "+20 Gold, +10 Housing",
     "era": 6,
-    "requires": [],
+    "requires": [
+      "T73"
+    ],
     "mods": [
       {
         "key": "Gold",
@@ -453,8 +507,10 @@
     "name": "Sydney Opera House",
     "cost": 2600,
     "info": "+25 Culture, +25 Tourism",
-    "era": 7,
-    "requires": [],
+    "era": 8,
+    "requires": [
+      "C50"
+    ],
     "mods": [
       {
         "key": "Culture",
@@ -474,8 +530,10 @@
     "name": "Bolshoi Theatre",
     "cost": 1600,
     "info": "+15 Culture, 3 Great Work Slots",
-    "era": 5,
-    "requires": [],
+    "era": 6,
+    "requires": [
+      "C39"
+    ],
     "mods": [
       {
         "key": "Culture",
@@ -490,8 +548,10 @@
     "name": "CERN",
     "cost": 3500,
     "info": "+40 Science",
-    "era": 8,
-    "requires": [],
+    "era": 6,
+    "requires": [
+      "T80"
+    ],
     "mods": [
       {
         "key": "Science",
@@ -506,8 +566,11 @@
     "name": "International Space Station",
     "cost": 4500,
     "info": "+50 Science, +20 Influence",
-    "era": 8,
-    "requires": [],
+    "era": 7,
+    "requires": [
+      "C47",
+      "T86"
+    ],
     "mods": [
       {
         "key": "Science",
@@ -528,7 +591,9 @@
     "cost": 8000,
     "info": "+25% Space Production",
     "era": 9,
-    "requires": [],
+    "requires": [
+      "T116"
+    ],
     "mods": [
       {
         "key": "Production",
@@ -545,7 +610,9 @@
     "cost": 9000,
     "info": "Global ecological restoration",
     "era": 9,
-    "requires": [],
+    "requires": [
+      "C56"
+    ],
     "mods": [
       {
         "key": "Pollution",
@@ -561,7 +628,9 @@
     "cost": 12000,
     "info": "Final science project",
     "era": 9,
-    "requires": [],
+    "requires": [
+      "T112"
+    ],
     "mods": [
       {
         "key": "Science",

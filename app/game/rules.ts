@@ -1,3 +1,5 @@
+import oldMoves from "./oldMoves.json";
+import legacy from "./legacyTree.json";
 import { translateNote } from "./text";
 import { z } from "zod";
 import balance from "../../public/rules/balance.json";
@@ -94,6 +96,7 @@ export const definition = z.object({
   discount: num.optional(),
   terrain: str.optional(),
   resource: str.optional(),
+  secondary: str.optional(),
   upgrade: str.optional(),
   x: num.optional(),
   y: num.optional(),
@@ -155,6 +158,35 @@ export const standard = registry({
 });
 export function restoreRoster(input: Rules) {
   const book = registry(input);
+  // Preserve individual edits while importing campaigns with the previous default speeds.
+  if (
+    book.by.U23?.move === 2 ||
+    book.by.U2?.move === 2 ||
+    book.by.U48?.move === 2
+  ) {
+    for (const [id, was] of Object.entries(oldMoves)) {
+      const d = book.by[id];
+      if (d?.move === was) d.move = standard.by[id].move;
+    }
+  }
+  // Only upgrade legacy defaults. Preserve individual player edits and custom rosters.
+  if (
+    book.by.C58?.requires.join() === "C53" &&
+    book.by.U56?.requires.length === 0 &&
+    !book.by.U56.resource
+  ) {
+    for (const [id, fields] of Object.entries(legacy)) {
+      const d = book.by[id],
+        stock = standard.by[id];
+      if (!d || !stock) continue;
+      for (const [key, prior] of Object.entries(fields)) {
+        if (
+          JSON.stringify(d[key as keyof Def] ?? null) === JSON.stringify(prior)
+        )
+          Object.assign(d, { [key]: structuredClone(stock[key as keyof Def]) });
+      }
+    }
+  }
   if (!book.items.some((d) => d.domain === "Faith" && d.requires.length))
     for (const d of book.items)
       if (d.domain === "Faith" && standard.by[d.id]?.domain === "Faith")

@@ -305,7 +305,7 @@ it("upgrades old rosters with late-era branches and artillery city bonuses", () 
   old.items.forEach((d) => delete d.role);
   const book = restoreRoster(old);
   expect(book.by.U27.upgrade).toBe("U35");
-  expect(book.by.U29.upgrade).toBe("U31");
+  expect(book.by.U29.upgrade).toBe("U34");
   expect(book.by.U72.range).toBe(4);
   u.id = "U72";
   const field = preview(map, g, book, n, u, j)!;
@@ -471,4 +471,46 @@ it("routes around enemy units without attacking or exploring hidden paths", () =
   def.at = 572;
   delete g.roads[521];
   expect(itinerary(reachable(map, g, b, u), 522)).toEqual([570, 571, 522]);
+});
+
+it("lets every unit use its full budget on clear terrain or coast", () => {
+  const { map, g, n } = arena();
+  g.nations = [n];
+  n.cities[0].at = 500;
+  const defs = b.items.filter((d) => d.kind === "Unit");
+  expect(defs).toHaveLength(80);
+  for (const d of defs) {
+    const u = unit(d.id, 500, b);
+    expect(u.mp, d.name).toBeGreaterThanOrEqual(3);
+    n.units = [u];
+    n.seen = Array.from({ length: u.mp + 2 }, (_, i) => 500 + i);
+    for (const i of n.seen)
+      Object.assign(map.tiles[i], {
+        terrain: d.domain === "Sea" ? "Coast" : "Grassland",
+        features: [],
+        relief: "Flatland",
+      });
+    const options = reachable(map, g, b, u);
+    const end = u.at + u.mp;
+    expect(options.has(end + 1), d.name).toBe(false);
+    expect(options.get(end)?.cost, d.name).toBe(u.mp);
+    expect(march(map, g, b, u, itinerary(options, end)), d.name).toBe(true);
+    expect(u.mp, d.name).toBe(0);
+    expect(u.at, d.name).toBe(end);
+  }
+});
+it("keeps a second step in woods and lets scouts cross three rough tiles", () => {
+  const { map, g, n, u } = arena();
+  g.nations = [n];
+  n.seen = [520, 521, 522, 523];
+  for (const i of n.seen)
+    Object.assign(map.tiles[i], {
+      terrain: "Grassland",
+      features: ["Woods"],
+      relief: "Hills",
+    });
+  expect(reachable(map, g, b, u).has(522)).toBe(true);
+  expect(reachable(map, g, b, u).has(523)).toBe(false);
+  u.id = "U26";
+  expect(reachable(map, g, b, u).get(523)?.cost).toBe(3);
 });

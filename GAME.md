@@ -8,6 +8,23 @@ Use the browser profile and port where you played. Under **Game → Recover loca
 
 If the seed, dimensions and wrapping match but the map fingerprint differs, the loader offers recovery on a similar map. Terrain and resources may differ. Review the prompt before accepting. **Restore previous game** swaps back to the previous campaign on the current map. Download a fresh copy once recovery succeeds.
 
+## Planning research and trade
+
+Search Science or Culture for an unlock, then select its advance to check additional requirements. A Knight needs Chivalry, Metal Casting, Horse Domestication, one Horse and one Iron. A Steamship needs Steam Power, Iron Working, a coastal city, one Coal and one Iron.
+
+Work a resource tile after discovering its resource technology to collect a copy each turn. In **World**, open a trade route after Trade Customs (C9). Buy and sell buttons transfer one copy between actual stockpiles. The buyer must have enough gold. War ends the route. Supplies are spent on completion, purchase or upgrade. A queued unit waits if another city uses the last copy.
+
+## Paths to victory
+
+Check **World** for progress at any time. The game checks victories at the end of a turn.
+
+- **Military** — Hold every original capital. Look for the Palace. Rivals may still own other cities.
+- **Science** — Build a Spaceport, produce a Colony Ship there and research Interstellar Civilization. Keep the ship and a Spaceport.
+- **Cultural** — Accumulate tourism above the strongest rival's cultural resistance and reach the configured minimum. Population, wonders, civics and tourism contribute to resistance.
+- **Religious** — Discover Organized Religion on the Faith tree (R3). Your followers must outnumber all other residents combined in more than half the cities of each surviving civilization, including your own.
+
+For balance edits, use the JSON files in `public/rules`. The `requires` list controls unlocks, `resource` and `secondary` set material costs, `classes.json` sets combat bonuses and `market.json` sets trade prices. Retired units keep their original IDs so existing armies can still use them.
+
 ## Install and play offline
 
 1. Run `yarn build`, then `yarn local`. Open [Empires](http://localhost:3100) in Chrome or Edge. This production server listens only on this computer.
@@ -78,6 +95,14 @@ Military units gain 5 XP for damaging military opponents or cities and 3 XP for 
 Click a visible hex to see its landmarks, resources, units, roads, improvements, structures, rivers and yields. Natural wonders appear on their own hexes. Constructed world wonders appear at their city center. Select a friendly unit card to give orders. Click an aqua hex to inspect the destination, then use Move here. Inspect target tile opens a hostile stack from a battle preview.
 
 Field and city attack values include current HP, experience and applicable promotions. Defense here includes local terrain, a fortified stance, guard promotions and city walls. Strength breakdown shows the contributing values. The battle preview adds target-specific modifiers such as river crossings and height differences. Strength and damage are separate values.
+
+## Unit movement
+
+The unit panel shows remaining moves / maximum moves. The number on an aqua tile is the cost to get there. Click the destination to preview the route, then select **Move here**. Right-click or Shift-click a reachable tile to move directly.
+
+Clear land and sea cost one point. Woods and hills cost two for most ground units. Recon units and the Explorer pay one. A unit with movement remaining can always take a final legal step, even if the terrain would cost more. Connected roads and river banks can reduce costs further. Attacking, working or taking a stance spends the rest of the turn.
+
+Edit movement in `public/rules/Unit.json`. Vehicle icons live in `public/game/Unit`. Running `node scripts/vehicles.cjs` regenerates the armor, sea and air SVGs and overwrites custom replacements for those units.
 
 ## Military classes
 

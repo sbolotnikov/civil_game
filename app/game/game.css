@@ -1153,3 +1153,90 @@
   color: #382509;
   font-weight: 600;
 }
+
+.empires .turn-confirm {
+  margin: auto;
+  width: min(360px, 90vw);
+  padding: 22px;
+  background: linear-gradient(145deg, #193a4a, #0c1b29);
+  color: #edf6fb;
+  border: 1px solid #c99b57;
+  border-radius: 14px;
+  box-shadow: 0 16px 54px #0008;
+}
+.turn-confirm::backdrop {
+  background: #020b16a8;
+}
+.turn-confirm p {
+  margin: 12px 0 20px;
+  line-height: 1.5;
+}
+.turn-confirm > div {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.empires .goal-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(235px, 100%), 1fr));
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.goal-grid article,
+.market {
+  background: #102c3e;
+  border: 1px solid #406273;
+  border-radius: 12px;
+  padding: 12px;
+}
+.goal-grid .goal-title,
+.market > div,
+.supply-line span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.goal-grid .goal-count {
+  font-weight: 700;
+  margin-left: auto;
+  color: #ffda88;
+}
+.goal-grid progress {
+  width: 100%;
+  accent-color: #62dac5;
+  margin-top: 9px;
+}
+.goal-grid img,
+.market img,
+.supply-line img {
+  width: 28px;
+  height: 28px;
+}
+.market {
+  margin-top: 10px;
+  padding: 8px;
+  max-height: 340px;
+  overflow: auto;
+}
+.market > div {
+  padding: 8px 0;
+  border-top: 1px solid #365264;
+}
+.market span {
+  flex: 1;
+  min-width: 100px;
+}
+.market small,
+.goal-grid small {
+  display: block;
+}
+.empires .market button {
+  padding: 5px 7px;
+  color: #ffda88;
+}
+.empires .supply-line {
+  color: #ffdb91;
+  margin: 6px 0;
+}

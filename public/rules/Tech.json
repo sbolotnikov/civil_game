@@ -857,6 +857,12 @@
         "key": "Science",
         "op": "+",
         "value": 4
+      },
+      {
+        "key": "Science",
+        "value": 20,
+        "op": "%",
+        "condition": "B33"
       }
     ],
     "lane": 5
@@ -961,6 +967,12 @@
         "key": "Science",
         "op": "+",
         "value": 7
+      },
+      {
+        "key": "Tourism",
+        "value": 2,
+        "op": "+",
+        "condition": "D6"
       }
     ],
     "lane": 5
@@ -1041,6 +1053,12 @@
         "key": "Science",
         "op": "+",
         "value": 7
+      },
+      {
+        "key": "Production",
+        "value": 15,
+        "op": "%",
+        "condition": "D7"
       }
     ],
     "lane": 4
@@ -1731,6 +1749,12 @@
         "key": "Science",
         "op": "+",
         "value": 22
+      },
+      {
+        "key": "Production",
+        "value": 20,
+        "op": "%",
+        "condition": "space"
       }
     ],
     "lane": 1
@@ -2385,7 +2409,7 @@
     "kind": "Tech",
     "name": "Interstellar Civilization",
     "cost": 9000,
-    "info": "Final science project",
+    "info": "Complete the interstellar expedition with a Spaceport and Colony Ship",
     "era": 9,
     "requires": [
       "T115",

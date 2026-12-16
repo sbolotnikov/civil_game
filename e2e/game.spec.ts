@@ -175,6 +175,7 @@ test("play and resume on the current map", async ({ page }) => {
     .getByText(/＋/)
     .click();
   await game.getByText("Turn 1 →").click();
+  await game.getByRole("button", { name: "End turn", exact: true }).click();
   await game.getByText("Back to map", { exact: false }).click();
   await expect(game.getByText(/Monument/)).toBeVisible();
   await game.getByText("Balance", { exact: true }).click();
@@ -284,6 +285,7 @@ test("promote and fortify a veteran, then rest", async ({ page }) => {
     .getByText(/Turn 1 /)
     .first()
     .click();
+  await game.getByRole("button", { name: "End turn", exact: true }).click();
   await select();
   await panel.getByRole("button", { name: /Rest/ }).click();
   await expect(panel).toContainText("Resting");
@@ -291,6 +293,7 @@ test("promote and fortify a veteran, then rest", async ({ page }) => {
     .getByText(/Turn 2 /)
     .first()
     .click();
+  await game.getByRole("button", { name: "End turn", exact: true }).click();
   await select();
   await expect(game.locator(".unit-guide")).toContainText("80/100");
 });
@@ -381,6 +384,7 @@ test("faith map shows local and foreign followers and updates after spread", asy
     .getByText(/Turn 1 /)
     .first()
     .click();
+  await game.getByRole("button", { name: "End turn", exact: true }).click();
   await expect(report.locator(".faith-place").first()).toContainText(
     "3/4 (75%)",
   );
@@ -549,9 +553,9 @@ test("science and culture show actual unlock icons and era-only items", async ({
   const civic = nodes.filter({ hasText: "Political Philosophy" });
   await civic.getByAltText("Republic").click();
   await expect(game.locator(".unlock-list")).toContainText("Monarchy");
-  await game.locator(".era-box summary").nth(1).click();
-  await expect(game.locator(".era-box[open]")).toContainText("Archer");
-  await game.locator(".era-box summary").nth(1).click();
+  await game.locator(".era-box summary").first().click();
+  await expect(game.locator(".era-box[open]")).toContainText("Tribal Guard");
+  await game.locator(".era-box summary").first().click();
   await game.getByText("Queue with prerequisites").click();
   await expect(civic).toHaveClass(/pending/);
 });
@@ -576,4 +580,80 @@ test("preview a two-tile march and move with one right click", async ({
   await expect(game.locator(".tile-info")).toHaveCount(0);
   await canvas.click({ position });
   await expect(game.locator(".tile-info")).toContainText("Tribal Guard");
+});
+
+test("double clicking Turn waits for a separate confirmation", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.locator(".game-start").click();
+  const game = page.locator(".empires"),
+    turn = game.locator(".crown .primary"),
+    dialog = game.locator(".turn-confirm");
+  await turn.dblclick();
+  await expect(dialog).toBeVisible();
+  await expect(turn).toContainText("Turn 1");
+  await dialog.getByText("Cancel").click();
+  await expect(turn).toContainText("Turn 1");
+  await turn.click();
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+  await turn.click();
+  await dialog.getByRole("button", { name: "End turn" }).dblclick();
+  await expect(dialog).toBeHidden();
+  await expect(turn).toContainText("Turn 2");
+});
+
+test("world goals, resource market and ship requirements", async ({ page }) => {
+  await page.goto("/");
+  await page.locator(".game-start").click();
+  const game = page.locator(".empires"),
+    tabs = game.locator(".tabs");
+  await tabs.getByText("Game", { exact: true }).click();
+  const wait = page.waitForEvent("download");
+  await game.getByText("Download game").click();
+  const s = JSON.parse(await readFile(await (await wait).path(), "utf8"));
+  const [n, o] = s.g.nations;
+  n.known = ["C1", "C3", "C9"];
+  o.stock.Coal = 1;
+  await game.locator("input[type=file]").setInputFiles({
+    name: "market.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(JSON.stringify(s)),
+  });
+  await tabs.getByText("World", { exact: true }).click();
+  await expect(game.locator(".goal-grid progress")).toHaveCount(4);
+  await page.screenshot({ path: "shotGoals.png" });
+  expect(
+    await game.locator(".goal-title").evaluateAll(
+      (nodes) =>
+        nodes.filter((el) => {
+          const a = el.getBoundingClientRect(),
+            b = el.parentElement!.getBoundingClientRect();
+          return (
+            a.left >= b.left &&
+            a.right <= b.right &&
+            a.top >= b.top &&
+            a.bottom <= b.bottom
+          );
+        }).length,
+    ),
+  ).toBe(4);
+  await game
+    .getByRole("button", { name: /Trade .* C9/ })
+    .first()
+    .click();
+  const market = game.locator(".market").first();
+  await market.getByText("Buy 24").click();
+  await expect(market.getByText("Sell 18")).toBeEnabled();
+  await page.screenshot({ path: "shotVictory.png" });
+  await market.getByText("Sell 18").click();
+  await expect(market.getByText("Buy 24")).toBeEnabled();
+  await tabs.getByText("Science", { exact: true }).click();
+  await game.getByPlaceholder("Find an advance or unlock").fill("Steam Power");
+  await game
+    .locator(".parchment button")
+    .filter({ hasText: "Steam Power" })
+    .click();
+  await expect(game.locator(".unlock-list")).toContainText("Coal + Iron");
 });

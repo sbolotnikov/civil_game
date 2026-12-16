@@ -1,3 +1,4 @@
+import { allowance } from "./tactics";
 import { keep, classGuide } from "./classes";
 import { colors } from "./Colors";
 import { roleNote, faithRank, strength } from "./faith";
@@ -296,8 +297,8 @@ export function TileInfo({
                     {u.stance !== "ready" && tr(u.stance)}
                   </small>
                   <small>
-                    HP {u.hp}/100 &middot; {tr("movement")} {u.mp}{" "}
-                    {armed && " / XP " + u.xp}
+                    HP {u.hp}/100 &middot; {tr("movement")} {u.mp}/
+                    {allowance(d, o)} {armed && " / XP " + u.xp}
                   </small>
                   {!!d.charges && (
                     <small>
