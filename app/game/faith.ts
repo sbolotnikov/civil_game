@@ -1,3 +1,4 @@
+import { spendCharge } from "./progression";
 import type { World } from "../engine/model";
 import { getHexDistance } from "../engine/hex";
 import type { Game, City, Nation, Unit } from "./engine";
@@ -211,7 +212,7 @@ export function preach(
   for (let a = 0; a < count; a++) convert(c, i);
   u.xp += 3;
   u.mp = 0;
-  u.charges--;
+  spendCharge(n, u);
   g.log.push(c.name + " / " + n.religion + " +" + count);
   return true;
 }
@@ -234,7 +235,7 @@ export function tend(w: World, g: Game, b: Book, n: Nation, u: Unit) {
   );
   if (!allies.length) return false;
   for (const a of allies) a.resolve = Math.min(100, a.resolve + 35);
-  u.charges--;
+  spendCharge(n, u);
   u.mp = 0;
   u.xp += 3;
   return true;

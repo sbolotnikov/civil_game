@@ -1,4 +1,7 @@
 import { labelText } from "./text";
+import S from "../../public/locales/en/strategy.json";
+import P from "../../public/locales/en/progression.json";
+import { superseded } from "./progression";
 import { Badges, Unlocks } from "./UnlockBadges";
 import { unlockIndex } from "./researchRewards";
 import U from "../../public/locales/en/unlocks.json";
@@ -64,6 +67,7 @@ export function Codex({
   const n = g.nations[0],
     tree = tracks.includes(tab),
     edit = tab === "Balance";
+  const [future, showFuture] = useState(false);
   const [kind, setKind] = useState(tree ? tab : "Tech"),
     [query, search] = useState(""),
     [age, filter] = useState(-1),
@@ -129,8 +133,15 @@ export function Codex({
       }
   }
   scan(d.id);
+  const visible = (a: Def) =>
+    tab !== "Civic" ||
+    future ||
+    layout ||
+    link ||
+    n.known.includes(a.id) ||
+    a.requires.every((i) => n.known.includes(i));
   const all = b.items
-    .filter((a) => a.kind === kind)
+    .filter((a) => a.kind === kind && visible(a))
     .sort((a, b) => a.id.localeCompare(b.id, "en", { numeric: true }));
   const badges = (a: Def) => (tree ? (direct.get(a.id) ?? []) : []);
   const findUnlock = (a: Def, text: string) =>
@@ -181,6 +192,22 @@ export function Codex({
   return (
     <>
       <div className="lineup">
+        {tab === "Civic" && (
+          <label>
+            <input
+              type="checkbox"
+              checked={future}
+              onChange={(e) => {
+                showFuture(e.target.checked);
+                if (!e.target.checked) {
+                  pick("C1");
+                  scroll.current?.scrollTo(0, 0);
+                }
+              }}
+            />
+            {P.future}
+          </label>
+        )}
         {!tree && (
           <select
             value={kind}
@@ -457,7 +484,13 @@ export function Codex({
                               " turn."}
                         </small>
                       </span>
-                      <Badges items={badges(a)} />
+                      {superseded(n, a.id) ? (
+                        <span className="unlock-strip">
+                          {P.retired} {b.by[superseded(n, a.id)!]?.name}
+                        </span>
+                      ) : (
+                        <Badges items={badges(a)} />
+                      )}
                       <progress value={progress} max={cost || 1} />
                     </button>
                   );
@@ -728,7 +761,11 @@ export function Codex({
               </p>
               {tree && (
                 <Unlocks
-                  items={badges(d)}
+                  items={
+                    superseded(n, d.id)
+                      ? badges(d).filter((x) => x.kind !== S.bonus)
+                      : badges(d)
+                  }
                   era={kind === "Religion" ? [] : byEra[d.era]}
                   d={d}
                   b={b}
@@ -739,12 +776,23 @@ export function Codex({
               {d.kind !== "Tech" && d.kind !== "Civic" && <p>{d.info}</p>}
               {d.kind === "Unit" && <p>{guide(d)}</p>}
               <p>{d.history}</p>
-              {d.mods.map((m, j) => (
-                <small key={j}>
-                  {m.key} {m.op === "%" ? m.value + "%" : m.op + m.value}{" "}
-                  {m.condition}
-                </small>
-              ))}
+              {superseded(n, d.id) && (
+                <p>
+                  {P.retired} {b.by[superseded(n, d.id)!]?.name}
+                </p>
+              )}
+              {d.mods
+                .filter(
+                  (m) =>
+                    !superseded(n, d.id) ||
+                    m.key === (d.kind === "Tech" ? "Science" : "Culture"),
+                )
+                .map((m, j) => (
+                  <small key={j}>
+                    {m.key} {m.op === "%" ? m.value + "%" : m.op + m.value}{" "}
+                    {m.condition}
+                  </small>
+                ))}
               {d.boost && (
                 <p>
                   ⚡ {d.boost} · −{d.discount}%
@@ -796,7 +844,8 @@ export function Codex({
                 .filter(
                   (a) =>
                     ((!tree || (a.kind === tab && !a.disabled)) &&
-                      a.requires.includes(id)) ||
+                      a.requires.includes(id) &&
+                      visible(a)) ||
                     (!tree && d.upgrade === a.id),
                 )
                 .map((a) => (

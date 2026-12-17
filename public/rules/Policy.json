@@ -327,5 +327,81 @@
       }
     ],
     "slot": 3
+  },
+  {
+    "id": "P19",
+    "kind": "Policy",
+    "name": "Food Security",
+    "cost": 0,
+    "info": "+15% Food",
+    "era": 7,
+    "requires": [
+      "T87"
+    ],
+    "mods": [
+      {
+        "key": "Food",
+        "value": 15,
+        "op": "%"
+      }
+    ],
+    "slot": 1
+  },
+  {
+    "id": "P20",
+    "kind": "Policy",
+    "name": "Global Markets",
+    "cost": 0,
+    "info": "+30% Gold",
+    "era": 8,
+    "requires": [
+      "C49"
+    ],
+    "mods": [
+      {
+        "key": "Gold",
+        "value": 30,
+        "op": "%"
+      }
+    ],
+    "slot": 1
+  },
+  {
+    "id": "P21",
+    "kind": "Policy",
+    "name": "Public Broadcasting",
+    "cost": 0,
+    "info": "+30% Culture",
+    "era": 6,
+    "requires": [
+      "C39"
+    ],
+    "mods": [
+      {
+        "key": "Culture",
+        "value": 30,
+        "op": "%"
+      }
+    ],
+    "slot": 3
+  },
+  {
+    "id": "P22",
+    "kind": "Policy",
+    "name": "International Missions",
+    "cost": 0,
+    "info": "+5 Influence",
+    "era": 7,
+    "requires": [
+      "C46"
+    ],
+    "mods": [
+      {
+        "key": "Influence",
+        "value": 5,
+        "op": "+"
+      }
+    ],
+    "slot": 2
   }
 ]

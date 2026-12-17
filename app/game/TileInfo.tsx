@@ -1,6 +1,6 @@
 import { allowance } from "./tactics";
 import { keep, classGuide } from "./classes";
-import { colors } from "./Colors";
+import { rim } from "./Colors";
 import { roleNote, faithRank, strength } from "./faith";
 import R from "../../public/locales/en/faithUnits.json";
 import { FaithShare } from "./Spread";
@@ -131,6 +131,9 @@ export function TileInfo({
             (d) =>
               d.kind === "Building" &&
               inside(d) &&
+              d.requires.every(
+                (i) => n.known.includes(i) || city.built.includes(i),
+              ) &&
               !d.disabled &&
               d.cost &&
               !city.built.includes(d.id) &&
@@ -280,11 +283,7 @@ export function TileInfo({
               ) === u;
             const row = (
               <>
-                <img
-                  style={{ backgroundColor: colors[g.nations.indexOf(o)] }}
-                  src={icon(d)}
-                  alt=""
-                />
+                <img style={rim(g.nations.indexOf(o))} src={icon(d)} alt="" />
                 <span>
                   {d.name} &middot; {o.name}
                   <small>

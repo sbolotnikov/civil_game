@@ -1,3 +1,4 @@
+import unitPack from "../app/game/unitPack.json";
 import { mapId } from "../app/game/recovery";
 import { test, expect } from "@playwright/test";
 import { readFile } from "node:fs/promises";
@@ -59,6 +60,7 @@ test("inspect stacked units, city buildings and a district", async ({
   await game.getByText("Download game").click();
   const s = JSON.parse(await readFile(await (await wait).path(), "utf8"));
   const c = s.g.nations[0].cities[0];
+  s.g.nations[0].known.push("T14", "T28", "T06", "T09", "T15", "T26");
   c.built.push("D4", "B33", "W1", "B18");
   Object.assign(s.world.tiles[c.at], { features: ["Woods"], relief: "Hills" });
   Object.assign(s.g.nations[0].units[1], {
@@ -93,14 +95,14 @@ test("inspect stacked units, city buildings and a district", async ({
   ).not.toHaveValue("");
   const categories = game.locator(".build-filters");
   await categories.getByText("Units", { exact: true }).click();
-  await expect(categories.locator("input")).toHaveValue("");
+  await expect(categories.getByPlaceholder("Search")).toHaveValue("");
   await expect(game.locator(".cards")).toContainText("Settler");
   await categories.getByText("Buildings", { exact: true }).click();
   await expect(game.locator(".cards")).toContainText("Monument");
-  await categories.locator("input").fill("Monument");
+  await categories.getByPlaceholder("Search").fill("Monument");
   await game.getByText("Back to map", { exact: false }).click();
   await game.locator(".sidebar button.project").first().click();
-  await expect(categories.locator("input")).toHaveValue("");
+  await expect(categories.getByPlaceholder("Search")).toHaveValue("");
   expect(await game.locator(".cards article").count()).toBeGreaterThan(5);
 });
 test("unit orders and confirmed battle survive saving", async ({ page }) => {
@@ -133,7 +135,7 @@ test("unit orders and confirmed battle survive saving", async ({ page }) => {
     .locator(".sidebar button")
     .filter({ hasText: "Tribal Guard" })
     .click();
-  await game.getByText("Advance toward rival").click();
+  await game.getByText("Advance until in range").click();
   await expect(game.getByRole("dialog")).toContainText("Battle preview");
   await game.getByText("Inspect target tile").click();
   const info = game.locator(".tile-info");
@@ -240,7 +242,7 @@ test("occupy an unguarded city and fund relief", async ({ page }) => {
     .locator(".sidebar button")
     .filter({ hasText: "Tribal Guard" })
     .click();
-  await game.getByText("Advance toward rival").click();
+  await game.getByText("Advance until in range").click();
   await expect(game.locator(".battle .capture-loot")).toContainText("+30 Gold");
   await game.getByText(/Occupy without fighting/).click();
   await expect(game.locator(".sidebar .capture-loot")).toContainText(
@@ -328,12 +330,29 @@ test("shows the new Settler artwork and separate military paths", async ({
   const game = page.locator(".empires");
   await game.locator(".tabs").getByText("Build", { exact: true }).click();
   await game.getByRole("button", { name: "Units", exact: true }).click();
-  const settler = game.locator('img[src="/game/Unit/Settler.svg"]');
+  const settler = game.locator('img[src="/game/Unit/Unit_pack/settler.svg"]');
   await expect(settler).toBeVisible();
+  await expect(
+    game.locator('img[src="/game/Unit/Unit_pack/tribal_guard.svg"]').first(),
+  ).toBeVisible();
+  await page.evaluate(
+    async (files) =>
+      Promise.all(
+        files.map(async (name) => {
+          const icon = new Image();
+          icon.src = "/game/Unit/Unit_pack/" + name;
+          await icon.decode();
+          if (icon.naturalWidth !== 100 || icon.naturalHeight !== 100)
+            throw Error(name);
+        }),
+      ),
+    Object.values(unitPack),
+  );
   await settler.evaluate((img: HTMLImageElement) => img.decode());
   await settler
     .locator("xpath=ancestor::article")
     .screenshot({ path: "shotSettler.png" });
+  await game.getByLabel("Show future").check();
   const archer = game.locator("article").filter({ hasText: "Archer" }).first();
   await archer.getByText("Upgrade path").click();
   await expect(archer).toContainText("Archer → Longbowman");
@@ -487,6 +506,7 @@ test("faith paths, colored badges and a debate at peace", async ({ page }) => {
     .locator(".faith-link")
     .getByText(/Faith units/)
     .click();
+  await game.getByLabel("Show future").check();
   await expect(game.locator(".cards article")).toHaveCount(8);
   await expect(game.locator(".cards")).toContainText("Theologian");
   await tabs.getByText("Game", { exact: true }).click();
@@ -512,14 +532,16 @@ test("faith paths, colored badges and a debate at peace", async ({ page }) => {
     .click();
   const dialog = game.getByRole("dialog", { name: "Religious debate" });
   await expect(dialog).toContainText("Retreat");
-  await expect(dialog.locator("img").first()).toHaveCSS(
-    "background-color",
+  for (const [i, color] of [
     "rgb(255, 215, 127)",
-  );
-  await expect(dialog.locator("img").last()).toHaveCSS(
-    "background-color",
     "rgb(100, 227, 255)",
-  );
+  ].entries()) {
+    const img = dialog.locator("img").nth(i);
+    await expect(img).toHaveCSS("border-radius", "0px");
+    expect(
+      await img.evaluate((el) => getComputedStyle(el).backgroundImage),
+    ).toContain(color);
+  }
   await page.screenshot({ path: "shotDebate.png" });
   await dialog.getByText("Begin debate").click();
   await expect(game.locator(".chronicle")).toContainText("Religious debate");
@@ -550,6 +572,8 @@ test("science and culture show actual unlock icons and era-only items", async ({
   await writing.scrollIntoViewIfNeeded();
   await page.screenshot({ path: "shotUnlocks.png" });
   await tabs.getByText("Culture", { exact: true }).click();
+  await expect(nodes).toHaveCount(1);
+  await game.getByLabel("Show future").check();
   const civic = nodes.filter({ hasText: "Political Philosophy" });
   await civic.getByAltText("Republic").click();
   await expect(game.locator(".unlock-list")).toContainText("Monarchy");
@@ -614,7 +638,7 @@ test("world goals, resource market and ship requirements", async ({ page }) => {
   await game.getByText("Download game").click();
   const s = JSON.parse(await readFile(await (await wait).path(), "utf8"));
   const [n, o] = s.g.nations;
-  n.known = ["C1", "C3", "C9"];
+  n.known = ["C1", "C3", "C9", "T59"];
   o.stock.Coal = 1;
   await game.locator("input[type=file]").setInputFiles({
     name: "market.json",
@@ -656,4 +680,70 @@ test("world goals, resource market and ship requirements", async ({ page }) => {
     .filter({ hasText: "Steam Power" })
     .click();
   await expect(game.locator(".unlock-list")).toContainText("Coal + Iron");
+});
+
+test("hidden discoveries, retirement and settler population", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.locator(".game-start").click();
+  const game = page.locator(".empires"),
+    tabs = game.locator(".tabs");
+  const tab = (x: string) => tabs.getByText(x, { exact: true }).click();
+  await tab("Build");
+  await expect(game.locator(".cards")).not.toContainText("Library");
+  await game.getByLabel("Show future").check();
+  await expect(game.locator(".cards")).toContainText("Library");
+  await game.getByLabel("Show future").uncheck();
+  await tab("Empire");
+  await expect(game.locator(".sheet")).not.toContainText("Free Market");
+  await tab("Game");
+  const wait = page.waitForEvent("download");
+  await game.getByText("Download game", { exact: true }).click();
+  const s = JSON.parse(await readFile(await (await wait).path(), "utf8"));
+  const n = s.g.nations[0],
+    c = n.cities[0];
+  s.world.tiles[c.at].resource = "Iron";
+  s.id = mapId(s.world);
+  n.known = ["T17", "T14", "C9"];
+  n.queue = ["T25"];
+  n.points.Science = 100000;
+  n.gold = 2000;
+  await game.locator("input[type=file]").setInputFiles({
+    name: "discover.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(JSON.stringify(s)),
+  });
+  const map = game.locator(".board canvas");
+  await map.click();
+  await expect(game.locator(".tile-info")).not.toContainText("Iron");
+  await game.locator(".crown .primary").click();
+  await game.getByRole("button", { name: "End turn", exact: true }).click();
+  await expect(game.locator(".tile-info")).toContainText("Iron");
+  await tab("Empire");
+  await expect(game.locator(".sheet")).toContainText("Free Market");
+  await tab("Build");
+  await expect(game.locator(".cards")).toContainText("Library");
+  await tab("Map");
+  await game.locator(".sidebar button").filter({ hasText: "Gatherer" }).click();
+  page.once("dialog", (d) => d.accept());
+  await game.getByRole("button", { name: /Join .*citizen/ }).click();
+  await expect(game.locator(".sidebar")).not.toContainText("Gatherer");
+  await game
+    .locator(".sidebar button")
+    .filter({ hasText: "Tribal Guard" })
+    .click();
+  page.once("dialog", (d) => d.accept());
+  await game.getByRole("button", { name: "Disband", exact: true }).click();
+  await expect(game.locator(".sidebar")).not.toContainText("Tribal Guard");
+  await tab("Build");
+  await game.getByRole("button", { name: "Units", exact: true }).click();
+  const settler = game
+    .locator(".cards article")
+    .filter({ hasText: "Settler" })
+    .first();
+  await settler.locator("button").last().click();
+  await expect(settler).toContainText("Requires at least 2 citizens");
+  await tab("Map");
+  await expect(game.locator(".sidebar")).toContainText("Settler");
 });

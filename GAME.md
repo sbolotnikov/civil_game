@@ -10,6 +10,18 @@ If the seed, dimensions and wrapping match but the map fingerprint differs, the 
 
 ## Planning research and trade
 
+Resources appear on already explored tiles when you learn the required advance. The editor keeps the full world. Build, Empire and Culture hide future choices by default. Turn on **Show future** to plan ahead. Units already in the field remain available for upgrades. An older model drops out of production when the city can build a successor. If supplies run out, a usable earlier model returns. Replacement policies take the same slot automatically. The replacement rules live in `public/rules/progression.json`.
+
+## Citizens and charges
+
+Settlers cost one citizen on completion or purchase. A city needs at least two citizens. If the city shrinks during training, the queue pauses until it grows again.
+
+**Disband** removes a selected unit. **Join** converts it to one citizen in its nearest friendly city within two tiles, provided the unit has movement left and the city has spare housing. Both actions require confirmation.
+
+Workers, builders, archaeologists and religious units retire on their final charge. Renew clergy before spending the last charge. Engineers have unlimited road orders.
+
+## Unlock requirements
+
 Search Science or Culture for an unlock, then select its advance to check additional requirements. A Knight needs Chivalry, Metal Casting, Horse Domestication, one Horse and one Iron. A Steamship needs Steam Power, Iron Working, a coastal city, one Coal and one Iron.
 
 Work a resource tile after discovering its resource technology to collect a copy each turn. In **World**, open a trade route after Trade Customs (C9). Buy and sell buttons transfer one copy between actual stockpiles. The buyer must have enough gold. War ends the route. Supplies are spent on completion, purchase or upgrade. A queued unit waits if another city uses the last copy.
@@ -56,7 +68,7 @@ English game text is under public/locales/en. Copy that folder for another langu
 
 ## Art
 
-Replace individual square SVGs in public/game/Unit, Tech, Civic, Building, Wonder and the other category folders by ID. U23.svg is the Tribal Guard. Resources use public/resources/<name>.svg and natural wonders use public/wonders/<name>.svg. Keep filenames and case unchanged. Graphics overrides in the editor take precedence over stock map art. Resource and natural wonder SVGs embed raster artwork.
+Replace unit art directly in `public/game/Unit/Unit_pack`. Use 100 by 100 SVG files with lowercase names and underscores, such as `tribal_guard.svg`. Fishing Vessel uses `fishing_boat.svg`. Run `yarn units` to fill missing files from the original ID artwork. This also runs before dev and build and leaves existing files untouched. Rebuild for offline updates. Other categories use IDs in their public/game folders. Resources use public/resources/<name>.svg and natural wonders use public/wonders/<name>.svg. Keep filenames and case unchanged. Graphics overrides in the editor take precedence over stock map art. Resource and natural wonder SVGs embed raster artwork.
 
 The scripts export-art.cjs, game-art.cjs and badges.cjs overwrite stock artwork. Do not run them after personalizing those files. Badges use Lucide symbols under public/game/lucide-license.txt.
 
@@ -102,11 +114,11 @@ The unit panel shows remaining moves / maximum moves. The number on an aqua tile
 
 Clear land and sea cost one point. Woods and hills cost two for most ground units. Recon units and the Explorer pay one. A unit with movement remaining can always take a final legal step, even if the terrain would cost more. Connected roads and river banks can reduce costs further. Attacking, working or taking a stance spends the rest of the turn.
 
-Edit movement in `public/rules/Unit.json`. Vehicle icons live in `public/game/Unit`. Running `node scripts/vehicles.cjs` regenerates the armor, sea and air SVGs and overwrites custom replacements for those units.
+Edit movement in `public/rules/Unit.json`. Original vehicle icons live in `public/game/Unit`. Running `node scripts/vehicles.cjs` regenerates the armor, sea and air SVGs and overwrites custom replacements for those units.
 
 ## Military classes
 
-In Build, open Units and search for a class or unit. Expand Upgrade path to see later eras. The Settler uses public/game/Unit/Settler.svg. Unit roles and era progression are in public/rules/Unit.json. Edit class modifiers and exclusions in public/rules/classes.json, with English notes in public/locales/en/classes.json.
+In Build, open Units and search for a class or unit. Expand Upgrade path to see later eras. The Settler uses public/game/Unit/Unit_pack/settler.svg. Unit roles and era progression are in public/rules/Unit.json. Edit class modifiers and exclusions in public/rules/classes.json, with English notes in public/locales/en/classes.json.
 
 Ranged attacks ignore rivers and stay on the firing tile, even when adjacent. They cannot occupy cities. A keep is a city center with walls or a military district. The ranged class gains 25% there and another 20% against regular melee troops outside a keep who have not fortified. Class effects appear in the battle preview. Field and city attacks in the inspector show current position bonuses before target-specific effects.
 

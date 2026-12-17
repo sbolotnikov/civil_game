@@ -1,3 +1,13 @@
+import {
+  discovered,
+  exploredWorld,
+  spendCharge,
+  updatePolicies,
+  closest,
+  retire,
+} from "./progression";
+import { unit, replacement } from "./engine";
+import { preach } from "./faith";
 import { exchange } from "./market";
 import { getNeighbors } from "../engine/hex";
 import { restoreRoster } from "./rules";
@@ -59,7 +69,10 @@ it("checks requirements and rising costs", () => {
     c = n.cities[0];
   expect(reason(w, g, b, n, c, b.by.B33)).toBe("Writing");
   expect(price(w, g, b, n, b.by.U4)).toBe(90);
-  finish(w, g, b, n, c, b.by.U4);
+  expect(finish(w, g, b, n, c, b.by.U4)).toBe(false);
+  c.pop = 2;
+  expect(finish(w, g, b, n, c, b.by.U4)).toBe(true);
+  expect(c.pop).toBe(1);
   expect(price(w, g, b, n, b.by.U4)).toBe(115);
 });
 it("resolves growth", () => {
@@ -230,4 +243,63 @@ it("tracks original capitals, a space program, tourism and majority faith separa
     rival.cities.push(city(2, "Outpost"));
   }
   expect(victory(g, b, n)).toBe("Military");
+});
+
+it("reveals researched resources without changing the saved map", () => {
+  const map = structuredClone(w),
+    n = start(map, b).nations[0],
+    i = n.cities[0].at;
+  map.tiles[i].resource = "Iron";
+  expect(exploredWorld(map, b, n).tiles[i].resource).toBe("");
+  expect(map.tiles[i].resource).toBe("Iron");
+  n.known.push("T25");
+  expect(discovered(b, n, "Iron")).toBe(true);
+  expect(exploredWorld(map, b, n).tiles[i].resource).toBe("Iron");
+});
+it("retires charge users on their last action and keeps unlimited engineers", () => {
+  const g = start(w, b),
+    n = g.nations[0],
+    c = n.cities[0];
+  const worker = unit("U2", c.at, b),
+    priest = unit("U16", c.at, b),
+    engineer = unit("U7", c.at, b);
+  n.units.push(worker, priest, engineer);
+  worker.charges = 2;
+  expect(spendCharge(n, worker)).toBe(false);
+  expect(spendCharge(n, worker)).toBe(true);
+  expect(n.units.includes(worker)).toBe(false);
+  expect(spendCharge(n, engineer)).toBe(false);
+  expect(n.units.includes(engineer)).toBe(true);
+  priest.charges = 1;
+  n.known.push("R3");
+  expect(preach(w, g, b, n, priest, c)).toBe(true);
+  expect(n.units.includes(priest)).toBe(false);
+});
+it("retains a fallback until the upgrade has supplies and upgrades equipped policies", () => {
+  const g = start(w, b),
+    n = g.nations[0],
+    c = n.cities[0];
+  n.known = ["T02", "T25", "C9", "C49"];
+  n.cards = ["P3"];
+  expect(replacement(w, g, b, n, c, b.by.U25)).toBeUndefined();
+  n.stock.Iron = 1;
+  expect(replacement(w, g, b, n, c, b.by.U25)?.id).toBe("U30");
+  updatePolicies(b, n);
+  expect(n.cards).toEqual(["P20"]);
+});
+it("returns a settler to its nearest city and keeps population valid", () => {
+  const g = start(w, b),
+    n = g.nations[0],
+    c = n.cities[0];
+  c.pop = 2;
+  c.specialists = 2;
+  c.followers = { 0: 2 };
+  expect(finish(w, g, b, n, c, b.by.U4)).toBe(true);
+  expect([c.pop, c.specialists, c.followers[0]]).toEqual([1, 1, 1]);
+  const u = n.units.at(-1)!;
+  expect(closest(w, n, u)).toBe(c);
+  expect(retire(g, n, u, b.by.U4, c)).toBe(true);
+  expect(c.pop).toBe(2);
+  expect(retire(g, n, u, b.by.U4, c)).toBe(false);
+  expect(c.pop).toBe(2);
 });

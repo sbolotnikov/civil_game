@@ -158,6 +158,13 @@ export const standard = registry({
 });
 export function restoreRoster(input: Rules) {
   const book = registry(input);
+  for (const id of ["P19", "P20", "P21", "P22"]) {
+    const d = standard.by[id];
+    if (!book.by[id] && d.requires.every((x) => book.by[x])) {
+      book.by[id] = structuredClone(d);
+      book.items.push(book.by[id]);
+    }
+  }
   // Preserve individual edits while importing campaigns with the previous default speeds.
   if (
     book.by.U23?.move === 2 ||

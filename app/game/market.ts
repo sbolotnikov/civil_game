@@ -1,3 +1,4 @@
+import { discovered } from "./progression";
 import type { Game, Nation } from "./engine";
 import type { Book, Def } from "./rules";
 import config from "../../public/rules/market.json";
@@ -29,6 +30,7 @@ export function quote(g: Game, b: Book, i: number, key: string, buy: boolean) {
     o.war.includes(0)
   )
     return;
+  if (!discovered(b, a, key)) return;
   const seller = buy ? o : a,
     buyer = buy ? a : o;
   if (

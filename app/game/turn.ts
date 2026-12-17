@@ -1,3 +1,4 @@
+import { updatePolicies, loseCitizen, discovered } from "./progression";
 import { goals } from "./goals";
 import { missing } from "./market";
 import { labelText } from "./text";
@@ -252,17 +253,7 @@ export function turn(w: World, g: Game, b: Book, pilot = false) {
     for (const { c, y, worked } of snapshots) {
       for (const j of worked) {
         const key = w.tiles[j].resource;
-        if (
-          key &&
-          b.items.some(
-            (d) =>
-              d.kind === "Supply" &&
-              !d.disabled &&
-              d.name === key &&
-              d.requires.every((p) => n.known.includes(p)),
-          )
-        )
-          n.stock[key] = (n.stock[key] || 0) + 1;
+        if (discovered(b, n, key)) n.stock[key] = (n.stock[key] || 0) + 1;
       }
       c.food += y.Food;
       const before = capacity(c);
@@ -276,14 +267,7 @@ export function turn(w: World, g: Game, b: Book, pilot = false) {
       }
       if (c.food < 0) {
         c.food = 0;
-        if (c.pop > 1) {
-          c.pop--;
-          c.specialists = Math.min(c.pop, c.specialists);
-          if (Object.values(c.followers).reduce((a, v) => a + v, 0) > c.pop)
-            c.followers[
-              Object.keys(c.followers).find((k) => c.followers[k] > 0)!
-            ]--;
-        }
+        loseCitizen(c);
       }
       n.gold += y.Gold;
       n.influence += y.Influence;
@@ -293,9 +277,11 @@ export function turn(w: World, g: Game, b: Book, pilot = false) {
         n.pollution + y.Pollution - (n.known.includes("T114") ? 10 : 0),
       );
       n.renown += Math.max(0, (y.Culture + y.Science) / 10);
-      const d = b.by[c.queue[0]];
-      if (!d || !missing(n, d).length) c.work += constructionRate(y);
-      if (d && !missing(n, d).length) {
+      const d = b.by[c.queue[0]],
+        waiting =
+          d && (missing(n, d).length > 0 || (d.id === "U4" && c.pop < 2));
+      if (!waiting) c.work += constructionRate(y);
+      if (d && !waiting) {
         const cost = price(w, g, b, n, d);
         if (reason(w, g, b, n, c, d)) {
           if (d.kind === "District") {
@@ -320,6 +306,7 @@ export function turn(w: World, g: Game, b: Book, pilot = false) {
       if (n.points[rates[j]] >= cost) {
         n.points[rates[j]] -= cost;
         n.known.push(d.id);
+        updatePolicies(b, n);
         n.queue = n.queue.filter((x) => x !== d.id);
         g.log.push(g.turn + " · " + n.name + " · " + d.name);
       }

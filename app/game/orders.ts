@@ -1,10 +1,18 @@
+import { spendCharge, discovered } from "./progression";
+import { standard, type Book } from "./rules";
 import { World, forest, water } from "../engine/model";
 import { getHexDistance } from "../engine/hex";
 import { Game, Nation, Unit } from "./engine";
 import { say } from "./text";
-export function order(w: World, g: Game, n: Nation, u: Unit) {
+export function order(
+  w: World,
+  g: Game,
+  n: Nation,
+  u: Unit,
+  b: Book = standard,
+) {
   const t = w.tiles[u.at],
-    key = t.resource;
+    key = discovered(b, n, t.resource) ? t.resource : "";
   function action(
     label: Parameters<typeof say>[0],
     enabled: boolean,
@@ -36,7 +44,7 @@ export function order(w: World, g: Game, n: Nation, u: Unit) {
         "dig",
         u.charges > 0 && /Site|Ruins|Shipwreck|Fossil|Settlement/.test(key),
         () => {
-          u.charges--;
+          spendCharge(n, u);
           n.points.Culture = (n.points.Culture || 0) + 40;
         },
       );

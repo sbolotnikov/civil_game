@@ -18,7 +18,7 @@ import {
 } from "./faith";
 import { FaithShare, followers } from "./Spread";
 import { icon } from "./Map";
-import { colors } from "./Colors";
+import { rim } from "./Colors";
 import F from "../../public/locales/en/faithUnits.json";
 import S from "../../public/locales/en/spread.json";
 import { say } from "./text";
@@ -195,11 +195,7 @@ export function DebatePanel({
   function row(o: Nation, x: typeof u, power: number, loss: number) {
     return (
       <div className="lineup">
-        <img
-          style={{ backgroundColor: colors[g.nations.indexOf(o)] }}
-          src={icon(b.by[x.id])}
-          alt=""
-        />
+        <img style={rim(g.nations.indexOf(o))} src={icon(b.by[x.id])} alt="" />
         <span>
           {o.symbol} {o.religion} / {b.by[x.id].name}
           <small>

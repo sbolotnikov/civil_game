@@ -1,3 +1,5 @@
+import { loseCitizen, discovered, superseded } from "./progression";
+import P from "../../public/locales/en/progression.json";
 import names from "../../public/locales/en/classes.json";
 import { restricted } from "./classes";
 import { labelText } from "./text";
@@ -259,7 +261,7 @@ export function income(w: World, g: Game, b: Book, n: Nation, c: City) {
         (y[c.focus] || 0) * 10 +
         y.food * 2 +
         y.production +
-        y.gold +
+        (discovered(b, n, w.tiles[j].resource) ? y.gold : 0) +
         (g.tiles[j] ? 4 : 0)
       );
     };
@@ -274,7 +276,7 @@ export function income(w: World, g: Game, b: Book, n: Nation, c: City) {
     ...worked.flatMap((j) => [
       w.tiles[j].terrain,
       w.tiles[j].relief,
-      w.tiles[j].resource,
+      discovered(b, n, w.tiles[j].resource) ? w.tiles[j].resource : "",
       g.tiles[j],
     ]),
     ...c.built,
@@ -317,7 +319,11 @@ export function income(w: World, g: Game, b: Book, n: Nation, c: City) {
     const d = b.by[id];
     if (!d || d.disabled) return;
     for (const m of d.mods)
-      if (!regional || m.scope === "empire") {
+      if (
+        (!regional || m.scope === "empire") &&
+        (!superseded(n, id) ||
+          m.key === (d.kind === "Tech" ? "Science" : "Culture"))
+      ) {
         const followers = c.followers[owner] || 0;
         const foreign = g.nations
           .filter((o) => o !== n)
@@ -357,7 +363,7 @@ export function income(w: World, g: Game, b: Book, n: Nation, c: City) {
       const s = b.items.find(
         (d) => d.kind === "Supply" && d.name === t.resource,
       );
-      if (s && s.requires.every((p) => n.known.includes(p))) use(s.id);
+      if (s && discovered(b, n, t.resource)) use(s.id);
     }
     if (g.tiles[j]) use(g.tiles[j]);
   }
@@ -413,6 +419,23 @@ export function income(w: World, g: Game, b: Book, n: Nation, c: City) {
 }
 import { allowance } from "./tactics";
 import { missing, consume } from "./market";
+export function replacement(
+  w: World,
+  g: Game,
+  b: Book,
+  n: Nation,
+  c: City,
+  d: Def,
+) {
+  if (d.kind !== "Unit") return;
+  const seen = new Set([d.id]);
+  let next = b.by[d.upgrade || ""];
+  while (next && !seen.has(next.id)) {
+    if (!reason(w, g, b, n, c, next, false, true)) return next;
+    seen.add(next.id);
+    next = b.by[next.upgrade || ""];
+  }
+}
 export function reason(
   w: World,
   g: Game,
@@ -421,8 +444,10 @@ export function reason(
   c: City,
   d: Def,
   upgrading = false,
+  checking = false,
 ) {
   if (d.disabled || !d.cost) return labelText("Unavailable");
+  if (d.id === "U4" && c.pop < 2) return P.settler;
   const miss = d.requires.filter(
     (x) => !n.known.includes(x) && !c.built.includes(x),
   );
@@ -457,6 +482,10 @@ export function reason(
     g.nations.some((o) => o.cities.some((t) => t.built.includes(d.id)))
   )
     return labelText("Already built");
+  if (!upgrading && !checking && d.kind === "Unit" && !c.queue.includes(d.id)) {
+    const newer = replacement(w, g, b, n, c, d);
+    if (newer) return P.retired + " " + newer.name;
+  }
   if (c.built.includes(d.id)) return labelText("Built");
   if (d.kind === "District") {
     if (
@@ -626,7 +655,11 @@ export function finish(w: World, g: Game, b: Book, n: Nation, c: City, d: Def) {
       ),
     );
     n.units.at(-1)!.mp = allowance(d, n);
-    if (d.id === "U4") n.settlers++;
+    if (d.id === "U4") {
+      loseCitizen(c);
+      n.settlers++;
+      c.history.push(g.turn + " / " + P.lost);
+    }
     if (
       d.domain === "Civil" &&
       d.charges &&

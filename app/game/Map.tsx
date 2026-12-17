@@ -22,8 +22,10 @@ import { preview } from "./battle";
 import { Unit } from "./engine";
 import { Game, territory } from "./engine";
 import { Book, Def } from "./rules";
+import unitPack from "./unitPack.json";
 export function icon(d: Def) {
-  if (d.kind === "Unit" && d.id === "U4") return "/game/Unit/Settler.svg";
+  if (d.kind === "Unit" && Object.hasOwn(unitPack, d.id))
+    return "/game/Unit/Unit_pack/" + unitPack[d.id as keyof typeof unitPack];
   if (d.kind === "Supply")
     return "/resources/" + encodeURIComponent(d.name) + ".svg";
   return /^([A-Z]\d+|T0[1-9])$/.test(d.id)
@@ -114,6 +116,22 @@ export function Board({
         ),
       );
       const trail = new Set(path);
+      const stacks = new Map<number, { u: Unit; k: number }[]>();
+      if (layers.units)
+        g.nations.forEach((n, k) =>
+          n.units.forEach((u) => {
+            const stack = stacks.get(u.at) ?? [];
+            stack.push({ u, k });
+            stacks.set(u.at, stack);
+          }),
+        );
+      const tokens: {
+        u: Unit;
+        k: number;
+        x: number;
+        y: number;
+        size: number;
+      }[] = [];
       function paint(url: string, x: number, y: number, size: number) {
         if (!imgs.has(url)) {
           const img = new Image();
@@ -252,51 +270,28 @@ export function Board({
               ctx.fillStyle = faith ? palette[reach(c)] : colors[k];
               ctx.fillText(label, x, y - 0.78);
             }
-            if (layers.units)
-              n.units
-                .filter((u) => u.at === j)
-                .forEach((u, i) => {
-                  const a = x + 0.52 - i * 0.5;
-                  ctx.beginPath();
-                  ctx.arc(a, y + 0.42, 0.37, 0, 7);
-                  ctx.fillStyle = colors[k];
-                  ctx.fill();
-                  ctx.strokeStyle = "#092032";
-                  ctx.lineWidth = 0.045;
-                  ctx.stroke();
-                  paint(icon(b.by[u.id]), a, y + 0.42, 0.57);
-                  if (b.by[u.id].domain === "Faith") {
-                    ctx.fillStyle = "#312441";
-                    ctx.fillRect(a - 0.32, y + 0.77, 0.64, 0.08);
-                    ctx.fillStyle = "#dcafff";
-                    ctx.fillRect(a - 0.32, y + 0.77, 0.0064 * u.resolve, 0.08);
-                  }
-                  if (u.stance !== "ready") {
-                    ctx.save();
-                    ctx.fillStyle = "#0a1a29";
-                    ctx.beginPath();
-                    ctx.arc(a + 0.2, y + 0.13, 0.21, 0, 7);
-                    ctx.fill();
-                    ctx.textAlign = "center";
-                    ctx.textBaseline = "middle";
-                    ctx.font = "bold 0.33px sans-serif";
-                    ctx.fillStyle =
-                      u.stance === "fortified" ? "#ffda73" : "#86ffba";
-                    ctx.fillText(
-                      u.stance === "fortified" ? "\u265c" : "+",
-                      a + 0.2,
-                      y + 0.13,
-                    );
-                    ctx.restore();
-                  }
-                  if (u.hp < 100 || active === u) {
-                    ctx.fillStyle = "#09171f";
-                    ctx.fillRect(a - 0.35, y + 0.78, 0.7, 0.105);
-                    ctx.fillStyle = u.hp < 40 ? "#ff8263" : "#6effb1";
-                    ctx.fillRect(a - 0.35, y + 0.78, 0.007 * u.hp, 0.1);
-                  }
-                });
           });
+          const stack = stacks.get(j);
+          if (stack) {
+            const columns = Math.ceil(Math.sqrt(stack.length));
+            const size = Math.min(1, 2 / columns);
+            stack.forEach(({ u, k }, i) => {
+              const col = i % columns,
+                row = Math.floor(i / columns);
+              const count = Math.min(columns, stack.length - row * columns);
+              tokens.push({
+                u,
+                k,
+                size,
+                x:
+                  x +
+                  (stack.length === 1
+                    ? 0.46
+                    : ((count - 1) / 2 - col) * 0.8 * size),
+                y: y + (stack.length <= 2 ? 0.36 : (0.39 - row * 0.84) * size),
+              });
+            });
+          }
           const enabled = yields.filter((k) => layers[k]);
           if (enabled.length && !peak(w.tiles[j])) {
             const v = output(w.tiles[j], g, b),
@@ -350,6 +345,48 @@ export function Board({
             }
           }
         }
+
+      // Finish every civilization backing before painting any unit artwork.
+      ctx.save();
+      for (const { k, x, y, size } of tokens) {
+        ctx.beginPath();
+        ctx.arc(x, y, 0.37 * size, 0, Math.PI * 2);
+        ctx.fillStyle = colors[k];
+        ctx.fill();
+        ctx.strokeStyle = "#092032";
+        ctx.lineWidth = 0.036 * size;
+        ctx.stroke();
+      }
+      for (const { u, x, y, size } of tokens) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.scale(size, size);
+        paint(icon(b.by[u.id]), 0, 0, 0.65);
+        const faith = b.by[u.id].domain === "Faith";
+        const health = u.hp < 100 || active === u;
+        function bar(top: number, value: number, color: string) {
+          ctx.fillStyle = "#09171f";
+          ctx.fillRect(-0.3, top, 0.6, 0.072);
+          ctx.fillStyle = color;
+          ctx.fillRect(-0.3, top, 0.006 * value, 0.061);
+        }
+        if (faith) bar(0.325, u.resolve, "#dcafff");
+        if (health)
+          bar(faith ? 0.4 : 0.335, u.hp, u.hp < 40 ? "#ff8263" : "#6effb1");
+        if (u.stance !== "ready") {
+          ctx.fillStyle = "#0a1a29";
+          ctx.beginPath();
+          ctx.arc(0.29, -0.29, 0.135, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.font = "bold .225px sans-serif";
+          ctx.fillStyle = u.stance === "fortified" ? "#ffda73" : "#86ffba";
+          ctx.fillText(u.stance === "fortified" ? "\u265c" : "+", 0.29, -0.29);
+        }
+        ctx.restore();
+      }
+      ctx.restore();
     }
     const ro = new ResizeObserver(render);
     ro.observe(canvas);

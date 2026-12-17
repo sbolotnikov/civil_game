@@ -30,7 +30,7 @@ import Dexie, { Table } from "dexie";
 import { World, water, peak } from "../engine/model";
 import { FaithOrders, DebatePanel } from "./FaithOrders";
 import { contest, debate, path, roleNote } from "./faith";
-import { colors } from "./Colors";
+import { rim } from "./Colors";
 import R from "../../public/locales/en/faithUnits.json";
 import {
   Book,
@@ -50,6 +50,7 @@ import {
   slots,
   price,
   reason,
+  replacement,
   finish,
   capacity,
   choices,
@@ -63,6 +64,16 @@ import {
 } from "./engine";
 import { turn, simulate, score } from "./turn";
 import { Board, icon } from "./Map";
+import P from "../../public/locales/en/progression.json";
+import {
+  exploredWorld,
+  discovered,
+  spendCharge,
+  closest,
+  retire,
+  successor,
+  updatePolicies,
+} from "./progression";
 import { TileInfo, tileSite } from "./TileInfo";
 import { Codex, Card, clean, download } from "./Codex";
 import "./game.css";
@@ -409,6 +420,10 @@ function Match({
           if (rules.by[id] && !rules.by[id].disabled)
             researchPlan(rules, id, nation.known, order);
         nation.queue = order;
+        updatePolicies(rules, nation);
+        nation.units = nation.units.filter(
+          (x) => !rules.by[x.id]?.charges || x.charges > 0,
+        );
       }
       return next;
     }),
@@ -429,6 +444,7 @@ function Match({
     [metric, inspect] = useState(""),
     [report, show] = useState<ReturnType<typeof simulate>>(),
     [count, length] = useState(250),
+    [future, showFuture] = useState(false),
     [saved, status] = useState("");
   useEffect(() => {
     status("…");
@@ -445,7 +461,45 @@ function Match({
   const n = g.nations[0],
     c = n.cities[ci] || n.cities[0],
     u = n.units[ui],
-    t = w.tiles[target];
+    visibleWorld = useMemo(
+      () => exploredWorld(w, b, n),
+      [w, b, n.known.join(",")],
+    ),
+    t = visibleWorld.tiles[target],
+    nearest = u && closest(w, n, u),
+    canJoin = nearest && income(w, g, b, n, nearest).y.Housing > nearest.pop;
+  const futureSwitch = (
+    <label>
+      <input
+        type="checkbox"
+        checked={future}
+        onChange={(e) => showFuture(e.target.checked)}
+      />{" "}
+      {P.future}
+    </label>
+  );
+  function dismiss(join: boolean) {
+    if (!u || g.winner || (join && !canJoin)) return;
+    const text =
+      b.by[u.id].name +
+      " / " +
+      (join
+        ? P.join + " " + nearest!.name + " (" + P.citizen + ")"
+        : P.disband);
+    if (!confirm(text + "\n" + P.irreversible)) return;
+    play((v) => {
+      const a = v.nations[0];
+      retire(
+        v,
+        a,
+        a.units[ui],
+        b.by[u.id],
+        join ? a.cities[n.cities.indexOf(nearest!)] : undefined,
+      );
+    });
+    pick(-1);
+    showTile(false);
+  }
   const tiles = useMemo(
     () => reachable(w, g, b, tab === "Map" ? u : undefined),
     [w, g, b, u, tab],
@@ -454,7 +508,9 @@ function Match({
   function play(fn: (v: Game) => void) {
     const v = structuredClone(g);
     say("");
+    const active = v.nations[0].units[ui];
     fn(v);
+    if (active && !v.nations[0].units.includes(active)) pick(-1);
     set(v);
   }
   function reset(v: Game) {
@@ -480,6 +536,7 @@ function Match({
   }
   function go(k: string) {
     if (k !== "Map") showTile(false);
+    if (k !== tab) showFuture(false);
     if (k === "Build") search("");
     open(k);
     inspect("");
@@ -525,7 +582,7 @@ function Match({
     city(a.cities.length - 1);
     notifyReward(s.name + " / " + s.history.at(-1));
   }
-  const special = u && order(w, g, n, u),
+  const special = u && order(w, g, n, u, b),
     challenge = u && debate(w, g, b, n, u, target),
     battle = u && preview(w, g, b, n, u, target);
   function select(j: number, execute = false) {
@@ -571,7 +628,13 @@ function Match({
         (k === "Clergy" ? d.domain === "Faith" : d.kind === k) && !d.disabled,
     );
   const available = (d: Def) => d.requires.every((i) => n.known.includes(i));
+  const shown = (d: Def) =>
+    !replacement(w, g, b, n, c, d) &&
+    (future ||
+      (d.era <= era(b, n) &&
+        d.requires.every((i) => n.known.includes(i) || c.built.includes(i))));
   function policy(i: string) {
+    if (successor(b, n, i)) return;
     const cards = n.cards.includes(i)
       ? n.cards.filter((x) => x !== i)
       : [...n.cards, i];
@@ -599,7 +662,7 @@ function Match({
     return (
       <div className="field" style={{ height: "100%" }}>
         <Board
-          w={w}
+          w={visibleWorld}
           b={b}
           g={g}
           inspect={() => {}}
@@ -764,7 +827,7 @@ function Match({
               }
               improve={(id) => play((v) => contract(w, v, b, target, id))}
               key={target}
-              w={w}
+              w={visibleWorld}
               g={g}
               b={b}
               j={target}
@@ -829,10 +892,7 @@ function Match({
                 <img
                   style={
                     battle.defender
-                      ? {
-                          backgroundColor:
-                            colors[g.nations.indexOf(battle.enemy)],
-                        }
+                      ? rim(g.nations.indexOf(battle.enemy))
                       : undefined
                   }
                   src={
@@ -924,7 +984,7 @@ function Match({
               showTile(false);
               say(tr("inspectHint"));
             }}
-            w={w}
+            w={visibleWorld}
             g={g}
             b={b}
             active={u}
@@ -1086,7 +1146,7 @@ function Match({
                       disabled={!special.ready}
                       onClick={() =>
                         act((a, c, v) => {
-                          order(w, v, a, a.units[ui])?.run();
+                          order(w, v, a, a.units[ui], b)?.run();
                           if (a.units.length < n.units.length) pick(-1);
                           say(tr("fulfill"));
                         })
@@ -1182,8 +1242,9 @@ function Match({
                                 a.gold -= buildPrice(v, b, u.at, d);
                                 (d.kind === "Road" ? v.roads : v.tiles)[u.at] =
                                   d.id;
-                                if (a.units[ui].charges) a.units[ui].charges--;
-                                a.units[ui].mp = 0;
+                                const x = a.units[ui];
+                                x.mp = 0;
+                                if (spendCharge(a, x)) say(P.spent);
                               })
                             }
                           >
@@ -1226,6 +1287,18 @@ function Match({
                       </button>
                     );
                   })()}
+                <div className="lineup">
+                  <button disabled={!!g.winner} onClick={() => dismiss(false)}>
+                    {P.disband}
+                  </button>
+                  <button
+                    disabled={!!g.winner || !canJoin}
+                    onClick={() => dismiss(true)}
+                  >
+                    {P.join} {nearest?.name} / {P.citizen}
+                  </button>
+                  <small>{P.home}</small>
+                </div>
                 <button onClick={() => pick(-1)}>
                   {labelText("Deselect")}
                 </button>
@@ -1471,6 +1544,7 @@ function Match({
           {tab === "Build" && (
             <>
               <div className="lineup build-filters">
+                {futureSwitch}
                 {["Building", "District", "Unit", "Clergy", "Wonder"].map(
                   (k, i) => (
                     <button
@@ -1513,6 +1587,7 @@ function Match({
                   </small>
                 </div>
               )}
+              {project?.id === "U4" && c.pop < 2 && <p>{P.waiting}</p>}
               {project && missing(n, project).length > 0 && (
                 <p className="supply-line">
                   {S.hold} / {missing(n, project).join(", ")}
@@ -1532,7 +1607,9 @@ function Match({
                 </button>
               ))}
               <div className="cards">
+                {!list(kind).some(shown) && <p>{P.none}</p>}
                 {list(kind)
+                  .filter(shown)
                   .filter((d) =>
                     (d.name + " " + (d.role ? names[d.role][0] : ""))
                       .toLowerCase()
@@ -1572,6 +1649,7 @@ function Match({
                             )}
                           </>
                         )}
+                        {d.id === "U4" && <small>{P.settler}</small>}
                         {d.kind === "Unit" && (
                           <small>
                             {tr("movement")} {allowance(d, n)}
@@ -1738,28 +1816,31 @@ function Match({
           )}
           {tab === "Empire" && (
             <>
+              {futureSwitch}
               <h3>
                 {labelText(
                   "Government · changing government removes all policies",
                 )}
               </h3>
               <div className="lineup">
-                {list("Government").map((d) => (
-                  <button
-                    key={d.id}
-                    className={d.id === n.gov ? "sel" : ""}
-                    disabled={!available(d)}
-                    title={d.info + " " + d.requires.join()}
-                    onClick={() =>
-                      act((a) => {
-                        a.gov = d.id;
-                        a.cards = [];
-                      })
-                    }
-                  >
-                    {d.name}
-                  </button>
-                ))}
+                {list("Government")
+                  .filter((d) => future || available(d) || d.id === n.gov)
+                  .map((d) => (
+                    <button
+                      key={d.id}
+                      className={d.id === n.gov ? "sel" : ""}
+                      disabled={!available(d)}
+                      title={d.info + " " + d.requires.join()}
+                      onClick={() =>
+                        act((a) => {
+                          a.gov = d.id;
+                          a.cards = [];
+                        })
+                      }
+                    >
+                      {d.name}
+                    </button>
+                  ))}
               </div>
               <article
                 onDragOver={(e) => e.preventDefault()}
@@ -1791,23 +1872,28 @@ function Match({
                 </p>
               </article>
               <div className="cards">
-                {list("Policy").map((d) => (
-                  <button
-                    draggable={available(d)}
-                    onDragStart={(e) => e.dataTransfer.setData("text", d.id)}
-                    key={d.id}
-                    disabled={!available(d)}
-                    className={n.cards.includes(d.id) ? "sel" : ""}
-                    onClick={() => policy(d.id)}
-                  >
-                    <span>
-                      {d.name}
-                      <small>
-                        {d.info} · {d.requires.join()}
-                      </small>
-                    </span>
-                  </button>
-                ))}
+                {!future && !list("Policy").some(available) && <p>{P.none}</p>}
+                {list("Policy")
+                  .filter(
+                    (d) => !successor(b, n, d.id) && (future || available(d)),
+                  )
+                  .map((d) => (
+                    <button
+                      draggable={available(d)}
+                      onDragStart={(e) => e.dataTransfer.setData("text", d.id)}
+                      key={d.id}
+                      disabled={!available(d)}
+                      className={n.cards.includes(d.id) ? "sel" : ""}
+                      onClick={() => policy(d.id)}
+                    >
+                      <span>
+                        {d.name}
+                        <small>
+                          {d.info} · {d.requires.join()}
+                        </small>
+                      </span>
+                    </button>
+                  ))}
               </div>
               <h3>{labelText("Social")}</h3>
               {[
@@ -1985,15 +2071,17 @@ function Match({
               </div>
               <h3>{labelText("Inventory")}</h3>
               <div className="lineup">
-                {Object.entries(n.stock).map(([k, v]) => (
-                  <span key={k}>
-                    <img
-                      alt=""
-                      src={"/resources/" + encodeURIComponent(k) + ".svg"}
-                    />
-                    {k} × {v}
-                  </span>
-                ))}
+                {Object.entries(n.stock)
+                  .filter(([k]) => discovered(b, n, k))
+                  .map(([k, v]) => (
+                    <span key={k}>
+                      <img
+                        alt=""
+                        src={"/resources/" + encodeURIComponent(k) + ".svg"}
+                      />
+                      {k} × {v}
+                    </span>
+                  ))}
               </div>
               <h3>{labelText("Chronicle")}</h3>
               {g.log

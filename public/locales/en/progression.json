@@ -1,0 +1,22 @@
+{
+  "future": "Show future",
+  "retired": "Superseded by",
+  "disband": "Disband",
+  "join": "Join",
+  "citizen": "+1 citizen",
+  "irreversible": "This permanently removes the unit. Continue?",
+  "settler": "Costs 1 citizen when completed. Requires at least 2 citizens.",
+  "waiting": "Waiting for a second citizen",
+  "home": "Join the nearest friendly city within two tiles with housing and movement remaining.",
+  "spent": "Final charge used. Unit retired.",
+  "none": "No new choices yet. Research more advances or show future options.",
+  "policy": "Policy upgraded",
+  "discovered": "Discovered",
+  "replace": "Replaces",
+  "old": "Superseded",
+  "available": "Available",
+  "lost": "Citizen departed with a Settler",
+  "joined": "Joined city",
+  "unit": "Unit disbanded",
+  "renew": "Renew before using the last charge."
+}

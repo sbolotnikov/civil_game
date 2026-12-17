@@ -81,6 +81,9 @@ it("uses remaining moves for a gather order", () => {
   const { g, n } = setup(),
     u = n.units[0];
   u.at = w.tiles.find((t) => t.resource)!.id;
+  n.known = b.items
+    .find((d) => d.kind === "Supply" && d.name === w.tiles[u.at].resource)!
+    .requires.slice();
   order(w, g, n, u)?.run();
   expect(n.stock[w.tiles[u.at].resource]).toBe(1);
   expect(order(w, g, n, u)?.ready).toBe(false);
