@@ -130,6 +130,7 @@ export function start(w: World, b: Book, speed = "Standard", at = -1) {
     tiles: {} as Record<number, string>,
     roads: {} as Record<number, string>,
     log: ["Capital founded"],
+    recap: { start: 1, end: 1, completed: {} as Record<number, string> },
     winner: "",
   };
 }

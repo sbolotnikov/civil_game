@@ -1,4 +1,9 @@
 {
+  "diplomacy": "Diplomacy & trade",
+  "standings": "World standings",
+  "you": "You",
+  "locked": "Requires",
+  "out": "Eliminated",
   "sold": "sold",
   "gold": "gold",
   "buy": "Buy",

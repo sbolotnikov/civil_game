@@ -1,7 +1,7 @@
 import { updatePolicies, loseCitizen, discovered } from "./progression";
 import { goals } from "./goals";
 import { missing } from "./market";
-import { labelText } from "./text";
+import { labelText, say } from "./text";
 import L from "../../public/locales/en/city.json";
 import { allowance, level, promote, replenish } from "./tactics";
 import { fires } from "./classes";
@@ -241,6 +241,7 @@ function auto(w: World, g: Game, b: Book, n: Nation) {
 }
 export function turn(w: World, g: Game, b: Book, pilot = false) {
   if (g.winner) return;
+  g.recap = { start: g.log.length, end: g.log.length, completed: {} };
   const rates = ["Science", "Culture", "Faith"];
   for (const [i, n] of g.nations.entries()) {
     if (!n.cities.length) continue;
@@ -256,6 +257,7 @@ export function turn(w: World, g: Game, b: Book, pilot = false) {
         if (discovered(b, n, key)) n.stock[key] = (n.stock[key] || 0) + 1;
       }
       c.food += y.Food;
+      const population = c.pop;
       const before = capacity(c);
       c.border += y.Culture;
       if (capacity(c) > before) g.log.push(c.name + " - " + L.expanded);
@@ -270,6 +272,14 @@ export function turn(w: World, g: Game, b: Book, pilot = false) {
         loseCitizen(c);
       }
       n.gold += y.Gold;
+      if (!i && population !== c.pop)
+        g.log.push(
+          say("populationChange", {
+            city: c.name,
+            before: population,
+            after: c.pop,
+          }),
+        );
       n.influence += y.Influence;
       n.tourism += y.Tourism;
       n.pollution = Math.max(
@@ -290,6 +300,7 @@ export function turn(w: World, g: Game, b: Book, pilot = false) {
           }
           c.queue.shift();
         } else if (c.work >= cost && finish(w, g, b, n, c, d)) {
+          if (!i) g.recap.completed[g.log.length - 1] = d.id;
           c.work -= cost;
           c.queue.shift();
         }
@@ -306,6 +317,7 @@ export function turn(w: World, g: Game, b: Book, pilot = false) {
       if (n.points[rates[j]] >= cost) {
         n.points[rates[j]] -= cost;
         n.known.push(d.id);
+        if (!i) g.recap.completed[g.log.length] = d.id;
         updatePolicies(b, n);
         n.queue = n.queue.filter((x) => x !== d.id);
         g.log.push(g.turn + " · " + n.name + " · " + d.name);
@@ -332,6 +344,7 @@ export function turn(w: World, g: Game, b: Book, pilot = false) {
       break;
     }
   }
+  g.recap.end = g.log.length;
   g.turn++;
 }
 export function simulate(w: World, g: Game, b: Book, count: number) {

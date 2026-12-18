@@ -82,6 +82,9 @@ export function readGame(raw: unknown, w: World, b: Book): Game {
       tiles: z.record(str, ref),
       roads: z.record(str, ref),
       log: str.array(),
+      recap: z
+        .object({ start: natural, end: natural, completed: z.record(str, ref) })
+        .default({ start: 0, end: 0, completed: {} }),
       winner: str,
     })
     .parse(raw);

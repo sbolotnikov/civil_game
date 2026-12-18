@@ -1245,3 +1245,165 @@
   color: #ffdb91;
   margin: 6px 0;
 }
+.chronicle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.chronicle span {
+  flex: 1;
+  min-width: 0;
+  max-height: 50px;
+  overflow: auto;
+}
+.chronicle button {
+  flex-shrink: 0;
+}
+.empires .turn-recap {
+  margin: auto;
+  width: min(490px, 94vw);
+  max-height: 78vh;
+  padding: 20px;
+  background: linear-gradient(145deg, #193a4a, #0c1b29);
+  color: #edf6fb;
+  border: 1px solid #c99b57;
+  border-radius: 14px;
+}
+.turn-recap::backdrop {
+  background: #020b16a8;
+}
+.turn-recap > button {
+  float: right;
+}
+.turn-recap h3 {
+  color: #f7cf89;
+  margin: 16px 0 5px;
+}
+.turn-recap section div {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 0;
+  border-top: 1px solid #ffffff20;
+}
+.turn-recap img {
+  width: 36px;
+  height: 36px;
+}
+@media (max-width: 600px) {
+  .chronicle {
+    flex-wrap: wrap;
+    max-height: 105px;
+    font-size: 12px;
+    padding: 4px;
+    gap: 4px;
+  }
+  .chronicle span {
+    order: 1;
+    flex-basis: 100%;
+    max-height: 28px;
+  }
+}
+.required-goals button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  margin: 7px 0;
+}
+.required-goals img {
+  width: 30px;
+  height: 30px;
+}
+.required-goals {
+  margin-bottom: 18px;
+}
+.world-rank {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(205px, 100%), 1fr));
+  gap: 10px;
+  margin-bottom: 20px;
+}
+.world-rank > div,
+.strategy .goal-grid article {
+  background: linear-gradient(135deg, #183b50, #0c2031);
+  border: 1px solid #38566a;
+  border-radius: 12px;
+  padding: 14px;
+}
+.world-rank > div {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  align-items: center;
+  gap: 7px;
+  border-top: 3px solid currentColor;
+}
+.world-rank b {
+  font-size: 20px;
+}
+.world-rank span {
+  font-size: 12px;
+}
+.world-rank .race-track {
+  grid-column: 1/-1;
+}
+.race-track {
+  height: 7px;
+  background: #071724;
+  border-radius: 8px;
+  overflow: hidden;
+}
+.race-track > div {
+  height: 100%;
+  background: currentColor;
+  border-radius: 8px;
+}
+.race-row {
+  display: grid;
+  grid-template-columns: minmax(72px, auto) minmax(30px, 1fr) 40px;
+  gap: 6px;
+  align-items: center;
+  font-size: 13px;
+  margin: 8px 0;
+}
+.race-row b {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.strategy .goal-grid progress {
+  accent-color: #ffd77f;
+  height: 8px;
+  margin-bottom: 6px;
+}
+.strategy .goal-grid article {
+  border-top: 3px solid #ee8a70;
+}
+.strategy .goal-grid article:nth-child(2) {
+  border-top-color: #68d9ff;
+}
+.strategy .goal-grid article:nth-child(3) {
+  border-top-color: #ce9afb;
+}
+.strategy .goal-grid article:nth-child(4) {
+  border-top-color: #8ce3ca;
+}
+.strategy .goal-grid p {
+  border-top: 1px solid #38566a;
+  padding-top: 10px;
+  color: #ccdae3;
+  font-size: 14px;
+  line-height: 1.45;
+}
+.strategy {
+  margin-bottom: 24px;
+}
+.world-history {
+  margin: 20px 0;
+  border-top: 1px solid #38566a;
+  padding: 14px 0;
+}
+.world-history summary {
+  cursor: pointer;
+  color: #ffda88;
+  font-weight: bold;
+}

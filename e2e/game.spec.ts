@@ -1,4 +1,4 @@
-import unitPack from "../app/game/unitPack.json";
+﻿import unitPack from "../app/game/unitPack.json";
 import { mapId } from "../app/game/recovery";
 import { test, expect } from "@playwright/test";
 import { readFile } from "node:fs/promises";
@@ -706,7 +706,7 @@ test("hidden discoveries, retirement and settler population", async ({
   s.world.tiles[c.at].resource = "Iron";
   s.id = mapId(s.world);
   n.known = ["T17", "T14", "C9"];
-  n.queue = ["T25"];
+  n.queue = ["T25", "C1", "R1"];
   n.points.Science = 100000;
   n.gold = 2000;
   await game.locator("input[type=file]").setInputFiles({
@@ -746,4 +746,50 @@ test("hidden discoveries, retirement and settler population", async ({
   await expect(settler).toContainText("Requires at least 2 citizens");
   await tab("Map");
   await expect(game.locator(".sidebar")).toContainText("Settler");
+});
+test("review orders asks before advancing and opens the turn report", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.locator(".game-start").click();
+  const game = page.locator(".empires");
+  await game.getByRole("button", { name: /Review orders/ }).click();
+  for (let count = 3; count > 0; count--) {
+    await game
+      .getByRole("button", { name: "Skip for turn (" + count + ")" })
+      .click();
+  }
+  const dialog = game.locator(".turn-confirm");
+  await expect(dialog).toBeVisible();
+  await dialog.getByText("Cancel").click();
+  await expect(game.locator(".crown .primary")).toContainText("Turn 1");
+  await game.getByRole("button", { name: "Finish turn?" }).click();
+  await dialog.getByText("End turn", { exact: true }).click();
+  await game.getByRole("button", { name: /Turn report/ }).click();
+  await expect(game.locator(".turn-recap")).toContainText(
+    "Completed on turn 1",
+  );
+  await game.getByText("Close report").click();
+  await expect(
+    game.getByRole("button", { name: /Review orders/ }),
+  ).toBeVisible();
+});
+test("missing research blocks confirmation and links to the right tree", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.locator(".game-start").click();
+  const game = page.locator(".empires"),
+    dialog = game.locator(".turn-confirm");
+  await game.locator(".tabs").getByText("Science", { exact: true }).click();
+  await game.getByRole("button", { name: "Clear", exact: true }).click();
+  await game.locator(".tabs").getByText("World", { exact: true }).click();
+  await expect(game.locator(".race-row")).toHaveCount(16);
+  await game.locator(".crown .primary").click();
+  await expect(dialog.getByText("End turn", { exact: true })).toHaveCount(0);
+  await dialog.getByRole("button", { name: /Science/ }).click();
+  await expect(game.locator(".tabs .sel")).toContainText("Science");
+  await game.getByText("Queue with prerequisites").click();
+  await game.locator(".crown .primary").click();
+  await expect(dialog.getByText("End turn", { exact: true })).toBeEnabled();
 });

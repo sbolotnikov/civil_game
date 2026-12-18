@@ -303,3 +303,35 @@ it("returns a settler to its nearest city and keeps population valid", () => {
   expect(retire(g, n, u, b.by.U4, c)).toBe(false);
   expect(c.pop).toBe(2);
 });
+it("keeps simultaneous city and research results together for one turn", () => {
+  const g = start(w, b),
+    n = g.nations[0],
+    c = n.cities[0];
+  c.queue = ["U4"];
+  c.pop = 2;
+  c.work = 500;
+  n.points.Science = n.points.Culture = 500;
+  turn(w, g, b);
+  expect(Object.values(g.recap.completed)).toEqual(
+    expect.arrayContaining(["U4", "T02", "C1"]),
+  );
+  const end = g.recap.end;
+  turn(w, g, b);
+  expect(g.recap.start).toBe(end);
+  expect(Object.values(g.recap.completed)).not.toContain("U4");
+});
+import { missingGoals, tracks } from "./rules";
+it("requires a goal per unfinished tree, ignoring completed and disabled advances", () => {
+  const n = start(w, b).nations[0];
+  expect(missingGoals(b, n)).toEqual([]);
+  n.queue = [];
+  expect(missingGoals(b, n)).toEqual(tracks);
+  n.known = b.items.filter((d) => d.kind === "Tech").map((d) => d.id);
+  expect(missingGoals(b, n)).toEqual(["Civic", "Religion"]);
+  n.known = b.items.filter((d) => tracks.includes(d.kind)).map((d) => d.id);
+  expect(missingGoals(b, n)).toEqual([]);
+  const custom = structuredClone(b);
+  custom.by.R1.disabled = true;
+  n.known = n.known.filter((id) => id !== "R1");
+  expect(missingGoals(custom, n)).toEqual([]);
+});

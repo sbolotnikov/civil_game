@@ -40,6 +40,7 @@ import {
   stats,
   tracks,
   plan as researchPlan,
+  missingGoals,
 } from "./rules";
 import {
   Game,
@@ -412,6 +413,11 @@ function Match({
   close: () => void;
 }) {
   const turnDialog = useRef<HTMLDialogElement>(null);
+  const reportDialog = useRef<HTMLDialogElement>(null);
+  type Task = import("./engine").Unit | import("./engine").City;
+  const [skipped, skip] = useState<Task[]>([]);
+  const [review, reviewing] = useState(false);
+  const [current, mark] = useState<Task>();
   const [g, set] = useState(() => {
       const next = structuredClone(initial);
       for (const nation of next.nations) {
@@ -505,15 +511,67 @@ function Match({
     [w, g, b, u, tab],
   );
   const movePath = useMemo(() => itinerary(tiles, target), [tiles, target]);
+  const units = n.units.filter(
+    (x) => x.mp > 0 && x.stance === "ready" && !skipped.includes(x),
+  );
+  const cities = n.cities.filter(
+    (x) => !x.queue.length && !skipped.includes(x),
+  );
+  const tasks: Task[] = [...units, ...cities];
+  const previous = useRef({ turn: g.turn, count: tasks.length });
+  useEffect(() => {
+    const last = previous.current;
+    previous.current = { turn: g.turn, count: tasks.length };
+    if (g.winner || !c || placing) return;
+    if (!tasks.length) {
+      if (review || (last.turn === g.turn && last.count > 0)) {
+        reviewing(false);
+        mark(undefined);
+        turnDialog.current?.showModal();
+      }
+      return;
+    }
+    if (!review || (current && tasks.includes(current))) return;
+    const next = tasks[0];
+    mark(next);
+    if ("mp" in next) {
+      pick(n.units.indexOf(next));
+      jump(next.at);
+    } else {
+      city(n.cities.indexOf(next));
+      pick(-1);
+      group("Building");
+      go("Build");
+    }
+  }, [g, review, skipped, placing, current]);
+  const recap = g.recap;
+  const entries = recap
+    ? g.log
+        .slice(recap.start, recap.end)
+        .map((line, i) => ({ line, d: b.by[recap.completed[recap.start + i]] }))
+    : [];
+  const completed = entries.filter((x) => x.d);
   function play(fn: (v: Game) => void) {
-    const v = structuredClone(g);
+    // Clone together so a removed unit cannot pass its skipped order to another.
+    const { v, held, task } = structuredClone({
+      v: g,
+      held: skipped,
+      task: current,
+    });
     say("");
     const active = v.nations[0].units[ui];
     fn(v);
+    skip(v.turn === g.turn ? held : []);
+    mark(v.turn === g.turn ? task : undefined);
+    if (v.turn !== g.turn) reviewing(false);
     if (active && !v.nations[0].units.includes(active)) pick(-1);
     set(v);
   }
   function reset(v: Game) {
+    previous.current = { turn: v.turn, count: 0 };
+    reviewing(false);
+    skip([]);
+    mark(undefined);
     notifyReward("");
     search("");
     showTile(false);
@@ -728,6 +786,7 @@ function Match({
   }
   const project = b.by[c.queue[0]];
   const rates = ["Science", "Culture", "Faith"];
+  const needed = missingGoals(b, n);
   return (
     <div className="play" style={{ fontSize: 14 * scale }}>
       <div className="crown">
@@ -762,23 +821,61 @@ function Match({
         ref={turnDialog}
         aria-labelledby="turn-question"
       >
-        <h2 id="turn-question">{tr("endQuestion", { turn: g.turn })}</h2>
-        <p>{tr("endNote", { next: g.turn + 1 })}</p>
+        <h2 id="turn-question">
+          {needed.length
+            ? tr("chooseGoals")
+            : tr("endQuestion", { turn: g.turn })}
+        </h2>
+        {needed.length > 0 ? (
+          <section className="required-goals">
+            <p>{tr("goalNote")}</p>
+            {needed.map((k) => {
+              const i = tracks.indexOf(k);
+              return (
+                <button
+                  key={k}
+                  onClick={() => {
+                    turnDialog.current?.close();
+                    go(k);
+                  }}
+                >
+                  <img alt="" src={"/game/" + art[i + 3] + ".svg"} />
+                  {titles[i + 2]} →
+                </button>
+              );
+            })}
+          </section>
+        ) : (
+          <>
+            {!!tasks.length && (
+              <p>
+                {tr("pendingOrders", {
+                  units: units.length,
+                  cities: cities.length,
+                })}
+              </p>
+            )}
+            <p>{tr("endNote", { next: g.turn + 1 })}</p>
+          </>
+        )}
         <div>
           <button onClick={() => turnDialog.current?.close()}>
             {tr("cancel")}
           </button>
-          <button
-            className="primary"
-            onClick={() => {
-              if (!turnDialog.current?.open || g.winner) return;
-              turnDialog.current.close();
-              play((v) => turn(w, v, b));
-              pick(-1);
-            }}
-          >
-            {tr("endTurn")}
-          </button>
+          {!needed.length && (
+            <button
+              className="primary"
+              onClick={() => {
+                if (!turnDialog.current?.open || g.winner || needed.length)
+                  return;
+                turnDialog.current.close();
+                play((v) => turn(w, v, b));
+                pick(-1);
+              }}
+            >
+              {tr("endTurn")}
+            </button>
+          )}
         </div>
       </dialog>
       <div className="tabs">
@@ -1982,7 +2079,9 @@ function Match({
           {tab === "World" && (
             <>
               <Strategy g={g} b={b} />
-              <div className="cards">
+              <h2>{S.diplomacy}</h2>
+              <p>{S.market}</p>
+              <div className="cards world-nations">
                 {g.nations.map((o, i) => (
                   <article key={i}>
                     <h2>
@@ -2083,13 +2182,17 @@ function Match({
                     </span>
                   ))}
               </div>
-              <h3>{labelText("Chronicle")}</h3>
-              {g.log
-                .slice()
-                .reverse()
-                .map((s, i) => (
-                  <p key={i}>{s}</p>
-                ))}
+              <details className="world-history">
+                <summary>
+                  {labelText("Chronicle")} ({g.log.length})
+                </summary>
+                {g.log
+                  .slice()
+                  .reverse()
+                  .map((s, i) => (
+                    <p key={i}>{s}</p>
+                  ))}
+              </details>
             </>
           )}
           {tab === "Simulate" && (
@@ -2226,8 +2329,80 @@ function Match({
           )}
         </div>
       )}
+      <dialog
+        ref={reportDialog}
+        className="turn-recap"
+        aria-label={tr("turnReport")}
+      >
+        <button onClick={() => reportDialog.current?.close()}>
+          {tr("closeReport")}
+        </button>
+        <h2>{tr("finishedIn", { turn: g.turn - 1 })}</h2>
+        {!entries.length && <p>{tr("quietTurn")}</p>}
+        {[tr("cityProduction"), ...rates.map(labelText), tr("otherEvents")].map(
+          (title, i) => {
+            const rows = entries.filter(
+              ({ d }) => (d ? tracks.indexOf(d.kind) + 1 : 4) === i,
+            );
+            return rows.length ? (
+              <section key={title}>
+                <h3>{title}</h3>
+                {rows.map(({ line, d }, j) => (
+                  <div key={j}>
+                    {d && <img alt="" src={icon(d)} />}
+                    {d && tracks.includes(d.kind) ? d.name : line}
+                  </div>
+                ))}
+              </section>
+            ) : null;
+          },
+        )}
+      </dialog>
       <div className="chronicle">
-        {g.winner ? "Victory · " + g.winner : msg || g.log.at(-1)}
+        {g.turn > 1 && (
+          <button onClick={() => reportDialog.current?.showModal()}>
+            {tr("turnReport")} ({entries.length})
+          </button>
+        )}
+        <span role="status">
+          {g.winner
+            ? "Victory · " + g.winner
+            : msg ||
+              (review && current
+                ? "mp" in current
+                  ? b.by[current.id].name
+                  : current.name
+                : completed.length && recap.end === g.log.length
+                  ? completed.map((x) => x.line).join(" • ")
+                  : g.log.at(-1))}
+        </span>
+        {!g.winner &&
+          (review && current ? (
+            <>
+              <button
+                onClick={() => {
+                  reviewing(false);
+                  mark(undefined);
+                }}
+              >
+                {tr("stopReview")}
+              </button>
+              <button onClick={() => skip([...skipped, current])}>
+                {tr("skipOrder")} ({tasks.length})
+              </button>
+            </>
+          ) : (
+            <button
+              className="primary"
+              onClick={() =>
+                tasks.length ? reviewing(true) : turnDialog.current?.showModal()
+              }
+            >
+              {tasks.length
+                ? tr("reviewOrders") + " (" + tasks.length + ")"
+                : tr("finishReview")}
+            </button>
+          ))}
       </div>
     </div>
   );

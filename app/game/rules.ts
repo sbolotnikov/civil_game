@@ -230,6 +230,23 @@ export function restoreRoster(input: Rules) {
   }
   return registry(book);
 }
+export function missingGoals(b: Book, n: { known: string[]; queue: string[] }) {
+  const known = new Set(n.known);
+  const reachable = new Map<string, boolean>();
+  function available(id: string): boolean {
+    if (known.has(id)) return true;
+    if (reachable.has(id)) return reachable.get(id)!;
+    const d = b.by[id];
+    const ok = !!d && !d.disabled && d.requires.every(available);
+    reachable.set(id, ok);
+    return ok;
+  }
+  return tracks.filter((kind) => {
+    const pending = (id: string) =>
+      b.by[id]?.kind === kind && !known.has(id) && available(id);
+    return !n.queue.some(pending) && b.items.some((d) => pending(d.id));
+  });
+}
 export function plan(
   b: Book,
   id: string,
