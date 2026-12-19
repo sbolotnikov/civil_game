@@ -13,6 +13,7 @@ import { guide, say as tr } from "./text";
 import { fabrication, recipe, materials, consume, missing } from "./market";
 import { Diplomacy } from "./Embassy";
 import { known as hasContact } from "./diplomacy";
+import { build as executeBuild } from "./planner";
 import { discover } from "./contacts";
 import { Strategy } from "./Strategy";
 import S from "../../public/locales/en/strategy.json";
@@ -69,12 +70,12 @@ import {
   era,
 } from "./engine";
 import { turn, simulate } from "./turn";
+import { Setup, Overview } from "./Profiles";
 import { Board, icon } from "./Map";
 import P from "../../public/locales/en/progression.json";
 import {
   exploredWorld,
   discovered,
-  spendCharge,
   closest,
   retire,
   successor,
@@ -358,14 +359,19 @@ const labels = [
 const art = ["leaf", "gear", "gold", "atom", "book", "faith"];
 const fmt = (v: number) => Number(v.toFixed(1));
 export function Campaign({
+  setup = false,
   w,
   close,
   switchWorld,
 }: {
+  setup?: boolean;
   w: World;
   close: () => void;
   switchWorld: (w: World) => void;
 }) {
+  const [custom, showSetup] = useState(setup),
+    [speed, pace] = useState("Standard"),
+    [replace, existing] = useState(false);
   const [session, set] = useState<{ g: Game; b: Book; id: string }>(),
     [error, warn] = useState("");
   useEffect(() => {
@@ -379,6 +385,7 @@ export function Campaign({
       .get(id)
       .then((s) => {
         const b = s ? restoreRules(s.r) : standard;
+        if (alive) existing(!!s);
         if (alive)
           set({ id, b, g: s ? upgradeGame(readGame(s.g, w, b)) : start(w, b) });
       })
@@ -390,7 +397,34 @@ export function Campaign({
   }, [w]);
   return (
     <div className="empires">
-      {session ? (
+      {session && custom ? (
+        <div className="newCampaign">
+          <div className="lineup">
+            <button onClick={close}>Back</button>
+            <h2>New game</h2>
+            <label>
+              Game speed{" "}
+              <select value={speed} onChange={(e) => pace(e.target.value)}>
+                {Object.keys(session.b.balance.speeds).map((k) => (
+                  <option key={k}>{k}</option>
+                ))}
+              </select>
+            </label>
+          </div>
+          <Setup
+            fresh
+            replace={replace}
+            w={w}
+            g={session.g}
+            b={session.b}
+            speed={speed}
+            reset={(g) => {
+              set({ ...session, g });
+              showSetup(false);
+            }}
+          />
+        </div>
+      ) : session ? (
         <Match {...session} w={w} close={close} switchWorld={switchWorld} />
       ) : (
         <div>
@@ -722,7 +756,7 @@ function Match({
   }
   const cost = (d: Def) => price(w, g, b, n, d);
   function plan(d: Def, buy = 0) {
-    const j = choices(visibleWorld, g, c, d)[0]?.j;
+    const j = choices(w, g, c, d, b)[0]?.j;
     if (j != null) {
       center([c.at]);
       place({ d, buy, j });
@@ -732,8 +766,8 @@ function Match({
     u && n.cities.find((o) => territory(w, g, o).includes(u.at));
   if (placing) {
     const { d, buy, j } = placing,
-      sites = choices(visibleWorld, g, c, d),
-      problem = issue(visibleWorld, g, c, d, j),
+      sites = choices(w, g, c, d, b),
+      problem = issue(w, g, c, d, j, undefined, b),
       selected = sites.find((x) => x.j === j);
     return (
       <div className="field" style={{ height: "100%" }}>
@@ -806,7 +840,15 @@ function Match({
   const rates = ["Science", "Culture", "Faith"];
   const needed = missingGoals(b, n);
   return (
-    <div className="play" style={{ fontSize: 14 * scale }}>
+    <div
+      className="play"
+      style={
+        {
+          fontSize: 14 * scale,
+          "--unit-rim": g.diplomacy.factions[n.factionId].color,
+        } as React.CSSProperties
+      }
+    >
       <div className="crown">
         <button onClick={close}>{labelText("← Editor")}</button>
         <strong>{labelText("EMPIRES")}</strong>
@@ -1009,7 +1051,10 @@ function Match({
                 <img
                   style={
                     battle.defender
-                      ? rim(g.nations.indexOf(battle.enemy))
+                      ? rim(
+                          g.nations.indexOf(battle.enemy),
+                          g.diplomacy.factions[battle.enemy.factionId]?.color,
+                        )
                       : undefined
                   }
                   src={
@@ -1358,13 +1403,11 @@ function Match({
                             }
                             onClick={() =>
                               act((a, c, v) => {
-                                if (!consume(a, d)) return;
-                                a.gold -= buildPrice(v, b, u.at, d);
-                                (d.kind === "Road" ? v.roads : v.tiles)[u.at] =
-                                  d.id;
-                                const x = a.units[ui];
-                                x.mp = 0;
-                                if (spendCharge(a, x)) say(P.spent);
+                                if (
+                                  executeBuild(w, v, b, a, a.units[ui], d) ===
+                                  "spent"
+                                )
+                                  say(P.spent);
                               })
                             }
                           >
@@ -2124,6 +2167,7 @@ function Match({
           {tab === "World" && (
             <>
               <Strategy g={g} b={b} />
+              <Overview w={w} g={g} b={b} />
               <Diplomacy g={g} b={b} play={play} />
               <button onClick={() => go("Resources")}>
                 {labelText("Inventory")} / {labelText("Resources")}
@@ -2276,14 +2320,7 @@ function Match({
                   <option key={k}>{k}</option>
                 ))}
               </select>
-              <button
-                onClick={() => {
-                  if (confirm(labelText("Replace the autosave for this map?")))
-                    reset(start(w, b, speed));
-                }}
-              >
-                {labelText("Restart")}
-              </button>
+              <Setup w={w} b={b} g={g} speed={speed} reset={reset} />
             </>
           )}
         </div>

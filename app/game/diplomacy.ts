@@ -253,7 +253,7 @@ function emit(
         value *
           severity *
           cfg.difficulty *
-          (1 + (personality?.[affinity] ?? 0) * 0.5),
+          (d.delta ? 1 : 1 + (personality?.[affinity] ?? 0) * 0.5),
       ]),
     );
   }
@@ -854,4 +854,35 @@ export function interaction(
     location,
     context,
   });
+}
+
+export function actionable(g: Game, target: string) {
+  return g.diplomacy.intentions.filter(
+    (x) =>
+      !g.winner &&
+      x.target === target &&
+      x.status === "pending" &&
+      x.expires > g.turn &&
+      eligible(g, x.actor, target) &&
+      (x.kind === "peace"
+        ? relation(g, x.actor, target)?.state === "war"
+        : x.kind === "cooperation" &&
+          x.terms?.route === true &&
+          !relation(g, x.actor, target)?.route &&
+          canRoute(g, target, x.actor) &&
+          canRoute(g, x.actor, target)),
+  );
+}
+export function respond(g: Game, target: string, id: string, accept: boolean) {
+  const x = actionable(g, target).find((x) => x.id === id);
+  if (!x) return false;
+  if (
+    accept &&
+    !(x.kind === "peace"
+      ? formal(g, target, x.actor, "peace")
+      : setRoute(g, target, x.actor, true))
+  )
+    return false;
+  x.status = accept ? "fulfilled" : "rejected";
+  return true;
 }

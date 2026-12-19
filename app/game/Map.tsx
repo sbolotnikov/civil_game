@@ -113,7 +113,13 @@ export function Board({
         n.cities.forEach((c) =>
           territory(w, g, c).forEach((j) => {
             if (faith ? seen.has(c.at) : layers.borders)
-              borders.set(j, faith ? palette[reach(c)] : colors[k]);
+              borders.set(
+                j,
+                faith
+                  ? palette[reach(c)]
+                  : (g.diplomacy.factions[g.nations[k].factionId]?.color ??
+                      colors[k]),
+              );
           }),
         ),
       );
@@ -298,7 +304,10 @@ export function Board({
                 width = ctx.measureText(label).width + 0.4;
               ctx.fillStyle = "#0b1d2b";
               ctx.fillRect(x - width / 2, y - 0.88 - size, width, size * 1.5);
-              ctx.fillStyle = faith ? palette[reach(c)] : colors[k];
+              ctx.fillStyle = faith
+                ? palette[reach(c)]
+                : (g.diplomacy.factions[g.nations[k].factionId]?.color ??
+                  colors[k]);
               ctx.fillText(label, x, y - 0.78);
             }
           });
@@ -382,7 +391,8 @@ export function Board({
       for (const { k, x, y, size } of tokens) {
         ctx.beginPath();
         ctx.arc(x, y, 0.37 * size, 0, Math.PI * 2);
-        ctx.fillStyle = colors[k];
+        ctx.fillStyle =
+          g.diplomacy.factions[g.nations[k].factionId]?.color ?? colors[k];
         ctx.fill();
         ctx.strokeStyle = "#092032";
         ctx.lineWidth = 0.036 * size;

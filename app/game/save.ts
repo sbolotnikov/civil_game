@@ -5,6 +5,7 @@ import {
   freshLedger,
   migrateEconomy,
 } from "./ledger";
+import { levels, focuses, profile, create, configure } from "./profile";
 import { initialize } from "./diplomacy";
 import { schema as dipSchema, emptyDiplomacy } from "./factions";
 import { discover } from "./contacts";
@@ -46,21 +47,34 @@ export function readGame(raw: unknown, w: World, b: Book): Game {
         c.specialists <= c.pop &&
         Object.values(c.followers).reduce((s, x) => s + x, 0) <= c.pop,
     );
-  const unit = z.object({
-    id: ref,
-    at: place,
-    mp: num,
-    resolve: natural.max(100).default(100),
-    stance: z.enum(["ready", "fortified", "resting"]).default("ready"),
-    hp: num,
-    xp: num,
-    promotions: z
-      .array(z.enum(["field", "assault", "guard"]))
-      .max(4)
-      .default([]),
-    charges: natural,
-  });
+  const unit = z
+    .object({
+      id: ref,
+      at: place,
+      assignment: z
+        .object({
+          role: str,
+          target: place.optional(),
+          since: natural,
+          stuck: natural,
+          status: str,
+          objective: str,
+        })
+        .optional(),
+      mp: num,
+      resolve: natural.max(100).default(100),
+      stance: z.enum(["ready", "fortified", "resting"]).default("ready"),
+      hp: num,
+      xp: num,
+      promotions: z
+        .array(z.enum(["field", "assault", "guard"]))
+        .max(4)
+        .default([]),
+      charges: natural,
+    })
+    .transform((x) => ({ ...x, assignment: x.assignment }));
   const nation = z.object({
+    profile: profile.default(() => create(w.seed, 0)),
     factionId: str.default(""),
     name: str,
     cities: city.array(),
@@ -89,6 +103,7 @@ export function readGame(raw: unknown, w: World, b: Book): Game {
   const parsed = migrateEconomy(
     z
       .object({
+        difficulty: z.enum(levels).default("Normal"),
         diplomacy: dipSchema.default(emptyDiplomacy),
         nations: nation.array().min(1).max(4),
         turn: natural.positive(),
@@ -115,6 +130,27 @@ export function readGame(raw: unknown, w: World, b: Book): Game {
     place.array().parse(f.territory);
   }
   initialize(parsed, b);
+  const old = z
+    .object({ nations: z.array(z.object({ profile: z.unknown().optional() })) })
+    .parse(raw);
+  parsed.nations.forEach((n, i) => {
+    if (old.nations[i].profile === undefined) {
+      const primary = focuses.find(
+        (k) => k === parsed.diplomacy.factions[n.factionId].specialization,
+      );
+      const initial = create(w.seed, i);
+      n.profile = primary
+        ? create(w.seed, i, {
+            primary,
+            secondary:
+              primary === initial.secondary
+                ? initial.primary
+                : initial.secondary,
+          })
+        : initial;
+    }
+  });
+  configure(parsed, w.seed);
   discover(w, parsed, b);
   return parsed;
 }

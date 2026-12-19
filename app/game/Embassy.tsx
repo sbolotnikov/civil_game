@@ -6,6 +6,8 @@ import { labelText } from "./text";
 import { exchange } from "./market";
 import { dimensions } from "./factions";
 import {
+  actionable,
+  respond,
   attitude,
   contacts,
   eligible,
@@ -39,6 +41,19 @@ export function Diplomacy({
   return (
     <section className="relations">
       <h2>{L.title}</h2>
+      {actionable(g, me).map((x) => (
+        <div className="lineup" key={x.id}>
+          <b>{g.diplomacy.factions[x.actor].name}</b>{" "}
+          {x.kind === "peace" ? "Proposes peace" : "Proposes a trade route"} /{" "}
+          {L.until} {x.expires}
+          <button onClick={() => play((v) => respond(v, me, x.id, true))}>
+            Accept
+          </button>
+          <button onClick={() => play((v) => respond(v, me, x.id, false))}>
+            Decline
+          </button>
+        </div>
+      ))}
       {!!g.diplomacy.warnings.length && (
         <small>
           {L.warning} ({g.diplomacy.warnings.length})

@@ -24,7 +24,14 @@ export function Strategy({ g, b }: { g: Game; b: Book }) {
       <h2>{L.standings}</h2>
       <div className="world-rank">
         {ranked.map(({ n, i, points }, rank) => (
-          <div key={i} style={{ color: colors[i] }}>
+          <div
+            key={i}
+            style={{
+              color:
+                g.diplomacy.factions[g.nations[i].factionId]?.color ??
+                colors[i],
+            }}
+          >
             <strong>
               #{rank + 1} {n.symbol} {n.name}
             </strong>
@@ -66,7 +73,11 @@ export function Strategy({ g, b }: { g: Game; b: Book }) {
                   <div
                     className="race-row"
                     key={i}
-                    style={{ color: colors[i] }}
+                    style={{
+                      color:
+                        g.diplomacy.factions[g.nations[i].factionId]?.color ??
+                        colors[i],
+                    }}
                     title={n.name + " · " + path.value + " / " + path.total}
                   >
                     <span>

@@ -292,7 +292,14 @@ export function TileInfo({
               ) === u;
             const row = (
               <>
-                <img style={rim(g.nations.indexOf(o))} src={icon(d)} alt="" />
+                <img
+                  style={rim(
+                    g.nations.indexOf(o),
+                    g.diplomacy.factions[o.factionId]?.color,
+                  )}
+                  src={icon(d)}
+                  alt=""
+                />
                 <span>
                   {d.name} &middot; {o.name}
                   <small>

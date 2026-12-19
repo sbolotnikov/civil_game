@@ -1,3 +1,12 @@
+import {
+  create,
+  configure,
+  bonus,
+  type Identity,
+  type Difficulty,
+} from "./profile";
+import traits from "../../public/rules/strategy.json";
+import labels from "../../public/locales/en/strategyProfiles.json";
 import { initialize } from "./diplomacy";
 import { emptyDiplomacy } from "./factions";
 import { discover, crossing, borderEvent } from "./contacts";
@@ -56,6 +65,16 @@ export function unit(id: string, at: number, b: Book) {
   return {
     id,
     at,
+    assignment: undefined as
+      | {
+          role: string;
+          target?: number;
+          since: number;
+          stuck: number;
+          status: string;
+          objective: string;
+        }
+      | undefined,
     stance: "ready" as Stance,
     resolve: 100,
     promotions: [] as Skill[],
@@ -68,6 +87,7 @@ export function unit(id: string, at: number, b: Book) {
 export type Unit = ReturnType<typeof unit>;
 export function nation(at: number, i: number, b: Book) {
   return {
+    profile: create("legacy", i),
     factionId: "nation-" + i,
     name: [
       labelText("Aurora"),
@@ -111,7 +131,7 @@ export function nation(at: number, i: number, b: Book) {
   };
 }
 export type Nation = ReturnType<typeof nation>;
-function seedGame(w: World, b: Book, speed: string, at: number) {
+function seedGame(w: World, b: Book, speed: string, at: number, count = 4) {
   const land = w.tiles.filter((t) => !peak(t) && !water(t) && !t.wonder);
   if (!land.length) throw Error("Choose a map with land");
   const starts = land.filter((t) => t.start);
@@ -121,7 +141,7 @@ function seedGame(w: World, b: Book, speed: string, at: number) {
       land.find((t) => getTileYields(t).food >= 2) ??
       land[0],
   ];
-  for (let i = 1; i < 4; i++) {
+  for (let i = 1; i < count; i++) {
     const t = [...starts, ...land].find(
       (t) =>
         sites.every((s) => dist(w, t, s) >= Math.min(12, w.width / 4)) &&
@@ -130,8 +150,12 @@ function seedGame(w: World, b: Book, speed: string, at: number) {
     if (t) sites.push(t);
   }
   const nations = sites.map((s, i) => nation(s.id, i, b));
-  for (const n of nations) reveal(w, n, b);
+  for (const [i, n] of nations.entries()) {
+    n.profile = create(w.seed, i);
+    reveal(w, n, b);
+  }
   const game = {
+    difficulty: "Normal" as Difficulty,
     diplomacy: emptyDiplomacy(),
     nations,
     economy: settings.parse({}),
@@ -147,9 +171,19 @@ function seedGame(w: World, b: Book, speed: string, at: number) {
   return game;
 }
 export type Game = ReturnType<typeof seedGame>;
-export function start(w: World, b: Book, speed = "Standard", at = -1): Game {
-  const game = seedGame(w, b, speed, at);
+export function start(
+  w: World,
+  b: Book,
+  speed = "Standard",
+  at = -1,
+  choices?: Identity[],
+  difficulty: Difficulty = "Normal",
+  count = 4,
+): Game {
+  const game = seedGame(w, b, speed, at, Math.max(2, Math.min(count, 4)));
   initialize(game, b);
+  game.difficulty = difficulty;
+  configure(game, w.seed, choices);
   discover(w, game, b);
   return game;
 }
@@ -256,13 +290,22 @@ export function price(w: World, g: Game, b: Book, n: Nation, d: Def) {
         (d.lane === 4 && near.some((j) => peak(w.tiles[j]))))
     );
   });
+  const focus =
+    d.id === "U4"
+      ? "expansion"
+      : d.kind === "Unit" && military(d)
+        ? "military"
+        : ["Building", "Wonder", "District"].includes(d.kind)
+          ? "industry"
+          : undefined;
   return Math.ceil(
-    (d.cost + (d.id === "U4" ? n.settlers * b.balance.settler : 0)) *
+    ((d.cost + (d.id === "U4" ? n.settlers * b.balance.settler : 0)) *
       b.balance.speeds[g.speed][0] *
       (boosted(w, g, n, d, b) ? 1 - (d.discount ?? 0) / 100 : 1) *
       (geo ? 1 - b.balance.geoBonus / 100 : 1) *
       (fabrication(n, d) ? 2 : 1) *
-      (d.kind === "Building" && n.cards.includes("P2") ? 0.85 : 1),
+      (d.kind === "Building" && n.cards.includes("P2") ? 0.85 : 1)) /
+      (1 + (focus ? bonus(n, focus, era(b, n)) : 0) / 100),
   );
 }
 export const constructionRate = (y: Values) =>
@@ -277,9 +320,10 @@ export function workedTiles(w: World, g: Game, b: Book, n: Nation, c: City) {
       const y: Values = getTileYields(w.tiles[j]);
       return (
         (c.manual.includes(j) ? 1000 : 0) +
-        (c.focus === "gold" && !discovered(b, n, w.tiles[j].resource)
+        (c.focus.toLowerCase() === "gold" &&
+        !discovered(b, n, w.tiles[j].resource)
           ? 0
-          : y[c.focus] || 0) *
+          : y[c.focus.toLowerCase()] || 0) *
           10 +
         y.food * 2 +
         y.production +
@@ -438,6 +482,15 @@ export function income(w: World, g: Game, b: Book, n: Nation, c: City) {
       tags,
       g.turn,
     );
+  const age = era(b, n);
+  for (const k of [n.profile.primary, n.profile.secondary]) {
+    const key = traits.traits[k][0];
+    if (
+      ["Gold", "Science", "Culture", "Faith", "Influence"].includes(key) &&
+      calc(key) > 0
+    )
+      add(labels[k][0], key, bonus(n, k, age), "%");
+  }
   const maintenance = calc("Maintenance");
   add(labelText("Maintenance"), "Gold", -maintenance);
   add(labelText("Pollution"), "Health", -Math.floor(n.pollution / 50));
@@ -573,7 +626,8 @@ export function reason(
       capacity(c)
     )
       return L.full;
-    if (c.plans[d.id] != null) return issue(w, g, c, d, c.plans[d.id]);
+    if (c.plans[d.id] != null)
+      return issue(w, g, c, d, c.plans[d.id], undefined, b);
     if (!choices(w, g, c, d, b).length) return L.none + " - " + requirement(d);
   }
   return "";
@@ -627,6 +681,8 @@ export function issue(
         : tile,
     id = d.id,
     near = getNeighbors(w, t).map((i) => w.tiles[i]);
+  if (d.kind === "District" && tile.resource && !t.resource)
+    return labelText("Unavailable");
   if (t.wonder) return L.protected;
   if (d.terrain && t.terrain !== d.terrain) return d.terrain;
   if (d.kind === "Road")
@@ -674,14 +730,19 @@ export function issue(
   if (id === "I3" && !t.resource && t.relief !== "Hills") return L.land;
   return "";
 }
-export function projects(w: World, g: Game, b: Book, j: number) {
-  const n = g.nations[0],
-    c = n.cities.find((o) => territory(w, g, o).includes(j));
+export function projects(
+  w: World,
+  g: Game,
+  b: Book,
+  j: number,
+  n = g.nations[0],
+) {
+  const c = n.cities.find((o) => territory(w, g, o).includes(j));
   if (
     !c ||
     !n.known.includes(cfg.tech) ||
     g.winner ||
-    g.nations.slice(1).some((o) => o.units.some((u) => u.at === j))
+    g.nations.some((o) => o !== n && o.units.some((u) => u.at === j))
   )
     return [];
   const land = territory(w, g, c);
@@ -693,9 +754,15 @@ export function projects(w: World, g: Game, b: Book, j: number) {
       !issue(w, g, c, d, j, land, b),
   );
 }
-export function contract(w: World, g: Game, b: Book, j: number, id: string) {
-  const d = projects(w, g, b, j).find((x) => x.id === id),
-    n = g.nations[0];
+export function contract(
+  w: World,
+  g: Game,
+  b: Book,
+  j: number,
+  id: string,
+  n = g.nations[0],
+) {
+  const d = projects(w, g, b, j, n).find((x) => x.id === id);
   if (!d || n.gold < cfg.contract + d.cost) return false;
   n.gold -= cfg.contract + d.cost;
   g.tiles[j] = id;

@@ -1,6 +1,7 @@
 import { discover, borderEvent } from "./contacts";
 import { tickDiplomacy, known } from "./diplomacy";
-import { operate, automate } from "./economy";
+import { planTurn, explore, assign } from "./planner";
+import { operate } from "./economy";
 import { closeLedger } from "./ledger";
 import { updatePolicies, loseCitizen } from "./progression";
 import { goals } from "./goals";
@@ -8,9 +9,9 @@ import { missing } from "./market";
 import { labelText, say } from "./text";
 import L from "../../public/locales/en/city.json";
 import { allowance, level, promote, replenish } from "./tactics";
-import { fires } from "./classes";
+
 import { posture, military, preview, pursuit } from "./battle";
-import { World, water } from "../engine/model";
+import { World } from "../engine/model";
 import { getHexDistance as distance, getNeighbors } from "../engine/hex";
 import { Book, tracks } from "./rules";
 import {
@@ -67,73 +68,9 @@ export function victory(g: Game, b: Book, n: Nation) {
   return "";
 }
 function auto(w: World, g: Game, b: Book, n: Nation) {
-  for (const k of tracks)
-    if (!n.queue.some((id) => b.by[id].kind === k)) {
-      const d = b.items.find(
-        (x) =>
-          x.kind === k &&
-          !x.disabled &&
-          !n.known.includes(x.id) &&
-          x.requires.every((p) => n.known.includes(p)),
-      );
-      if (d) n.queue.push(d.id);
-    }
-  for (const c of n.cities)
-    if (!c.queue.length) {
-      if (
-        n.war.length &&
-        n.units.filter((x) => military(b.by[x.id])).length < n.cities.length + 1
-      ) {
-        const ranged = n.units.some((u) => {
-          const d = b.by[u.id];
-          return d.domain === "Land" && fires(d);
-        });
-        const scoreUnit = (d: Book["items"][number]) =>
-          Math.max(d.str || 0, d.ranged || 0) *
-          (fires(d) !== ranged ? 1.25 : 1);
-        const guard = b.items
-          .filter(
-            (d) =>
-              d.kind === "Unit" &&
-              d.domain === "Land" &&
-              military(d) &&
-              !reason(w, g, b, n, c, d),
-          )
-          .sort((left, right) => scoreUnit(right) - scoreUnit(left))[0];
-        if (guard) {
-          c.queue.push(guard.id);
-          continue;
-        }
-      }
-      // Reserve space production once the empire can complete the expedition.
-      const space = n.cities.some((x) => x.built.includes("D18"))
-        ? "U67"
-        : "D18";
-      if (
-        n.known.includes("T86") &&
-        b.by[space] &&
-        !n.units.some((x) => x.id === "U67") &&
-        !n.cities.some((x) => x.queue.includes(space)) &&
-        !reason(w, g, b, n, c, b.by[space])
-      ) {
-        c.queue.push(space);
-        continue;
-      }
-      const opts = b.items
-        .filter(
-          (d) =>
-            ["Building", "District", "Wonder"].includes(d.kind) &&
-            !reason(w, g, b, n, c, d),
-        )
-        .sort((a, b) => a.cost - b.cost);
-      if (
-        n.cities.length < 3 &&
-        !n.units.some((u) => u.id === "U4") &&
-        c.pop >= 3
-      )
-        c.queue.push("U4");
-      else if (opts.length) c.queue.push(opts[0].id);
-    }
+  const a = planTurn(w, g, b, n);
+  if (!a) return;
+  const p = n.profile;
   const clergy = n.units.filter((u) => b.by[u.id].domain === "Faith");
   if (
     n.known.includes("R3") &&
@@ -153,8 +90,36 @@ function auto(w: World, g: Game, b: Book, n: Nation) {
     }
   }
   for (const u of [...n.units]) {
-    const visited = new Set<number>();
-    while (u.mp > 0 && n.units.includes(u) && !visited.has(u.at)) {
+    const visited = new Set<number>(),
+      start = u.at;
+    const task =
+      u.id === "U4"
+        ? "Settle"
+        : b.by[u.id].domain === "Faith"
+          ? "Mission"
+          : military(b.by[u.id])
+            ? n.war.length
+              ? "Intercept"
+              : "Patrol"
+            : u.charges
+              ? "Improve"
+              : "Explore";
+    const job = assign(w, g, b, n, u, a, task);
+    p.orders.push(
+      b.by[u.id].name +
+        " #" +
+        start +
+        " / " +
+        job.role +
+        (job.target === undefined ? "" : " to #" + job.target),
+    );
+
+    while (
+      visited.size < a.budget[1] &&
+      u.mp > 0 &&
+      n.units.includes(u) &&
+      !visited.has(u.at)
+    ) {
       visited.add(u.at);
       if (b.by[u.id].domain === "Faith") {
         const near = getNeighbors(w, w.tiles[u.at]);
@@ -188,7 +153,14 @@ function auto(w: World, g: Game, b: Book, n: Nation) {
         }
         continue;
       }
-      if (u.id === "U4" && found(w, g, n, u)) continue;
+      if (
+        u.id === "U4" &&
+        (job.target === undefined ||
+          u.at === job.target ||
+          g.turn - job.since > a.budget[2]) &&
+        found(w, g, n, u)
+      )
+        continue;
       while (u.promotions.length < level(u))
         promote(
           u,
@@ -198,45 +170,69 @@ function auto(w: World, g: Game, b: Book, n: Nation) {
               ? "assault"
               : "field",
         );
-      if (u.hp < 45 && posture(w, g, b, u, "resting")) continue;
+      if (
+        u.hp < 30 + p.behavior.caution * 0.3 &&
+        posture(w, g, b, u, "resting")
+      )
+        continue;
       if (n.war.length && military(b.by[u.id])) {
         const foes = g.nations
           .filter((o, i) => n.war.includes(i))
           .flatMap((o) =>
             [...o.units, ...o.cities].filter((x) => n.seen.includes(x.at)),
           );
-        const dest =
-          foes.find((x) => preview(w, g, b, n, u, x.at))?.at ??
-          pursuit(w, g, b, n, u);
+        const targets = foes
+          .map((x) => ({ j: x.at, result: preview(w, g, b, n, u, x.at) }))
+          .filter((x) => x.result)
+          .map(({ j, result }) => ({
+            j,
+            score:
+              result!.damage -
+              result!.counter * (1.5 - p.behavior.risk / 100) +
+              Number(a.danger.some((x) => x.at === j)) * 25,
+          }))
+          .sort((x, y) => y.score - x.score);
+        const dest = targets.length
+          ? targets[0].score < -8
+            ? -1
+            : targets[0].j
+          : pursuit(w, g, b, n, u);
         if (dest < 0 || !move(w, g, b, n, u, dest))
           posture(w, g, b, u, "fortified");
         continue;
       }
-      const targets = g.nations
-        .filter((o, i) => n.war.includes(i))
-        .flatMap((o) => o.cities.filter((x) => n.seen.includes(x.at)));
-      const rank = (j: number) =>
-        targets.length && u.id === "U23"
-          ? -Math.min(
-              ...targets.map((c) => distance(w, w.tiles[j], w.tiles[c.at])),
-            )
-          : Math.min(
-              ...n.cities.map((c) => distance(w, w.tiles[j], w.tiles[c.at])),
-            ) +
-            Number(!n.seen.includes(j)) * 5;
-      const options = getNeighbors(w, w.tiles[u.at])
-        .filter(
-          (j) =>
-            !visited.has(j) &&
-            (b.by[u.id].domain === "Air" ||
-              (b.by[u.id].domain === "Sea") === water(w.tiles[j])),
-        )
-        .sort((a, b) => rank(b) - rank(a));
-      if (u.id !== "U23" || targets.length)
-        options.some((j) => move(w, g, b, n, u, j));
-      else posture(w, g, b, u, "fortified");
+      if (!explore(w, g, b, n, u, a, visited)) {
+        if (military(b.by[u.id])) posture(w, g, b, u, "fortified");
+        break;
+      }
+    }
+    if (!n.units.includes(u)) continue;
+    if (u.at === job.target && task !== "Settle" && task !== "Improve")
+      job.target = undefined;
+    job.status =
+      u.stance === "fortified"
+        ? "Holding ground"
+        : u.stance === "resting"
+          ? "Recovering"
+          : task === "Improve" && job.target === undefined
+            ? "Awaiting project"
+            : start !== u.at || u.mp <= 0
+              ? "Active"
+              : "Blocked";
+    if (job.status === "Blocked") {
+      job.stuck++;
+      if (job.stuck >= 2) {
+        job.target = undefined;
+        p.next = g.turn + 1;
+      }
+      p.orders[p.orders.length - 1] += " / blocked";
+      p.failures++;
+    } else {
+      job.stuck = 0;
+      p.orders[p.orders.length - 1] += " / " + job.status;
     }
   }
+  p.idle = n.cities.every((c) => !c.queue.length) ? p.idle + 1 : 0;
   if (n.renown >= 100) {
     const hero = b.items.find(
       (x) => x.kind === "Hero" && !x.disabled && !n.heroes.includes(x.id),
@@ -255,7 +251,6 @@ export function turn(w: World, g: Game, b: Book, pilot = false) {
   for (const [i, n] of g.nations.entries()) {
     if (!n.cities.length) continue;
     if (i || pilot) {
-      automate(w, g, b, n);
       auto(w, g, b, n);
     }
     for (const u of n.units) {

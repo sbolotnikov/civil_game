@@ -1,0 +1,32 @@
+{
+  "primary": 15,
+  "secondary": 5,
+  "milestones": [2, 4, 6, 8],
+  "step": 1,
+  "traits": {
+    "commerce": ["Gold", "D3", "T09"],
+    "religion": ["Faith", "D5", "T01"],
+    "science": ["Science", "D4", "T02"],
+    "culture": ["Culture", "D6", "T06"],
+    "industry": ["Infrastructure", "D7", "T02"],
+    "military": ["Military", "D10", "T04"],
+    "expansion": ["Settlers", "D1", "T07"],
+    "diplomacy": ["Influence", "D9", "T10"]
+  },
+  "difficulty": {
+    "Easy": [9, 12, 3],
+    "Normal": [6, 24, 5],
+    "Hard": [4, 40, 7],
+    "Expert": [3, 64, 9]
+  },
+  "emergency": {
+    "gold": 20,
+    "food": 0,
+    "energy": 0,
+    "range": 4
+  },
+  "cooldown": 16,
+  "patience": 4,
+  "commitment": 12,
+  "cityLimit": 8
+}

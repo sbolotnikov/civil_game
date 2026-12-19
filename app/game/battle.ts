@@ -340,14 +340,15 @@ export function pursuit(w: World, g: Game, b: Book, n: Nation, u: Unit) {
   const d = b.by[u.id],
     seen = new Set([u.at]),
     queue = [{ at: u.at, first: -1 }];
-  for (let i = 0; i < queue.length; i++) {
+  const visible = new Set(n.seen);
+  for (let i = 0; i < queue.length && i < 256; i++) {
     const { at, first } = queue[i];
     for (const j of getNeighbors(w, w.tiles[at])) {
       if (goals.has(j)) {
         if (!fires(d) && restricted(d, w.tiles[j])) continue;
         return first < 0 ? j : first;
       }
-      if (seen.has(j) || !passable(w, n, d, j)) continue;
+      if (!visible.has(j) || seen.has(j) || !passable(w, n, d, j)) continue;
       seen.add(j);
       queue.push({ at: j, first: first < 0 ? j : first });
     }

@@ -133,7 +133,8 @@ function record(w: World, key: string, created: number): Saved {
 import { AppPanel, useOffline } from "./pwa";
 export default function Page() {
   useOffline();
-  const [playing, play] = useState(false);
+  const [playing, play] = useState(false),
+    [setup, customize] = useState(false);
   const [ed, editor] = useState<Editor>(),
     [dialog, open] = useState(""),
     [stage, progress] = useState("Opening atlas"),
@@ -811,9 +812,13 @@ export default function Page() {
       <style>{iconStyles}</style>
       {playing && w && (
         <Campaign
+          setup={setup}
           key={doc.current.id}
           w={w}
-          close={() => play(false)}
+          close={() => {
+            customize(false);
+            play(false);
+          }}
           switchWorld={(map) => {
             void save();
             load(map);
@@ -838,6 +843,17 @@ export default function Page() {
         </button>
         <button className="game-start" disabled={!w} onClick={() => play(true)}>
           ▶ Play
+        </button>
+        <button
+          className="game-custom"
+          disabled={!w}
+          title="Customize civilizations"
+          onClick={() => {
+            customize(true);
+            play(true);
+          }}
+        >
+          New game
         </button>
         <i />
         {btn(

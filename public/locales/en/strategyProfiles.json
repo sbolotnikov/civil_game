@@ -1,0 +1,45 @@
+{
+  "commerce": [
+    "Commercial",
+    "Build markets and sustain routes",
+    "Gold",
+    "Economic"
+  ],
+  "religion": ["Religious", "Fund shrines and missions", "Faith", "Religious"],
+  "science": [
+    "Scientific",
+    "Develop libraries and laboratories",
+    "Science",
+    "Scientific"
+  ],
+  "culture": [
+    "Cultural",
+    "Invest in monuments and theaters",
+    "Culture",
+    "Cultural"
+  ],
+  "industry": [
+    "Industrial",
+    "Build districts, buildings and wonders faster",
+    "Infrastructure production",
+    "Scientific"
+  ],
+  "military": [
+    "Militaristic",
+    "Maintain trained forces and defend borders",
+    "Military production",
+    "Military"
+  ],
+  "expansion": [
+    "Expansionist",
+    "Explore fertile land and found cities",
+    "Settler production",
+    "Economic"
+  ],
+  "diplomacy": [
+    "Diplomatic",
+    "Maintain partnerships and trade routes",
+    "Influence",
+    "Diplomatic"
+  ]
+}

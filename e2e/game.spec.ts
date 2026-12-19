@@ -918,3 +918,41 @@ test("resource overview filters discovered deposits and saves economic settings"
     game.locator(".supply-table tr").filter({ hasText: "Iron" }),
   ).toContainText("12 / 120");
 });
+
+test("custom civilization setup and private strategy survive a portable save", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.locator(".game-custom").click();
+  const panel = page.locator(".newCampaign");
+  await expect(panel.locator(".focusGrid button")).toHaveCount(8);
+  await panel
+    .getByLabel("Civilization preset")
+    .selectOption({ label: "Korea" });
+  await panel.getByLabel("name", { exact: true }).fill("Northstar");
+  await panel.getByLabel("AI planning").selectOption("Hard");
+  await panel.getByLabel("Opponents").selectOption("Manual");
+  await panel.getByRole("button", { name: "AI 1" }).click();
+  await panel.getByLabel("Civilization preset").selectOption({ label: "Rome" });
+  await panel.getByLabel("Personality").selectOption("Bold");
+  await panel.getByRole("button", { name: "You", exact: true }).click();
+  await expect(
+    panel.getByLabel(/secondary +/).locator('option[value="science"]'),
+  ).toBeDisabled();
+  await page.screenshot({ path: "test-results/setup.png" });
+  await panel.getByRole("button", { name: "Start campaign" }).click();
+  const game = page.locator(".empires"),
+    tabs = game.locator(".tabs");
+  await tabs.getByText("World", { exact: true }).click();
+  await expect(game.locator(".focusGrid")).toContainText("Northstar");
+  await expect(game.locator(".focusGrid")).not.toContainText("Rome");
+  await expect(game.getByText("AI inspector")).toHaveCount(0);
+  await tabs.getByText("Game", { exact: true }).click();
+  const wait = page.waitForEvent("download");
+  await game.getByText("Download game").click();
+  const { g } = JSON.parse(await readFile(await (await wait).path(), "utf8"));
+  expect(g.difficulty).toBe("Hard");
+  expect(g.nations[0].profile.primary).toBe("science");
+  expect(g.nations[1].profile.style).toBe("Bold");
+  expect(g.diplomacy.factions[g.nations[1].factionId].name).toBe("Rome");
+});

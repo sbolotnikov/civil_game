@@ -1648,3 +1648,119 @@
     grid-column: 2;
   }
 }
+
+.civSetup {
+  margin: 18px 0;
+  padding: 14px;
+  border: 1px solid #355668;
+  background: #0a202ebf;
+  border-radius: 12px;
+}
+.civSetup .lineup {
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 14px 0;
+}
+.civSetup label {
+  text-transform: capitalize;
+  color: #c5dbe7;
+  font-size: 14px;
+}
+.civSetup input {
+  max-width: 160px;
+}
+.focusGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 205px), 1fr));
+  gap: 10px;
+  margin: 12px 0;
+}
+.empires .focusGrid button,
+.focusGrid article {
+  display: block;
+  text-align: left;
+  padding: 12px;
+  background: linear-gradient(130deg, #17384b, #102432);
+  border: 1px solid #33516a;
+  border-radius: 10px;
+  font-size: 14px;
+}
+.focusGrid img {
+  width: 34px;
+  height: 34px;
+  float: right;
+}
+.focusGrid b {
+  color: #ffda91;
+  font-size: 16px;
+}
+.focusGrid small,
+.focusGrid span {
+  display: block;
+  color: #bad4e1;
+  margin: 6px 0;
+}
+.empires .focusGrid button[aria-pressed="true"] {
+  border-color: #f3c46e;
+  background: linear-gradient(120deg, #31566a, #193b50);
+}
+.civSetup pre {
+  overflow: auto;
+  max-height: 50vh;
+}
+
+.newCampaign {
+  height: 100%;
+  max-width: 1160px;
+  margin: auto;
+  padding: clamp(12px, 3vw, 36px);
+  overflow: auto;
+}
+.newCampaign .lineup {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.newCampaign .lineup h2 {
+  margin: 0 auto 0 0;
+}
+.empires .civSetup label,
+.newCampaign label {
+  background: none;
+  border: 0;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.civSetup input,
+.civSetup select,
+.newCampaign select {
+  background: #0c2130;
+  color: #e5eef2;
+  padding: 7px;
+  border: 1px solid #466476;
+  border-radius: 6px;
+}
+.civSetup input[type="color"] {
+  padding: 2px;
+  width: 60px;
+  height: 34px;
+}
+.newCampaign .focusGrid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 215px), 1fr));
+}
+@media (max-width: 720px) {
+  header .game-custom {
+    font-size: 11px;
+    padding: 4px;
+  }
+  .newCampaign .focusGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .newCampaign .focusGrid img {
+    float: none;
+    display: block;
+  }
+}

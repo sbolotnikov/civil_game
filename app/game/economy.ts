@@ -9,7 +9,6 @@ import {
   workedTiles,
   territory,
   income,
-  issue,
   type Game,
   type Nation,
 } from "./engine";
@@ -93,28 +92,6 @@ export function sitePower(w: World, land: number[], id: string) {
     );
   if (id === "B101") return land.some((j) => water(w.tiles[j]));
   return true;
-}
-export function automate(w: World, g: Game, b: Book, n: Nation) {
-  for (const c of n.cities) {
-    const land = territory(w, g, c);
-    for (const j of land) {
-      const t = w.tiles[j],
-        id = improvement(t.resource, water(t)),
-        d = b.by[id];
-      if (
-        !d ||
-        d.disabled ||
-        !discovered(b, n, t.resource) ||
-        !d.requires.every((k) => n.known.includes(k)) ||
-        issue(w, g, c, d, j, land) ||
-        n.gold < 30 + d.cost
-      )
-        continue;
-      n.gold -= 30 + d.cost;
-      g.tiles[j] = id;
-      break;
-    }
-  }
 }
 export function operate(w: World, g: Game, b: Book, n: Nation) {
   const l = n.ledger;
