@@ -1,3 +1,6 @@
+import { sitePower } from "./economy";
+import { commodity, compatible, canonical } from "../engine/commodities";
+import { freshLedger, settings } from "./ledger";
 import { loseCitizen, discovered, superseded } from "./progression";
 import P from "../../public/locales/en/progression.json";
 import names from "../../public/locales/en/classes.json";
@@ -92,6 +95,7 @@ export function nation(at: number, i: number, b: Book) {
     symbol: ["✦", "✺", "☽", "✧"][i],
     settlers: 0,
     stock: {} as Values,
+    ledger: freshLedger(),
     influence: 0,
     tourism: 0,
     pollution: 0,
@@ -125,6 +129,8 @@ export function start(w: World, b: Book, speed = "Standard", at = -1) {
   for (const n of nations) reveal(w, n, b);
   return {
     nations,
+    economy: settings.parse({}),
+    deposits: {} as Record<number, { left: number; turn: number }>,
     turn: 1,
     speed,
     tiles: {} as Record<number, string>,
@@ -199,7 +205,7 @@ export function boosted(w: World, g: Game, n: Nation, d: Def, b: Book) {
   return !!(
     {
       T07: seen.filter((t) => getTileYields(t).food >= 2).length >= 3,
-      T11: seen.some((t) => t.resource === "Copper"),
+      T11: seen.some((t) => t.relief === "Hills"),
       T13: n.cities.some((c) =>
         getNeighbors(w, w.tiles[c.at]).some((i) => water(w.tiles[i])),
       ),
@@ -243,6 +249,7 @@ export function price(w: World, g: Game, b: Book, n: Nation, d: Def) {
       b.balance.speeds[g.speed][0] *
       (boosted(w, g, n, d, b) ? 1 - (d.discount ?? 0) / 100 : 1) *
       (geo ? 1 - b.balance.geoBonus / 100 : 1) *
+      (fabrication(n, d) ? 2 : 1) *
       (d.kind === "Building" && n.cards.includes("P2") ? 0.85 : 1),
   );
 }
@@ -252,14 +259,16 @@ export function growth(b: Book, p: number) {
   const [a, x, y] = b.balance.growth;
   return Math.ceil(a + x * p + y * p * p);
 }
-export function income(w: World, g: Game, b: Book, n: Nation, c: City) {
-  const r = b.balance,
-    land = territory(w, g, c),
+export function workedTiles(w: World, g: Game, b: Book, n: Nation, c: City) {
+  const land = territory(w, g, c),
     rank = (j: number) => {
       const y: Values = getTileYields(w.tiles[j]);
       return (
         (c.manual.includes(j) ? 1000 : 0) +
-        (y[c.focus] || 0) * 10 +
+        (c.focus === "gold" && !discovered(b, n, w.tiles[j].resource)
+          ? 0
+          : y[c.focus] || 0) *
+          10 +
         y.food * 2 +
         y.production +
         (discovered(b, n, w.tiles[j].resource) ? y.gold : 0) +
@@ -273,6 +282,11 @@ export function income(w: World, g: Game, b: Book, n: Nation, c: City) {
       .sort((a, b) => rank(b) - rank(a))
       .slice(0, c.pop - c.specialists),
   ];
+  return { land, worked };
+}
+export function income(w: World, g: Game, b: Book, n: Nation, c: City) {
+  const r = b.balance,
+    { land, worked } = workedTiles(w, g, b, n, c);
   const tags = [
     ...worked.flatMap((j) => [
       w.tiles[j].terrain,
@@ -319,6 +333,10 @@ export function income(w: World, g: Game, b: Book, n: Nation, c: City) {
   function use(id: string, regional = false) {
     const d = b.by[id];
     if (!d || d.disabled) return;
+    if (n.ledger.off[c.at]?.includes(id)) {
+      if (!regional) add(d.name, "Maintenance", d.maintenance || 0);
+      return;
+    }
     for (const m of d.mods)
       if (
         (!regional || m.scope === "empire") &&
@@ -362,9 +380,23 @@ export function income(w: World, g: Game, b: Book, n: Nation, c: City) {
         add(t.terrain, key[0].toUpperCase() + key.slice(1), v);
     if (t.resource) {
       const s = b.items.find(
-        (d) => d.kind === "Supply" && d.name === t.resource,
+        (d) => d.kind === "Supply" && d.name === canonical(t.resource),
       );
-      if (s && discovered(b, n, t.resource)) use(s.id);
+      if (s && discovered(b, n, t.resource)) {
+        const good = commodity(t.resource);
+        if (
+          !good ||
+          !g.economy.depletion ||
+          good.renewable ||
+          g.deposits[j]?.left !== 0 ||
+          g.deposits[j]?.turn === g.turn
+        ) {
+          use(s.id);
+          if (good?.category === "Bonus")
+            add(s.name, t.resource === "Cotton" ? "Production" : "Food", 1);
+          if (good?.category === "Luxury") add(s.name, "Happiness", 1);
+        }
+      }
     }
     if (g.tiles[j]) use(g.tiles[j]);
   }
@@ -408,8 +440,26 @@ export function income(w: World, g: Game, b: Book, n: Nation, c: City) {
   add(labelText("Morale"), "Production", row?.[1] || 0, "%");
   add(labelText("Morale"), "Food", row?.[2] || 0, "%");
   add(labelText("Morale"), "Stability", h * 2);
+  for (const [key, value] of Object.entries(n.ledger.chains))
+    if (key.startsWith(c.at + ".")) {
+      const name = key.split(".")[1];
+      add(name, name === "Electronics" ? "Science" : "Production", value * 3);
+    }
+  if (
+    n.known.includes("T98") &&
+    c.built.some((id) => ["B99", "B100", "B101"].includes(id)) &&
+    n.ledger.chains[c.at + ".Batteries"]
+  )
+    add(labelText("Grid storage"), "Energy", 2);
+  if (
+    c.queue[0] &&
+    ["U13", "U44", "U46", "U47", "U59", "U65", "U66", "U67", "D18"].includes(
+      c.queue[0],
+    )
+  )
+    add(labelText("Advanced manufacturing"), "Energy", -6);
   if (calc("Energy") < 0)
-    add(labelText("Power shortage"), "Production", -40, "%");
+    add(labelText("Power shortage"), "Production", -g.economy.penalty, "%");
   if (c.unrest) {
     add(L.unrest, "Stability", -c.unrest);
     add(L.unrest, "Production", -Math.ceil(c.unrest / 2), "%");
@@ -419,7 +469,7 @@ export function income(w: World, g: Game, b: Book, n: Nation, c: City) {
   return { y, sources, worked, land, tags, trade, maintenance };
 }
 import { allowance } from "./tactics";
-import { missing, consume } from "./market";
+import { fabrication, missing, consume } from "./market";
 export function replacement(
   w: World,
   g: Game,
@@ -456,8 +506,24 @@ export function reason(
   if (d.era > era(b, n)) return b.balance.eras[d.era];
   if (d.district && !c.built.some((id) => b.by[id].name === d.district))
     return d.district;
+  if (
+    ["B97", "B101", "B102"].includes(d.id) &&
+    !sitePower(w, territory(w, g, c), d.id)
+  )
+    return labelText(
+      d.id === "B97"
+        ? "Fresh water required"
+        : d.id === "B101"
+          ? "Coast required"
+          : "Geothermal or volcanic terrain required",
+    );
   const shortage = missing(n, d);
-  if (shortage.length) return shortage.join(", ");
+  if (shortage.length)
+    return shortage
+      .map((k) =>
+        discovered(b, n, k) ? k : labelText("Undiscovered material"),
+      )
+      .join(", ");
   if (
     d.terrain &&
     !territory(w, g, c).some((i) => w.tiles[i].terrain === d.terrain)
@@ -496,7 +562,7 @@ export function reason(
     )
       return L.full;
     if (c.plans[d.id] != null) return issue(w, g, c, d, c.plans[d.id]);
-    if (!choices(w, g, c, d).length) return L.none + " - " + requirement(d);
+    if (!choices(w, g, c, d, b).length) return L.none + " - " + requirement(d);
   }
   return "";
 }
@@ -528,6 +594,7 @@ export function issue(
   d: Def,
   j: number,
   land = territory(w, g, c),
+  b?: Book,
 ) {
   if (
     !land.includes(j) &&
@@ -537,7 +604,15 @@ export function issue(
       ))
   )
     return L.outside;
-  const t = w.tiles[j],
+  const tile = w.tiles[j],
+    owner =
+      b && tile.resource
+        ? g.nations.find((o) => o.cities.includes(c))
+        : undefined,
+    t =
+      b && owner && !discovered(b, owner, tile.resource)
+        ? { ...tile, resource: "" }
+        : tile,
     id = d.id,
     near = getNeighbors(w, t).map((i) => w.tiles[i]);
   if (t.wonder) return L.protected;
@@ -563,22 +638,16 @@ export function issue(
     g.tiles[j]
   )
     return L.busy;
-  if (t.resource) {
-    const key =
-      ({ I16: "I1", I11: "I1", I15: "I14" } as Record<string, string>)[id] ||
-      id;
-    if (
-      !(cfg.resources as Record<string, string>)[key]
-        ?.split(" ")
-        .includes(t.resource.replaceAll(" ", "_"))
-    )
-      return L.protected;
-  }
+  if (t.resource && !compatible(t.resource, id, water(t))) return L.protected;
   if (id === "D8")
     return t.terrain === "Coast" && near.some((a) => !water(a)) ? "" : L.coast;
   if (id === "D21") return t.terrain === "Ocean" ? "" : L.sea;
   if (water(t) !== ["I7", "I15", "I25"].includes(id)) return L.land;
-  if (["D17", "D18", "I1", "I16"].includes(id) && t.relief !== "Flatland")
+  if (
+    ["D17", "D18", "I1", "I16"].includes(id) &&
+    t.relief !== "Flatland" &&
+    !(t.resource && id.startsWith("I"))
+  )
     return L.flat;
   if (
     ["D1", "I1", "I2", "I5", "I9", "I11", "I12", "I16"].includes(id) &&
@@ -609,7 +678,7 @@ export function projects(w: World, g: Game, b: Book, j: number) {
       d.kind === "Improvement" &&
       !d.disabled &&
       d.requires.every((i) => n.known.includes(i)) &&
-      !issue(w, g, c, d, j, land),
+      !issue(w, g, c, d, j, land, b),
   );
 }
 export function contract(w: World, g: Game, b: Book, j: number, id: string) {
@@ -620,10 +689,10 @@ export function contract(w: World, g: Game, b: Book, j: number, id: string) {
   g.tiles[j] = id;
   return true;
 }
-export function choices(w: World, g: Game, c: City, d: Def) {
+export function choices(w: World, g: Game, c: City, d: Def, b?: Book) {
   const land = territory(w, g, c);
   return land
-    .filter((j) => !issue(w, g, c, d, j, land))
+    .filter((j) => !issue(w, g, c, d, j, land, b))
     .map((j) => {
       const t = w.tiles[j];
       const score =
@@ -632,7 +701,7 @@ export function choices(w: World, g: Game, c: City, d: Def) {
         getNeighbors(w, t).reduce(
           (s, i) =>
             s +
-            Number(!!w.tiles[i].resource) +
+            Number(fresh(w, w.tiles[i])) +
             Number(i === c.at || Object.values(c.sites).includes(i)) * 2 +
             Number(d.id === "D4" && peak(w.tiles[i])) * 3,
           0,
@@ -671,7 +740,7 @@ export function finish(w: World, g: Game, b: Book, n: Nation, c: City, d: Def) {
     c.built.push(d.id);
     if (d.id === "W13") n.cities.forEach((x) => x.pop++);
     if (d.kind === "District") {
-      c.sites[d.id] = c.plans[d.id] ?? choices(w, g, c, d)[0].j;
+      c.sites[d.id] = c.plans[d.id] ?? choices(w, g, c, d, b)[0].j;
       delete c.plans[d.id];
     }
   }

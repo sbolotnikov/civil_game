@@ -1,3 +1,4 @@
+import { discovered } from "./progression";
 import { missing } from "./market";
 import S from "../../public/locales/en/strategy.json";
 import { tracks, type Book, type Def } from "./rules";
@@ -111,7 +112,7 @@ export function extraNeeds(
     .map((i) => b.by[i].name);
   if (item.district && !c.built.some((k) => b.by[k].name === item.district))
     needs.push(item.district);
-  needs.push(...missing(n, item));
+  needs.push(...missing(n, item).map((k) => (discovered(b, n, k) ? k : "?")));
   if (item.terrain) needs.push(item.terrain);
   if (
     ["Unit", "Building", "District", "Wonder"].includes(item.kind) &&

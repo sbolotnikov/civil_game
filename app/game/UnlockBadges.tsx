@@ -1,6 +1,7 @@
 import type { Def, Book } from "./rules";
 import type { Nation, City } from "./engine";
 import { extraNeeds, type Unlock } from "./researchRewards";
+import { discovered } from "./progression";
 import { materials } from "./market";
 import S from "../../public/locales/en/strategy.json";
 import { icon } from "./Map";
@@ -66,7 +67,10 @@ export function Unlocks({
           </small>
           {x.item && materials(x.item).length > 0 && (
             <small>
-              {S.supply} / {materials(x.item).join(" + ")}
+              {S.supply} /{" "}
+              {materials(x.item)
+                .map((k) => (discovered(b, n, k) ? k : "?"))
+                .join(" + ")}
             </small>
           )}
           {needs.length > 0 && (

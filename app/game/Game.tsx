@@ -2,13 +2,22 @@ import { Cities } from "./Cities";
 import cityWords from "../../public/locales/en/cities.json";
 import { FaithShare, Spread, followers } from "./Spread";
 import F from "../../public/locales/en/spread.json";
+import { Resources } from "./Resources";
+import { canonical } from "../engine/commodities";
 import { useLayers } from "./Layers";
 import { spoils } from "./rewards";
 import layerText from "../../public/locales/en/layers.json";
 import { labelText } from "./text";
 import { AppPanel } from "../pwa";
 import { guide, say as tr } from "./text";
-import { materials, consume, exchange, missing } from "./market";
+import {
+  fabrication,
+  recipe,
+  materials,
+  consume,
+  exchange,
+  missing,
+} from "./market";
 import { Strategy, Market } from "./Strategy";
 import S from "../../public/locales/en/strategy.json";
 import { classGuide, fires, line, restricted } from "./classes";
@@ -312,6 +321,7 @@ const tabs = [
   "Cities",
   "Empire",
   "World",
+  "Resources",
   "Atlas",
   "Balance",
   "Simulate",
@@ -326,6 +336,7 @@ const titles = [
   cityWords.title,
   labelText("Empire"),
   labelText("World"),
+  labelText("Resources"),
   labelText("Atlas"),
   labelText("Balance"),
   labelText("Simulate"),
@@ -704,7 +715,7 @@ function Match({
   }
   const cost = (d: Def) => price(w, g, b, n, d);
   function plan(d: Def, buy = 0) {
-    const j = choices(w, g, c, d)[0]?.j;
+    const j = choices(visibleWorld, g, c, d)[0]?.j;
     if (j != null) {
       center([c.at]);
       place({ d, buy, j });
@@ -714,8 +725,8 @@ function Match({
     u && n.cities.find((o) => territory(w, g, o).includes(u.at));
   if (placing) {
     const { d, buy, j } = placing,
-      sites = choices(w, g, c, d),
-      problem = issue(w, g, c, d, j),
+      sites = choices(visibleWorld, g, c, d),
+      problem = issue(visibleWorld, g, c, d, j),
       selected = sites.find((x) => x.j === j);
     return (
       <div className="field" style={{ height: "100%" }}>
@@ -922,7 +933,9 @@ function Match({
                   <small>{names.blockedHere}</small>
                 ) : null
               }
-              improve={(id) => play((v) => contract(w, v, b, target, id))}
+              improve={(id) =>
+                play((v) => contract(visibleWorld, v, b, target, id))
+              }
               key={target}
               w={visibleWorld}
               g={g}
@@ -1326,16 +1339,19 @@ function Match({
                             (d.kind !== "Road" ||
                               (d.move ?? Infinity) <
                                 (b.by[g.roads[u.at]]?.move ?? Infinity)) &&
-                            !issue(w, g, workerCity || c, d, u.at),
+                            !issue(visibleWorld, g, workerCity || c, d, u.at),
                         )
                         .map((d) => (
                           <button
                             key={d.id}
                             disabled={
-                              n.gold < buildPrice(g, b, u.at, d) || !u.mp
+                              n.gold < buildPrice(g, b, u.at, d) ||
+                              !u.mp ||
+                              !!missing(n, d).length
                             }
                             onClick={() =>
                               act((a, c, v) => {
+                                if (!consume(a, d)) return;
                                 a.gold -= buildPrice(v, b, u.at, d);
                                 (d.kind === "Road" ? v.roads : v.tiles)[u.at] =
                                   d.id;
@@ -1352,7 +1368,10 @@ function Match({
                             {tr("routeGold")}
                             {d.kind === "Road" && (
                               <small>
-                                {tr("movement")} {d.move}
+                                {tr("movement")} {d.move}{" "}
+                                {materials(d)
+                                  .map((k) => (discovered(b, n, k) ? k : "?"))
+                                  .join(" + ")}
                               </small>
                             )}
                           </button>
@@ -1380,7 +1399,11 @@ function Match({
                           })
                         }
                       >
-                        ↑ {d.name} · {gold} {materials(d).join(" + ")} ◉
+                        ↑ {d.name} · {gold}{" "}
+                        {materials(d)
+                          .map((k) => (discovered(b, n, k) ? k : "?"))
+                          .join(" + ")}{" "}
+                        ◉
                       </button>
                     );
                   })()}
@@ -1536,7 +1559,7 @@ function Match({
                         "/resources/" + encodeURIComponent(t.resource) + ".svg"
                       }
                     />
-                    {t.resource} · {n.stock[t.resource] || 0}
+                    {t.resource} · {n.stock[canonical(t.resource)] || 0}
                   </div>
                 )}
                 {land.includes(target) && target !== c.at && (
@@ -1687,7 +1710,10 @@ function Match({
               {project?.id === "U4" && c.pop < 2 && <p>{P.waiting}</p>}
               {project && missing(n, project).length > 0 && (
                 <p className="supply-line">
-                  {S.hold} / {missing(n, project).join(", ")}
+                  {S.hold} /{" "}
+                  {missing(n, project)
+                    .map((k) => (discovered(b, n, k) ? k : "?"))
+                    .join(", ")}
                 </p>
               )}
               {c.queue.map((x, i) => (
@@ -1752,23 +1778,32 @@ function Match({
                             {tr("movement")} {allowance(d, n)}
                           </small>
                         )}
-                        {materials(d).length > 0 && (
-                          <small className="supply-line">
-                            {S.needs} /{" "}
-                            {materials(d).map((x) => (
-                              <span key={x}>
-                                <img
-                                  alt=""
-                                  src={
-                                    "/resources/" +
-                                    encodeURIComponent(x) +
-                                    ".svg"
-                                  }
-                                />
-                                {x} ({n.stock[x] || 0}){" "}
-                              </span>
-                            ))}
-                          </small>
+                        {fabrication(n, d) ? (
+                          <small>{S.fabrication}</small>
+                        ) : (
+                          materials(d).length > 0 && (
+                            <small className="supply-line">
+                              {S.needs} /{" "}
+                              {Object.entries(recipe(n, materials(d))).map(
+                                ([x, qty]) =>
+                                  !discovered(b, n, x) ? (
+                                    <span key={x}>?</span>
+                                  ) : (
+                                    <span key={x}>
+                                      <img
+                                        alt=""
+                                        src={
+                                          "/resources/" +
+                                          encodeURIComponent(x) +
+                                          ".svg"
+                                        }
+                                      />
+                                      {qty} x {x} ({n.stock[x] || 0}){" "}
+                                    </span>
+                                  ),
+                              )}
+                            </small>
+                          )
                         )}
                         {d.role && (
                           <>
@@ -2076,6 +2111,9 @@ function Match({
               ))}
             </>
           )}
+          {tab === "Resources" && (
+            <Resources g={g} w={w} b={b} play={play} jump={jump} />
+          )}
           {tab === "World" && (
             <>
               <Strategy g={g} b={b} />
@@ -2168,7 +2206,9 @@ function Match({
                   </article>
                 ))}
               </div>
-              <h3>{labelText("Inventory")}</h3>
+              <button onClick={() => go("Resources")}>
+                {labelText("Inventory")} / {labelText("Resources")}
+              </button>
               <div className="lineup">
                 {Object.entries(n.stock)
                   .filter(([k]) => discovered(b, n, k))

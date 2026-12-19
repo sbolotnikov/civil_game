@@ -1,0 +1,5 @@
+# Resource audit and migration plan
+
+The editor uses app/engine/data.ts, catalog.ts and habitats.ts for 82 natural goods and five archaeological sites. Generation uses category weights and plate bias. The art overlays rely on array offsets. Public SVGs and the local art database use names. The campaign uses 87 Supply rules, discovery prerequisites and worked-tile modifiers. turn.ts and orders.ts grant free stock. market.ts handles one-copy unit costs and bilateral trades. No buildings or districts have material costs. Electricity modifiers operate without fuel. Cities use a separate placement whitelist. Saves include the rules, per-nation name-keyed stock, and a map hash that includes resource labels.
+
+Use the existing Supply IDs and stock ledger. Keep historical names and art for editing and map identity, disable merged entries for new generation, and translate them at economic boundaries. Separate sites from commodities. Extend the registry, then integrate extraction, costs, power, planning and trade. Add the overview and versioned state defaults, then test recovery, conservation and long runs. Preserve unknown user content and over-cap holdings.

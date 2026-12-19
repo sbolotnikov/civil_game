@@ -1,3 +1,5 @@
+import { commodity, improvement } from "./commodities";
+import improvements from "../../public/rules/Improvement.json";
 import { habitats, habitatIssue } from "./habitats";
 import { z } from "zod";
 import { resources, wonders, terrains, sites } from "./data";
@@ -50,25 +52,28 @@ export function createDefinition(
         f,
       );
   const rock = /Mount|Everest|Matterhorn|Himalayas|Volcanoes/.test(f);
-  const group = wonder
-    ? marine
-      ? "Marine"
-      : rock
-        ? "Mountain"
-        : /Fountain|Païtiti|Vinland/.test(f)
-          ? "Legendary"
-          : "Landscape"
-    : i < 0
-      ? "Custom"
-      : sites.includes(f)
-        ? "Archaeological"
-        : i < 11
-          ? "Bonus"
-          : i < 18
-            ? "Strategic"
-            : i < 46
-              ? "Luxury"
-              : "Additional";
+  const good = wonder ? undefined : commodity(f);
+  const group =
+    good?.category ??
+    (wonder
+      ? marine
+        ? "Marine"
+        : rock
+          ? "Mountain"
+          : /Fountain|Païtiti|Vinland/.test(f)
+            ? "Legendary"
+            : "Landscape"
+      : i < 0
+        ? "Custom"
+        : sites.includes(f)
+          ? "Archaeological"
+          : i < 11
+            ? "Bonus"
+            : i < 18
+              ? "Strategic"
+              : i < 46
+                ? "Luxury"
+                : "Additional");
   const mineral =
     /Copper|Iron|Stone|Niter|Coal|Aluminum|Uranium|Gold|Tin|Lead|Zinc|Nickel|Lithium|Cobalt|Titanium|Platinum|Gems|Diamonds|Silver|Granite|Limestone|Clay|Marble|Jade/.test(
       f,
@@ -103,12 +108,18 @@ export function createDefinition(
       terrain.join(", ").toLowerCase() +
       ".",
     enabled: true,
-    terrain,
-    relief: rock
-      ? ["Mountains", "High Mountains"]
-      : mineral || wonder || marine
+    terrain:
+      good && ["Oil", "Natural Gas"].includes(f)
+        ? [...terrain, "Coast", "Ocean"]
+        : terrain,
+    relief:
+      good && ["Oil", "Natural Gas"].includes(f)
         ? []
-        : ["Lowland", "Flatland", "Hills", "Plateau"],
+        : rock
+          ? ["Mountains", "High Mountains"]
+          : mineral || wonder || marine
+            ? []
+            : ["Lowland", "Flatland", "Hills", "Plateau"],
     required: habitat?.required.slice() ?? [],
     excluded: habitat?.excluded.slice() ?? [],
     neighbor: "",
@@ -118,14 +129,22 @@ export function createDefinition(
     maxTemp: habitat?.maxTemp ?? 90,
     minMoisture: habitat?.minMoisture ?? (warm ? 46 : 0),
     maxMoisture: habitat?.maxMoisture ?? 100,
-    weight: 50,
+    weight: good ? Math.round(50 / good.scarcity) : 50,
     spacing: wonder ? 3 : 2,
     food: mineral ? 0 : 1,
     production: +mineral,
     gold: +(group === "Luxury"),
     trade: group === "Strategic" ? 5 : 2,
-    technology: mineral ? "Mining" : "",
-    improvement: wonder ? "" : marine ? "Fishery" : mineral ? "Mine" : "Farm",
+    technology: good ? good.discovery.join(", ") : mineral ? "Mining" : "",
+    improvement: good
+      ? improvements.find((x) => x.id === improvement(f))!.name
+      : wonder
+        ? ""
+        : marine
+          ? "Fishery"
+          : mineral
+            ? "Mine"
+            : "Farm",
     passable: !rock,
     footprint: [
       { q: 0, r: 0 },

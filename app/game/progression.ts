@@ -1,3 +1,4 @@
+import { commodity } from "../engine/commodities";
 import type { Book, Def } from "./rules";
 import type { Game, Nation, Unit, City } from "./engine";
 import type { World } from "../engine/model";
@@ -7,7 +8,10 @@ import L from "../../public/locales/en/progression.json";
 
 export function discovered(b: Book, n: Nation, key: string) {
   if (!key) return false;
-  const supply = b.items.find((d) => d.kind === "Supply" && d.name === key);
+  const good = commodity(key);
+  const supply = good
+    ? b.by[good.id]
+    : b.items.find((d) => d.kind === "Supply" && d.name === key);
   return (
     !!supply &&
     !supply.disabled &&
@@ -28,7 +32,9 @@ export function exploredWorld(w: World, b: Book, n: Nation): World {
   return {
     ...w,
     tiles: w.tiles.map((t) =>
-      t.resource && !visible.has(t.resource) ? { ...t, resource: "" } : t,
+      t.resource && !visible.has(commodity(t.resource)?.name ?? t.resource)
+        ? { ...t, resource: "" }
+        : t,
     ),
   };
 }

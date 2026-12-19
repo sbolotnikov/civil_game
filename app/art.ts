@@ -11,7 +11,8 @@ import {
 } from "./engine/model";
 import { axial, index, offset, pixel, dirs } from "./engine/hex";
 import { random } from "./engine/generate";
-import { terrains, resources } from "./engine/data";
+import { commodity } from "./engine/commodities";
+import { terrains } from "./engine/data";
 type C = CanvasRenderingContext2D;
 export const palette = [
   "#82ad53",
@@ -85,15 +86,15 @@ export function color(t: Tile, m = 0) {
             : t.landmass;
     return water(t) && m !== 16 ? base : "hsl(" + k * 137 + " 40% 54%)";
   }
-  const ri = resources.indexOf(t.resource);
+  const group = commodity(t.resource)?.category;
   if (m >= 10 && m <= 13) {
     const match =
       m === 10
         ? !!t.resource
         : m === 11
-          ? ri >= 11 && ri < 18
+          ? group === "Strategic"
           : m === 12
-            ? ri >= 18 && ri < 46
+            ? group === "Luxury"
             : !!t.wonder;
     return match
       ? m === 13
@@ -114,8 +115,8 @@ export function color(t: Tile, m = 0) {
     7: t.moisture / 100,
     8: fertility(t) / 100,
     10: +!!t.resource,
-    11: +(ri >= 11 && ri < 18),
-    12: +(ri >= 18 && ri < 46),
+    11: +(group === "Strategic"),
+    12: +(group === "Luxury"),
     13: +!!t.wonder,
     14: +!!t.watershed,
     18: -t.elevation,
@@ -298,12 +299,12 @@ export function draw(
   for (const { x, y, t } of cells) {
     c.save();
     c.translate(x, y);
-    const ri = resources.indexOf(t.resource);
+    const group = commodity(t.resource)?.category;
     const showResource =
       (has(4) && (m < 4 || m === 9 || m === 17)) ||
       m === 10 ||
-      (m === 11 && ri >= 11 && ri < 18) ||
-      (m === 12 && ri >= 18 && ri < 46);
+      (m === 11 && group === "Strategic") ||
+      (m === 12 && group === "Luxury");
     const badge =
       (has(6) || m === 21) && t.start
         ? "Start"

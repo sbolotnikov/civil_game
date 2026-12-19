@@ -1,3 +1,4 @@
+import { commodity, canonical } from "../engine/commodities";
 import { useState } from "react";
 import type { Game } from "./engine";
 import type { Book } from "./rules";
@@ -90,7 +91,9 @@ export function output(t: Tile, g: Game, b: Book) {
     base = getTileYields(t),
     values = { production: base.production, food: base.food, gold: 0 };
   const supply = t.resource
-    ? b.items.find((d) => d.kind === "Supply" && d.name === t.resource)
+    ? b.items.find(
+        (d) => d.kind === "Supply" && d.name === canonical(t.resource),
+      )
     : undefined;
   for (const d of [supply, b.by[g.tiles[t.id]]]) {
     if (
@@ -99,6 +102,19 @@ export function output(t: Tile, g: Game, b: Book) {
       (d.kind === "Supply" && !d.requires.every((k) => n.known.includes(k)))
     )
       continue;
+    if (d.kind === "Supply") {
+      const good = commodity(t.resource);
+      if (
+        g.economy.depletion &&
+        good &&
+        !good.renewable &&
+        g.deposits[t.id]?.left === 0 &&
+        g.deposits[t.id]?.turn !== g.turn
+      )
+        continue;
+      if (good?.category === "Bonus")
+        values[t.resource === "Cotton" ? "production" : "food"]++;
+    }
     for (const m of d.mods) {
       const key = m.key.toLowerCase();
       if (

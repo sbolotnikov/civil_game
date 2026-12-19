@@ -23,6 +23,7 @@ import {
   mod,
   getTilesInRadius,
 } from "./hex";
+import { canonical } from "./commodities";
 import { definitions, meets, resourceIssue } from "./catalog";
 import { drainage, vertex } from "./drain";
 export function random(seed: string) {
@@ -490,7 +491,9 @@ export function generateWorld(
   const enabled = definitions(w).filter(
     (d) => d.enabled && d.weight && (s.legendary || d.category !== "Legendary"),
   );
-  const resources = enabled.filter((d) => d.kind === "Resource"),
+  const resources = enabled.filter(
+      (d) => d.kind === "Resource" && canonical(d.name) === d.name,
+    ),
     wonders = enabled.filter((d) => d.kind === "Wonder");
   const marine = resources.filter((d) =>
     d.terrain.some((f) => ["Coast", "Ocean", "Lake"].includes(f)),
@@ -511,7 +514,7 @@ export function generateWorld(
         const abundance =
           f.category === "Bonus"
             ? s.bonus
-            : f.category === "Strategic"
+            : ["Strategic", "Energy", "Industrial"].includes(f.category)
               ? s.strategic
               : f.category === "Luxury"
                 ? s.luxury

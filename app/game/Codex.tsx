@@ -3,6 +3,7 @@ import S from "../../public/locales/en/strategy.json";
 import P from "../../public/locales/en/progression.json";
 import { superseded } from "./progression";
 import { Badges, Unlocks } from "./UnlockBadges";
+import { discovered } from "./progression";
 import { unlockIndex } from "./researchRewards";
 import U from "../../public/locales/en/unlocks.json";
 import type { City } from "./engine";
@@ -143,14 +144,19 @@ export function Codex({
   const all = b.items
     .filter((a) => a.kind === kind && visible(a))
     .sort((a, b) => a.id.localeCompare(b.id, "en", { numeric: true }));
-  const badges = (a: Def) => (tree ? (direct.get(a.id) ?? []) : []);
+  const badges = (a: Def) =>
+    tree
+      ? (direct.get(a.id) ?? []).filter(
+          (x) => x.item?.kind !== "Supply" || discovered(b, n, x.name),
+        )
+      : [];
   const findUnlock = (a: Def, text: string) =>
     badges(a).some(
       (x) => x.name.toLowerCase().includes(text) || x.id.toLowerCase() === text,
     );
   const matches = (a: Def) =>
     (age < 0 || a.era === age) &&
-    ((a.name + " " + a.info + " " + a.id)
+    ((a.name + " " + (tree ? "" : a.info) + " " + a.id)
       .toLowerCase()
       .includes(query.toLowerCase()) ||
       findUnlock(a, query.toLowerCase()));

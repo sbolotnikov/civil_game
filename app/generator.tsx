@@ -113,9 +113,9 @@ function Quick({ settings: s, edit }: Controls) {
       ])}
       {group("Resources", [
         ["None", { abundance: 0 }],
-        ["Sparse", { abundance: 15 }],
-        ["Normal", { abundance: 38 }],
-        ["Rich", { abundance: 80 }],
+        ["Scarce", { abundance: 15 }],
+        ["Balanced", { abundance: 38 }],
+        ["Abundant", { abundance: 80 }],
       ])}
       {!s.abundance ? (
         <p>No resources will be generated, including near starts.</p>

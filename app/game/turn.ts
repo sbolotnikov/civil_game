@@ -1,4 +1,6 @@
-import { updatePolicies, loseCitizen, discovered } from "./progression";
+import { operate, automate } from "./economy";
+import { closeLedger } from "./ledger";
+import { updatePolicies, loseCitizen } from "./progression";
 import { goals } from "./goals";
 import { missing } from "./market";
 import { labelText, say } from "./text";
@@ -245,17 +247,17 @@ export function turn(w: World, g: Game, b: Book, pilot = false) {
   const rates = ["Science", "Culture", "Faith"];
   for (const [i, n] of g.nations.entries()) {
     if (!n.cities.length) continue;
-    if (i || pilot) auto(w, g, b, n);
+    if (i || pilot) {
+      automate(w, g, b, n);
+      auto(w, g, b, n);
+    }
     for (const u of n.units) {
       u.mp = allowance(b.by[u.id], n);
       replenish(u);
     }
+    operate(w, g, b, n);
     const snapshots = n.cities.map((c) => ({ c, ...income(w, g, b, n, c) }));
-    for (const { c, y, worked } of snapshots) {
-      for (const j of worked) {
-        const key = w.tiles[j].resource;
-        if (discovered(b, n, key)) n.stock[key] = (n.stock[key] || 0) + 1;
-      }
+    for (const { c, y } of snapshots) {
       c.food += y.Food;
       const population = c.pop;
       const before = capacity(c);
@@ -308,6 +310,7 @@ export function turn(w: World, g: Game, b: Book, pilot = false) {
       for (const k of rates)
         n.points[k] = (n.points[k] || 0) + Math.max(0, y[k]);
     }
+    closeLedger(n, g.turn);
     for (const [j, k] of tracks.entries()) {
       const id = n.queue.find((x) => b.by[x].kind === k),
         d = id && b.by[id];

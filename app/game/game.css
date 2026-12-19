@@ -1407,3 +1407,136 @@
   color: #ffda88;
   font-weight: bold;
 }
+
+.economy {
+  color: #d8e8ee;
+  font-size: 14px;
+}
+.economy .lineup {
+  flex-wrap: wrap;
+  margin: 12px 0;
+}
+.economy .power-strip strong {
+  font: 600 15px system-ui;
+  letter-spacing: 0;
+  color: var(--gold);
+}
+.economy .power-strip span {
+  background: #153449;
+  border-radius: 5px;
+  padding: 5px 10px;
+}
+.economy .power-strip {
+  margin: 5px 0;
+}
+.economy details:not([open]) {
+  float: right;
+  margin: 0 0 3px 10px;
+}
+.economy details:not([open]) summary {
+  padding: 4px 8px;
+}
+.economy summary {
+  cursor: pointer;
+  color: #f8d185;
+  font-weight: bold;
+}
+.economy small {
+  display: block;
+  color: #a7c8d6;
+}
+.economy select {
+  background: #102a3c;
+  color: #fff;
+  padding: 4px;
+}
+.economy .deficit {
+  color: #ff9f88;
+}
+.economy .positive {
+  color: #6ee2bd;
+}
+.supply-detail {
+  display: flex;
+  gap: 14px;
+  padding: 14px;
+  background: linear-gradient(115deg, #1d4353, #102439);
+  border: 1px solid #437285;
+  border-radius: 12px;
+  margin: 12px 0;
+  line-height: 1.55;
+}
+.supply-detail img {
+  width: 64px;
+  height: 64px;
+}
+.economy .supply-detail {
+  padding: 10px;
+  line-height: 1.35;
+}
+.economy .supply-detail p {
+  margin: 3px 0;
+}
+.supply-detail b {
+  color: #ffe2a4;
+}
+.supply-sites {
+  max-height: 76px;
+  overflow: auto;
+}
+.supply-sites button {
+  margin: 3px;
+}
+.supply-table {
+  overflow: auto;
+  max-height: 56vh;
+  border: 1px solid #345163;
+  border-radius: 10px;
+}
+.supply-table table {
+  min-width: 100%;
+  border-spacing: 0;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.supply-table th,
+.supply-table td {
+  padding: 6px 10px;
+  text-align: right;
+  border-bottom: 1px solid #274452;
+}
+.supply-table th {
+  background: #143246;
+  color: #ffdb8b;
+  position: sticky;
+  left: 0;
+  text-align: left;
+}
+.supply-table thead th:not(:first-child) {
+  left: auto;
+  text-align: right;
+}
+.supply-table thead th {
+  top: 0;
+  z-index: 2;
+}
+.supply-table thead th:first-child {
+  z-index: 3;
+}
+.supply-table img {
+  float: left;
+  width: 32px;
+  height: 32px;
+  margin-right: 8px;
+}
+.empires .supply-table button {
+  min-width: 205px;
+  white-space: nowrap;
+  line-height: 1.25;
+  width: 100%;
+  text-align: left;
+}
+.supply-table tr.selected td,
+.supply-table tr.selected th {
+  background: #215367;
+}

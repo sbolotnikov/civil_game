@@ -1,3 +1,6 @@
+import { extract, reserves } from "./economy";
+import { compatible, commodity } from "../engine/commodities";
+import { capacityFor } from "./ledger";
 import { spendCharge, discovered } from "./progression";
 import { standard, type Book } from "./rules";
 import { World, forest, water } from "../engine/model";
@@ -36,8 +39,13 @@ export function order(
     case "U49":
       return action(
         u.id === "U1" ? "gatherAction" : "harvest",
-        u.id === "U1" ? !!key : key === "Fish",
-        () => (n.stock[key] = (n.stock[key] || 0) + 1),
+        !!commodity(key) &&
+          (u.id === "U1" || commodity(key)?.name === "Fish") &&
+          (!g.deposits[u.at] || compatible(key, g.tiles[u.at], water(t))) &&
+          g.deposits[u.at]?.turn !== g.turn &&
+          (n.stock[commodity(key)!.name] || 0) < capacityFor(g, key) &&
+          (reserves(w, g, b, u.at).left > 0 || !g.economy.depletion),
+        () => extract(w, g, b, n, u.at, true),
       );
     case "U9":
       return action(

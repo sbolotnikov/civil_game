@@ -644,7 +644,7 @@ test("world goals, resource market and ship requirements", async ({ page }) => {
   await game.getByText("Download game").click();
   const s = JSON.parse(await readFile(await (await wait).path(), "utf8"));
   const [n, o] = s.g.nations;
-  n.known = ["C1", "C3", "C9", "T59"];
+  n.known = ["C1", "C3", "C9", "T25", "T59"];
   o.stock.Coal = 1;
   await game.locator("input[type=file]").setInputFiles({
     name: "market.json",
@@ -821,13 +821,11 @@ test("landscape wonders and coast remain playable with perimeter borders", async
   });
   w.tiles[at + 2].terrain = "Coast";
   s.id = mapId(w);
-  await game
-    .locator("input[type=file]")
-    .setInputFiles({
-      name: "landscape.json",
-      mimeType: "application/json",
-      buffer: Buffer.from(JSON.stringify(s)),
-    });
+  await game.locator("input[type=file]").setInputFiles({
+    name: "landscape.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(JSON.stringify(s)),
+  });
   const canvas = game.locator(".board canvas");
   await expect(canvas).toBeVisible();
   const box = (await canvas.boundingBox())!;
@@ -836,4 +834,66 @@ test("landscape wonders and coast remain playable with perimeter borders", async
   });
   await expect(game.locator(".tile-info")).toContainText("Mount Everest");
   await canvas.screenshot({ path: "shotLandscape.png" });
+});
+
+test("resource overview filters discovered deposits and saves economic settings", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.locator(".game-start").click();
+  const game = page.locator(".empires"),
+    tab = (name: string) =>
+      game.locator(".tabs").getByText(name, { exact: true }).click();
+  await tab("Resources");
+  await expect(game.locator(".supply-table")).not.toContainText("Iron");
+  await tab("Game");
+  const wait = page.waitForEvent("download");
+  await game.getByText("Download game").click();
+  const s = JSON.parse(await readFile(await (await wait).path(), "utf8"));
+  const n = s.g.nations[0],
+    i = n.cities[0].at;
+  n.known = ["T11", "T25", "T59"];
+  n.stock = { Iron: 12, Diamonds: 3, Gems: 2 };
+  s.world.tiles[i].resource = "Iron";
+  s.id = mapId(s.world);
+  await game.locator("input[type=file]").setInputFiles({
+    name: "economic.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(JSON.stringify(s)),
+  });
+  await tab("Resources");
+  await expect(
+    game.locator(".supply-table tr").filter({ hasText: "Gems" }),
+  ).toContainText("5 / 10");
+  await game
+    .getByRole("combobox", { name: "Category", exact: true })
+    .selectOption("Strategic");
+  await game
+    .locator(".supply-table button")
+    .filter({ hasText: "Iron" })
+    .click();
+  await expect(game.locator(".supply-detail")).toContainText("Mine");
+  await expect(game.locator(".supply-detail")).toContainText("#" + i);
+  await game.getByLabel("Full ledger").check();
+  await expect(game.locator(".supply-table thead")).toContainText("Opening");
+  await game.getByLabel("Full ledger").uncheck();
+  await game.getByText("Economy settings").click();
+  await game.getByRole("combobox", { name: "Storage limit" }).selectOption("2");
+  await expect(
+    game.locator(".supply-table tr").filter({ hasText: "Iron" }),
+  ).toContainText("12 / 120");
+  await game.getByText("Economy settings").click();
+  await page.screenshot({ path: "test-results/economy.png" });
+  await game
+    .locator(".supply-sites button")
+    .filter({ hasText: "#" + i + " " })
+    .first()
+    .click();
+  await expect(game.locator(".board canvas")).toBeVisible();
+  await page.reload();
+  await page.locator(".game-start").click();
+  await tab("Resources");
+  await expect(
+    game.locator(".supply-table tr").filter({ hasText: "Iron" }),
+  ).toContainText("12 / 120");
 });

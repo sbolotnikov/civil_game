@@ -8,6 +8,9 @@ import { output } from "./Layers";
 import layerText from "../../public/locales/en/layers.json";
 import { Seal } from "../illustrations/Seal";
 import { lookupDefinition } from "../engine/catalog";
+import { canonical, commodity, improvement } from "../engine/commodities";
+import E from "../../public/locales/en/economy.json";
+import { reserves } from "./economy";
 import { edgeAt, World, getTileYields, water, peak } from "../engine/model";
 import { link } from "./routes";
 import { getNeighbors, getHexDistance } from "../engine/hex";
@@ -121,7 +124,7 @@ export function TileInfo({
         : [];
     });
   const supply = b.items.find(
-    (d) => d.kind === "Supply" && d.name === t.resource,
+    (d) => d.kind === "Supply" && d.name === canonical(t.resource),
   );
   const need = supply?.requires.find((id) => !n.known.includes(id));
   const buildings =
@@ -249,8 +252,14 @@ export function TileInfo({
             <b>{t.resource}</b> / {resource && resource.category}{" "}
             {tr("resourceLabel")}
             <small>
-              {tr("stock")} {n.stock[t.resource] || 0}
-              {resource && resource.improvement && " / " + resource.improvement}
+              {tr("stock")} {n.stock[canonical(t.resource)] || 0}
+              {commodity(t.resource) &&
+                " / " +
+                  b.by[improvement(t.resource, water(t))]?.name +
+                  " / " +
+                  (g.economy.depletion || commodity(t.resource)?.renewable
+                    ? reserves(w, g, b, j).left
+                    : E.unlimited)}
             </small>
           </div>
         </div>

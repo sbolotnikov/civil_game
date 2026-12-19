@@ -75,6 +75,30 @@ register(["Coral", "Pearls", "Turtles"], ["Coast"], 15, 34);
 register(["Shipwreck"], salt, -90, 90);
 
 export function habitatIssue(t: Tile, d: Definition): string {
+  if (
+    ["Oil", "Natural Gas"].includes(d.name) &&
+    (/Mountain/.test(t.relief) || t.features.includes("Glacier"))
+  )
+    return "needs a sedimentary basin";
+  if (
+    d.name === "Lithium" &&
+    !/Hills|Plateau/.test(t.relief) &&
+    t.terrain !== "Desert" &&
+    t.moisture > 30
+  )
+    return "needs dry brines or rocky uplands";
+  if (
+    d.name === "Sulfur" &&
+    !/Hills|Plateau/.test(t.relief) &&
+    !t.features.some((x) => /Volcan|Geothermal/.test(x))
+  )
+    return "needs uplands or volcanic terrain";
+  if (
+    d.name === "Silicon" &&
+    t.terrain !== "Desert" &&
+    !/Hills|Plateau/.test(t.relief)
+  )
+    return "needs sand or rocky uplands";
   const h = habitats.get(d.name);
   if (!h) return "";
   // These minimum rules also apply to older imported catalogs with permissive settings.

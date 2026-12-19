@@ -1,0 +1,63 @@
+{
+  "inputs": {
+    "B30": ["Sulfur"],
+    "B52": ["Stone"],
+    "B55": ["Iron", "Coal"],
+    "B39": ["Silicon", "Copper"],
+    "B40": ["Silicon", "Rare Earth Elements"],
+    "B58": ["Rare Earth Elements", "Silicon"],
+    "B99": ["Silicon"],
+    "B98": ["Uranium"],
+    "D18": ["Titanium", "Silicon"],
+    "U38": ["Niter"],
+    "U69": ["Niter", "Sulfur"],
+    "U61": ["Aluminum"],
+    "U62": ["Aluminum"],
+    "U13": ["Silicon", "Rare Earth Elements"],
+    "U44": ["Silicon", "Copper"],
+    "U46": ["Lithium", "Rare Earth Elements", "Silicon"],
+    "U47": ["Titanium", "Lithium"],
+    "U59": ["Lithium", "Silicon"],
+    "U65": ["Titanium", "Silicon"],
+    "U66": ["Titanium", "Silicon"],
+    "U67": ["Titanium", "Silicon", "Copper"],
+    "A5": ["Iron"],
+    "A7": ["Copper"],
+    "A8": ["Rare Earth Elements"]
+  },
+  "substitutes": {
+    "Titanium": ["T94", "Aluminum"],
+    "Oil": ["T98", "Lithium"],
+    "Lithium": ["T102", "Aluminum"],
+    "Rare Earth Elements": ["T102", "Copper"],
+    "Silicon": ["T104", "Gold"],
+    "Coal": ["T68", "Natural Gas"],
+    "Sulfur": ["T51", "Niter"],
+    "Niter": ["T51", "Sulfur"],
+    "Copper": ["T76", "Silver"],
+    "Iron": ["T94", "Aluminum"],
+    "Aluminum": ["T94", "Titanium"]
+  },
+  "fuel": {
+    "B94": "Coal",
+    "B95": "Oil",
+    "B96": "Natural Gas",
+    "B98": "Uranium"
+  },
+  "chains": [
+    ["B55", "T64", "Steel", "Iron", "Coal"],
+    ["B56", "T76", "Electronics", "Silicon", "Copper"],
+    ["B54", "T98", "Batteries", "Lithium"],
+    ["B58", "T103", "Robotics", "Silicon", "Rare Earth Elements"]
+  ],
+  "upkeep": {
+    "U41": "Oil",
+    "U43": "Oil",
+    "U56": "Coal",
+    "U58": "Oil",
+    "U63": "Oil",
+    "U71": "Oil",
+    "U46": "Lithium",
+    "U59": "Lithium"
+  }
+}

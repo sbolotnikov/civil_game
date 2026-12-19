@@ -1,3 +1,10 @@
+import {
+  settings,
+  ledger,
+  geology,
+  freshLedger,
+  migrateEconomy,
+} from "./ledger";
 import { z } from "zod";
 import { World } from "../engine/model";
 import { Book } from "./rules";
@@ -64,7 +71,8 @@ export function readGame(raw: unknown, w: World, b: Book): Game {
     religion: str,
     symbol: str,
     settlers: natural,
-    stock: values,
+    stock: z.record(str, num.nonnegative()),
+    ledger: ledger.default(freshLedger),
     influence: num,
     tourism: num,
     pollution: num,
@@ -74,20 +82,28 @@ export function readGame(raw: unknown, w: World, b: Book): Game {
     heroes: ids,
     renown: num,
   });
-  return z
-    .object({
-      nations: nation.array().min(1).max(4),
-      turn: natural.positive(),
-      speed: str.refine((k) => Array.isArray(b.balance.speeds[k])),
-      tiles: z.record(str, ref),
-      roads: z.record(str, ref),
-      log: str.array(),
-      recap: z
-        .object({ start: natural, end: natural, completed: z.record(str, ref) })
-        .default({ start: 0, end: 0, completed: {} }),
-      winner: str,
-    })
-    .parse(raw);
+  return migrateEconomy(
+    z
+      .object({
+        nations: nation.array().min(1).max(4),
+        turn: natural.positive(),
+        speed: str.refine((k) => Array.isArray(b.balance.speeds[k])),
+        tiles: z.record(str, ref),
+        roads: z.record(str, ref),
+        log: str.array(),
+        economy: settings.default(() => settings.parse({})),
+        deposits: geology.default({}),
+        recap: z
+          .object({
+            start: natural,
+            end: natural,
+            completed: z.record(str, ref),
+          })
+          .default({ start: 0, end: 0, completed: {} }),
+        winner: str,
+      })
+      .parse(raw),
+  );
 }
 
 // Translate only built-in labels from the first release, leaving custom names alone.
@@ -144,5 +160,5 @@ export function upgradeGame(g: Game) {
   }
   g.winner = convert(g.winner);
   g.log = g.log.map(convert);
-  return g;
+  return migrateEconomy(g);
 }

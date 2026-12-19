@@ -135,6 +135,8 @@ export const resources = [
   "Ancient Ruins",
   "Buried Settlement",
   "Fossil Bed",
+  "Silicon",
+  "Sulfur",
 ];
 export const sites = [
   "Antiquity Site",
