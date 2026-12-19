@@ -1,3 +1,4 @@
+import { known } from "./diplomacy";
 import type { Game, Nation } from "./engine";
 import type { Book } from "./rules";
 import L from "../../public/locales/en/strategy.json";
@@ -13,6 +14,7 @@ export function goals(g: Game, b: Book, n: Nation) {
   const rivals = alive
     .filter((o) => o !== n)
     .map((o) => ({
+      visible: known(g, n.factionId, o.factionId),
       name: o.name,
       resistance: Math.floor(
         o.tourism * 1.5 +
@@ -62,7 +64,7 @@ export function goals(g: Game, b: Book, n: Nation) {
       icon: "book",
       note:
         L.cultureGoal +
-        (rivals[0]
+        (rivals[0]?.visible
           ? " " +
             L.rival +
             " / " +

@@ -1,3 +1,4 @@
+import { interaction, deactivate } from "./diplomacy";
 import {
   restricted,
   fires,
@@ -290,18 +291,33 @@ export function fight(
     n.units.splice(n.units.indexOf(u), 1);
     outcome += " " + say("defeated", { name: b.by[u.id].name });
   }
-  g.log.push(
-    say("result", {
-      turn: g.turn,
-      side: n.name,
-      unit: b.by[u.id].name,
-      target: p.name,
-      damage,
-      counter,
-    }) +
-      " " +
-      outcome,
+  const captured = city && n.cities.includes(city);
+  interaction(
+    g,
+    n,
+    enemy,
+    captured
+      ? "capture"
+      : defender && !military(b.by[defender.id])
+        ? "civilian"
+        : "attack",
+    j,
+    { damage, counter, occupy, unit: u.id, target: p.name },
   );
+  if (!enemy.cities.length) deactivate(g, enemy.factionId, "eliminated");
+  if (g.nations[0] === n || enemy === g.nations[0])
+    g.log.push(
+      say("result", {
+        turn: g.turn,
+        side: n.name,
+        unit: b.by[u.id].name,
+        target: p.name,
+        damage,
+        counter,
+      }) +
+        " " +
+        outcome,
+    );
   return true;
 }
 // Find the first accessible step toward a hostile settlement or visible army.
@@ -315,9 +331,10 @@ export function pursuit(w: World, g: Game, b: Book, n: Nation, u: Unit) {
   );
   const goals = new Set(
     enemies.flatMap((o) =>
-      [...o.cities, ...o.units.filter((x) => n.seen.includes(x.at))].map(
-        (x) => x.at,
-      ),
+      [
+        ...o.cities.filter((x) => n.seen.includes(x.at)),
+        ...o.units.filter((x) => n.seen.includes(x.at)),
+      ].map((x) => x.at),
     ),
   );
   const d = b.by[u.id],

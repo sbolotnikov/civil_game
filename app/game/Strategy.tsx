@@ -1,3 +1,4 @@
+import { known } from "./diplomacy";
 import type { Game } from "./engine";
 import type { Book } from "./rules";
 import { goals } from "./goals";
@@ -6,12 +7,15 @@ import { colors } from "./Colors";
 import { quote } from "./market";
 import L from "../../public/locales/en/strategy.json";
 export function Strategy({ g, b }: { g: Game; b: Book }) {
-  const nations = g.nations.map((n, i) => ({
-    n,
-    i,
-    points: score(n),
-    paths: goals(g, b, n),
-  }));
+  const nations = g.nations
+    .map((n, i) => ({ n, i }))
+    .filter(({ n }) => known(g, g.nations[0].factionId, n.factionId))
+    .map(({ n, i }) => ({
+      n,
+      i,
+      points: score(n),
+      paths: goals(g, b, n),
+    }));
   const ranked = [...nations].sort((a, b) => b.points - a.points);
   const percent = (value: number, total: number) =>
     Math.min(100, Math.floor((value * 100) / Math.max(total, 1))) + "%";
@@ -122,7 +126,7 @@ export function Market({
           <span>
             {key}
             <small>
-              {n.name} {n.stock[key] || 0} / {o.name} {o.stock[key] || 0}
+              {n.name} {n.stock[key] || 0}
             </small>
           </span>
           {[true, false].map((buy) => {

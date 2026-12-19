@@ -10,15 +10,11 @@ import layerText from "../../public/locales/en/layers.json";
 import { labelText } from "./text";
 import { AppPanel } from "../pwa";
 import { guide, say as tr } from "./text";
-import {
-  fabrication,
-  recipe,
-  materials,
-  consume,
-  exchange,
-  missing,
-} from "./market";
-import { Strategy, Market } from "./Strategy";
+import { fabrication, recipe, materials, consume, missing } from "./market";
+import { Diplomacy } from "./Embassy";
+import { known as hasContact } from "./diplomacy";
+import { discover } from "./contacts";
+import { Strategy } from "./Strategy";
 import S from "../../public/locales/en/strategy.json";
 import { classGuide, fires, line, restricted } from "./classes";
 import names from "../../public/locales/en/classes.json";
@@ -72,7 +68,7 @@ import {
   growth,
   era,
 } from "./engine";
-import { turn, simulate, score } from "./turn";
+import { turn, simulate } from "./turn";
 import { Board, icon } from "./Map";
 import P from "../../public/locales/en/progression.json";
 import {
@@ -382,12 +378,9 @@ export function Campaign({
     saves
       .get(id)
       .then((s) => {
+        const b = s ? restoreRules(s.r) : standard;
         if (alive)
-          set({
-            id,
-            b: s ? restoreRules(s.r) : standard,
-            g: s ? upgradeGame(s.g) : start(w, standard),
-          });
+          set({ id, b, g: s ? upgradeGame(readGame(s.g, w, b)) : start(w, b) });
       })
       .catch((e) => warn(String(e)));
     return () => {
@@ -555,9 +548,22 @@ function Match({
       go("Build");
     }
   }, [g, review, skipped, placing, current]);
+  const journal = useMemo(() => {
+    const hidden = g.nations
+      .filter((o) => !hasContact(g, n.factionId, o.factionId))
+      .flatMap((o) => [o.name, o.religion, ...o.cities.map((c) => c.name)])
+      .filter(Boolean);
+    return hidden.length
+      ? g.log.map((line) =>
+          hidden.some((k) => line.includes(k))
+            ? labelText("Unknown faction")
+            : line,
+        )
+      : g.log;
+  }, [g, n]);
   const recap = g.recap;
   const entries = recap
-    ? g.log
+    ? journal
         .slice(recap.start, recap.end)
         .map((line, i) => ({ line, d: b.by[recap.completed[recap.start + i]] }))
     : [];
@@ -572,6 +578,7 @@ function Match({
     say("");
     const active = v.nations[0].units[ui];
     fn(v);
+    if (g.turn === v.turn) discover(w, v, b);
     skip(v.turn === g.turn ? held : []);
     mark(v.turn === g.turn ? task : undefined);
     if (v.turn !== g.turn) reviewing(false);
@@ -2117,95 +2124,7 @@ function Match({
           {tab === "World" && (
             <>
               <Strategy g={g} b={b} />
-              <h2>{S.diplomacy}</h2>
-              <p>{S.market}</p>
-              <div className="cards world-nations">
-                {g.nations.map((o, i) => (
-                  <article key={i}>
-                    <h2>
-                      {o.symbol} {o.name}
-                    </h2>
-                    {b.balance.eras[era(b, o)]} · {score(o)}{" "}
-                    {labelText("points")}
-                    <p>
-                      {o.cities
-                        .filter((city) => city.built.includes("B13"))
-                        .map((city) => (
-                          <small key={city.at}>
-                            {S.control} / {city.name}{" "}
-                          </small>
-                        ))}
-                      {o.cities.length} {labelText("cities ·")} {fmt(o.gold)} ◉
-                    </p>
-                    {i > 0 && o.cities.length > 0 && (
-                      <>
-                        <button
-                          disabled={
-                            n.war.includes(i) ||
-                            !n.known.includes("C9") ||
-                            (!n.routes.includes(i) &&
-                              n.routes.length >=
-                                1 +
-                                  2 * Number(n.gov === "G8") +
-                                  2 *
-                                    Number(
-                                      n.cities.some(
-                                        (c) =>
-                                          c.built.includes("W6") ||
-                                          c.built.includes("B86"),
-                                      ),
-                                    ) +
-                                  n.units.filter((x) =>
-                                    ["U5", "U6"].includes(x.id),
-                                  ).length)
-                          }
-                          onClick={() =>
-                            act((a, c, v) => {
-                              const on = !a.routes.includes(i);
-                              a.routes = on
-                                ? [...a.routes, i]
-                                : a.routes.filter((x) => x !== i);
-                              const other = v.nations[i];
-                              other.routes = on
-                                ? [...other.routes, 0]
-                                : other.routes.filter((x) => x !== 0);
-                            })
-                          }
-                        >
-                          {n.routes.includes(i)
-                            ? labelText("Close route")
-                            : labelText("Trade · C9")}
-                        </button>
-                        <button
-                          onClick={() =>
-                            act((a, c, v) => {
-                              const other = v.nations[i];
-                              other.war = a.war.includes(i) ? [] : [0];
-                              a.war = a.war.includes(i)
-                                ? a.war.filter((x) => x !== i)
-                                : [...a.war, i];
-                              a.routes = a.routes.filter((x) => x !== i);
-                              other.routes = [];
-                            })
-                          }
-                        >
-                          {n.war.includes(i)
-                            ? labelText("Make peace")
-                            : labelText("Declare war")}
-                        </button>
-                        <Market
-                          g={g}
-                          b={b}
-                          i={i}
-                          trade={(key, buy) =>
-                            play((v) => exchange(v, b, i, key, buy))
-                          }
-                        />
-                      </>
-                    )}
-                  </article>
-                ))}
-              </div>
+              <Diplomacy g={g} b={b} play={play} />
               <button onClick={() => go("Resources")}>
                 {labelText("Inventory")} / {labelText("Resources")}
               </button>
@@ -2224,9 +2143,9 @@ function Match({
               </div>
               <details className="world-history">
                 <summary>
-                  {labelText("Chronicle")} ({g.log.length})
+                  {labelText("Chronicle")} ({journal.length})
                 </summary>
-                {g.log
+                {journal
                   .slice()
                   .reverse()
                   .map((s, i) => (
@@ -2412,9 +2331,9 @@ function Match({
                 ? "mp" in current
                   ? b.by[current.id].name
                   : current.name
-                : completed.length && recap.end === g.log.length
+                : completed.length && recap.end === journal.length
                   ? completed.map((x) => x.line).join(" • ")
-                  : g.log.at(-1))}
+                  : journal.at(-1))}
         </span>
         {!g.winner &&
           (review && current ? (

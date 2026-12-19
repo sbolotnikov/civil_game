@@ -1,0 +1,237 @@
+import { useState } from "react";
+import { Market } from "./Strategy";
+import type { Game } from "./engine";
+import type { Book } from "./rules";
+import { labelText } from "./text";
+import { exchange } from "./market";
+import { dimensions } from "./factions";
+import {
+  attitude,
+  contacts,
+  eligible,
+  formal,
+  relation,
+  canRoute,
+  setRoute,
+  capabilities,
+  diagnostics,
+} from "./diplomacy";
+import settings from "../../public/rules/diplomacy.json";
+import L from "../../public/locales/en/diplomacy.json";
+import S from "../../public/locales/en/strategy.json";
+export function Diplomacy({
+  g,
+  b,
+  play,
+}: {
+  g: Game;
+  b: Book;
+  play: (action: (game: Game) => void) => void;
+}) {
+  const [selected, choose] = useState(""),
+    [ours, direction] = useState(false);
+  const me = g.nations[0].factionId,
+    list = contacts(g, me),
+    f = list.find((x) => x.id === selected) ?? list[0];
+  const pair = f && relation(g, me, f.id),
+    side = ours ? me : f?.id;
+  const can = f && eligible(g, me, f.id) && !g.winner;
+  return (
+    <section className="relations">
+      <h2>{L.title}</h2>
+      {!!g.diplomacy.warnings.length && (
+        <small>
+          {L.warning} ({g.diplomacy.warnings.length})
+        </small>
+      )}
+      {!list.length && <p>{L.empty}</p>}
+      {pair && f && (
+        <div className="embassy">
+          <div className="delegates">
+            {list.map((o) => {
+              const r = relation(g, me, o.id)!;
+              return (
+                <button
+                  key={o.id}
+                  aria-pressed={f.id === o.id}
+                  onClick={() => choose(o.id)}
+                  style={{ borderLeftColor: o.color }}
+                >
+                  <span style={{ color: o.color }}>
+                    {o.flag} {o.name}
+                  </span>
+                  <small>
+                    {L[o.kind]} /{" "}
+                    {r.state === "closed" ? L[o.status] : L[r.state]}
+                  </small>
+                  <b>{L[attitude(r, o.id)]}</b>
+                </button>
+              );
+            })}
+          </div>
+          <div className="dossier">
+            <div className="lineup">
+              <h3 style={{ color: f.color }}>
+                {f.flag} {f.name}
+              </h3>
+              <span>
+                {L[f.kind]} {f.leader}
+              </span>
+              <b className={pair.state === "war" ? "warring" : ""}>
+                {pair.state === "closed" ? L[f.status] : L[pair.state]}
+              </b>
+            </div>
+            <p>
+              {L.first} / {L.turn} {pair.first} / {L[pair.method]} &middot;{" "}
+              {L.last} / {L.turn} {pair.last}
+            </p>
+            <div className="lineup">
+              {[false, true].map((value) => (
+                <button
+                  key={String(value)}
+                  aria-pressed={ours === value}
+                  onClick={() => direction(value)}
+                >
+                  {value ? L.our : L.their}
+                </button>
+              ))}
+              <b>{L[attitude(pair, side)]}</b>
+            </div>
+            <div className="metrics">
+              {dimensions.map((k) => {
+                const v = pair.views[side][k];
+                return (
+                  <div key={k}>
+                    <span>{L[k]}</span>
+                    <b>{v}</b>
+                    <meter
+                      min={k === "opinion" ? -100 : 0}
+                      max={100}
+                      optimum={k === "grievances" || k === "fear" ? 0 : 100}
+                      low={20}
+                      high={65}
+                      value={v}
+                    />
+                  </div>
+                );
+              })}
+            </div>
+            {can ? (
+              <div className="lineup">
+                {capabilities(g, me).has(
+                  pair.state === "war" ? "peace" : "war",
+                ) && (
+                  <button
+                    className={pair.state === "war" ? "primary" : "warring"}
+                    onClick={() =>
+                      play((v) =>
+                        formal(
+                          v,
+                          me,
+                          f.id,
+                          pair.state === "war" ? "peace" : "war",
+                        ),
+                      )
+                    }
+                  >
+                    {labelText(
+                      pair.state === "war" ? "Make peace" : "Declare war",
+                    )}
+                  </button>
+                )}
+                {f.slot !== undefined && pair.state === "peace" && (
+                  <button
+                    title={L.trade}
+                    disabled={!canRoute(g, me, f.id)}
+                    onClick={() =>
+                      play((v) => setRoute(v, me, f.id, !pair.route))
+                    }
+                  >
+                    {pair.route
+                      ? labelText("Close route")
+                      : labelText("Trade \u00b7 C9")}
+                  </button>
+                )}
+              </div>
+            ) : (
+              <small>{L.closed}</small>
+            )}
+            {pair.route && f.slot !== undefined && (
+              <>
+                <p>{S.market}</p>
+                <Market
+                  g={g}
+                  b={b}
+                  i={f.slot}
+                  trade={(key, buy) =>
+                    play((v) => exchange(v, b, f.slot!, key, buy))
+                  }
+                />
+              </>
+            )}
+            <h3>{L.history}</h3>
+            <div className="memories">
+              {pair.history
+                .slice()
+                .reverse()
+                .map((e) => (
+                  <div key={e.id}>
+                    <span>
+                      {L.turn} {e.turn}
+                    </span>
+                    <div>
+                      <b>{L.events[e.type]}</b> /{" "}
+                      {g.diplomacy.factions[e.actor].name}{" "}
+                      {e.location !== undefined &&
+                      g.nations[0].seen.includes(e.location)
+                        ? "#" + e.location
+                        : ""}
+                      <small>
+                        {dimensions
+                          .filter((k) => e.effects[side]?.[k])
+                          .map(
+                            (k) =>
+                              L[k] +
+                              " " +
+                              (e.effects[side][k]! > 0 ? "+" : "") +
+                              e.effects[side][k],
+                          )
+                          .join(" / ")}
+                      </small>
+                    </div>
+                    <small>
+                      {g.turn >= e.expires
+                        ? L.expired
+                        : L.until + " " + e.expires}
+                    </small>
+                  </div>
+                ))}
+            </div>
+          </div>
+        </div>
+      )}
+      {process.env.NODE_ENV === "development" && (
+        <details>
+          <summary>Diplomacy inspector</summary>
+          <pre>
+            {JSON.stringify(
+              {
+                settings,
+                issues: diagnostics(g),
+                capabilities: Object.fromEntries(
+                  Object.keys(g.diplomacy.factions).map((id) => [
+                    id,
+                    [...capabilities(g, id)],
+                  ]),
+                ),
+                ...g.diplomacy,
+              },
+              null,
+              2,
+            )}
+          </pre>
+        </details>
+      )}
+    </section>
+  );
+}

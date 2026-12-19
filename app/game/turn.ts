@@ -1,3 +1,5 @@
+import { discover, borderEvent } from "./contacts";
+import { tickDiplomacy, known } from "./diplomacy";
 import { operate, automate } from "./economy";
 import { closeLedger } from "./ledger";
 import { updatePolicies, loseCitizen } from "./progression";
@@ -157,7 +159,9 @@ function auto(w: World, g: Game, b: Book, n: Nation) {
       if (b.by[u.id].domain === "Faith") {
         const near = getNeighbors(w, w.tiles[u.at]);
         if (near.some((j) => contest(w, g, b, n, u, j))) continue;
-        const cities = g.nations.flatMap((o) => o.cities);
+        const cities = g.nations.flatMap((o) =>
+          o.cities.filter((c) => o === n || n.seen.includes(c.at)),
+        );
         if (
           cities.some(
             (c) => dist(w, u.at, c.at) <= 1 && preach(w, g, b, n, u, c),
@@ -198,7 +202,9 @@ function auto(w: World, g: Game, b: Book, n: Nation) {
       if (n.war.length && military(b.by[u.id])) {
         const foes = g.nations
           .filter((o, i) => n.war.includes(i))
-          .flatMap((o) => [...o.units, ...o.cities]);
+          .flatMap((o) =>
+            [...o.units, ...o.cities].filter((x) => n.seen.includes(x.at)),
+          );
         const dest =
           foes.find((x) => preview(w, g, b, n, u, x.at))?.at ??
           pursuit(w, g, b, n, u);
@@ -208,7 +214,7 @@ function auto(w: World, g: Game, b: Book, n: Nation) {
       }
       const targets = g.nations
         .filter((o, i) => n.war.includes(i))
-        .flatMap((o) => o.cities);
+        .flatMap((o) => o.cities.filter((x) => n.seen.includes(x.at)));
       const rank = (j: number) =>
         targets.length && u.id === "U23"
           ? -Math.min(
@@ -244,6 +250,7 @@ function auto(w: World, g: Game, b: Book, n: Nation) {
 export function turn(w: World, g: Game, b: Book, pilot = false) {
   if (g.winner) return;
   g.recap = { start: g.log.length, end: g.log.length, completed: {} };
+  discover(w, g, b);
   const rates = ["Science", "Culture", "Faith"];
   for (const [i, n] of g.nations.entries()) {
     if (!n.cities.length) continue;
@@ -262,7 +269,10 @@ export function turn(w: World, g: Game, b: Book, pilot = false) {
       const population = c.pop;
       const before = capacity(c);
       c.border += y.Culture;
-      if (capacity(c) > before) g.log.push(c.name + " - " + L.expanded);
+      if (capacity(c) > before) {
+        borderEvent(w, g, n, c, "expansion");
+        if (!i) g.log.push(c.name + " - " + L.expanded);
+      }
       c.unrest = Math.max(0, c.unrest - recovery(n, c, b));
       if (c.food >= growth(b, c.pop) && c.pop < y.Housing) {
         c.food -= growth(b, c.pop);
@@ -298,7 +308,7 @@ export function turn(w: World, g: Game, b: Book, pilot = false) {
         if (reason(w, g, b, n, c, d)) {
           if (d.kind === "District") {
             delete c.plans[d.id];
-            g.log.push(c.name + " - " + L.lost);
+            if (!i) g.log.push(c.name + " - " + L.lost);
           }
           c.queue.shift();
         } else if (c.work >= cost && finish(w, g, b, n, c, d)) {
@@ -323,7 +333,7 @@ export function turn(w: World, g: Game, b: Book, pilot = false) {
         if (!i) g.recap.completed[g.log.length] = d.id;
         updatePolicies(b, n);
         n.queue = n.queue.filter((x) => x !== d.id);
-        g.log.push(g.turn + " · " + n.name + " · " + d.name);
+        if (!i) g.log.push(g.turn + " · " + n.name + " · " + d.name);
       }
     }
     if (n.known.includes("R3"))
@@ -340,10 +350,17 @@ export function turn(w: World, g: Game, b: Book, pilot = false) {
             convert(c, i);
         }
   }
+  discover(w, g, b);
+  tickDiplomacy(g);
   for (const n of g.nations) {
     const result = victory(g, b, n);
     if (result) {
-      g.winner = n.name + " · " + result;
+      g.winner =
+        (known(g, g.nations[0].factionId, n.factionId)
+          ? n.name
+          : labelText("Unknown faction")) +
+        " · " +
+        result;
       break;
     }
   }

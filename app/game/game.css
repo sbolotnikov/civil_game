@@ -1540,3 +1540,111 @@
 .supply-table tr.selected th {
   background: #215367;
 }
+
+.relations {
+  margin: 20px 0;
+}
+.embassy {
+  display: grid;
+  grid-template-columns: minmax(190px, 1fr) 4fr;
+  gap: 14px;
+  margin: 12px 0;
+}
+.dossier,
+.delegates button {
+  background: linear-gradient(135deg, #183a4d, #0b202f);
+  border: 1px solid #355668;
+  border-radius: 12px;
+  padding: 16px;
+}
+.empires .delegates button {
+  display: grid;
+  gap: 6px;
+  text-align: left;
+  width: 100%;
+  padding: 12px;
+  border-left: 4px solid;
+  margin-bottom: 8px;
+}
+.delegates span,
+.dossier h3 {
+  font-size: 18px;
+  font-weight: bold;
+}
+.relations small,
+.dossier p {
+  display: block;
+  color: #a9c6d7;
+  font-size: 13px;
+}
+.empires .relations button[aria-pressed="true"] {
+  border-color: #f0cd86;
+  background: #28495b;
+}
+.dossier {
+  min-width: 0;
+}
+.dossier .lineup {
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.empires .relations .warring {
+  color: #ffab91;
+  border-color: #c47257;
+}
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+  gap: 10px;
+  margin: 16px 0;
+}
+.metrics > div {
+  padding: 8px 12px;
+  border-radius: 7px;
+  background: #091b28;
+  font-size: 14px;
+}
+.metrics b {
+  float: right;
+  color: #ffda91;
+}
+.metrics meter {
+  display: block;
+  width: 100%;
+  height: 13px;
+}
+.memories,
+.relations pre {
+  max-height: 260px;
+  overflow: auto;
+}
+.memories > div {
+  display: grid;
+  grid-template-columns: 80px 1fr auto;
+  border-top: 1px solid #34576a;
+  padding: 9px 0;
+  gap: 6px;
+  font-size: 14px;
+}
+.memories span {
+  color: #ffda91;
+}
+@media (max-width: 720px) {
+  .embassy {
+    grid-template-columns: 1fr;
+  }
+  .delegates {
+    display: flex;
+    overflow: auto;
+    gap: 6px;
+  }
+  .empires .delegates button {
+    min-width: 155px;
+  }
+  .memories > div {
+    grid-template-columns: 65px 1fr;
+  }
+  .memories > div > small {
+    grid-column: 2;
+  }
+}

@@ -1,3 +1,6 @@
+import { initialize } from "./diplomacy";
+import { emptyDiplomacy } from "./factions";
+import { discover, crossing, borderEvent } from "./contacts";
 import { sitePower } from "./economy";
 import { commodity, compatible, canonical } from "../engine/commodities";
 import { freshLedger, settings } from "./ledger";
@@ -65,6 +68,7 @@ export function unit(id: string, at: number, b: Book) {
 export type Unit = ReturnType<typeof unit>;
 export function nation(at: number, i: number, b: Book) {
   return {
+    factionId: "nation-" + i,
     name: [
       labelText("Aurora"),
       labelText("Azure"),
@@ -107,7 +111,7 @@ export function nation(at: number, i: number, b: Book) {
   };
 }
 export type Nation = ReturnType<typeof nation>;
-export function start(w: World, b: Book, speed = "Standard", at = -1) {
+function seedGame(w: World, b: Book, speed: string, at: number) {
   const land = w.tiles.filter((t) => !peak(t) && !water(t) && !t.wonder);
   if (!land.length) throw Error("Choose a map with land");
   const starts = land.filter((t) => t.start);
@@ -127,7 +131,8 @@ export function start(w: World, b: Book, speed = "Standard", at = -1) {
   }
   const nations = sites.map((s, i) => nation(s.id, i, b));
   for (const n of nations) reveal(w, n, b);
-  return {
+  const game = {
+    diplomacy: emptyDiplomacy(),
     nations,
     economy: settings.parse({}),
     deposits: {} as Record<number, { left: number; turn: number }>,
@@ -139,8 +144,15 @@ export function start(w: World, b: Book, speed = "Standard", at = -1) {
     recap: { start: 1, end: 1, completed: {} as Record<number, string> },
     winner: "",
   };
+  return game;
 }
-export type Game = ReturnType<typeof start>;
+export type Game = ReturnType<typeof seedGame>;
+export function start(w: World, b: Book, speed = "Standard", at = -1): Game {
+  const game = seedGame(w, b, speed, at);
+  initialize(game, b);
+  discover(w, game, b);
+  return game;
+}
 export function reveal(w: World, n: Nation, b: Book) {
   const seen = new Set(n.seen);
   for (const x of [...n.cities, ...n.units])
@@ -746,7 +758,7 @@ export function finish(w: World, g: Game, b: Book, n: Nation, c: City, d: Def) {
   }
   consume(n, d);
   c.history.push(g.turn + " · " + d.name);
-  g.log.push(c.name + " · " + d.name);
+  if (n === g.nations[0]) g.log.push(c.name + " · " + d.name);
   return true;
 }
 export function move(
@@ -760,10 +772,13 @@ export function move(
   if (fight(w, g, b, n, u, j)) return true;
   if (g.winner || !openStep(w, g, b, n, u, j)) return false;
   const { cost } = movement(w, g, b, u, j);
+  const from = u.at;
   u.at = j;
   u.stance = "ready";
   u.mp = Math.max(0, Math.round((u.mp - cost) * 100) / 100);
   reveal(w, n, b);
+  discover(w, g, b, n);
+  crossing(w, g, n, u, from);
   return true;
 }
 export function found(w: World, g: Game, n: Nation, u: Unit) {
@@ -778,5 +793,6 @@ export function found(w: World, g: Game, n: Nation, u: Unit) {
     return false;
   n.cities.push(city(u.at, n.name + " " + (n.cities.length + 1)));
   n.units.splice(n.units.indexOf(u), 1);
+  borderEvent(w, g, n, n.cities.at(-1)!, "settlement");
   return true;
 }

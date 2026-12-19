@@ -5,6 +5,9 @@ import {
   freshLedger,
   migrateEconomy,
 } from "./ledger";
+import { initialize } from "./diplomacy";
+import { schema as dipSchema, emptyDiplomacy } from "./factions";
+import { discover } from "./contacts";
 import { z } from "zod";
 import { World } from "../engine/model";
 import { Book } from "./rules";
@@ -58,6 +61,7 @@ export function readGame(raw: unknown, w: World, b: Book): Game {
     charges: natural,
   });
   const nation = z.object({
+    factionId: str.default(""),
     name: str,
     cities: city.array(),
     units: unit.array(),
@@ -82,9 +86,10 @@ export function readGame(raw: unknown, w: World, b: Book): Game {
     heroes: ids,
     renown: num,
   });
-  return migrateEconomy(
+  const parsed = migrateEconomy(
     z
       .object({
+        diplomacy: dipSchema.default(emptyDiplomacy),
         nations: nation.array().min(1).max(4),
         turn: natural.positive(),
         speed: str.refine((k) => Array.isArray(b.balance.speeds[k])),
@@ -104,6 +109,14 @@ export function readGame(raw: unknown, w: World, b: Book): Game {
       })
       .parse(raw),
   );
+  for (const f of Object.values(parsed.diplomacy.factions)) {
+    f.cities = city.array().parse(f.cities);
+    f.units = unit.array().parse(f.units);
+    place.array().parse(f.territory);
+  }
+  initialize(parsed, b);
+  discover(w, parsed, b);
+  return parsed;
 }
 
 // Translate only built-in labels from the first release, leaving custom names alone.
@@ -160,5 +173,6 @@ export function upgradeGame(g: Game) {
   }
   g.winner = convert(g.winner);
   g.log = g.log.map(convert);
-  return migrateEconomy(g);
+  migrateEconomy(g);
+  return initialize(g);
 }

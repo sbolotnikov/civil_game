@@ -1,3 +1,4 @@
+import { interaction } from "./diplomacy";
 import { spendCharge } from "./progression";
 import type { World } from "../engine/model";
 import { getHexDistance } from "../engine/hex";
@@ -142,20 +143,22 @@ export function contest(
   if (p.win) retreat(p.rival, p.enemy);
   if (p.lose) retreat(u, n);
   if (p.city) convert(p.city, p.id);
-  g.log.push(
-    F.battle +
-      " / " +
-      n.religion +
-      " -" +
-      p.loss +
-      " / " +
-      p.enemy.religion +
-      " -" +
-      p.hit +
-      (p.winner
-        ? " / " + p.winner.religion + (p.city ? " +1 " + p.city.name : "")
-        : ""),
-  );
+  interaction(g, n, p.enemy, "debate", j, { hit: p.hit, loss: p.loss });
+  if (g.nations[0] === n || g.nations[0] === p.enemy)
+    g.log.push(
+      F.battle +
+        " / " +
+        n.religion +
+        " -" +
+        p.loss +
+        " / " +
+        p.enemy.religion +
+        " -" +
+        p.hit +
+        (p.winner
+          ? " / " + p.winner.religion + (p.city ? " +1 " + p.city.name : "")
+          : ""),
+    );
   return true;
 }
 export function promotion(g: Game, b: Book, n: Nation, u: Unit, d: Def) {
@@ -213,7 +216,11 @@ export function preach(
   u.xp += 3;
   u.mp = 0;
   spendCharge(n, u);
-  g.log.push(c.name + " / " + n.religion + " +" + count);
+  const owner = g.nations.find((o) => o.cities.includes(c));
+  if (owner && owner !== n)
+    interaction(g, n, owner, "mission", c.at, { count });
+  if (g.nations[0] === n || owner === g.nations[0])
+    g.log.push(c.name + " / " + n.religion + " +" + count);
   return true;
 }
 export function renew(w: World, g: Game, b: Book, n: Nation, u: Unit) {

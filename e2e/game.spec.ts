@@ -117,7 +117,9 @@ test("unit orders and confirmed battle survive saving", async ({ page }) => {
     return JSON.parse(await readFile(await (await wait).path(), "utf8"));
   };
   await game.locator(".sidebar button").filter({ hasText: "Gatherer" }).click();
-  await expect(game.locator(".unit-guide")).toContainText("inventory");
+  await expect(game.locator(".unit-guide")).toContainText(
+    "Take one sample from a new deposit",
+  );
   const s = await save(),
     [n, o] = s.g.nations;
   const j = n.units[1].at + 1;
@@ -341,7 +343,9 @@ test("shows the new Settler artwork and separate military paths", async ({
         files.map(async (name) => {
           const icon = new Image();
           icon.src = "/game/Unit/Unit_pack/" + name;
-          await icon.decode();
+          await icon.decode().catch(() => {
+            throw Error("Cannot decode " + name);
+          });
           if (icon.naturalWidth !== 100 || icon.naturalHeight !== 100)
             throw Error(name);
         }),
@@ -645,6 +649,7 @@ test("world goals, resource market and ship requirements", async ({ page }) => {
   const s = JSON.parse(await readFile(await (await wait).path(), "utf8"));
   const [n, o] = s.g.nations;
   n.known = ["C1", "C3", "C9", "T25", "T59"];
+  n.seen.push(o.cities[0].at);
   o.stock.Coal = 1;
   await game.locator("input[type=file]").setInputFiles({
     name: "market.json",
@@ -679,6 +684,18 @@ test("world goals, resource market and ship requirements", async ({ page }) => {
   await page.screenshot({ path: "shotVictory.png" });
   await market.getByText("Sell 18").click();
   await expect(market.getByText("Buy 24")).toBeEnabled();
+  const panel = game.locator(".relations");
+  await panel.getByText("Declare war", { exact: true }).click();
+  await expect(market).toHaveCount(0);
+  await expect(panel.locator(".memories > div")).toHaveCount(5);
+  await panel.getByText("Your view of them").click();
+  await expect(panel.locator("meter")).toHaveCount(8);
+  await panel.getByText("Their view of you").click();
+  await panel
+    .locator(".dossier")
+    .screenshot({ path: "test-results/diplomacy.png" });
+  await panel.getByText("Make peace", { exact: true }).click();
+  await expect(panel.getByText("Declare war", { exact: true })).toBeVisible();
   await tabs.getByText("Science", { exact: true }).click();
   await game.getByPlaceholder("Find an advance or unlock").fill("Steam Power");
   await game
@@ -790,7 +807,11 @@ test("missing research blocks confirmation and links to the right tree", async (
   await game.locator(".tabs").getByText("Science", { exact: true }).click();
   await game.getByRole("button", { name: "Clear", exact: true }).click();
   await game.locator(".tabs").getByText("World", { exact: true }).click();
-  await expect(game.locator(".race-row")).toHaveCount(16);
+  await expect(game.locator(".race-row")).toHaveCount(4);
+  await expect(game.locator(".relations")).toContainText(
+    "Explore beyond your borders",
+  );
+  await expect(game.locator(".relations")).not.toContainText("Azure");
   await game.locator(".crown .primary").click();
   await expect(dialog.getByText("End turn", { exact: true })).toHaveCount(0);
   await dialog.getByRole("button", { name: /Science/ }).click();

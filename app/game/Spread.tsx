@@ -1,3 +1,4 @@
+import { known } from "./diplomacy";
 import type { City, Game } from "./engine";
 import { territory } from "./engine";
 import type { World } from "../engine/model";
@@ -38,7 +39,7 @@ export function FaithShare({ g, c }: { g: Game; c: City }) {
         />
       </div>
       {g.nations.map((o, i) =>
-        i === 0 || c.followers[i] ? (
+        i === 0 || (c.followers[i] && known(g, n.factionId, o.factionId)) ? (
           <small key={i}>
             {o.symbol} {o.religion || o.name} ({o.name}) &middot;{" "}
             {c.followers[i] || 0}

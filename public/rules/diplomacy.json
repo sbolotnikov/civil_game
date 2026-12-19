@@ -1,0 +1,251 @@
+{
+  "initial": {
+    "opinion": 0,
+    "trust": 45,
+    "fear": 0,
+    "respect": 10,
+    "grievances": 0,
+    "influence": 0,
+    "familiarity": 0,
+    "cooperation": 0
+  },
+  "minimum": -100,
+  "maximum": 100,
+  "weights": {
+    "opinion": 1,
+    "trust": 0.3,
+    "grievances": -0.45,
+    "cooperation": 0.2,
+    "respect": 0.1,
+    "fear": -0.1
+  },
+  "thresholds": {
+    "extreme": -75,
+    "hostile": -45,
+    "unfriendly": -20,
+    "suspicious": -7,
+    "neutral": 10,
+    "cordial": 30,
+    "friendly": 60,
+    "veryFriendly": 101
+  },
+  "difficulty": 1,
+  "scaleSpeed": true,
+  "trustDecay": 0.5,
+  "memory": {
+    "short": 16,
+    "long": 90,
+    "permanent": 220
+  },
+  "retention": 120,
+  "notifyTrust": 10,
+  "proximity": 5,
+  "limits": {
+    "routeTech": "C9",
+    "religionTech": "R3"
+  },
+  "stages": [
+    ["territory", "recruit", "contact", "raid", "tribute"],
+    ["stock", "war"],
+    ["cities", "extract", "peace", "trade", "gifts"],
+    ["build", "religion", "culture", "treaties"],
+    ["tourism", "greatPeople", "organizations"]
+  ],
+  "types": {
+    "major": [
+      "territory",
+      "cities",
+      "recruit",
+      "build",
+      "extract",
+      "stock",
+      "research",
+      "contact",
+      "war",
+      "peace",
+      "gifts",
+      "trade",
+      "treaties",
+      "religion",
+      "greatPeople",
+      "culture",
+      "tourism",
+      "organizations",
+      "tribute"
+    ],
+    "camp": [],
+    "encampment": [],
+    "settlement": [],
+    "city": [],
+    "cityState": [],
+    "rebel": ["territory", "recruit", "contact", "war", "peace"],
+    "nomad": ["recruit", "contact", "gifts", "trade"]
+  },
+  "events": {
+    "contact": {
+      "memory": "permanent",
+      "delta": {
+        "familiarity": 10,
+        "respect": 2
+      },
+      "both": true,
+      "severity": 1
+    },
+    "war": {
+      "memory": "long",
+      "delta": {
+        "opinion": -52,
+        "trust": -30,
+        "grievances": 36,
+        "fear": 16
+      },
+      "both": false,
+      "severity": 1
+    },
+    "peace": {
+      "memory": "long",
+      "delta": {
+        "opinion": 16,
+        "trust": 5,
+        "grievances": -8
+      },
+      "both": true,
+      "severity": 1
+    },
+    "ceasefire": {
+      "memory": "short",
+      "delta": {
+        "opinion": 5
+      },
+      "both": true,
+      "severity": 1
+    },
+    "attack": {
+      "memory": "short",
+      "delta": {
+        "opinion": -4,
+        "grievances": 3,
+        "fear": 2
+      },
+      "both": false,
+      "severity": 1
+    },
+    "civilian": {
+      "memory": "long",
+      "delta": {
+        "opinion": -14,
+        "trust": -8,
+        "grievances": 12
+      },
+      "both": false,
+      "severity": 1
+    },
+    "capture": {
+      "memory": "permanent",
+      "delta": {
+        "opinion": -35,
+        "trust": -20,
+        "grievances": 42,
+        "fear": 16
+      },
+      "both": false,
+      "severity": 1
+    },
+    "crossing": {
+      "memory": "short",
+      "delta": {
+        "opinion": -4,
+        "grievances": 3
+      },
+      "both": false,
+      "severity": 1
+    },
+    "settlement": {
+      "memory": "long",
+      "delta": {
+        "opinion": -8,
+        "grievances": 6
+      },
+      "both": false,
+      "severity": 1
+    },
+    "expansion": {
+      "memory": "short",
+      "delta": {
+        "opinion": -3,
+        "grievances": 2
+      },
+      "both": false,
+      "severity": 1
+    },
+    "trade": {
+      "memory": "short",
+      "delta": {
+        "opinion": 3,
+        "trust": 2,
+        "cooperation": 3,
+        "influence": 1,
+        "familiarity": 2
+      },
+      "both": true,
+      "severity": 1
+    },
+    "route": {
+      "memory": "long",
+      "delta": {
+        "opinion": 6,
+        "trust": 4,
+        "cooperation": 4
+      },
+      "both": true,
+      "severity": 1
+    },
+    "close": {
+      "memory": "short",
+      "delta": {
+        "opinion": -2
+      },
+      "both": false,
+      "severity": 1
+    },
+    "debate": {
+      "memory": "short",
+      "delta": {
+        "opinion": -2,
+        "grievances": 1
+      },
+      "both": false,
+      "severity": 1
+    },
+    "mission": {
+      "memory": "short",
+      "delta": {
+        "familiarity": 1
+      },
+      "both": false,
+      "severity": 1
+    },
+    "integration": {
+      "memory": "permanent",
+      "delta": {
+        "respect": 10,
+        "cooperation": 10
+      },
+      "both": true,
+      "severity": 1
+    },
+    "elimination": {
+      "memory": "permanent",
+      "delta": {},
+      "both": false,
+      "severity": 1
+    },
+    "adjustment": {
+      "memory": "long",
+      "delta": {},
+      "both": false,
+      "severity": 1
+    }
+  },
+  "oncePerTurn": ["trade", "route", "peace", "ceasefire"]
+}

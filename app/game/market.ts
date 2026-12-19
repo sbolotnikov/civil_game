@@ -1,3 +1,4 @@
+import { interaction, relation } from "./diplomacy";
 import { discovered } from "./progression";
 import type { Game, Nation } from "./engine";
 import type { Book, Def } from "./rules";
@@ -88,6 +89,7 @@ export function quote(g: Game, b: Book, i: number, key: string, buy: boolean) {
     !a.cities.length ||
     !a.known.includes("C9") ||
     !a.routes.includes(i) ||
+    relation(g, a.factionId, o.factionId)?.route === false ||
     a.war.includes(i) ||
     o.war.includes(0)
   )
@@ -127,6 +129,7 @@ export function exchange(
   change(buyer, key, "imports", 1);
   seller.gold += gold;
   buyer.gold -= gold;
+  interaction(g, seller, buyer, "trade", undefined, { resource: key, gold });
   g.log.push(
     seller.name +
       " " +
