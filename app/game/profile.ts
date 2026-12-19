@@ -112,6 +112,7 @@ export function create(
 }
 export function configure(g: Game, seed: string, choices?: Identity[]) {
   for (const [i, n] of g.nations.entries()) {
+    if (n.minor) continue;
     const f = g.diplomacy.factions[n.factionId],
       x = choices?.[i];
     if (x) {

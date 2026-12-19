@@ -9,7 +9,9 @@ import L from "../../public/locales/en/strategy.json";
 export function Strategy({ g, b }: { g: Game; b: Book }) {
   const nations = g.nations
     .map((n, i) => ({ n, i }))
-    .filter(({ n }) => known(g, g.nations[0].factionId, n.factionId))
+    .filter(
+      ({ n }) => !n.minor && known(g, g.nations[0].factionId, n.factionId),
+    )
     .map(({ n, i }) => ({
       n,
       i,

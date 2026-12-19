@@ -75,6 +75,7 @@ export class Editor {
   constructor(public w: World) {}
   update(t: Tile, changes: Partial<Tile>) {
     const a = { ...t, ...changes };
+    if ("start" in changes && !changes.outpost) a.outpost = undefined;
     for (const l of t.locks)
       for (const k of keys[l]) Object.assign(a, { [k]: t[k] });
     if (

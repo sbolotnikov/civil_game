@@ -12,7 +12,9 @@ import {
 } from "./engine/model";
 import { terrains, resources, wonders, features, biomes } from "./engine/data";
 import { set, useUI, Editor } from "./editor";
-import { getHexDistance, offset } from "./engine/hex";
+import { archetypes, schools, type Placement } from "./engine/frontier";
+import FrontierRules from "../public/rules/frontier.json";
+import { getNeighbors, getHexDistance, offset } from "./engine/hex";
 import { score, breakdown } from "./engine/generate";
 import { asset, useArt } from "./illustrations/library";
 import { landscapePreview } from "./landscape";
@@ -393,9 +395,127 @@ function Habitat({ w, item }: { w: World; item: string }) {
     </p>
   );
 }
+function SettlementEditor({ t, ed }: { t: Tile; ed: Editor }) {
+  const x = t.outpost,
+    w = ed.w;
+  const coast = getNeighbors(w, t).some((j) =>
+    ["Ocean", "Coast"].includes(w.tiles[j].terrain),
+  );
+  const problem = t.locks.includes("Starts")
+    ? "Unlock starts first"
+    : !Number.isFinite(getMovementCost(t)) ||
+        t.resource ||
+        t.wonder ||
+        t.terrain === "Snow" ||
+        !getTileYields(t).food
+      ? "Choose fertile, open land without a resource or wonder"
+      : w.tiles.some((o) => o !== t && o.outpost && getHexDistance(w, t, o) < 4)
+        ? "Keep four hexes between communities"
+        : "";
+  function update(p?: Partial<Placement>) {
+    const value: Placement | undefined = p
+      ? { stage: 0, type: "Agricultural", name: "", ...x, ...p }
+      : undefined;
+    ed.update(t, { outpost: value, start: value ? "Settlement" : "" });
+    ed.commit();
+  }
+  return (
+    <details open={!!x}>
+      <summary>Independent faction</summary>
+      {problem && <p>{problem}</p>}
+      {!x ? (
+        <button disabled={!!problem} onClick={() => update({})}>
+          Place camp
+        </button>
+      ) : (
+        <>
+          <label>
+            Stage
+            <select
+              value={x.stage}
+              onChange={(e) => update({ stage: +e.target.value })}
+            >
+              {FrontierRules.stages.map((s, i) => (
+                <option value={i} key={i}>
+                  {s.name}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            Community name
+            <input
+              placeholder="Automatic"
+              maxLength={36}
+              value={x.name}
+              onChange={(e) => update({ name: e.target.value })}
+            />
+          </label>
+          <label>
+            Archetype
+            <select
+              value={x.type}
+              onChange={(e) =>
+                update({ type: e.target.value as Placement["type"] })
+              }
+            >
+              {archetypes.map((a) => (
+                <option disabled={a === "Maritime" && !coast} key={a}>
+                  {a}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            Population
+            <input
+              type="number"
+              min={1}
+              max={30}
+              value={x.pop ?? x.stage + 1}
+              onChange={(e) =>
+                update({
+                  pop: Math.min(30, Math.max(1, Math.floor(+e.target.value))),
+                })
+              }
+            />
+          </label>
+          <label>
+            Specialization
+            <select
+              value={x.school ?? ""}
+              onChange={(e) =>
+                update({
+                  school: (e.target.value || undefined) as Placement["school"],
+                })
+              }
+            >
+              <option value="">Automatic</option>
+              {schools.map((s) => (
+                <option disabled={s === "Maritime" && !coast} key={s}>
+                  {s}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            Banner
+            <input
+              type="color"
+              value={x.color ?? FrontierRules.colors[0]}
+              onChange={(e) => update({ color: e.target.value })}
+            />
+          </label>
+          <button onClick={() => update()}>Remove community</button>
+        </>
+      )}
+    </details>
+  );
+}
 function Inspector({ t, ed }: { t: Tile; ed: Editor }) {
   return (
     <div className="inspector">
+      <SettlementEditor key={t.id} t={t} ed={ed} />
       {t.wonder && (
         <div className="art-focus">
           <Seal kind="Wonder" name={t.wonder} scene />

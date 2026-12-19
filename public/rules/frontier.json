@@ -1,0 +1,157 @@
+{
+  "distance": 7,
+  "spacing": 5,
+  "landPerCamp": {
+    "Disabled": 0,
+    "Sparse": 420,
+    "Balanced": 230,
+    "Abundant": 135
+  },
+  "aggression": {
+    "Peaceful": 0,
+    "Low": 0.45,
+    "Normal": 1,
+    "High": 1.35,
+    "Extreme": 2
+  },
+  "pace": {
+    "Disabled": 0,
+    "Slow": 0.6,
+    "Balanced": 1,
+    "Rapid": 1.8
+  },
+  "stages": [
+    {
+      "name": "Barbarian camp",
+      "turns": 10,
+      "pop": 2,
+      "wealth": 12,
+      "army": 2,
+      "radius": 0
+    },
+    {
+      "name": "Developed encampment",
+      "turns": 16,
+      "pop": 3,
+      "wealth": 25,
+      "army": 2,
+      "radius": 1
+    },
+    {
+      "name": "Independent settlement",
+      "turns": 22,
+      "pop": 4,
+      "wealth": 40,
+      "army": 3,
+      "radius": 1
+    },
+    {
+      "name": "Independent city",
+      "turns": 32,
+      "pop": 5,
+      "wealth": 60,
+      "army": 4,
+      "radius": 2
+    },
+    {
+      "name": "City-state",
+      "turns": 0,
+      "pop": 0,
+      "wealth": 0,
+      "army": 5,
+      "radius": 2
+    }
+  ],
+  "types": {
+    "Warrior": [85, 1.05, "Military"],
+    "Merchant": [18, 1.12, "Commercial"],
+    "Nomad": [58, 0.65, "Scientific"],
+    "Maritime": [72, 0.9, "Maritime"],
+    "Spiritual": [12, 1.05, "Religious"],
+    "Agricultural": [10, 1.25, "Agricultural"],
+    "Refugee": [33, 0.88, "Cultural"]
+  },
+  "abilities": {
+    "Military": ["Academy of Warriors", "Production", 1],
+    "Commercial": ["Merchant Gateway", "Gold", 3],
+    "Scientific": ["Ancient Library", "Science", 2],
+    "Cultural": ["Cultural Crossroads", "Culture", 2],
+    "Religious": ["Sacred Springs", "Faith", 2],
+    "Maritime": ["Harbor of Nations", "Gold", 3],
+    "Industrial": ["Master Craftsmen", "Production", 2],
+    "Agricultural": ["Fertile Valley", "Food", 2]
+  },
+  "names": [
+    "Veyra",
+    "Kestrel",
+    "Aster Bay",
+    "Tellan",
+    "Samarkand",
+    "Mombasa",
+    "Geneva",
+    "Valletta",
+    "Florence",
+    "Zanzibar",
+    "Kyren",
+    "Solenne",
+    "Oakbridge",
+    "Namar",
+    "Red Hollow",
+    "Varden",
+    "Sable Ridge",
+    "Talora",
+    "Oriel",
+    "Limen",
+    "Brindle",
+    "Sovana",
+    "Kelmoor",
+    "Halcyon"
+  ],
+  "colors": [
+    "#faa875",
+    "#83d6b7",
+    "#e8adff",
+    "#f2c853",
+    "#6ddbd6",
+    "#b7cb77",
+    "#ff959c",
+    "#aba4ff"
+  ],
+  "flags": ["▲", "◆", "⚑", "♜", "✧"],
+  "gift": 30,
+  "aid": 55,
+  "tribute": 40,
+  "duration": 12,
+  "hire": 90,
+  "hireCooldown": 16,
+  "protection": 24,
+  "raid": 18,
+  "raidCooldown": 9,
+  "recruit": 20,
+  "recruitCooldown": 6,
+  "spawnEvery": 38,
+  "questTurns": 18,
+  "integration": {
+    "Standard": 65,
+    "Strong": 88,
+    "Willing": 48
+  },
+  "tiers": [15, 32, 55],
+  "icons": {
+    "Military": "D10",
+    "Commercial": "D3",
+    "Scientific": "D4",
+    "Cultural": "D6",
+    "Religious": "D5",
+    "Maritime": "D8",
+    "Industrial": "D7",
+    "Agricultural": "D1"
+  },
+  "art": [
+    "/game/Minor/camp.svg",
+    "/game/Minor/encampment.svg",
+    "/game/Minor/settlement.svg",
+    "/game/city.svg",
+    "/game/Minor/citadel.svg"
+  ]
+}

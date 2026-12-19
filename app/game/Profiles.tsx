@@ -1,3 +1,4 @@
+import { FrontierSettings } from "./Frontier";
 import { useState } from "react";
 import {
   bonus,
@@ -9,7 +10,9 @@ import {
   type Focus,
 } from "./profile";
 import { military } from "./battle";
-import { income, era, start, type Game } from "./engine";
+import { campaignStart as start } from "./communities";
+import { frontier } from "../engine/frontier";
+import { income, era, type Game } from "./engine";
 import { contacts, known, relation } from "./diplomacy";
 import type { Book } from "./rules";
 import type { World } from "../engine/model";
@@ -72,20 +75,26 @@ export function Setup({
   replace?: boolean;
   reset: (g: Game) => void;
 }) {
+  const [problem, fail] = useState("");
+  const [settings, adjust] = useState(() =>
+    frontier.parse(fresh ? {} : g.frontier),
+  );
   const [roster, set] = useState<Identity[]>(() =>
-    g.nations.map((n, i) => {
-      const f = g.diplomacy.factions[n.factionId];
-      return {
-        name: i ? "Rival " + i : n.name,
-        leader: i ? "" : (f.leader ?? ""),
-        color: i ? presets[i].color : f.color,
-        flag: i ? String(i) : n.symbol,
-        ...(i
-          ? pair(w.seed, i)
-          : { primary: n.profile.primary, secondary: n.profile.secondary }),
-        style: i ? "Balanced" : n.profile.style,
-      };
-    }),
+    g.nations
+      .filter((n) => !n.minor)
+      .map((n, i) => {
+        const f = g.diplomacy.factions[n.factionId];
+        return {
+          name: i ? "Rival " + i : n.name,
+          leader: i ? "" : (f.leader ?? ""),
+          color: i ? presets[i].color : f.color,
+          flag: i ? String(i) : n.symbol,
+          ...(i
+            ? pair(w.seed, i)
+            : { primary: n.profile.primary, secondary: n.profile.secondary }),
+          style: i ? "Balanced" : n.profile.style,
+        };
+      }),
   );
   const [mode, switchMode] = useState("Automatic"),
     [index, select] = useState(0),
@@ -264,22 +273,29 @@ export function Setup({
         +{cfg.primary}% {L[x.primary][2]} / +{cfg.secondary}%{" "}
         {L[x.secondary][2]}
       </p>
+      {problem && <p role="alert">{problem}</p>}
+      <FrontierSettings value={settings} onChange={adjust} />
       <button
         disabled={!ready}
         className="primary"
         onClick={() => {
           if (replace && !confirm(t("Replace the autosave for this map?")))
             return;
-          reset(
-            start(
-              w,
-              b,
-              speed,
-              -1,
-              mode === "Automatic" ? [roster[0]] : roster,
-              level,
-            ),
-          );
+          try {
+            reset(
+              start(
+                w,
+                b,
+                speed,
+                -1,
+                mode === "Automatic" ? [roster[0]] : roster,
+                level,
+                settings,
+              ),
+            );
+          } catch (e) {
+            fail(String(e));
+          }
         }}
       >
         {fresh ? "Start campaign" : t("Restart")}
@@ -305,7 +321,8 @@ export function Overview({ w, g, b }: { w: World; g: Game; b: Book }) {
       </div>
       <div className="focusGrid">
         {g.nations.map((n, i) => {
-          if (!known(g, g.nations[0].factionId, n.factionId)) return null;
+          if (n.minor || !known(g, g.nations[0].factionId, n.factionId))
+            return null;
           const f = g.diplomacy.factions[n.factionId],
             p = n.profile,
             age = era(b, n);
@@ -344,46 +361,52 @@ export function Overview({ w, g, b }: { w: World; g: Game; b: Book }) {
       {process.env.NODE_ENV === "development" && (
         <details>
           <summary>AI inspector</summary>
-          {g.nations.slice(1).map((n) => (
-            <details key={n.factionId}>
-              <summary>
-                {n.name} / {n.profile.objective}
-              </summary>
-              <pre>
-                {JSON.stringify(
-                  {
-                    id: n.factionId,
-                    preferences: g.diplomacy.factions[n.factionId].personality,
-                    ...n.profile,
-                    stock: n.stock,
-                    ledger: n.ledger,
-                    assignments: n.units.map((u) => [
-                      u.id,
-                      u.at,
-                      u.hp,
-                      u.assignment,
-                    ]),
-                    partners: contacts(g, n.factionId).map((f) => ({
-                      id: f.id,
-                      view: relation(g, n.factionId, f.id)?.views[n.factionId],
-                    })),
-                    queue: n.queue,
-                    cities: n.cities.map((c) => [
-                      c.name,
-                      c.pop,
-                      c.queue,
-                      c.work,
-                    ]),
-                    intentions: g.diplomacy.intentions.filter(
-                      (x) => x.actor === n.factionId,
-                    ),
-                  },
-                  null,
-                  2,
-                )}
-              </pre>
-            </details>
-          ))}
+          {g.nations
+            .slice(1)
+            .filter((n) => !n.minor)
+            .map((n) => (
+              <details key={n.factionId}>
+                <summary>
+                  {n.name} / {n.profile.objective}
+                </summary>
+                <pre>
+                  {JSON.stringify(
+                    {
+                      id: n.factionId,
+                      preferences:
+                        g.diplomacy.factions[n.factionId].personality,
+                      ...n.profile,
+                      stock: n.stock,
+                      ledger: n.ledger,
+                      assignments: n.units.map((u) => [
+                        u.id,
+                        u.at,
+                        u.hp,
+                        u.assignment,
+                      ]),
+                      partners: contacts(g, n.factionId).map((f) => ({
+                        id: f.id,
+                        view: relation(g, n.factionId, f.id)?.views[
+                          n.factionId
+                        ],
+                      })),
+                      queue: n.queue,
+                      cities: n.cities.map((c) => [
+                        c.name,
+                        c.pop,
+                        c.queue,
+                        c.work,
+                      ]),
+                      intentions: g.diplomacy.intentions.filter(
+                        (x) => x.actor === n.factionId,
+                      ),
+                    },
+                    null,
+                    2,
+                  )}
+                </pre>
+              </details>
+            ))}
         </details>
       )}
     </section>

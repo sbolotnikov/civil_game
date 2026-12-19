@@ -956,3 +956,40 @@ test("custom civilization setup and private strategy survive a portable save", a
   expect(g.nations[1].profile.style).toBe("Bold");
   expect(g.diplomacy.factions[g.nations[1].factionId].name).toBe("Rome");
 });
+
+test("independent faction discovery, diplomacy and gift cooldown", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.locator(".game-start").click();
+  const game = page.locator(".empires"),
+    tabs = game.locator(".tabs");
+  await tabs.getByText("Game", { exact: true }).click();
+  const wait = page.waitForEvent("download");
+  await game.getByText("Download game").click();
+  const s = JSON.parse(await readFile(await (await wait).path(), "utf8"));
+  const camp = s.g.nations.find((n: { minor?: unknown }) => n.minor);
+  s.g.nations[0].seen.push(camp.minor.home);
+  s.g.nations[0].gold = 500;
+  s.g.turn = 2;
+  await game
+    .locator("input[type=file]")
+    .first()
+    .setInputFiles({
+      name: "frontier.json",
+      mimeType: "application/json",
+      buffer: Buffer.from(JSON.stringify(s)),
+    });
+  await expect(game.getByText("Turn 2 →")).toBeVisible();
+  await tabs.getByText("World", { exact: true }).click();
+  const card = game
+    .locator(".communityGrid .community")
+    .filter({ hasText: camp.name });
+  await expect(card).toBeVisible();
+  const gift = card.getByRole("button", { name: /Gift 30/ });
+  await gift.click();
+  await expect(gift).toHaveCount(0);
+  await card.scrollIntoViewIfNeeded();
+  await page.screenshot({ path: "test-results/community.png" });
+  await expect(game.getByText("Minor-faction inspector")).toHaveCount(0);
+});

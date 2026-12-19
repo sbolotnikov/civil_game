@@ -4,7 +4,7 @@ import type { Book } from "./rules";
 import L from "../../public/locales/en/strategy.json";
 export function goals(g: Game, b: Book, n: Nation) {
   const i = g.nations.indexOf(n),
-    alive = g.nations.filter((o) => o.cities.length);
+    alive = g.nations.filter((o) => !o.minor && o.cities.length);
   const capitals = n.cities.filter((c) => c.built.includes("B13")).length;
   const science = [
     n.cities.some((c) => c.built.includes("D18")),
@@ -44,8 +44,8 @@ export function goals(g: Game, b: Book, n: Nation) {
       icon: "shield",
       note: L.capitals,
       value: capitals,
-      total: g.nations.length,
-      ready: g.nations.length > 1,
+      total: g.nations.filter((o) => !o.minor).length,
+      ready: g.nations.filter((o) => !o.minor).length > 1,
     },
     {
       title: L.science,

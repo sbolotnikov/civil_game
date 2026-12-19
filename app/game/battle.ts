@@ -304,6 +304,22 @@ export function fight(
     j,
     { damage, counter, occupy, unit: u.id, target: p.name },
   );
+  if (enemy.minor) {
+    const m = enemy.minor;
+    m.progress = Math.max(0, m.progress - 2);
+    if (defender && defender.hp <= 0) m.losses++;
+    if (captured && city) {
+      m.history.push(g.turn + " / Conquered by " + n.name);
+      m.protection = {};
+      m.tribute = {};
+      m.request = undefined;
+      if (g.diplomacy.factions[enemy.factionId].stage < 2) {
+        n.cities.splice(n.cities.indexOf(city), 1);
+        m.history.push(g.turn + " / Camp destroyed");
+        outcome = "Camp cleared / " + outcome;
+      }
+    }
+  }
   if (!enemy.cities.length) deactivate(g, enemy.factionId, "eliminated");
   if (g.nations[0] === n || enemy === g.nations[0])
     g.log.push(

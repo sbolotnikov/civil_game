@@ -6,9 +6,11 @@ import {
   migrateEconomy,
 } from "./ledger";
 import { levels, focuses, profile, create, configure } from "./profile";
+import { migrateCommunities } from "./communities";
 import { initialize } from "./diplomacy";
 import { schema as dipSchema, emptyDiplomacy } from "./factions";
 import { discover } from "./contacts";
+import { community, frontier } from "../engine/frontier";
 import { z } from "zod";
 import { World } from "../engine/model";
 import { Book } from "./rules";
@@ -73,39 +75,45 @@ export function readGame(raw: unknown, w: World, b: Book): Game {
       charges: natural,
     })
     .transform((x) => ({ ...x, assignment: x.assignment }));
-  const nation = z.object({
-    profile: profile.default(() => create(w.seed, 0)),
-    factionId: str.default(""),
-    name: str,
-    cities: city.array(),
-    units: unit.array(),
-    gold: num,
-    known: ids,
-    queue: ids,
-    points: values,
-    gov: ref,
-    cards: ids,
-    beliefs: ids,
-    religion: str,
-    symbol: str,
-    settlers: natural,
-    stock: z.record(str, num.nonnegative()),
-    ledger: ledger.default(freshLedger),
-    influence: num,
-    tourism: num,
-    pollution: num,
-    seen: place.array(),
-    routes: natural.array(),
-    war: natural.array(),
-    heroes: ids,
-    renown: num,
-  });
+  const nation = z
+    .object({
+      minor: community.extend({ origin: place, home: place }).optional(),
+      profile: profile.default(() => create(w.seed, 0)),
+      factionId: str.default(""),
+      name: str,
+      cities: city.array(),
+      units: unit.array(),
+      gold: num,
+      known: ids,
+      queue: ids,
+      points: values,
+      gov: ref,
+      cards: ids,
+      beliefs: ids,
+      religion: str,
+      symbol: str,
+      settlers: natural,
+      stock: z.record(str, num.nonnegative()),
+      ledger: ledger.default(freshLedger),
+      influence: num,
+      tourism: num,
+      pollution: num,
+      seen: place.array(),
+      routes: natural.array(),
+      war: natural.array(),
+      heroes: ids,
+      renown: num,
+    })
+    .transform((n) => ({ ...n, minor: n.minor }));
   const parsed = migrateEconomy(
     z
       .object({
+        frontier: frontier.default(() =>
+          frontier.parse({ density: "Disabled" }),
+        ),
         difficulty: z.enum(levels).default("Normal"),
         diplomacy: dipSchema.default(emptyDiplomacy),
-        nations: nation.array().min(1).max(4),
+        nations: nation.array().min(1).max(28),
         turn: natural.positive(),
         speed: str.refine((k) => Array.isArray(b.balance.speeds[k])),
         tiles: z.record(str, ref),
@@ -129,12 +137,37 @@ export function readGame(raw: unknown, w: World, b: Book): Game {
     f.units = unit.array().parse(f.units);
     place.array().parse(f.territory);
   }
+  migrateCommunities(w, parsed, b);
+  const majors = parsed.nations.filter((n) => !n.minor);
+  if (
+    !majors.length ||
+    majors.length > 4 ||
+    parsed.nations.slice(0, majors.length).some((n) => n.minor)
+  )
+    throw Error("Invalid major slots");
+  for (const n of parsed.nations)
+    if (n.minor) {
+      const f = parsed.diplomacy.factions[n.factionId];
+      if (
+        !f ||
+        f.kind === "major" ||
+        n.cities.length > 1 ||
+        n.cities.some((c) => c.at !== n.minor!.home) ||
+        n.minor.acted > parsed.turn ||
+        Object.keys({
+          ...n.minor.tribute,
+          ...n.minor.protection,
+          ...n.minor.aid,
+        }).some((k) => !Object.hasOwn(parsed.diplomacy.factions, k))
+      )
+        throw Error("Invalid independent faction");
+    }
   initialize(parsed, b);
   const old = z
     .object({ nations: z.array(z.object({ profile: z.unknown().optional() })) })
     .parse(raw);
   parsed.nations.forEach((n, i) => {
-    if (old.nations[i].profile === undefined) {
+    if (!n.minor && old.nations[i]?.profile === undefined) {
       const primary = focuses.find(
         (k) => k === parsed.diplomacy.factions[n.factionId].specialization,
       );

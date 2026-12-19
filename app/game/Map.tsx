@@ -1,3 +1,4 @@
+import { visual } from "./Frontier";
 import { useEffect, useRef, useState } from "react";
 import { draw, hex, rt } from "../art";
 import { drawRoutes } from "./drawRoutes";
@@ -290,7 +291,12 @@ export function Board({
               );
               if (district) paint(icon(b.by[district]), x, y, 1.25);
               if (c.at !== j) continue;
-              paint("/game/city.svg", x, y, 1.65);
+              if (n.minor) {
+                const v = visual(g, b, n);
+                paint(v.src, x, y, v.size);
+                if (v.emblem) paint(v.emblem, x + 0.54, y - 0.46, 0.54);
+                if (v.damage) paint("/game/fire.svg", x - 0.41, y - 0.32, 0.54);
+              } else paint("/game/city.svg", x, y, 1.65);
               const size = Math.max(0.25, 12 / z);
               ctx.font = "bold " + size + "px Georgia";
               ctx.textAlign = "center";

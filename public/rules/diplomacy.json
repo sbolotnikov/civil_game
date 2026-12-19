@@ -73,9 +73,9 @@
       "organizations",
       "tribute"
     ],
-    "camp": [],
-    "encampment": [],
-    "settlement": [],
+    "camp": ["war", "peace", "gifts"],
+    "encampment": ["peace", "gifts"],
+    "settlement": ["war", "peace"],
     "city": [],
     "cityState": [],
     "rebel": ["territory", "recruit", "contact", "war", "peace"],

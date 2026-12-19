@@ -15,6 +15,16 @@ export function mapId(w: World, legacy = false) {
       t.resource +
       t.wonder +
       t.start +
+      (t.outpost
+        ? JSON.stringify([
+            t.outpost.stage,
+            t.outpost.type,
+            t.outpost.name,
+            t.outpost.pop,
+            t.outpost.color,
+            t.outpost.school,
+          ])
+        : "") +
       t.moisture +
       t.temperature +
       t.features +

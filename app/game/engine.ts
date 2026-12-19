@@ -7,6 +7,9 @@ import {
 } from "./profile";
 import traits from "../../public/rules/strategy.json";
 import labels from "../../public/locales/en/strategyProfiles.json";
+import { partnership } from "./cooperation";
+import frontierRules from "../../public/rules/frontier.json";
+import { frontier, type Community } from "../engine/frontier";
 import { initialize } from "./diplomacy";
 import { emptyDiplomacy } from "./factions";
 import { discover, crossing, borderEvent } from "./contacts";
@@ -87,6 +90,7 @@ export function unit(id: string, at: number, b: Book) {
 export type Unit = ReturnType<typeof unit>;
 export function nation(at: number, i: number, b: Book) {
   return {
+    minor: undefined as Community | undefined,
     profile: create("legacy", i),
     factionId: "nation-" + i,
     name: [
@@ -132,9 +136,18 @@ export function nation(at: number, i: number, b: Book) {
 }
 export type Nation = ReturnType<typeof nation>;
 function seedGame(w: World, b: Book, speed: string, at: number, count = 4) {
-  const land = w.tiles.filter((t) => !peak(t) && !water(t) && !t.wonder);
+  const reserved = w.tiles.filter((t) => t.outpost);
+  const land = w.tiles.filter(
+    (t) =>
+      !peak(t) &&
+      !water(t) &&
+      !t.wonder &&
+      !reserved.some((x) => dist(w, x, t) < 4),
+  );
   if (!land.length) throw Error("Choose a map with land");
-  const starts = land.filter((t) => t.start);
+  const starts = land.filter(
+    (t) => t.start && !t.start.startsWith("Settlement"),
+  );
   const sites = [
     land.find((t) => t.id === at) ??
       starts[0] ??
@@ -155,6 +168,7 @@ function seedGame(w: World, b: Book, speed: string, at: number, count = 4) {
     reveal(w, n, b);
   }
   const game = {
+    frontier: frontier.parse({ density: "Disabled" }),
     difficulty: "Normal" as Difficulty,
     diplomacy: emptyDiplomacy(),
     nations,
@@ -219,12 +233,18 @@ export function slots(b: Book, n: Nation, cards: string[]) {
   }
   return left;
 }
+function reach(g: Game, c: City) {
+  const owner = g.nations.find((n) => n.minor && n.cities[0] === c);
+  return owner
+    ? frontierRules.stages[g.diplomacy.factions[owner.factionId].stage].radius
+    : c.border >= 250
+      ? 3
+      : c.border >= 40
+        ? 2
+        : 1;
+}
 export function territory(w: World, g: Game, c: City) {
-  return radius(
-    w,
-    w.tiles[c.at],
-    c.border >= 250 ? 3 : c.border >= 40 ? 2 : 1,
-  ).filter(
+  return radius(w, w.tiles[c.at], reach(g, c)).filter(
     (j) =>
       !peak(w.tiles[j]) &&
       !g.nations.some((n) =>
@@ -232,7 +252,14 @@ export function territory(w: World, g: Game, c: City) {
           (o) =>
             o !== c &&
             dist(w, w.tiles[j], w.tiles[o.at]) <=
-              (o.border >= 250 ? 3 : o.border >= 40 ? 2 : 1) &&
+              (n.minor
+                ? frontierRules.stages[g.diplomacy.factions[n.factionId].stage]
+                    .radius
+                : o.border >= 250
+                  ? 3
+                  : o.border >= 40
+                    ? 2
+                    : 1) &&
             (dist(w, w.tiles[j], w.tiles[o.at]) <
               dist(w, w.tiles[j], w.tiles[c.at]) ||
               (dist(w, w.tiles[j], w.tiles[o.at]) ===
@@ -305,7 +332,7 @@ export function price(w: World, g: Game, b: Book, n: Nation, d: Def) {
       (geo ? 1 - b.balance.geoBonus / 100 : 1) *
       (fabrication(n, d) ? 2 : 1) *
       (d.kind === "Building" && n.cards.includes("P2") ? 0.85 : 1)) /
-      (1 + (focus ? bonus(n, focus, era(b, n)) : 0) / 100),
+      (1 + (focus && !n.minor ? bonus(n, focus, era(b, n)) : 0) / 100),
   );
 }
 export const constructionRate = (y: Values) =>
@@ -483,14 +510,33 @@ export function income(w: World, g: Game, b: Book, n: Nation, c: City) {
       g.turn,
     );
   const age = era(b, n);
-  for (const k of [n.profile.primary, n.profile.secondary]) {
-    const key = traits.traits[k][0];
-    if (
-      ["Gold", "Science", "Culture", "Faith", "Influence"].includes(key) &&
-      calc(key) > 0
-    )
-      add(labels[k][0], key, bonus(n, k, age), "%");
-  }
+  if (n.minor) {
+    const f = g.diplomacy.factions[n.factionId];
+    if (f.stage < 3) {
+      add("Local gathering", "Food", 3 + Math.min(c.pop, 4));
+      add("Local shelter", "Housing", 4);
+      add("Local exchange", "Gold", 2);
+    }
+    if (f.stage === 4) {
+      const [name, key, v] = frontierRules.abilities[n.minor.school];
+      add(String(name), String(key), Number(v));
+    }
+  } else
+    for (const k of [n.profile.primary, n.profile.secondary]) {
+      const key = traits.traits[k][0];
+      if (
+        ["Gold", "Science", "Culture", "Faith", "Influence"].includes(key) &&
+        calc(key) > 0
+      )
+        add(labels[k][0], key, bonus(n, k, age), "%");
+    }
+  if (!n.minor && c === n.cities[0])
+    for (const o of g.nations) {
+      const share = partnership(g, n, o);
+      if (!share || !o.minor) continue;
+      const [name, key, amount] = frontierRules.abilities[o.minor.school];
+      add(o.name + " / " + name, String(key), Number(amount) * share);
+    }
   const maintenance = calc("Maintenance");
   add(labelText("Maintenance"), "Gold", -maintenance);
   add(labelText("Pollution"), "Health", -Math.floor(n.pollution / 50));

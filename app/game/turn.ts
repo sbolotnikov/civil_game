@@ -1,3 +1,5 @@
+import { prepareMinor, majorRelations, finishFrontier } from "./frontierTurn";
+import R from "../../public/rules/frontier.json";
 import { discover, borderEvent } from "./contacts";
 import { tickDiplomacy, known } from "./diplomacy";
 import { planTurn, explore, assign } from "./planner";
@@ -40,8 +42,8 @@ export function score(n: Nation) {
 }
 export function victory(g: Game, b: Book, n: Nation) {
   const t = b.balance.thresholds,
-    all = g.nations.filter((o) => o.cities.length);
-  if (!n.cities.length) return "";
+    all = g.nations.filter((o) => !o.minor && o.cities.length);
+  if (n.minor || !n.cities.length) return "";
   const achieved = goals(g, b, n).find((x) => x.ready && x.value >= x.total);
   if (achieved) return achieved.title;
   if (
@@ -250,7 +252,9 @@ export function turn(w: World, g: Game, b: Book, pilot = false) {
   const rates = ["Science", "Culture", "Faith"];
   for (const [i, n] of g.nations.entries()) {
     if (!n.cities.length) continue;
-    if (i || pilot) {
+    if (n.minor) prepareMinor(w, g, b, n);
+    else if (i || pilot) {
+      majorRelations(g, b, n);
       auto(w, g, b, n);
     }
     for (const u of n.units) {
@@ -297,7 +301,7 @@ export function turn(w: World, g: Game, b: Book, pilot = false) {
       const d = b.by[c.queue[0]],
         waiting =
           d && (missing(n, d).length > 0 || (d.id === "U4" && c.pop < 2));
-      if (!waiting) c.work += constructionRate(y);
+      if (!waiting && (!n.minor || d)) c.work += constructionRate(y);
       if (d && !waiting) {
         const cost = price(w, g, b, n, d);
         if (reason(w, g, b, n, c, d)) {
@@ -306,7 +310,15 @@ export function turn(w: World, g: Game, b: Book, pilot = false) {
             if (!i) g.log.push(c.name + " - " + L.lost);
           }
           c.queue.shift();
-        } else if (c.work >= cost && finish(w, g, b, n, c, d)) {
+        } else if (
+          c.work >= cost &&
+          (!n.minor || d.kind !== "Unit" || n.gold >= R.recruit) &&
+          finish(w, g, b, n, c, d)
+        ) {
+          if (n.minor && d.kind === "Unit") {
+            n.gold -= R.recruit;
+            n.minor.recruit = g.turn + R.recruitCooldown;
+          }
           if (!i) g.recap.completed[g.log.length - 1] = d.id;
           c.work -= cost;
           c.queue.shift();
@@ -331,7 +343,7 @@ export function turn(w: World, g: Game, b: Book, pilot = false) {
         if (!i) g.log.push(g.turn + " · " + n.name + " · " + d.name);
       }
     }
-    if (n.known.includes("R3"))
+    if (n.known.includes("R3") && (!n.minor || n.minor.school === "Religious"))
       for (const [j, o] of g.nations.entries())
         for (const c of o.cities) {
           const nearby = n.cities.some(
@@ -340,12 +352,14 @@ export function turn(w: World, g: Game, b: Book, pilot = false) {
           if (
             i === j ||
             ((nearby || n.routes.includes(j) || o.routes.includes(i)) &&
-              g.turn % (o.cards.includes("P13") ? 8 : 4) === i)
+              g.turn % (o.cards.includes("P13") ? 8 : 4) ===
+                i % (o.cards.includes("P13") ? 8 : 4))
           )
             convert(c, i);
         }
   }
   discover(w, g, b);
+  finishFrontier(w, g, b);
   tickDiplomacy(g);
   for (const n of g.nations) {
     const result = victory(g, b, n);

@@ -433,7 +433,29 @@ export function formal(
     (state === "ceasefire" && r.state !== "war")
   )
     return false;
-  if (state === "war") r.route = false;
+  if (state === "war") {
+    r.route = false;
+    for (const [x, y] of [
+      [a, b],
+      [b, a],
+    ]) {
+      const slot = g.diplomacy.factions[x].slot,
+        m = slot === undefined ? undefined : g.nations[slot].minor;
+      if (!m) continue;
+      if ((m.tribute[y] ?? 0) > g.turn || (m.protection[y] ?? 0) > g.turn) {
+        m.history.push(
+          g.turn + " / Pact broken by " + g.diplomacy.factions[a].name,
+        );
+        delete m.tribute[y];
+        delete m.protection[y];
+        record(g, a, b, "adjustment", {
+          source: "breach-" + g.turn + "-" + a,
+          context: { action: "Broke pact" },
+          delta: { trust: -20, grievances: 14 },
+        });
+      }
+    }
+  }
   r.state = state;
   sync(g, r);
   return emit(g, r, a, b, state);
@@ -450,7 +472,10 @@ export function canRoute(g: Game, a: string, b: string) {
     g.diplomacy.factions[b].slot === undefined
   )
     return false;
-  const n = g.nations[f.slot];
+  const n = g.nations[f.slot],
+    other = g.diplomacy.factions[b];
+  if (!r.route && other.kind !== "major" && !capabilities(g, b).has("trade"))
+    return false;
   return (
     r.route ||
     (capabilities(g, a).has("trade") &&
@@ -786,14 +811,14 @@ export function initialize(g: Game, b?: typeof standard) {
         flag: n.symbol,
         created: 1,
         slot: i,
-        religion: n.religion,
+        religion: n.religion || undefined,
         status: n.cities.length ? "active" : "eliminated",
       });
     const f = db.factions[id];
     if (f.slot !== i) throw Error("Invalid ownership " + id);
     f.name = n.name;
     f.flag = n.symbol;
-    f.religion = n.religion;
+    f.religion = n.religion || undefined;
   }
   for (const [i, n] of g.nations.entries()) {
     for (const j of new Set([...n.war, ...n.routes])) {

@@ -39,3 +39,39 @@ for (const [width, height] of [
     await expect(page.getByRole("dialog")).toHaveCount(0);
     expect(errors).toEqual([]);
   });
+
+test("edit an independent city and preserve its identity on reload", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1366, height: 820 });
+  await page.goto("/");
+  const button = (name: string) =>
+    page.getByRole("button", { name, exact: true });
+  await button("Grassland").click();
+  const x = 850,
+    y = 409;
+  await page.mouse.click(x, y);
+  await button("Select (V)").click();
+  await page.mouse.click(x, y);
+  await page.getByText("Independent faction", { exact: true }).click();
+  await button("Place camp").click({ timeout: 5000 });
+  const panel = page.locator(".inspector");
+  await panel.getByRole("combobox", { name: "Stage" }).selectOption("3");
+  await panel.getByLabel("Community name").fill("Silver Reach");
+  await panel
+    .getByRole("combobox", { name: "Archetype" })
+    .selectOption("Merchant");
+  await page.keyboard.press("Control+s");
+  await expect(page.locator("footer")).toContainText("Saved locally");
+  await page.reload();
+  await button("Select (V)").click();
+  await page.mouse.click(x, y);
+  await expect(panel.getByLabel("Community name")).toHaveValue("Silver Reach");
+  await expect(panel.getByRole("combobox", { name: "Stage" })).toHaveValue("3");
+  await expect(panel.getByRole("combobox", { name: "Archetype" })).toHaveValue(
+    "Merchant",
+  );
+  await button("Remove community").click();
+  await page.getByText("Independent faction", { exact: true }).click();
+  await expect(button("Place camp")).toBeEnabled();
+});

@@ -1,3 +1,4 @@
+import { CommunityCard } from "./Frontier";
 import { allowance } from "./tactics";
 import { keep, classGuide } from "./classes";
 import { rim } from "./Colors";
@@ -53,6 +54,7 @@ function entry(d: Def) {
   );
 }
 export function TileInfo({
+  play,
   w,
   g,
   b,
@@ -68,6 +70,7 @@ export function TileInfo({
   g: Game;
   b: Book;
   j: number;
+  play: (fn: (v: Game) => void) => void;
   action?: React.ReactNode;
   improve: (id: string) => void;
   close: () => void;
@@ -191,6 +194,9 @@ export function TileInfo({
         </small>
       )}
       {city && n.seen.includes(city.at) && <FaithShare g={g} c={city} />}
+      {owner?.minor && (
+        <CommunityCard o={owner} w={w} g={g} b={b} play={play} />
+      )}
       {site && !district && walls(site.city.built) > 0 && (
         <small>
           {tr("walls")} +{walls(site.city.built)} {tr("wallNote")}

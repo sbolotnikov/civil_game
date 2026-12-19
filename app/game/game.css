@@ -1764,3 +1764,76 @@
     display: block;
   }
 }
+
+.frontierSettings,
+.frontierList {
+  margin: 16px 0;
+}
+.frontierSettings summary,
+.community summary,
+.frontierList summary {
+  color: #e8c788;
+  cursor: pointer;
+  padding: 8px 0;
+}
+.communityGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+  gap: 12px;
+  margin: 12px 0;
+}
+.community {
+  background: linear-gradient(135deg, #183544, #0c1e2c);
+  border: 1px solid #34576a;
+  border-left: 4px solid;
+  border-radius: 10px;
+  padding: 14px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.community small {
+  display: block;
+  color: #bed3de;
+  margin-top: 6px;
+}
+.community p {
+  margin: 8px 0;
+  font-size: 14px;
+}
+.empires .community > img {
+  width: 72px;
+  height: 68px;
+  float: right;
+}
+.empires .community .crest {
+  width: 24px;
+  height: 24px;
+  vertical-align: middle;
+  margin-right: 6px;
+}
+.community .lineup {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  clear: both;
+  margin-top: 10px;
+}
+.empires .community button {
+  font-size: 13px;
+  height: auto;
+  white-space: normal;
+}
+.community progress {
+  display: block;
+  accent-color: #65ceb0;
+  width: 100%;
+  height: 10px;
+  margin-top: 12px;
+}
+.frontierList pre {
+  max-height: 40vh;
+  overflow: auto;
+}
+.tile-info .community {
+  margin: 8px 0;
+}

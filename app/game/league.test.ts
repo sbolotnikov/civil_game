@@ -3,6 +3,8 @@ import { writeFileSync } from "node:fs";
 import { generateWorld } from "../engine/generate";
 import { defaults } from "../engine/model";
 import { standard as b, tracks } from "./rules";
+import { seedCommunities, minors, factionOf } from "./communities";
+import { frontier } from "../engine/frontier";
 import { start, era } from "./engine";
 import { score, turn } from "./turn";
 import { diagnostics } from "./diplomacy";
@@ -22,8 +24,10 @@ const combinations: [Focus, Focus][] = [
 ];
 const scenario = z.object({
   seed: z.string(),
+  frontier: frontier.optional(),
   width: z.number().int().min(40).max(200).default(50),
   height: z.number().int().min(30).max(150).default(36),
+  endless: z.boolean().default(false),
   turns: z.number().int().min(1).max(500).default(100),
   difficulty: z.enum(levels).default("Normal"),
   count: z.number().int().min(2).max(4).default(4),
@@ -80,7 +84,13 @@ function run(input: unknown) {
       emergencies: 0,
     };
   });
+  if (s.frontier) {
+    g.frontier = s.frontier;
+    seedCommunities(w, g, b);
+  }
   const checkpoints = [];
+  const recruited = new Map<string, number>();
+
   let elapsed = 0,
     max = 0;
   for (let i = 1; i <= s.turns && !g.winner; i++) {
@@ -88,10 +98,19 @@ function run(input: unknown) {
       cities = g.nations.flatMap((n) => n.cities);
     const before = performance.now();
     turn(w, g, b, true);
+    if (s.endless) g.winner = "";
     const ms = performance.now() - before;
     elapsed += ms;
-    max = Math.max(max, ms);
     g.nations.forEach((n, j) => {
+      if (n.minor && units[j])
+        recruited.set(
+          n.factionId,
+          (recruited.get(n.factionId) ?? 0) +
+            n.units.filter((u) => !units[j].has(u) && b.by[u.id].str).length,
+        );
+    });
+    max = Math.max(max, ms);
+    g.nations.slice(0, stats.length).forEach((n, j) => {
       const r = stats[j];
       r.extracted += Object.values(n.ledger.last).reduce(
         (s, x) => s + x.production,
@@ -107,8 +126,77 @@ function run(input: unknown) {
     if ([25, 50, 100, 200, 500, s.turns].includes(i) || g.winner) {
       expect(diagnostics(g)).toEqual([]);
       const events = Object.values(g.diplomacy.pairs).flatMap((r) => r.history);
+      const communities = g.nations.filter((o) => o.minor);
+      const durations = communities.flatMap((o) => {
+        const h = o.minor!.history,
+          line = h.find((x) => x.includes("Became City-state"));
+        return line ? [parseInt(line) - parseInt(h[0])] : [];
+      });
+      const history = communities.flatMap((o) => o.minor!.history);
+      const count = (action: string) =>
+        history.filter((x) => x.includes(action)).length;
       checkpoints.push({
         turn: i,
+        communities: s.frontier
+          ? {
+              active: minors(g).length,
+              totalActive: g.nations.filter((n) => n.cities.length).length,
+              spawned: communities.length,
+              destroyed: count("Camp destroyed"),
+              conquests: count("Conquered by"),
+              restored: count("Independence restored"),
+              integrated: count("Joined "),
+              raids: count("Raid on "),
+              tribute: count(" / tribute"),
+              hires: count(" / hire"),
+              aid: count(" / aid"),
+              completed: count(" / quest"),
+              peaceful: Object.values(g.diplomacy.pairs).filter(
+                (r) =>
+                  r.state === "peace" &&
+                  [r.a, r.b].some((x) => x.startsWith("community-")),
+              ).length,
+              recruited: [...recruited.values()].reduce((s, v) => s + v, 0),
+              meanTurnsToState: durations.length
+                ? durations.reduce((s, v) => s + v, 0) / durations.length
+                : null,
+
+              stages: [0, 1, 2, 3, 4].map(
+                (stage) =>
+                  minors(g).filter((o) => factionOf(g, o).stage === stage)
+                    .length,
+              ),
+              records: g.nations
+                .filter((n) => n.minor)
+                .map((n) => ({
+                  id: n.factionId,
+                  name: n.name,
+                  stage: factionOf(g, n).stage,
+                  status: factionOf(g, n).status,
+                  type: n.minor!.type,
+                  ability: n.minor!.school,
+                  pop: n.cities[0]?.pop ?? 0,
+                  gold: Math.round(n.gold),
+                  units: n.units.length,
+                  structures: n.cities[0]?.built,
+                  stock: n.stock,
+                  techs: n.known.length,
+                  progress: Math.round(n.minor!.progress),
+                  history: n.minor!.history.slice(),
+                })),
+              interactions: events
+                .filter(
+                  (e) =>
+                    e.actor.startsWith("community-") ||
+                    e.target.startsWith("community-"),
+                )
+                .reduce<Record<string, number>>((s, e) => {
+                  const k = String(e.context.action ?? e.type);
+                  s[k] = (s[k] || 0) + 1;
+                  return s;
+                }, {}),
+            }
+          : undefined,
         contacts: Object.keys(g.diplomacy.pairs).length,
         intentions: g.diplomacy.intentions.length,
         wars: events.filter((e) => e.type === "war").length,
@@ -116,7 +204,7 @@ function run(input: unknown) {
         eliminated: g.nations.filter((n) => !n.cities.length).length,
         msPerTurn: +(elapsed / i).toFixed(2),
         peakMs: +max.toFixed(1),
-        nations: g.nations.map((n, j) => {
+        nations: g.nations.slice(0, stats.length).map((n, j) => {
           const built = n.cities
             .flatMap((c) => c.built)
             .map((id) => b.by[id].kind);
@@ -177,7 +265,12 @@ it.runIf(!!process.env.AI_LEAGUE)(
         { seed: "dawn", difficulty: "Easy", turns: 50, count: 2 },
       );
     const reports = cases.map(run);
-    writeFileSync("AI-results.json", JSON.stringify(reports, null, 2) + "\n");
+    writeFileSync(
+      reports.some((x: ReturnType<typeof run>) => x.scenario.frontier)
+        ? "Frontier-results.json"
+        : "AI-results.json",
+      JSON.stringify(reports, null, 2) + "\n",
+    );
   },
   900000,
 );

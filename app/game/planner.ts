@@ -479,6 +479,7 @@ function outreach(w: World, b: Book, g: Game, n: Nation, a: Assessment) {
       (f) =>
         eligible(g, me, f.id) &&
         f.slot !== undefined &&
+        !g.nations[f.slot].minor &&
         (p.cooldown[f.id] ?? 0) <= g.turn,
     )
     .map((f) => {

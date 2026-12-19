@@ -11,6 +11,7 @@ import { labelText } from "./text";
 import { AppPanel } from "../pwa";
 import { guide, say as tr } from "./text";
 import { fabrication, recipe, materials, consume, missing } from "./market";
+import { Communities } from "./Frontier";
 import { Diplomacy } from "./Embassy";
 import { known as hasContact } from "./diplomacy";
 import { build as executeBuild } from "./planner";
@@ -50,7 +51,6 @@ import {
 } from "./rules";
 import {
   Game,
-  start,
   income,
   move,
   found,
@@ -70,6 +70,8 @@ import {
   era,
 } from "./engine";
 import { turn, simulate } from "./turn";
+import { start as baseGame } from "./engine";
+import { campaignStart as start } from "./communities";
 import { Setup, Overview } from "./Profiles";
 import { Board, icon } from "./Map";
 import P from "../../public/locales/en/progression.json";
@@ -387,7 +389,15 @@ export function Campaign({
         const b = s ? restoreRules(s.r) : standard;
         if (alive) existing(!!s);
         if (alive)
-          set({ id, b, g: s ? upgradeGame(readGame(s.g, w, b)) : start(w, b) });
+          set({
+            id,
+            b,
+            g: s
+              ? upgradeGame(readGame(s.g, w, b))
+              : setup
+                ? baseGame(w, b)
+                : start(w, b),
+          });
       })
       .catch((e) => warn(String(e)));
     return () => {
@@ -953,6 +963,7 @@ function Match({
         <div className="field">
           {details && (
             <TileInfo
+              play={play}
               action={
                 battle || challenge ? (
                   <button className="primary" onClick={() => showTile(false)}>
@@ -2168,6 +2179,7 @@ function Match({
             <>
               <Strategy g={g} b={b} />
               <Overview w={w} g={g} b={b} />
+              <Communities g={g} w={w} b={b} play={play} />
               <Diplomacy g={g} b={b} play={play} />
               <button onClick={() => go("Resources")}>
                 {labelText("Inventory")} / {labelText("Resources")}

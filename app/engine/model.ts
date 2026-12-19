@@ -7,6 +7,7 @@ import {
   lookupDefinition,
   meets,
 } from "./catalog";
+import { placement, type Placement } from "./frontier";
 import { z } from "zod";
 import { index, Point, getNeighbors } from "./hex";
 import { terrains } from "./data";
@@ -94,7 +95,7 @@ export const keys: Record<Layer, (keyof Tile)[]> = {
   Features: ["features"],
   Resources: ["resource"],
   Wonders: ["wonder"],
-  Starts: ["start"],
+  Starts: ["start", "outpost"],
   Rivers: ["edges", "watershed"],
 };
 export type Edge = {
@@ -117,6 +118,7 @@ export type Tile = Point & {
   features: string[];
   resource: string;
   wonder: string;
+  outpost?: Placement;
   start: string;
   watershed: number;
   edges: Record<number, Edge>;
@@ -303,6 +305,7 @@ const shape = configShape.extend({
         features: z.array(str),
         resource: str,
         wonder: str,
+        outpost: placement.optional(),
         start: str,
         watershed: num,
         locks: z.array(z.enum(layers)),
