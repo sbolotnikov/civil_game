@@ -425,6 +425,9 @@ test("switches independent map layers and remembers them", async ({ page }) => {
     menu = game.locator(".layer-control>button");
   await menu.click();
   const sw = (name: string) => game.getByRole("switch", { name, exact: true });
+  await expect(sw("Interior borders")).not.toBeChecked();
+  await expect(sw("Hex grid")).not.toBeChecked();
+  await sw("Interior borders").check();
   await sw("Production").check();
   await sw("Food").check();
   await sw("Resources").uncheck();
@@ -439,7 +442,10 @@ test("switches independent map layers and remembers them", async ({ page }) => {
   await menu.click();
   await expect(sw("Production")).toBeChecked();
   await expect(sw("Resources")).not.toBeChecked();
+  await expect(sw("Interior borders")).toBeChecked();
+  await expect(sw("Hex grid")).not.toBeChecked();
   await game.getByText("Reset layers").click();
+  await expect(sw("Interior borders")).not.toBeChecked();
   await expect(sw("Production")).not.toBeChecked();
   await expect(sw("Resources")).toBeChecked();
 });
@@ -792,4 +798,42 @@ test("missing research blocks confirmation and links to the right tree", async (
   await game.getByText("Queue with prerequisites").click();
   await game.locator(".crown .primary").click();
   await expect(dialog.getByText("End turn", { exact: true })).toBeEnabled();
+});
+test("landscape wonders and coast remain playable with perimeter borders", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.locator(".game-start").click();
+  const game = page.locator(".empires");
+  await game.locator(".tabs").getByText("Game", { exact: true }).click();
+  const wait = page.waitForEvent("download");
+  await game.getByText("Download game").click();
+  const s = JSON.parse(await readFile(await (await wait).path(), "utf8"));
+  const n = s.g.nations[0],
+    at = n.cities[0].at;
+  const w = s.world;
+  n.seen = w.tiles.map((t: { id: number }) => t.id);
+  for (const t of w.tiles) if (t.wonder === "Mount Everest") t.wonder = "";
+  Object.assign(w.tiles[at + 1], {
+    wonder: "Mount Everest",
+    terrain: "Grassland",
+    resource: "",
+  });
+  w.tiles[at + 2].terrain = "Coast";
+  s.id = mapId(w);
+  await game
+    .locator("input[type=file]")
+    .setInputFiles({
+      name: "landscape.json",
+      mimeType: "application/json",
+      buffer: Buffer.from(JSON.stringify(s)),
+    });
+  const canvas = game.locator(".board canvas");
+  await expect(canvas).toBeVisible();
+  const box = (await canvas.boundingBox())!;
+  await canvas.click({
+    position: { x: box.width / 2 + 76, y: box.height / 2 },
+  });
+  await expect(game.locator(".tile-info")).toContainText("Mount Everest");
+  await canvas.screenshot({ path: "shotLandscape.png" });
 });

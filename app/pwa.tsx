@@ -58,19 +58,11 @@ export function AppPanel({ w }: { w: World }) {
   async function share(map: boolean) {
     set("");
     try {
-      if (!map && !local) {
-        const url = location.origin + "/";
-        if (navigator.share)
-          await navigator.share({
-            title: text.name,
-            text: text.description,
-            url,
-          });
-        else {
-          await navigator.clipboard.writeText(url);
-          set(text.copied);
-        }
-        return;
+      const url = !map && !local ? location.origin + "/" : "";
+      async function cover() {
+        const response = await fetch("/share.png");
+        if (!response.ok) throw Error(text.failed);
+        return response.blob();
       }
       const blob = map
         ? await new Promise<Blob>((resolve, reject) =>
@@ -78,16 +70,20 @@ export function AppPanel({ w }: { w: World }) {
               b ? resolve(b) : reject(),
             ),
           )
-        : await (await fetch("/share.png")).blob();
+        : await cover();
       const file = new File([blob], map ? "empires-map.png" : "empires.png", {
         type: "image/png",
       });
+      const payload: ShareData = {
+        title: map ? w.name : text.name,
+        files: [file],
+      };
       if (navigator.canShare?.({ files: [file] })) {
         try {
-          await navigator.share({
-            title: map ? w.name : text.name,
-            files: [file],
-          });
+          const linked = { ...payload, text: text.description, url };
+          await navigator.share(
+            url && navigator.canShare(linked) ? linked : payload,
+          );
           return;
         } catch (e) {
           if ((e as Error).name === "AbortError") return;
@@ -98,6 +94,15 @@ export function AppPanel({ w }: { w: World }) {
       a.download = file.name;
       a.click();
       setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+      if (url && navigator.clipboard) {
+        try {
+          await navigator.clipboard.writeText(url);
+          set(text.copied);
+          return;
+        } catch {
+          // The PNG is still available when clipboard permission is denied.
+        }
+      }
       set(text.download);
     } catch (e) {
       if ((e as Error).name !== "AbortError") set(text.failed);

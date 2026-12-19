@@ -59,3 +59,35 @@ test("install, share and resume offline", async ({ page, context }) => {
     expect((await event).suggestedFilename()).toMatch(/\.png$/);
   }
 });
+
+test("native shares supply an image for both app and map", async ({ page }) => {
+  await page.goto("/");
+  await page.locator(".game-start").click();
+  await page.locator(".tabs").getByText("Game", { exact: true }).click();
+  await page.evaluate(() => {
+    Object.defineProperties(navigator, {
+      canShare: { value: () => true },
+      share: {
+        value: async (data: ShareData) => {
+          const file = data.files![0];
+          const image = await createImageBitmap(file);
+          document.body.dataset.shared = [
+            file.name,
+            file.type,
+            image.width,
+          ].join("/");
+          image.close();
+        },
+      },
+    });
+  });
+  for (const [action, result] of [
+    ["Share app", "empires.png/image/png/1200"],
+    ["Share full map", "empires-map.png/image/png/1600"],
+  ]) {
+    await page.getByText(action, { exact: true }).click();
+    await expect(page.locator("body")).toHaveAttribute("data-shared", result, {
+      timeout: 15000,
+    });
+  }
+});

@@ -23,7 +23,9 @@ import { Unit } from "./engine";
 import { Game, territory } from "./engine";
 import { Book, Def } from "./rules";
 import unitPack from "./unitPack.json";
+import { wonderArt } from "./wonderArt";
 export function icon(d: Def) {
+  if (d.kind === "Wonder") return wonderArt(d.id) ?? "/game/book.svg";
   if (d.kind === "Unit" && Object.hasOwn(unitPack, d.id))
     return "/game/Unit/Unit_pack/" + unitPack[d.id as keyof typeof unitPack];
   if (d.kind === "Supply")
@@ -171,9 +173,38 @@ export function Board({
               (borders.get(j) || "#ffffff") +
               (faith && borders.has(j) ? "88" : "24");
             ctx.fill();
-            ctx.strokeStyle = j === target ? "white" : borders.get(j)!;
-            ctx.lineWidth = j === target ? 0.075 : 0.035;
-            ctx.stroke();
+            const color = borders.get(j);
+            if (color) {
+              ctx.save();
+              ctx.lineCap = "round";
+              dirs.forEach(([q, dr], d) => {
+                const other = index(w, { q: p.q + q, r: p.r + dr });
+                const inside = borders.get(other) === color;
+                if (inside && !layers.interiors) return;
+                ctx.save();
+                ctx.translate(x, y);
+                ctx.rotate((d * Math.PI) / 3);
+                const side = new Path2D();
+                const a = inside ? 0.866 : 0.83;
+                side.moveTo(a, -0.515);
+                side.lineTo(a, 0.515);
+                if (!inside) {
+                  ctx.strokeStyle = "#102331b0";
+                  ctx.lineWidth = 0.096;
+                  ctx.stroke(side);
+                }
+                ctx.strokeStyle = inside ? color + "99" : color;
+                ctx.lineWidth = inside ? 0.026 : 0.06;
+                ctx.stroke(side);
+                ctx.restore();
+              });
+              ctx.restore();
+            }
+            if (j === target) {
+              ctx.strokeStyle = "white";
+              ctx.lineWidth = 0.075;
+              ctx.stroke();
+            }
           }
           if (sites?.includes(j)) {
             const k = sites.indexOf(j);

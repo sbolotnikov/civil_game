@@ -95,3 +95,11 @@ yarn e2e
 
 Playwright expects locally installed Chrome and a running server on localhost port 3000. For the offline and performance probes start a production server on port 3100 using yarn local, then run node scripts/check-offline.cjs and node scripts/benchmark.cjs. URL_BASE overrides the probe origin. Benchmarks depend on CPU, GPU backend and concurrent load. See IMPLEMENTATION.md for remaining work.
 
+
+## Wonder artwork and sharing
+
+Replace the matching SVG in `public/game/Wonder/wonder_pack/` for natural or constructed wonders. Use lowercase names with underscores, for example `mount_everest.svg` or `great_pyramid.svg`. The filename list is in `app/game/wonderPack.json`. A square 100 × 100 SVG works best. Existing in-game artwork overrides take priority.
+
+Run `yarn wonders` to fill missing files from the original artwork. Development and production builds run this automatically. Rebuild for installed offline copies.
+
+Share app uses `public/share.png` (1200 × 630). Set `NEXT_PUBLIC_SITE_URL` to the public HTTPS origin before building so social crawlers can retrieve the preview. Share full map exports the current map as a PNG.

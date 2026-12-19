@@ -10,7 +10,7 @@
   "share": "Share app",
   "map": "Share full map",
   "download": "Image downloaded. You can share the PNG file.",
-  "copied": "App link copied.",
+  "copied": "Image downloaded and app link copied.",
   "failed": "Sharing failed. Try exporting the map instead.",
   "local": "Local sharing uses an image. Your saved games stay on this device."
 }

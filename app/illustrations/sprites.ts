@@ -8,12 +8,14 @@ export function sprite(
   kind: string,
   panorama = false,
   original = false,
+  landscape = false,
 ) {
   const key = JSON.stringify([
     name,
     kind,
     panorama,
     original,
+    landscape,
     useArt.getState().version,
   ]);
   const cached = cache.get(key);
@@ -27,6 +29,16 @@ export function sprite(
   if (panorama) {
     if (img) c.drawImage(img, 0, 0, 100, 100);
     else wonder(c, name);
+    if (landscape) {
+      const fade = c.createRadialGradient(50, 49, 23, 50, 50, 50);
+      fade.addColorStop(0, "#fff");
+      fade.addColorStop(0.48, "#ffffffed");
+      fade.addColorStop(0.82, "#ffffff50");
+      fade.addColorStop(1, "#ffffff00");
+      c.globalCompositeOperation = "destination-in";
+      c.fillStyle = fade;
+      c.fillRect(0, 0, 100, 100);
+    }
   } else {
     const landmark = kind === "Wonder";
     const rim = landmark

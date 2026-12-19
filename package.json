@@ -13,8 +13,9 @@
     "start": "next start",
     "e2e": "playwright test",
     "units": "node scripts/unit-pack.cjs",
-    "prebuild": "node scripts/unit-pack.cjs",
-    "predev": "node scripts/unit-pack.cjs"
+    "wonders": "node scripts/wonder-pack.cjs",
+    "prebuild": "node scripts/art-packs.cjs",
+    "predev": "node scripts/art-packs.cjs"
   },
   "keywords": [],
   "author": "",

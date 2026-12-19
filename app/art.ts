@@ -2,6 +2,7 @@ import {
   World,
   Tile,
   water,
+  edgeAt,
   peak,
   forest,
   fertility,
@@ -34,7 +35,7 @@ export const overlays = [
   "Names",
   "Yields",
 ];
-export const initial = [0, 1, 2, 3, 4, 5, 8];
+export const initial = [1, 2, 3, 4, 5, 8];
 export const rt = Math.sqrt(3);
 export function poly(c: C, color: string, ...p: number[]) {
   c.beginPath();
@@ -144,7 +145,8 @@ export function color(t: Tile, m = 0) {
 }
 import { asset } from "./illustrations/library";
 import { detail, edge, shore as paintShore } from "./illustrations/details";
-import { medallion } from "./illustrations/sprites";
+import { medallion, sprite } from "./illustrations/sprites";
+import { watercourse } from "./illustrations/watercourse";
 export function draw(
   c: C,
   w: World,
@@ -208,7 +210,7 @@ export function draw(
         grad.addColorStop(1, "transparent");
         c.fillStyle = grad;
         c.fillRect(0, -0.82, 0.9, 1.64);
-        if (shore && wet) paintShore(c, rand);
+        if (shore && wet && asset("Overlay", "Shoreline")) paintShore(c, rand);
         c.restore();
       }
       if (fine) surface(c, Math.floor(rand() * 12), wet);
@@ -233,6 +235,29 @@ export function draw(
     }
     c.restore();
   }
+  if (!m && R >= 6 && !asset("Overlay", "Shoreline")) {
+    for (const { x, y, t } of cells) {
+      if (!water(t)) continue;
+      const land = dirs.map(([q, r]) => {
+        const other = w.tiles[index(w, { q: t.q + q, r: t.r + r })];
+        return other && !water(other);
+      });
+      land.forEach((on, d) => {
+        if (!on) return;
+        c.save();
+        c.translate(x, y);
+        c.rotate((d * Math.PI) / 3);
+        watercourse(
+          c,
+          random(w.seed + "coast" + t.id + "." + d),
+          land[(d + 5) % 6],
+          land[(d + 1) % 6],
+          0,
+        );
+        c.restore();
+      });
+    }
+  }
   for (const { x, y, t } of cells) {
     c.save();
     c.translate(x, y);
@@ -255,11 +280,16 @@ export function draw(
       if (e.flow && !has(1) && m !== 14) continue;
       c.save();
       c.rotate((+d * Math.PI) / 3);
-      edge(
-        c,
-        ["To sea", "To target"].includes(e.kind) ? "River" : e.kind,
-        e.flow,
-      );
+      const kind = ["To sea", "To target"].includes(e.kind) ? "River" : e.kind;
+      if (e.flow && !asset("Edge", kind)) {
+        watercourse(
+          c,
+          random(w.seed + "river" + t.id + "." + d),
+          !!edgeAt(w, t, (+d + 5) % 6)?.flow,
+          !!edgeAt(w, t, (+d + 1) % 6)?.flow,
+          e.flow,
+        );
+      } else edge(c, kind, e.flow);
       c.restore();
     }
     c.restore();
@@ -282,7 +312,15 @@ export function draw(
           : showResource && t.resource
             ? "Resource"
             : "";
-    if (badge)
+    if (badge === "Wonder" && !m)
+      c.drawImage(
+        sprite(t.wonder, "Wonder", true, false, true),
+        -1.12,
+        -1.18,
+        2.24,
+        2.24,
+      );
+    else if (badge)
       medallion(
         c,
         badge === "Resource"

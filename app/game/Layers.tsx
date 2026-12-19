@@ -9,12 +9,13 @@ export const defaults = {
   food: false,
   gold: false,
   borders: true,
+  interiors: false,
   resources: true,
   wonders: true,
   improvements: true,
   roads: true,
   units: true,
-  grid: true,
+  grid: false,
   rivers: true,
 };
 export type Layers = typeof defaults;

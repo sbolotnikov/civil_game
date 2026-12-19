@@ -4,6 +4,7 @@ const db = new Dexie("ArchitectArtwork");
 db.version(1).stores({ art: "id" });
 const table = db.table("art") as Table<{ id: string; png: string }, string>;
 import { resources, wonders } from "../engine/data";
+import { wonderArt } from "../game/wonderArt";
 const shipped = new Map<string, HTMLImageElement>();
 const assets = new Map<string, HTMLImageElement>();
 export const useArt = create(() => ({ version: 0 }));
@@ -34,9 +35,10 @@ export function loadAssets() {
             shipped.set(
               (i ? "Wonder/" : "Resource/") + name,
               await imageFrom(
-                (i ? "/wonders/" : "/resources/") +
-                  encodeURIComponent(name) +
-                  ".svg",
+                (i && wonderArt(name)) ||
+                  (i ? "/wonders/" : "/resources/") +
+                    encodeURIComponent(name) +
+                    ".svg",
               ),
             );
           } catch {
