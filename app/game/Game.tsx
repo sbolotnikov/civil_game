@@ -1,3 +1,5 @@
+import { reconcile } from "./heritage";
+import { Heritage } from "./HeritagePanel";
 import { Cities } from "./Cities";
 import cityWords from "../../public/locales/en/cities.json";
 import { FaithShare, Spread, followers } from "./Spread";
@@ -319,6 +321,7 @@ const tabs = [
   "Civic",
   "Religion",
   "Cities",
+  "Heritage",
   "Empire",
   "World",
   "Resources",
@@ -334,6 +337,7 @@ const titles = [
   labelText("Culture"),
   labelText("Faith"),
   cityWords.title,
+  "Heritage",
   labelText("Empire"),
   labelText("World"),
   labelText("Resources"),
@@ -623,6 +627,7 @@ function Match({
     say("");
     const active = v.nations[0].units[ui];
     fn(v);
+    reconcile(v);
     if (g.turn === v.turn) {
       discover(w, v, b);
       refreshLanes(w, v, b);
@@ -1674,6 +1679,7 @@ function Match({
               {labelText("× Back to map")}
             </button>
           </div>
+          {tab === "Heritage" && <Heritage {...{ g, b, w, play, jump }} />}
           {tab === "Cities" && (
             <Cities
               g={g}
@@ -2138,7 +2144,7 @@ function Match({
                   <option key={x}>{x}</option>
                 ))}
               </select>
-              {["Pantheon", "Founder", "Belief", "Hero"].map((k, i) => (
+              {["Pantheon", "Founder", "Belief"].map((k, i) => (
                 <div key={k}>
                   <h3>
                     {
@@ -2146,7 +2152,6 @@ function Match({
                         labelText("Pantheon · R2"),
                         labelText("Founder · R4"),
                         labelText("Doctrine · R5"),
-                        "Great people · " + fmt(n.renown) + " / 100",
                       ][i]
                     }
                   </h3>
@@ -2159,23 +2164,13 @@ function Match({
                             ? "sel"
                             : ""
                         }
-                        disabled={
-                          i === 3
-                            ? n.renown < 100 || n.heroes.includes(d.id)
-                            : !n.known.includes(["R2", "R4", "R5"][i])
-                        }
+                        disabled={!n.known.includes(["R2", "R4", "R5"][i])}
                         onClick={() =>
                           act((a) => {
-                            if (i === 3) {
-                              a.heroes.push(d.id);
-                              a.renown -= 100;
-                            } else
-                              a.beliefs = [
-                                ...a.beliefs.filter(
-                                  (id) => b.by[id].kind !== k,
-                                ),
-                                d.id,
-                              ];
+                            a.beliefs = [
+                              ...a.beliefs.filter((id) => b.by[id].kind !== k),
+                              d.id,
+                            ];
                           })
                         }
                       >

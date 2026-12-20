@@ -1,3 +1,4 @@
+import { CultureSettings } from "./HeritagePanel";
 import { TradeSettings } from "./Exchange";
 import { tradeRules } from "../engine/commerce";
 import { PolicyForm } from "./Council";
@@ -79,6 +80,7 @@ export function Setup({
   replace?: boolean;
   reset: (g: Game) => void;
 }) {
+  const [culture, setCulture] = useState(g.heritage.rules);
   const [problem, fail] = useState("");
   const [economics, tune] = useState(() => ({
     deposit: fresh ? 1 : g.economy.deposit,
@@ -340,6 +342,7 @@ export function Setup({
           </label>
         </div>
       </details>
+      <CultureSettings rules={culture} set={setCulture} />
       <TradeSettings rules={trade} set={changeTrade} />
       <PolicyForm s={rules} set={changeRules} />
       <button
@@ -361,6 +364,7 @@ export function Setup({
               trade,
             );
             Object.assign(next.economy, economics);
+            next.heritage.rules = { ...culture };
             reset(next);
           } catch (e) {
             fail(String(e));

@@ -1,9 +1,10 @@
+import { field } from "./heritage";
 import { extract, reserves } from "./economy";
 import { compatible, commodity } from "../engine/commodities";
 import { capacityFor } from "./ledger";
 import { spendCharge, discovered } from "./progression";
 import { standard, type Book } from "./rules";
-import { World, forest, water } from "../engine/model";
+import { World, water } from "../engine/model";
 import { getHexDistance } from "../engine/hex";
 import { Game, Nation, Unit } from "./engine";
 import { say } from "./text";
@@ -48,14 +49,11 @@ export function order(
         () => extract(w, g, b, n, u.at, true),
       );
     case "U9":
-      return action(
-        "dig",
-        u.charges > 0 && /Site|Ruins|Shipwreck|Fossil|Settlement/.test(key),
-        () => {
-          spendCharge(n, u);
-          n.points.Culture = (n.points.Culture || 0) + 40;
-        },
-      );
+      return action("dig", u.charges > 0 && field(w, g, n, u.at), () => {
+        if (!field(w, g, n, u.at, false, true)) return;
+        spendCharge(n, u);
+        n.points.Culture = (n.points.Culture || 0) + 40;
+      });
     case "U10":
       return action(
         "envoy",
@@ -70,8 +68,8 @@ export function order(
     case "U11":
       return action(
         "park",
-        !!t.wonder || forest(t),
-        () => (n.tourism += 75),
+        field(w, g, n, u.at, true),
+        () => field(w, g, n, u.at, true, true),
         true,
       );
     case "U12":

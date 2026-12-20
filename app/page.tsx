@@ -1,4 +1,5 @@
 ﻿"use client";
+import { CultureEditor } from "./game/HeritagePanel";
 import { useMemo, useEffect, useState, useRef, ReactNode } from "react";
 import {
   MousePointer2,
@@ -661,6 +662,14 @@ export default function Page() {
     if (dialog === "Settings")
       return (
         <>
+          <CultureEditor
+            w={w}
+            change={(s) => {
+              const before = settings(w);
+              w.heritageSetup = s;
+              ed.commit([before, settings(w)]);
+            }}
+          />
           <StockEditor
             rows={w.cargoSetup ?? []}
             change={(rows) => {

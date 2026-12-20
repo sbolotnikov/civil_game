@@ -1,3 +1,5 @@
+import { options } from "../engine/heritage";
+import { venues, collection, theme } from "./heritage";
 import { tradeRules } from "../engine/commerce";
 import { policies } from "../engine/politics";
 import { it, expect } from "vitest";
@@ -30,6 +32,7 @@ const scenario = z.object({
   commerce: tradeRules.optional(),
   politics: policies.optional(),
   seed: z.string(),
+  culture: options.optional(),
   frontier: frontier.optional(),
   width: z.number().int().min(40).max(200).default(50),
   height: z.number().int().min(30).max(150).default(36),
@@ -67,6 +70,7 @@ function run(input: unknown) {
     s.difficulty,
     s.count,
   );
+  if (s.culture) g.heritage.rules = s.culture;
   const stats = g.nations.map((n) => {
     if (s.age) {
       n.known = b.items
@@ -192,7 +196,42 @@ function run(input: unknown) {
               return war ? [e.turn - war.turn] : [];
             }),
         );
+      const h = g.heritage,
+        slots = g.nations.flatMap((n) =>
+          n.cities.flatMap((c) =>
+            venues(n, c).map((v) => ({ ...v, items: collection(g, c, v.id) })),
+          ),
+        );
       checkpoints.push({
+        culture: s.culture
+          ? {
+              ...h.metrics,
+              people: Object.keys(h.hall).length,
+              unused: Object.values(h.hall).reduce((a, x) => a + x.left, 0),
+              agreements: g.diplomacy.treaties.filter(
+                (t) => t.kind === "culture",
+              ).length,
+              parks: h.parks.length,
+              works: Object.keys(h.works).length,
+              sites: Object.keys(h.sites).filter((j) =>
+                g.nations.some((n) => n.seen.includes(+j)),
+              ).length,
+              artifacts: Object.values(h.sites).filter((x) => x.dug).length,
+              museums: slots.filter((x) => ["B62", "B63", "B69"].includes(x.id))
+                .length,
+              capacity: slots.reduce((a, x) => a + x.capacity, 0),
+              used: slots.reduce((a, x) => a + x.items.length, 0),
+              themes: slots.filter((x) => theme(x.items, x.capacity)).length,
+              nations: g.nations
+                .filter((n) => !n.minor)
+                .map((n, i) => ({
+                  culture: h.pools[i]?.domestic,
+                  tourism: n.tourism,
+                  influence: { ...h.pools[i]?.reach },
+                  streak: h.pools[i]?.streak,
+                })),
+            }
+          : undefined,
         commerce: s.commerce
           ? {
               ...totals,
@@ -392,13 +431,15 @@ it.runIf(!!process.env.AI_LEAGUE)(
       );
     const reports = cases.map(run);
     writeFileSync(
-      reports.some((x: ReturnType<typeof run>) => x.scenario.commerce)
-        ? "Trade-results.json"
-        : reports.some((x: ReturnType<typeof run>) => x.scenario.politics)
-          ? "Diplomacy-results.json"
-          : reports.some((x: ReturnType<typeof run>) => x.scenario.frontier)
-            ? "Frontier-results.json"
-            : "AI-results.json",
+      reports.some((x: ReturnType<typeof run>) => x.scenario.culture)
+        ? "Heritage-results.json"
+        : reports.some((x: ReturnType<typeof run>) => x.scenario.commerce)
+          ? "Trade-results.json"
+          : reports.some((x: ReturnType<typeof run>) => x.scenario.politics)
+            ? "Diplomacy-results.json"
+            : reports.some((x: ReturnType<typeof run>) => x.scenario.frontier)
+              ? "Frontier-results.json"
+              : "AI-results.json",
       JSON.stringify(reports, null, 2) + "\n",
     );
   },

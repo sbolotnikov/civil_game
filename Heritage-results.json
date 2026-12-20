@@ -1,0 +1,1835 @@
+[
+  {
+    "scenario": {
+      "stocked": false,
+      "strain": 1,
+      "seed": "Lute",
+      "culture": {
+        "pool": "Standard",
+        "competition": "Standard",
+        "archaeology": "Standard",
+        "tourism": "Standard",
+        "stability": 5,
+        "victory": true,
+        "patronage": true,
+        "trading": true,
+        "exhibitions": true,
+        "parks": true,
+        "preservation": true,
+        "automation": true
+      },
+      "width": 40,
+      "height": 30,
+      "endless": true,
+      "turns": 500,
+      "difficulty": "Normal",
+      "count": 2,
+      "abundance": 38,
+      "age": 0,
+      "pairs": [
+        [
+          "culture",
+          "science"
+        ],
+        [
+          "science",
+          "industry"
+        ]
+      ]
+    },
+    "winner": "",
+    "checkpoints": [
+      {
+        "culture": {
+          "generated": 519.0092116910861,
+          "people": 0,
+          "unused": 0,
+          "agreements": 0,
+          "parks": 0,
+          "works": 0,
+          "sites": 4,
+          "artifacts": 0,
+          "museums": 0,
+          "capacity": 2,
+          "used": 0,
+          "themes": 0,
+          "nations": [
+            {
+              "culture": 372.725,
+              "tourism": 0,
+              "influence": {
+                "1": 0
+              },
+              "streak": 0
+            },
+            {
+              "culture": 199.5,
+              "tourism": 47.110000000000014,
+              "influence": {
+                "0": 0
+              },
+              "streak": 0
+            }
+          ]
+        },
+        "turn": 25,
+        "contacts": 0,
+        "intentions": 0,
+        "wars": 0,
+        "peace": 0,
+        "eliminated": 0,
+        "msPerTurn": 25.79,
+        "peakMs": 91.1,
+        "nations": [
+          {
+            "extracted": 7,
+            "shortages": 0,
+            "idleCities": 1,
+            "blocked": 0,
+            "recruited": 3,
+            "founded": 1,
+            "emergencies": 0,
+            "primary": "culture",
+            "secondary": "science",
+            "cities": 2,
+            "pop": 7,
+            "tech": 11,
+            "age": 1,
+            "gold": 255,
+            "score": 133,
+            "explored": 273,
+            "buildings": 2,
+            "districts": 0,
+            "wonders": 0,
+            "stock": 5,
+            "objective": "culture",
+            "idle": 0,
+            "progress": [
+              "1/2",
+              "0/3",
+              "0/100",
+              "0/2"
+            ]
+          },
+          {
+            "extracted": 5,
+            "shortages": 0,
+            "idleCities": 0,
+            "blocked": 0,
+            "recruited": 1,
+            "founded": 1,
+            "emergencies": 1,
+            "primary": "science",
+            "secondary": "industry",
+            "cities": 2,
+            "pop": 5,
+            "tech": 8,
+            "age": 1,
+            "gold": 220,
+            "score": 111,
+            "explored": 137,
+            "buildings": 1,
+            "districts": 2,
+            "wonders": 0,
+            "stock": 5,
+            "objective": "science",
+            "idle": 0,
+            "progress": [
+              "1/2",
+              "0/3",
+              "0/100",
+              "0/2"
+            ]
+          }
+        ]
+      },
+      {
+        "culture": {
+          "generated": 3251.7034331807004,
+          "activated": 13,
+          "loans": 1,
+          "people": 10,
+          "unused": 2,
+          "agreements": 1,
+          "parks": 0,
+          "works": 11,
+          "sites": 10,
+          "artifacts": 0,
+          "museums": 0,
+          "capacity": 11,
+          "used": 7,
+          "themes": 0,
+          "nations": [
+            {
+              "culture": 3370.0950000000003,
+              "tourism": 368.6802,
+              "influence": {
+                "1": 578.8771799999998
+              },
+              "streak": 0
+            },
+            {
+              "culture": 1006,
+              "tourism": 155.87600000000006,
+              "influence": {
+                "0": 115.5238
+              },
+              "streak": 0
+            }
+          ]
+        },
+        "turn": 50,
+        "contacts": 1,
+        "intentions": 3,
+        "wars": 0,
+        "peace": 0,
+        "eliminated": 0,
+        "msPerTurn": 43.43,
+        "peakMs": 177.1,
+        "nations": [
+          {
+            "extracted": 29,
+            "shortages": 0,
+            "idleCities": 1,
+            "blocked": 16,
+            "recruited": 10,
+            "founded": 2,
+            "emergencies": 1,
+            "primary": "culture",
+            "secondary": "science",
+            "cities": 3,
+            "pop": 19,
+            "tech": 29,
+            "age": 4,
+            "gold": 460,
+            "score": 403,
+            "explored": 705,
+            "buildings": 5,
+            "districts": 5,
+            "wonders": 1,
+            "stock": 9,
+            "objective": "culture",
+            "idle": 0,
+            "progress": [
+              "1/2",
+              "0/3",
+              "35/100",
+              "1/2"
+            ]
+          },
+          {
+            "extracted": 16,
+            "shortages": 0,
+            "idleCities": 0,
+            "blocked": 6,
+            "recruited": 6,
+            "founded": 1,
+            "emergencies": 1,
+            "primary": "science",
+            "secondary": "industry",
+            "cities": 2,
+            "pop": 14,
+            "tech": 24,
+            "age": 3,
+            "gold": 492,
+            "score": 304,
+            "explored": 204,
+            "buildings": 4,
+            "districts": 5,
+            "wonders": 0,
+            "stock": 7,
+            "objective": "science",
+            "idle": 0,
+            "progress": [
+              "1/2",
+              "0/3",
+              "3/100",
+              "1/2"
+            ]
+          }
+        ]
+      },
+      {
+        "culture": {
+          "generated": 19935.58110938662,
+          "activated": 36,
+          "loans": 3,
+          "victory": 77,
+          "people": 27,
+          "unused": 0,
+          "agreements": 3,
+          "parks": 0,
+          "works": 24,
+          "sites": 13,
+          "artifacts": 0,
+          "museums": 11,
+          "capacity": 65,
+          "used": 24,
+          "themes": 6,
+          "nations": [
+            {
+              "culture": 100466.90999999996,
+              "tourism": 9696.166200000005,
+              "influence": {
+                "1": 17969.617680000007
+              },
+              "streak": 28
+            },
+            {
+              "culture": 21393.85,
+              "tourism": 1553.3167999999987,
+              "influence": {
+                "0": 2708.613320000001
+              },
+              "streak": 0
+            }
+          ]
+        },
+        "turn": 100,
+        "contacts": 1,
+        "intentions": 9,
+        "wars": 0,
+        "peace": 0,
+        "eliminated": 0,
+        "msPerTurn": 58.7,
+        "peakMs": 177.1,
+        "nations": [
+          {
+            "extracted": 179,
+            "shortages": 0,
+            "idleCities": 1,
+            "blocked": 76,
+            "recruited": 15,
+            "founded": 3,
+            "emergencies": 2,
+            "primary": "culture",
+            "secondary": "science",
+            "cities": 4,
+            "pop": 43,
+            "tech": 74,
+            "age": 9,
+            "gold": 743,
+            "score": 1123,
+            "explored": 930,
+            "buildings": 19,
+            "districts": 10,
+            "wonders": 1,
+            "stock": 13,
+            "objective": "culture",
+            "idle": 0,
+            "progress": [
+              "1/2",
+              "0/3",
+              "100/100",
+              "1/2"
+            ]
+          },
+          {
+            "extracted": 230,
+            "shortages": 0,
+            "idleCities": 0,
+            "blocked": 22,
+            "recruited": 17,
+            "founded": 3,
+            "emergencies": 3,
+            "primary": "science",
+            "secondary": "industry",
+            "cities": 4,
+            "pop": 35,
+            "tech": 74,
+            "age": 7,
+            "gold": 520,
+            "score": 896,
+            "explored": 536,
+            "buildings": 16,
+            "districts": 13,
+            "wonders": 1,
+            "stock": 20,
+            "objective": "culture",
+            "idle": 0,
+            "progress": [
+              "1/2",
+              "0/3",
+              "4/100",
+              "1/2"
+            ]
+          }
+        ]
+      },
+      {
+        "culture": {
+          "generated": 78768.06677391804,
+          "activated": 39,
+          "loans": 3,
+          "victory": 77,
+          "people": 31,
+          "unused": 1,
+          "agreements": 8,
+          "parks": 5,
+          "works": 40,
+          "sites": 16,
+          "artifacts": 16,
+          "museums": 28,
+          "capacity": 165,
+          "used": 40,
+          "themes": 11,
+          "nations": [
+            {
+              "culture": 881714.8850000033,
+              "tourism": 71086.57244999998,
+              "influence": {
+                "1": 134611.38955499997
+              },
+              "streak": 0
+            },
+            {
+              "culture": 436040.3499999997,
+              "tourism": 23128.90059999995,
+              "influence": {
+                "0": 43702.22254000005
+              },
+              "streak": 0
+            }
+          ]
+        },
+        "turn": 200,
+        "contacts": 1,
+        "intentions": 19,
+        "wars": 0,
+        "peace": 0,
+        "eliminated": 0,
+        "msPerTurn": 130.05,
+        "peakMs": 504.3,
+        "nations": [
+          {
+            "extracted": 416,
+            "shortages": 0,
+            "idleCities": 1,
+            "blocked": 166,
+            "recruited": 30,
+            "founded": 7,
+            "emergencies": 37,
+            "primary": "culture",
+            "secondary": "science",
+            "cities": 8,
+            "pop": 107,
+            "tech": 118,
+            "age": 9,
+            "gold": -354,
+            "score": 2539,
+            "explored": 1179,
+            "buildings": 53,
+            "districts": 33,
+            "wonders": 2,
+            "stock": 24,
+            "objective": "commerce",
+            "idle": 0,
+            "progress": [
+              "1/2",
+              "2/3",
+              "55/100",
+              "1/2"
+            ]
+          },
+          {
+            "extracted": 399,
+            "shortages": 0,
+            "idleCities": 0,
+            "blocked": 22,
+            "recruited": 34,
+            "founded": 3,
+            "emergencies": 36,
+            "primary": "science",
+            "secondary": "industry",
+            "cities": 4,
+            "pop": 68,
+            "tech": 118,
+            "age": 9,
+            "gold": -3096,
+            "score": 1851,
+            "explored": 1008,
+            "buildings": 76,
+            "districts": 29,
+            "wonders": 2,
+            "stock": 25,
+            "objective": "commerce",
+            "idle": 0,
+            "progress": [
+              "1/2",
+              "1/3",
+              "8/100",
+              "1/2"
+            ]
+          }
+        ]
+      },
+      {
+        "culture": {
+          "generated": 347842.776742157,
+          "activated": 39,
+          "loans": 3,
+          "victory": 77,
+          "people": 33,
+          "unused": 3,
+          "agreements": 23,
+          "parks": 13,
+          "works": 40,
+          "sites": 16,
+          "artifacts": 16,
+          "museums": 39,
+          "capacity": 360,
+          "used": 40,
+          "themes": 12,
+          "nations": [
+            {
+              "culture": 4430855.154999991,
+              "tourism": 724466.5992000017,
+              "influence": {
+                "1": 1376033.4403799989
+              },
+              "streak": 23
+            },
+            {
+              "culture": 2409587.1499999873,
+              "tourism": 363841.73589999997,
+              "influence": {
+                "0": 691056.6096099997
+              },
+              "streak": 0
+            }
+          ]
+        },
+        "turn": 500,
+        "contacts": 1,
+        "intentions": 49,
+        "wars": 0,
+        "peace": 0,
+        "eliminated": 0,
+        "msPerTurn": 191.61,
+        "peakMs": 504.3,
+        "nations": [
+          {
+            "extracted": 1206,
+            "shortages": 105,
+            "idleCities": 2,
+            "blocked": 2527,
+            "recruited": 31,
+            "founded": 7,
+            "emergencies": 301,
+            "primary": "culture",
+            "secondary": "science",
+            "cities": 8,
+            "pop": 217,
+            "tech": 118,
+            "age": 9,
+            "gold": -3520,
+            "score": 10990,
+            "explored": 1200,
+            "buildings": 349,
+            "districts": 57,
+            "wonders": 19,
+            "stock": 25,
+            "objective": "commerce",
+            "idle": 0,
+            "progress": [
+              "1/2",
+              "3/3",
+              "100/100",
+              "1/2"
+            ]
+          },
+          {
+            "extracted": 420,
+            "shortages": 32,
+            "idleCities": 0,
+            "blocked": 22,
+            "recruited": 61,
+            "founded": 4,
+            "emergencies": 336,
+            "primary": "science",
+            "secondary": "industry",
+            "cities": 5,
+            "pop": 137,
+            "tech": 118,
+            "age": 9,
+            "gold": -180830,
+            "score": 4780,
+            "explored": 1195,
+            "buildings": 306,
+            "districts": 41,
+            "wonders": 2,
+            "stock": 25,
+            "objective": "commerce",
+            "idle": 0,
+            "progress": [
+              "1/2",
+              "1/3",
+              "28/100",
+              "1/2"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "scenario": {
+      "stocked": false,
+      "strain": 1,
+      "seed": "Mosaic",
+      "culture": {
+        "pool": "Extended",
+        "competition": "Standard",
+        "archaeology": "Advanced",
+        "tourism": "Advanced",
+        "stability": 5,
+        "victory": true,
+        "patronage": true,
+        "trading": true,
+        "exhibitions": true,
+        "parks": true,
+        "preservation": true,
+        "automation": true
+      },
+      "width": 42,
+      "height": 32,
+      "endless": true,
+      "turns": 200,
+      "difficulty": "Normal",
+      "count": 4,
+      "abundance": 70,
+      "age": 4
+    },
+    "winner": "",
+    "checkpoints": [
+      {
+        "culture": {
+          "generated": 4773.44433969781,
+          "activated": 24,
+          "people": 16,
+          "unused": 1,
+          "agreements": 0,
+          "parks": 0,
+          "works": 25,
+          "sites": 17,
+          "artifacts": 2,
+          "museums": 0,
+          "capacity": 7,
+          "used": 5,
+          "themes": 0,
+          "nations": [
+            {
+              "culture": 2602.8000000000006,
+              "tourism": 42.6006,
+              "influence": {
+                "1": 41.992020000000004,
+                "2": 36.7430175,
+                "3": 0
+              },
+              "streak": 0
+            },
+            {
+              "culture": 2759.4,
+              "tourism": 14.544900000000002,
+              "influence": {
+                "0": 11.502989999999997,
+                "2": 20.362859999999998,
+                "3": 0
+              },
+              "streak": 0
+            },
+            {
+              "culture": 2283.6000000000004,
+              "tourism": 67.47165000000001,
+              "influence": {
+                "0": 40.2661575,
+                "1": 94.46030999999996,
+                "3": 0
+              },
+              "streak": 0
+            },
+            {
+              "culture": 2118,
+              "tourism": 5.0715,
+              "influence": {
+                "0": 0,
+                "1": 0,
+                "2": 0
+              },
+              "streak": 0
+            }
+          ]
+        },
+        "turn": 25,
+        "contacts": 3,
+        "intentions": 6,
+        "wars": 0,
+        "peace": 0,
+        "eliminated": 0,
+        "msPerTurn": 29.49,
+        "peakMs": 64.4,
+        "nations": [
+          {
+            "extracted": 118,
+            "shortages": 0,
+            "idleCities": 0,
+            "blocked": 40,
+            "recruited": 5,
+            "founded": 1,
+            "emergencies": 1,
+            "primary": "diplomacy",
+            "secondary": "military",
+            "cities": 2,
+            "pop": 9,
+            "tech": 53,
+            "age": 4,
+            "gold": 170,
+            "score": 513,
+            "explored": 275,
+            "buildings": 3,
+            "districts": 2,
+            "wonders": 0,
+            "stock": 8,
+            "objective": "military",
+            "idle": 0,
+            "progress": [
+              "1/4",
+              "0/3",
+              "0/100",
+              "1/4"
+            ]
+          },
+          {
+            "extracted": 41,
+            "shortages": 0,
+            "idleCities": 0,
+            "blocked": 12,
+            "recruited": 6,
+            "founded": 1,
+            "emergencies": 1,
+            "primary": "diplomacy",
+            "secondary": "science",
+            "cities": 2,
+            "pop": 10,
+            "tech": 54,
+            "age": 5,
+            "gold": 80,
+            "score": 519,
+            "explored": 299,
+            "buildings": 3,
+            "districts": 1,
+            "wonders": 0,
+            "stock": 10,
+            "objective": "expansion",
+            "idle": 0,
+            "progress": [
+              "1/4",
+              "0/3",
+              "0/100",
+              "1/4"
+            ]
+          },
+          {
+            "extracted": 73,
+            "shortages": 0,
+            "idleCities": 0,
+            "blocked": 32,
+            "recruited": 7,
+            "founded": 1,
+            "emergencies": 1,
+            "primary": "commerce",
+            "secondary": "religion",
+            "cities": 2,
+            "pop": 7,
+            "tech": 53,
+            "age": 5,
+            "gold": 516,
+            "score": 499,
+            "explored": 265,
+            "buildings": 1,
+            "districts": 3,
+            "wonders": 0,
+            "stock": 6,
+            "objective": "commerce",
+            "idle": 0,
+            "progress": [
+              "1/4",
+              "0/3",
+              "0/100",
+              "1/4"
+            ]
+          },
+          {
+            "extracted": 12,
+            "shortages": 0,
+            "idleCities": 0,
+            "blocked": 29,
+            "recruited": 4,
+            "founded": 1,
+            "emergencies": 1,
+            "primary": "expansion",
+            "secondary": "industry",
+            "cities": 2,
+            "pop": 8,
+            "tech": 52,
+            "age": 4,
+            "gold": 43,
+            "score": 496,
+            "explored": 299,
+            "buildings": 3,
+            "districts": 2,
+            "wonders": 0,
+            "stock": 3,
+            "objective": "expansion",
+            "idle": 0,
+            "progress": [
+              "1/4",
+              "0/3",
+              "0/100",
+              "1/4"
+            ]
+          }
+        ]
+      },
+      {
+        "culture": {
+          "generated": 13999.063569093803,
+          "activated": 32,
+          "people": 23,
+          "unused": 0,
+          "agreements": 0,
+          "parks": 0,
+          "works": 40,
+          "sites": 30,
+          "artifacts": 16,
+          "museums": 1,
+          "capacity": 18,
+          "used": 17,
+          "themes": 1,
+          "nations": [
+            {
+              "culture": 10885.199999999997,
+              "tourism": 236.31569999999994,
+              "influence": {
+                "1": 264.764385,
+                "2": 259.5153825,
+                "3": 271.20113999999995
+              },
+              "streak": 0
+            },
+            {
+              "culture": 10118.400000000003,
+              "tourism": 291.21075,
+              "influence": {
+                "0": 329.6687175,
+                "2": 407.6950499999999,
+                "3": 294.0512625
+              },
+              "streak": 0
+            },
+            {
+              "culture": 11811.600000000004,
+              "tourism": 307.6082999999999,
+              "influence": {
+                "0": 316.4233049999999,
+                "1": 430.6516199999998,
+                "3": 240.15208499999991
+              },
+              "streak": 0
+            },
+            {
+              "culture": 8565,
+              "tourism": 147.56489999999994,
+              "influence": {
+                "0": 199.49076000000008,
+                "1": 144.34731,
+                "2": 152.20296
+              },
+              "streak": 0
+            }
+          ]
+        },
+        "turn": 50,
+        "contacts": 6,
+        "intentions": 23,
+        "wars": 0,
+        "peace": 0,
+        "eliminated": 0,
+        "msPerTurn": 48.77,
+        "peakMs": 135,
+        "nations": [
+          {
+            "extracted": 204,
+            "shortages": 0,
+            "idleCities": 0,
+            "blocked": 95,
+            "recruited": 11,
+            "founded": 2,
+            "emergencies": 2,
+            "primary": "diplomacy",
+            "secondary": "military",
+            "cities": 3,
+            "pop": 17,
+            "tech": 69,
+            "age": 6,
+            "gold": 833,
+            "score": 709,
+            "explored": 487,
+            "buildings": 4,
+            "districts": 9,
+            "wonders": 0,
+            "stock": 10,
+            "objective": "military",
+            "idle": 0,
+            "progress": [
+              "1/4",
+              "0/3",
+              "3/100",
+              "1/4"
+            ]
+          },
+          {
+            "extracted": 94,
+            "shortages": 0,
+            "idleCities": 0,
+            "blocked": 12,
+            "recruited": 8,
+            "founded": 2,
+            "emergencies": 2,
+            "primary": "diplomacy",
+            "secondary": "science",
+            "cities": 3,
+            "pop": 18,
+            "tech": 70,
+            "age": 6,
+            "gold": 364,
+            "score": 712,
+            "explored": 529,
+            "buildings": 8,
+            "districts": 7,
+            "wonders": 0,
+            "stock": 13,
+            "objective": "diplomacy",
+            "idle": 0,
+            "progress": [
+              "1/4",
+              "0/3",
+              "4/100",
+              "1/4"
+            ]
+          },
+          {
+            "extracted": 179,
+            "shortages": 0,
+            "idleCities": 0,
+            "blocked": 80,
+            "recruited": 13,
+            "founded": 2,
+            "emergencies": 2,
+            "primary": "commerce",
+            "secondary": "religion",
+            "cities": 3,
+            "pop": 17,
+            "tech": 71,
+            "age": 6,
+            "gold": 1758,
+            "score": 730,
+            "explored": 639,
+            "buildings": 4,
+            "districts": 8,
+            "wonders": 0,
+            "stock": 10,
+            "objective": "commerce",
+            "idle": 0,
+            "progress": [
+              "1/4",
+              "0/3",
+              "4/100",
+              "1/4"
+            ]
+          },
+          {
+            "extracted": 78,
+            "shortages": 0,
+            "idleCities": 0,
+            "blocked": 79,
+            "recruited": 9,
+            "founded": 1,
+            "emergencies": 1,
+            "primary": "expansion",
+            "secondary": "industry",
+            "cities": 2,
+            "pop": 17,
+            "tech": 64,
+            "age": 6,
+            "gold": 369,
+            "score": 669,
+            "explored": 514,
+            "buildings": 7,
+            "districts": 5,
+            "wonders": 0,
+            "stock": 12,
+            "objective": "expansion",
+            "idle": 0,
+            "progress": [
+              "1/4",
+              "0/3",
+              "2/100",
+              "1/4"
+            ]
+          }
+        ]
+      },
+      {
+        "culture": {
+          "generated": 50465.243306591314,
+          "activated": 39,
+          "people": 30,
+          "unused": 0,
+          "agreements": 0,
+          "parks": 8,
+          "works": 67,
+          "sites": 47,
+          "artifacts": 43,
+          "museums": 18,
+          "capacity": 118,
+          "used": 57,
+          "themes": 9,
+          "nations": [
+            {
+              "culture": 197292.6000000001,
+              "tourism": 4638.699000000003,
+              "influence": {
+                "1": 5327.505179999999,
+                "2": 5322.2561774999995,
+                "3": 6434.53776
+              },
+              "streak": 0
+            },
+            {
+              "culture": 101305.90000000001,
+              "tourism": 5360.043100000001,
+              "influence": {
+                "0": 6158.825919999999,
+                "2": 7504.060340000004,
+                "3": 6123.208465
+              },
+              "streak": 0
+            },
+            {
+              "culture": 149734.35000000012,
+              "tourism": 3092.640750000007,
+              "influence": {
+                "0": 3519.2106224999984,
+                "1": 4329.697049999999,
+                "3": 3442.9394024999983
+              },
+              "streak": 0
+            },
+            {
+              "culture": 111513.29999999999,
+              "tourism": 2266.7710500000026,
+              "influence": {
+                "0": 3166.379369999999,
+                "1": 2581.4343825000005,
+                "2": 2589.2900325000005
+              },
+              "streak": 0
+            }
+          ]
+        },
+        "turn": 100,
+        "contacts": 6,
+        "intentions": 53,
+        "wars": 0,
+        "peace": 0,
+        "eliminated": 0,
+        "msPerTurn": 162.08,
+        "peakMs": 1040.4,
+        "nations": [
+          {
+            "extracted": 572,
+            "shortages": 0,
+            "idleCities": 0,
+            "blocked": 107,
+            "recruited": 26,
+            "founded": 4,
+            "emergencies": 2,
+            "primary": "diplomacy",
+            "secondary": "military",
+            "cities": 5,
+            "pop": 49,
+            "tech": 118,
+            "age": 9,
+            "gold": 3390,
+            "score": 1446,
+            "explored": 632,
+            "buildings": 27,
+            "districts": 24,
+            "wonders": 1,
+            "stock": 21,
+            "objective": "science",
+            "idle": 0,
+            "progress": [
+              "1/4",
+              "1/3",
+              "6/100",
+              "1/4"
+            ]
+          },
+          {
+            "extracted": 382,
+            "shortages": 0,
+            "idleCities": 0,
+            "blocked": 12,
+            "recruited": 15,
+            "founded": 2,
+            "emergencies": 3,
+            "primary": "diplomacy",
+            "secondary": "science",
+            "cities": 3,
+            "pop": 39,
+            "tech": 118,
+            "age": 9,
+            "gold": 2059,
+            "score": 1360,
+            "explored": 590,
+            "buildings": 25,
+            "districts": 18,
+            "wonders": 2,
+            "stock": 22,
+            "objective": "science",
+            "idle": 0,
+            "progress": [
+              "1/4",
+              "1/3",
+              "5/100",
+              "1/4"
+            ]
+          },
+          {
+            "extracted": 452,
+            "shortages": 0,
+            "idleCities": 0,
+            "blocked": 84,
+            "recruited": 25,
+            "founded": 3,
+            "emergencies": 18,
+            "primary": "commerce",
+            "secondary": "religion",
+            "cities": 4,
+            "pop": 43,
+            "tech": 118,
+            "age": 9,
+            "gold": 7190,
+            "score": 1383,
+            "explored": 892,
+            "buildings": 17,
+            "districts": 21,
+            "wonders": 0,
+            "stock": 19,
+            "objective": "industry",
+            "idle": 0,
+            "progress": [
+              "1/4",
+              "1/3",
+              "3/100",
+              "1/4"
+            ]
+          },
+          {
+            "extracted": 274,
+            "shortages": 0,
+            "idleCities": 0,
+            "blocked": 79,
+            "recruited": 19,
+            "founded": 3,
+            "emergencies": 2,
+            "primary": "expansion",
+            "secondary": "industry",
+            "cities": 4,
+            "pop": 47,
+            "tech": 111,
+            "age": 9,
+            "gold": 1369,
+            "score": 1301,
+            "explored": 698,
+            "buildings": 26,
+            "districts": 13,
+            "wonders": 0,
+            "stock": 19,
+            "objective": "culture",
+            "idle": 0,
+            "progress": [
+              "1/4",
+              "0/3",
+              "2/100",
+              "1/4"
+            ]
+          }
+        ]
+      },
+      {
+        "culture": {
+          "generated": 144436.85331624802,
+          "activated": 39,
+          "people": 33,
+          "unused": 3,
+          "agreements": 0,
+          "parks": 24,
+          "works": 92,
+          "sites": 76,
+          "artifacts": 68,
+          "museums": 42,
+          "capacity": 272,
+          "used": 90,
+          "themes": 23,
+          "nations": [
+            {
+              "culture": 870812.3999999999,
+              "tourism": 35955.19169999995,
+              "influence": {
+                "1": 41341.471785,
+                "2": 41336.2227825,
+                "3": 50277.62753999998
+              },
+              "streak": 0
+            },
+            {
+              "culture": 483369.70000000007,
+              "tourism": 42313.52154999996,
+              "influence": {
+                "0": 48655.3261375,
+                "2": 59238.93017000002,
+                "3": 48619.7086825
+              },
+              "streak": 0
+            },
+            {
+              "culture": 610413.3999999998,
+              "tourism": 21820.16744999997,
+              "influence": {
+                "0": 25055.866327499985,
+                "1": 30548.234429999953,
+                "3": 24979.595107499987
+              },
+              "streak": 0
+            },
+            {
+              "culture": 598554.4999999998,
+              "tourism": 46311.62130000013,
+              "influence": {
+                "0": 64829.16971999999,
+                "1": 53233.012169999965,
+                "2": 53240.86781999997
+              },
+              "streak": 0
+            }
+          ]
+        },
+        "turn": 200,
+        "contacts": 6,
+        "intentions": 113,
+        "wars": 0,
+        "peace": 0,
+        "eliminated": 0,
+        "msPerTurn": 334.87,
+        "peakMs": 1040.4,
+        "nations": [
+          {
+            "extracted": 697,
+            "shortages": 0,
+            "idleCities": 0,
+            "blocked": 160,
+            "recruited": 49,
+            "founded": 5,
+            "emergencies": 2,
+            "primary": "diplomacy",
+            "secondary": "military",
+            "cities": 6,
+            "pop": 89,
+            "tech": 118,
+            "age": 9,
+            "gold": 6142,
+            "score": 2369,
+            "explored": 733,
+            "buildings": 103,
+            "districts": 35,
+            "wonders": 9,
+            "stock": 23,
+            "objective": "science",
+            "idle": 0,
+            "progress": [
+              "1/4",
+              "1/3",
+              "12/100",
+              "1/4"
+            ]
+          },
+          {
+            "extracted": 552,
+            "shortages": 0,
+            "idleCities": 0,
+            "blocked": 12,
+            "recruited": 17,
+            "founded": 2,
+            "emergencies": 3,
+            "primary": "diplomacy",
+            "secondary": "science",
+            "cities": 3,
+            "pop": 62,
+            "tech": 118,
+            "age": 9,
+            "gold": 1454,
+            "score": 2071,
+            "explored": 655,
+            "buildings": 58,
+            "districts": 28,
+            "wonders": 10,
+            "stock": 26,
+            "objective": "science",
+            "idle": 0,
+            "progress": [
+              "1/4",
+              "1/3",
+              "10/100",
+              "1/4"
+            ]
+          },
+          {
+            "extracted": 662,
+            "shortages": 63,
+            "idleCities": 0,
+            "blocked": 105,
+            "recruited": 32,
+            "founded": 3,
+            "emergencies": 110,
+            "primary": "commerce",
+            "secondary": "religion",
+            "cities": 4,
+            "pop": 72,
+            "tech": 118,
+            "age": 9,
+            "gold": 12002,
+            "score": 1984,
+            "explored": 1323,
+            "buildings": 60,
+            "districts": 31,
+            "wonders": 0,
+            "stock": 27,
+            "objective": "industry",
+            "idle": 0,
+            "progress": [
+              "1/4",
+              "3/3",
+              "5/100",
+              "1/4"
+            ]
+          },
+          {
+            "extracted": 398,
+            "shortages": 0,
+            "idleCities": 0,
+            "blocked": 79,
+            "recruited": 33,
+            "founded": 3,
+            "emergencies": 33,
+            "primary": "expansion",
+            "secondary": "industry",
+            "cities": 4,
+            "pop": 77,
+            "tech": 118,
+            "age": 9,
+            "gold": -3546,
+            "score": 2133,
+            "explored": 783,
+            "buildings": 77,
+            "districts": 26,
+            "wonders": 1,
+            "stock": 23,
+            "objective": "commerce",
+            "idle": 0,
+            "progress": [
+              "1/4",
+              "1/3",
+              "13/100",
+              "1/4"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "scenario": {
+      "stocked": false,
+      "strain": 1,
+      "seed": "Kiln",
+      "culture": {
+        "pool": "Limited",
+        "competition": "Standard",
+        "archaeology": "Standard",
+        "tourism": "Simplified",
+        "stability": 5,
+        "victory": true,
+        "patronage": true,
+        "trading": true,
+        "exhibitions": true,
+        "parks": true,
+        "preservation": true,
+        "automation": true
+      },
+      "width": 65,
+      "height": 40,
+      "endless": true,
+      "turns": 100,
+      "difficulty": "Normal",
+      "count": 3,
+      "abundance": 20,
+      "age": 6
+    },
+    "winner": "",
+    "checkpoints": [
+      {
+        "culture": {
+          "generated": 4140.598483653833,
+          "activated": 16,
+          "people": 10,
+          "unused": 0,
+          "agreements": 0,
+          "parks": 0,
+          "works": 16,
+          "sites": 8,
+          "artifacts": 0,
+          "museums": 0,
+          "capacity": 7,
+          "used": 6,
+          "themes": 0,
+          "nations": [
+            {
+              "culture": 9189.000000000002,
+              "tourism": 228.689,
+              "influence": {
+                "1": 0,
+                "2": 0
+              },
+              "streak": 0
+            },
+            {
+              "culture": 8880.249999999998,
+              "tourism": 232.89799999999994,
+              "influence": {
+                "0": 0,
+                "2": 0
+              },
+              "streak": 0
+            },
+            {
+              "culture": 7614.950000000001,
+              "tourism": 77.47999999999999,
+              "influence": {
+                "0": 0,
+                "1": 0
+              },
+              "streak": 0
+            }
+          ]
+        },
+        "turn": 25,
+        "contacts": 0,
+        "intentions": 0,
+        "wars": 0,
+        "peace": 0,
+        "eliminated": 0,
+        "msPerTurn": 16.49,
+        "peakMs": 40.2,
+        "nations": [
+          {
+            "extracted": 3,
+            "shortages": 0,
+            "idleCities": 0,
+            "blocked": 43,
+            "recruited": 6,
+            "founded": 1,
+            "emergencies": 1,
+            "primary": "diplomacy",
+            "secondary": "military",
+            "cities": 2,
+            "pop": 11,
+            "tech": 82,
+            "age": 7,
+            "gold": 19,
+            "score": 733,
+            "explored": 571,
+            "buildings": 1,
+            "districts": 4,
+            "wonders": 0,
+            "stock": 3,
+            "objective": "military",
+            "idle": 0,
+            "progress": [
+              "1/3",
+              "0/3",
+              "0/100",
+              "1/3"
+            ]
+          },
+          {
+            "extracted": 49,
+            "shortages": 4,
+            "idleCities": 0,
+            "blocked": 45,
+            "recruited": 6,
+            "founded": 1,
+            "emergencies": 4,
+            "primary": "military",
+            "secondary": "religion",
+            "cities": 2,
+            "pop": 10,
+            "tech": 81,
+            "age": 6,
+            "gold": 91,
+            "score": 715,
+            "explored": 374,
+            "buildings": 1,
+            "districts": 1,
+            "wonders": 0,
+            "stock": 6,
+            "objective": "military",
+            "idle": 0,
+            "progress": [
+              "1/3",
+              "0/3",
+              "0/100",
+              "1/3"
+            ]
+          },
+          {
+            "extracted": 8,
+            "shortages": 0,
+            "idleCities": 0,
+            "blocked": 40,
+            "recruited": 5,
+            "founded": 1,
+            "emergencies": 0,
+            "primary": "expansion",
+            "secondary": "science",
+            "cities": 2,
+            "pop": 10,
+            "tech": 80,
+            "age": 7,
+            "gold": 107,
+            "score": 709,
+            "explored": 236,
+            "buildings": 2,
+            "districts": 2,
+            "wonders": 0,
+            "stock": 2,
+            "objective": "science",
+            "idle": 0,
+            "progress": [
+              "1/3",
+              "0/3",
+              "0/100",
+              "1/3"
+            ]
+          }
+        ]
+      },
+      {
+        "culture": {
+          "generated": 11179.122446153968,
+          "activated": 22,
+          "swaps": 1,
+          "people": 16,
+          "unused": 0,
+          "agreements": 0,
+          "parks": 2,
+          "works": 19,
+          "sites": 14,
+          "artifacts": 3,
+          "museums": 1,
+          "capacity": 23,
+          "used": 14,
+          "themes": 1,
+          "nations": [
+            {
+              "culture": 31030.299999999992,
+              "tourism": 1645.8320000000003,
+              "influence": {
+                "1": 1940.8521999999994,
+                "2": 1018.3226999999998
+              },
+              "streak": 0
+            },
+            {
+              "culture": 41282.75000000003,
+              "tourism": 1472.660000000001,
+              "influence": {
+                "0": 1714.060599999999,
+                "2": 1390.2304
+              },
+              "streak": 0
+            },
+            {
+              "culture": 27568.649999999994,
+              "tourism": 345.9199999999999,
+              "influence": {
+                "0": 188.50799999999995,
+                "1": 290.2139999999999
+              },
+              "streak": 0
+            }
+          ]
+        },
+        "turn": 50,
+        "contacts": 3,
+        "intentions": 14,
+        "wars": 0,
+        "peace": 0,
+        "eliminated": 0,
+        "msPerTurn": 31.1,
+        "peakMs": 73.3,
+        "nations": [
+          {
+            "extracted": 14,
+            "shortages": 0,
+            "idleCities": 0,
+            "blocked": 57,
+            "recruited": 9,
+            "founded": 1,
+            "emergencies": 3,
+            "primary": "diplomacy",
+            "secondary": "military",
+            "cities": 2,
+            "pop": 17,
+            "tech": 102,
+            "age": 9,
+            "gold": 318,
+            "score": 947,
+            "explored": 1320,
+            "buildings": 4,
+            "districts": 8,
+            "wonders": 0,
+            "stock": 11,
+            "objective": "culture",
+            "idle": 0,
+            "progress": [
+              "1/3",
+              "0/3",
+              "6/100",
+              "1/3"
+            ]
+          },
+          {
+            "extracted": 145,
+            "shortages": 10,
+            "idleCities": 0,
+            "blocked": 103,
+            "recruited": 11,
+            "founded": 2,
+            "emergencies": 11,
+            "primary": "military",
+            "secondary": "religion",
+            "cities": 3,
+            "pop": 22,
+            "tech": 104,
+            "age": 8,
+            "gold": 238,
+            "score": 986,
+            "explored": 797,
+            "buildings": 2,
+            "districts": 7,
+            "wonders": 0,
+            "stock": 10,
+            "objective": "culture",
+            "idle": 0,
+            "progress": [
+              "1/3",
+              "0/3",
+              "8/100",
+              "1/3"
+            ]
+          },
+          {
+            "extracted": 15,
+            "shortages": 0,
+            "idleCities": 0,
+            "blocked": 121,
+            "recruited": 7,
+            "founded": 1,
+            "emergencies": 1,
+            "primary": "expansion",
+            "secondary": "science",
+            "cities": 2,
+            "pop": 18,
+            "tech": 100,
+            "age": 9,
+            "gold": 116,
+            "score": 916,
+            "explored": 1253,
+            "buildings": 5,
+            "districts": 6,
+            "wonders": 0,
+            "stock": 6,
+            "objective": "science",
+            "idle": 0,
+            "progress": [
+              "1/3",
+              "0/3",
+              "1/100",
+              "1/3"
+            ]
+          }
+        ]
+      },
+      {
+        "culture": {
+          "generated": 34623.682353843855,
+          "activated": 26,
+          "swaps": 1,
+          "people": 20,
+          "unused": 0,
+          "agreements": 0,
+          "parks": 8,
+          "works": 26,
+          "sites": 17,
+          "artifacts": 10,
+          "museums": 9,
+          "capacity": 76,
+          "used": 26,
+          "themes": 3,
+          "nations": [
+            {
+              "culture": 179850.40000000008,
+              "tourism": 10783.604000000008,
+              "influence": {
+                "1": 14733.733000000006,
+                "2": 11526.760500000006
+              },
+              "streak": 0
+            },
+            {
+              "culture": 224417.65000000002,
+              "tourism": 10850.111000000003,
+              "influence": {
+                "0": 14842.491999999995,
+                "2": 12174.299050000001
+              },
+              "streak": 0
+            },
+            {
+              "culture": 219139.25000000015,
+              "tourism": 4407.073000000003,
+              "influence": {
+                "0": 4858.833949999998,
+                "1": 4960.5399499999985
+              },
+              "streak": 0
+            }
+          ]
+        },
+        "turn": 100,
+        "contacts": 3,
+        "intentions": 29,
+        "wars": 0,
+        "peace": 0,
+        "eliminated": 0,
+        "msPerTurn": 66.22,
+        "peakMs": 172.7,
+        "nations": [
+          {
+            "extracted": 137,
+            "shortages": 0,
+            "idleCities": 0,
+            "blocked": 61,
+            "recruited": 13,
+            "founded": 2,
+            "emergencies": 3,
+            "primary": "diplomacy",
+            "secondary": "military",
+            "cities": 3,
+            "pop": 37,
+            "tech": 118,
+            "age": 9,
+            "gold": 1511,
+            "score": 1349,
+            "explored": 1964,
+            "buildings": 14,
+            "districts": 13,
+            "wonders": 0,
+            "stock": 17,
+            "objective": "culture",
+            "idle": 0,
+            "progress": [
+              "1/3",
+              "1/3",
+              "9/100",
+              "1/3"
+            ]
+          },
+          {
+            "extracted": 223,
+            "shortages": 14,
+            "idleCities": 1,
+            "blocked": 119,
+            "recruited": 24,
+            "founded": 4,
+            "emergencies": 16,
+            "primary": "military",
+            "secondary": "religion",
+            "cities": 5,
+            "pop": 46,
+            "tech": 118,
+            "age": 9,
+            "gold": 1478,
+            "score": 1395,
+            "explored": 1920,
+            "buildings": 14,
+            "districts": 12,
+            "wonders": 1,
+            "stock": 13,
+            "objective": "culture",
+            "idle": 0,
+            "progress": [
+              "1/3",
+              "1/3",
+              "10/100",
+              "1/3"
+            ]
+          },
+          {
+            "extracted": 15,
+            "shortages": 0,
+            "idleCities": 0,
+            "blocked": 150,
+            "recruited": 17,
+            "founded": 4,
+            "emergencies": 1,
+            "primary": "expansion",
+            "secondary": "science",
+            "cities": 5,
+            "pop": 46,
+            "tech": 118,
+            "age": 9,
+            "gold": 122,
+            "score": 1308,
+            "explored": 1677,
+            "buildings": 9,
+            "districts": 16,
+            "wonders": 2,
+            "stock": 6,
+            "objective": "science",
+            "idle": 0,
+            "progress": [
+              "1/3",
+              "1/3",
+              "3/100",
+              "1/3"
+            ]
+          }
+        ]
+      }
+    ]
+  }
+]

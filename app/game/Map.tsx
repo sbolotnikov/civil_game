@@ -79,6 +79,9 @@ export function Board({
       ctx = canvas.getContext("2d")!,
       imgs = new Map<string, HTMLImageElement>();
     let frame = 0;
+    const museumTiles = new Set(
+      layers.heritage ? Object.values(g.heritage.works).map((x) => x.city) : [],
+    );
     function render() {
       const W = canvas.clientWidth,
         H = canvas.clientHeight,
@@ -249,6 +252,20 @@ export function Board({
               ctx.font = "bold 0.36px sans-serif";
               ctx.fillText(String(k + 1), x - 0.11, y - 0.18);
             }
+          }
+          if (layers.heritage && seen.has(j)) {
+            const h = g.heritage;
+            const mark = h.parks.includes(j)
+              ? "Park"
+              : h.rules.archaeology !== "Disabled" &&
+                  h.sites[j] &&
+                  !h.sites[j].dug
+                ? "Artifact"
+                : h.protected.includes(j) || museumTiles.has(j)
+                  ? "Museum"
+                  : "";
+            if (mark)
+              paint("/Heritage/" + mark + ".svg", x + 0.4, y - 0.35, 0.85);
           }
           if (layers.roads && (g.roads[j] || hubs.has(j)))
             drawRoutes(ctx, w, g, j, x, y, seen);

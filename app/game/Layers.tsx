@@ -5,6 +5,7 @@ import type { Book } from "./rules";
 import { getTileYields, type Tile } from "../engine/model";
 import L from "../../public/locales/en/layers.json";
 export const defaults = {
+  heritage: false,
   faith: false,
   production: false,
   food: false,

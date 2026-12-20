@@ -9,6 +9,9 @@ import { generateWorld } from "../engine/generate";
 // Preserve the exact identity algorithm used in the first exported games.
 export function mapId(w: World, legacy = false) {
   let hash = 17;
+  if (w.heritageSetup)
+    for (const a of JSON.stringify(w.heritageSetup))
+      hash = Math.imul(hash ^ a.charCodeAt(0), 31);
   if (w.cargoSetup?.length)
     for (const a of JSON.stringify(
       w.cargoSetup.map((x) => [x.slot, x.key, x.stock, x.reserve]),

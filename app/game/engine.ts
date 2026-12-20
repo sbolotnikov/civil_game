@@ -1,3 +1,5 @@
+import { seedCulture, heritageIncome } from "./heritage";
+import { heritage } from "../engine/heritage";
 import { commerce } from "../engine/commerce";
 import {
   create,
@@ -174,6 +176,9 @@ function seedGame(w: World, b: Book, speed: string, at: number, count = 4) {
     diplomacy: emptyDiplomacy(),
     nations,
     economy: settings.parse({}),
+    heritage: heritage.parse(
+      w.heritageSetup ? { rules: w.heritageSetup.rules } : {},
+    ),
     commerce: commerce.parse({}),
     deposits: {} as Record<number, { left: number; turn: number }>,
     turn: 1,
@@ -201,6 +206,7 @@ export function start(
   game.difficulty = difficulty;
   configure(game, w.seed, choices);
   discover(w, game, b);
+  seedCulture(w, game, b);
   return game;
 }
 export function reveal(w: World, n: Nation, b: Book) {
@@ -619,6 +625,7 @@ export function income(w: World, g: Game, b: Book, n: Nation, c: City) {
   );
   if (fatigue >= 10)
     add("War exhaustion", "Happiness", -Math.min(6, Math.floor(fatigue / 10)));
+  heritageIncome(w, g, b, n, c, land, add);
   const maintenance = calc("Maintenance");
   add(labelText("Maintenance"), "Gold", -maintenance);
   add(labelText("Pollution"), "Health", -Math.floor(n.pollution / 50));
@@ -811,7 +818,7 @@ export function issue(
     near = getNeighbors(w, t).map((i) => w.tiles[i]);
   if (d.kind === "District" && tile.resource && !t.resource)
     return labelText("Unavailable");
-  if (t.wonder) return L.protected;
+  if (t.wonder || g.heritage.parks.includes(j)) return L.protected;
   if (d.terrain && t.terrain !== d.terrain) return d.terrain;
   if (d.kind === "Road")
     return water(t) ||

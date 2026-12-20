@@ -1082,3 +1082,37 @@ test("market settles a scheduled export, reserves the next load and persists it"
   expect(h.commerce.cargo[0].state).toBe("Delivered");
   await expect(market.getByText("Commerce inspector")).toHaveCount(0);
 });
+
+test("heritage recruitment, activation and display", async ({ page }) => {
+  await page.goto("/");
+  await page.locator(".game-start").click();
+  const game = page.locator(".empires"),
+    tabs = game.locator(".tabs");
+  await tabs.getByText("Game", { exact: true }).click();
+  const download = page.waitForEvent("download");
+  await game.getByText("Download game").click();
+  const s = JSON.parse(await readFile(await (await download).path(), "utf8"));
+  s.g.nations[0].known = ["T118"];
+  s.g.nations[0].renown = 150;
+  await game.locator("input[type=file]").setInputFiles({
+    name: "collection.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(JSON.stringify(s)),
+  });
+  await tabs.getByText("Heritage", { exact: true }).click();
+  const h = game.locator(".heritage");
+  await h
+    .locator("article")
+    .filter({ hasText: "Homer" })
+    .getByText("Recruit", { exact: true })
+    .click();
+  await h.getByText("Hall of Fame", { exact: true }).click();
+  await h.getByText(/Activate \/ 2 left/).click();
+  await h.getByText("Gallery", { exact: true }).click();
+  await expect(h.getByText("Iliad", { exact: true })).toBeVisible();
+  await h.getByText("Museums", { exact: true }).click();
+  await h.getByText("Arrange all collections").click();
+  await expect(h.getByText("Iliad", { exact: true })).toBeVisible();
+  await h.getByText("Tourism", { exact: true }).click();
+  await expect(h.getByText("Tourism sources")).toBeVisible();
+});

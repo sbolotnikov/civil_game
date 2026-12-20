@@ -1,3 +1,5 @@
+import { seedCulture, validateCulture, reconcile } from "./heritage";
+import { heritage } from "../engine/heritage";
 import { validateCommerce } from "./commerce";
 import { commerce } from "../engine/commerce";
 import {
@@ -121,6 +123,7 @@ export function readGame(raw: unknown, w: World, b: Book): Game {
         tiles: z.record(str, ref),
         roads: z.record(str, ref),
         log: str.array(),
+        heritage: heritage.default(() => heritage.parse({})),
         commerce: commerce.default(() => commerce.parse({})),
         economy: settings.default(() => settings.parse({})),
         deposits: geology.default({}),
@@ -189,6 +192,10 @@ export function readGame(raw: unknown, w: World, b: Book): Game {
   });
   configure(parsed, w.seed);
   discover(w, parsed, b);
+  if (raw && typeof raw === "object" && !("heritage" in raw))
+    seedCulture({ ...w, heritageSetup: undefined }, parsed, b);
+  reconcile(parsed);
+  validateCulture(w, parsed);
   return parsed;
 }
 

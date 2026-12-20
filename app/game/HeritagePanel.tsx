@@ -1,0 +1,696 @@
+import { useState } from "react";
+import { opening, options } from "../engine/heritage";
+import type { World } from "../engine/model";
+import { income, era, type Game } from "./engine";
+import type { Book } from "./rules";
+import {
+  roles,
+  people,
+  candidate,
+  activate,
+  profile,
+  progress,
+  curate,
+  place,
+  recruit,
+  venues,
+  theme,
+  collection,
+  exchange,
+  project,
+  connection,
+  field,
+} from "./heritage";
+type H = Game["heritage"];
+export function CultureSettings({
+  rules,
+  set,
+}: {
+  rules: H["rules"];
+  set: (r: H["rules"]) => void;
+}) {
+  return (
+    <details>
+      <summary>Culture and Great People</summary>
+      {(Object.keys(rules) as (keyof typeof rules)[]).map((k) => {
+        const v = rules[k],
+          schema = options.shape[k].unwrap();
+        const update = (value: unknown) =>
+          set(options.parse({ ...rules, [k]: value }));
+        return (
+          <label key={k}>
+            {k}{" "}
+            {"options" in schema ? (
+              <select
+                value={String(v)}
+                onChange={(e) => update(e.target.value)}
+              >
+                {schema.options.map((s) => (
+                  <option key={s}>{s}</option>
+                ))}
+              </select>
+            ) : typeof v === "boolean" ? (
+              <input
+                type="checkbox"
+                checked={v}
+                onChange={(e) => update(e.target.checked)}
+              />
+            ) : (
+              <input
+                type="number"
+                min={1}
+                max={30}
+                value={v}
+                onChange={(e) =>
+                  update(Math.max(1, Math.min(30, +e.target.value)))
+                }
+              />
+            )}
+          </label>
+        );
+      })}
+    </details>
+  );
+}
+export function CultureEditor({
+  w,
+  change,
+}: {
+  w: World;
+  change: (s: World["heritageSetup"]) => void;
+}) {
+  const [raw, edit] = useState(
+      JSON.stringify(
+        w.heritageSetup ?? {
+          sites: [],
+          parks: [],
+          exclude: [],
+          players: [
+            {
+              points: { Writer: 40 },
+              people: ["Writer0"],
+              display: { "Writer0-2": "B13" },
+              culture: 10,
+              tourism: 5,
+              influence: { "1": 25 },
+            },
+          ],
+        },
+        null,
+        2,
+      ),
+    ),
+    [msg, say] = useState("");
+  return (
+    <details>
+      <summary>Heritage scenario</summary>
+      <p>
+        Players follow starting order. Set sites and parks by tile number. Use
+        the diplomacy editor for cultural agreements. See
+        public/rules/heritage.json for IDs.
+      </p>
+      <textarea
+        rows={12}
+        style={{ width: "100%" }}
+        value={raw}
+        onChange={(e) => edit(e.target.value)}
+      />
+      <button
+        onClick={() => {
+          try {
+            const s = opening.parse(JSON.parse(raw));
+            if ([...s.sites, ...s.parks].some((j) => !w.tiles[j]))
+              throw Error("Unknown tile");
+            const ids = s.players.flatMap((x) => x.people);
+            if (
+              new Set(ids).size !== ids.length ||
+              ids.some(
+                (id) =>
+                  !people.some((x) => x.id === id) || s.exclude.includes(id),
+              )
+            )
+              throw Error("Invalid or repeated person");
+            change(s);
+            say("Applied. Capital placements are checked at launch.");
+          } catch (e) {
+            say(String(e));
+          }
+        }}
+      >
+        Apply heritage
+      </button>
+      <button
+        onClick={() => {
+          change(undefined);
+          say("Cleared");
+        }}
+      >
+        Clear
+      </button>
+      {msg}
+    </details>
+  );
+}
+const fmt = (x: number) => Number(x.toFixed(1));
+function Icon({ role }: { role: string }) {
+  return (
+    <img alt="" width={52} height={52} src={"/Heritage/" + role + ".svg"} />
+  );
+}
+export function Heritage({
+  w,
+  g,
+  b,
+  play,
+  jump,
+}: {
+  w: World;
+  g: Game;
+  b: Book;
+  play: (fn: (v: Game) => void) => void;
+  jump: (j: number) => void;
+}) {
+  const n = g.nations[0],
+    h = g.heritage,
+    p = profile(g, 0),
+    goal = progress(g, b, 0);
+  const [tab, open] = useState("Great People"),
+    [city, select] = useState(n.cities[0]?.at),
+    [partner, visit] = useState(-1),
+    [msg, say] = useState("");
+  const mine = Object.entries(h.works).filter(
+    ([, x]) => (x.guest ?? x.owner) === 0,
+  );
+  const rivals = g.nations.flatMap((o, j) =>
+    j &&
+    o.cities.length &&
+    g.diplomacy.factions[o.factionId] &&
+    goal.rows.some((r) => r.j === j && r.visible)
+      ? [j]
+      : [],
+  );
+  const act = (fn: (v: Game) => boolean) =>
+    play((v) =>
+      say(
+        fn(v)
+          ? "Done"
+          : "Unavailable. Check the target, diplomatic access and free slots.",
+      ),
+    );
+  return (
+    <div className="heritage">
+      <header>
+        <Icon role="Museum" />
+        <div>
+          <strong>
+            {Object.keys(h.hall).length} global recruits / {mine.length} works
+            here / {fmt(p.visitors)} Tourism last turn
+          </strong>
+          <p>
+            Domestic culture {fmt(p.domestic)} / Visitor income +
+            {fmt(p.revenue)} gold / Legacy renown {fmt(n.renown)}
+          </p>
+        </div>
+      </header>
+      {[
+        "Great People",
+        "Hall of Fame",
+        "Museums",
+        "Gallery",
+        "Fieldwork",
+        "Tourism",
+      ].map((k) => (
+        <button
+          key={k}
+          className={k === tab ? "sel" : ""}
+          onClick={() => {
+            open(k);
+            say("");
+          }}
+        >
+          {k}
+        </button>
+      ))}
+      {process.env.NODE_ENV === "development" && (
+        <details>
+          <summary>Culture inspector</summary>
+          <pre>{JSON.stringify(h, null, 2)}</pre>
+        </details>
+      )}
+      <p role="status">{msg}</p>
+      {tab === "Great People" && (
+        <>
+          <label>
+            Cultural policy{" "}
+            <select
+              value={h.policy}
+              onChange={(e) =>
+                play((v) => (v.heritage.policy = e.target.value))
+              }
+            >
+              <option value="Patronage">Patronage / +10% points</option>
+              <option value="Travel">Travel / +2 Tourism per city</option>
+              <option value="Education">Education / +3 Culture per city</option>
+            </select>
+          </label>
+          {h.rules.automation && (
+            <>
+              {" "}
+              Automatic orders{" "}
+              {["Recruit", "Activate", "Curate"].map((k) => (
+                <label key={k}>
+                  <input
+                    type="checkbox"
+                    checked={h.auto.includes(k)}
+                    onChange={() =>
+                      play(
+                        (v) =>
+                          (v.heritage.auto = h.auto.includes(k)
+                            ? h.auto.filter((x) => x !== k)
+                            : [...h.auto, k]),
+                      )
+                    }
+                  />
+                  {k}
+                </label>
+              ))}
+            </>
+          )}
+          <p>
+            Recruit here, then use charges in the Hall of Fame. Passing
+            permanently skips this candidate for you. Patronage covers a
+            shortfall after halfway.
+          </p>
+          <section>
+            {roles.map((role) => {
+              const r = candidate(g, b, 0, role),
+                x = r.person,
+                rate = p.rates[role] || 0;
+              return (
+                <article key={role}>
+                  <Icon role={role} />
+                  <small>
+                    {role} / +{fmt(rate)} per turn
+                  </small>
+                  <h3>{x?.name || "Pool complete"}</h3>
+                  {x && (
+                    <>
+                      <small>
+                        {x.origin} / {b.balance.eras[x.era]}{" "}
+                        {!r.eligible && " / Locked"}
+                      </small>
+                      <p>
+                        {x.effect} / {x.works.length || 1} charges
+                      </p>
+                      <progress value={r.points + n.renown} max={r.cost} />
+                      <p>
+                        {fmt(r.points)} / {r.cost}{" "}
+                        {rate > 0 && r.missing > 0
+                          ? " / " + Math.ceil(r.missing / rate) + " turns"
+                          : ""}
+                      </p>
+                      <small>
+                        {rivals
+                          .map(
+                            (j) =>
+                              g.nations[j].name +
+                              " " +
+                              fmt(profile(g, j).points[role] || 0),
+                          )
+                          .join(" / ")}
+                      </small>
+                      <button
+                        disabled={!r.eligible || !!r.missing}
+                        onClick={() => act((v) => recruit(v, b, 0, x.id))}
+                      >
+                        Recruit
+                      </button>
+                      {r.patron &&
+                        r.missing > 0 &&
+                        ["gold", "faith"].map((k) => (
+                          <button
+                            key={k}
+                            disabled={
+                              !r.eligible ||
+                              (k === "gold" ? n.gold : n.points.Faith || 0) <
+                                r.price
+                            }
+                            onClick={() =>
+                              act((v) => recruit(v, b, 0, x.id, k))
+                            }
+                          >
+                            {r.price} {k}
+                          </button>
+                        ))}
+                      <button
+                        disabled={!r.eligible}
+                        onClick={() => {
+                          if (confirm("Skip " + x.name + " permanently?"))
+                            act((v) => recruit(v, b, 0, x.id, "pass"));
+                        }}
+                      >
+                        Pass
+                      </button>
+                    </>
+                  )}
+                </article>
+              );
+            })}
+          </section>
+        </>
+      )}
+      {tab === "Hall of Fame" && (
+        <>
+          <label>
+            Host city{" "}
+            <select value={city} onChange={(e) => select(+e.target.value)}>
+              {n.cities.map((c) => (
+                <option key={c.at} value={c.at}>
+                  {c.name}
+                </option>
+              ))}
+            </select>
+          </label>
+          <p>
+            Recruit to fill this hall. Generals and admirals require eligible
+            troops. Finished works go to Gallery storage.
+          </p>
+          <section>
+            {Object.entries(h.hall).map(([id, a]) => {
+              const x = people.find((x) => x.id === id)!;
+              return (
+                <article key={id}>
+                  <Icon role={x.role} />
+                  <small>
+                    {a.owner && !rivals.includes(a.owner)
+                      ? "Unknown civilization"
+                      : g.nations[a.owner].name}{" "}
+                    / Turn {a.turn}
+                  </small>
+                  <h3>{x.name}</h3>
+                  <p>{x.bio}</p>
+                  <small>
+                    {x.origin} / {b.balance.eras[x.era]}
+                  </small>
+                  <p>{x.effect}</p>
+                  {!a.owner && !!a.left && (
+                    <button
+                      onClick={() => act((v) => activate(w, v, b, 0, id, city))}
+                    >
+                      Activate / {a.left} left
+                    </button>
+                  )}
+                  {!a.left && "Retired"}
+                  {!a.owner &&
+                    a.history.map((s, i) => <small key={i}>{s}</small>)}
+                </article>
+              );
+            })}
+          </section>
+        </>
+      )}
+      {tab === "Museums" && (
+        <>
+          <button onClick={() => play((v) => curate(v, 0))}>
+            Arrange all collections
+          </button>
+          <p>
+            Use Gallery to move works. Fill matching slots for +4 Culture and +6
+            Tourism from a themed collection.
+          </p>
+          <section>
+            {n.cities.map((c) => (
+              <article key={c.at}>
+                <Icon role="Museum" />
+                <h3>{c.name}</h3>
+                {venues(n, c).map((s) => {
+                  const items = collection(g, c, s.id);
+                  return (
+                    <div key={s.id}>
+                      <strong>
+                        {b.by[s.id].name} / {s.type} {items.length}/{s.capacity}
+                      </strong>
+                      <small>{theme(items, s.capacity)}</small>
+                      {items.map((x) => (
+                        <p key={x.title}>{x.title}</p>
+                      ))}
+                    </div>
+                  );
+                })}
+                {h.rules.preservation && (
+                  <button
+                    disabled={h.protected.includes(c.at) || n.gold < 80}
+                    onClick={() => act((v) => project(v, 0, c.at, false))}
+                  >
+                    {h.protected.includes(c.at)
+                      ? "Protected"
+                      : "Preserve / 80 gold"}
+                  </button>
+                )}
+                <button
+                  disabled={n.gold < 80 || p.festival >= g.turn}
+                  onClick={() => act((v) => project(v, 0, c.at, true))}
+                >
+                  Festival / 80 gold
+                </button>
+                <small>
+                  Preserve for +2 Culture and +3 Tourism. Festivals double these
+                  bonuses across the empire for eight turns.
+                </small>
+              </article>
+            ))}
+          </section>
+        </>
+      )}
+
+      {tab === "Gallery" && (
+        <>
+          <p>
+            Stored works are safe but generate no yields. Trades require a route
+            or cultural agreement. Exhibitions require a cultural agreement and
+            return after ten turns.
+          </p>
+          <label>
+            Exchange partner{" "}
+            <select value={partner} onChange={(e) => visit(+e.target.value)}>
+              <option value={-1}>Choose civilization</option>
+              {rivals.map((i) => (
+                <option key={i} value={i}>
+                  {g.nations[i].name}
+                </option>
+              ))}
+            </select>
+          </label>
+          <section>
+            {mine.map(([key, x]) => (
+              <article key={key}>
+                <Icon role={x.role} />
+                <small>
+                  {people.find((a) => a.id === x.creator)?.name || x.creator} /{" "}
+                  {b.balance.eras[x.era]}
+                </small>
+                <h3>{x.title}</h3>
+                <small>
+                  {g.nations[x.origin].name} / Turn {x.turn}{" "}
+                  {x.guest !== undefined && " / Borrowed until " + x.until}
+                </small>
+                <select
+                  aria-label={"Place " + x.title}
+                  value={x.city === undefined ? "" : x.city + " " + x.building}
+                  onChange={(e) => {
+                    const [at, id] = e.target.value.split(" ");
+                    act((v) => place(v, 0, key, at ? +at : undefined, id));
+                  }}
+                >
+                  <option value="">Storage</option>
+                  {n.cities.flatMap((c) =>
+                    venues(n, c)
+                      .filter((s) => s.type === "Any" || s.type === x.role)
+                      .map((s) => (
+                        <option key={c.at + s.id} value={c.at + " " + s.id}>
+                          {c.name} / {b.by[s.id].name}{" "}
+                          {collection(g, c, s.id).length}/{s.capacity}
+                        </option>
+                      )),
+                  )}
+                </select>
+                {partner > 0 && x.guest === undefined && (
+                  <>
+                    {h.rules.exhibitions && (
+                      <button
+                        onClick={() =>
+                          act((v) => exchange(v, 0, partner, key, "loan"))
+                        }
+                      >
+                        Lend
+                      </button>
+                    )}
+                    {h.rules.trading && (
+                      <>
+                        {x.origin === partner && (
+                          <button
+                            onClick={() =>
+                              act((v) => exchange(v, 0, partner, key, "return"))
+                            }
+                          >
+                            Return to origin
+                          </button>
+                        )}
+                        {Object.entries(h.works)
+                          .filter(
+                            ([, y]) =>
+                              y.owner === partner && y.guest === undefined,
+                          )
+                          .map(([id, y]) => (
+                            <button
+                              key={id}
+                              onClick={() =>
+                                act((v) => exchange(v, 0, partner, key, id))
+                              }
+                            >
+                              Swap for {y.title}
+                            </button>
+                          ))}
+                      </>
+                    )}
+                  </>
+                )}
+                <details>
+                  <summary>Provenance</summary>
+                  {x.history.map((s, i) => (
+                    <p key={i}>{s}</p>
+                  ))}
+                </details>
+              </article>
+            ))}
+          </section>
+          {Object.values(h.works)
+            .filter((x) => x.owner === 0 && x.guest !== undefined)
+            .map((x) => (
+              <p key={x.title}>
+                {x.title} on loan until turn {x.until}
+              </p>
+            ))}
+        </>
+      )}
+      {tab === "Fieldwork" && (
+        <>
+          <p>
+            Enable Heritage in map layers. Take an Archaeologist to a marked
+            site. Foreign sites require a cultural agreement and open borders.
+            Naturalists can protect an unimproved forest or natural wonder in
+            your territory.
+          </p>
+          <section>
+            {n.seen.flatMap((j) => {
+              const park = field(w, g, n, j, true),
+                site =
+                  h.rules.archaeology !== "Disabled" &&
+                  h.sites[j] &&
+                  !h.sites[j].dug;
+              return site || park || h.parks.includes(j)
+                ? [
+                    <article key={j}>
+                      <Icon role={site ? "Artifact" : "Park"} />
+                      <h3>
+                        {w.tiles[j].terrain} #{j}
+                      </h3>
+                      {site && (
+                        <p>
+                          {field(w, g, n, j)
+                            ? "Excavation available"
+                            : "Access required"}
+                        </p>
+                      )}
+                      {park && "Park candidate"}
+                      {h.parks.includes(j) && "National park"}
+                      <button onClick={() => jump(j)}>Locate</button>
+                    </article>,
+                  ]
+                : [];
+            })}
+          </section>
+        </>
+      )}
+      {tab === "Tourism" && (
+        <>
+          <h3>
+            {h.rules.victory
+              ? "Cultural victory / " +
+                goal.streak +
+                " of " +
+                goal.turns +
+                " consecutive turns"
+              : "Victory disabled"}
+          </h3>
+          <p>
+            {era(b, n) >= 4 ? "Renaissance reached" : "Reach the Renaissance"} /{" "}
+            {goal.infrastructure
+              ? "Infrastructure ready"
+              : "Build a cultural district, harbor, airport, nature reserve or transport hub"}{" "}
+            / Reach 100% in every surviving major civilization.
+          </p>
+          <section>
+            {goal.rows.map((r) => (
+              <article key={r.j}>
+                {r.visible ? (
+                  <>
+                    <h3>
+                      {g.nations[r.j].name} / {r.percent}%
+                    </h3>
+                    <progress value={r.percent} max={100} />
+                    <p>
+                      {fmt(r.total)} / {fmt(r.resistance)} resistance
+                    </p>
+                    <strong>
+                      +{fmt(r.rate)} per turn / x{fmt(r.mult)}
+                    </strong>
+                    <p>
+                      {!r.mult
+                        ? "Travel blocked"
+                        : (r.border
+                            ? "Open borders +25%"
+                            : "Seek open borders") +
+                          " / " +
+                          (r.route ? "Trade +25%" : "Connect trade") +
+                          " / " +
+                          (r.treaty ? "Exchange +50%" : "Negotiate culture")}
+                    </p>
+                  </>
+                ) : (
+                  "Undiscovered rival"
+                )}
+              </article>
+            ))}
+          </section>
+          <h3>Tourism sources</h3>
+          <section>
+            {n.cities.map((c) => {
+              const { y, land, sources } = income(w, g, b, n, c);
+              return (
+                <article key={c.at}>
+                  <Icon role="Park" />
+                  <h3>{c.name}</h3>
+                  <p>
+                    {fmt(y.Tourism)} base /{" "}
+                    {Math.round(connection(g, land, c) * 100)}% access /{" "}
+                    {Math.round((0.5 + era(b, n) * 0.12) * 100)}% era
+                  </p>
+                  {sources
+                    .filter((s) => s.m.key === "Tourism")
+                    .map((s, i) => (
+                      <small key={i}>
+                        {s.name} {s.m.op}
+                        {s.m.value}
+                      </small>
+                    ))}
+                  <p>Improve roads, ports and transport to attract visitors.</p>
+                </article>
+              );
+            })}
+          </section>
+        </>
+      )}
+    </div>
+  );
+}

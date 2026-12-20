@@ -1,3 +1,4 @@
+import { opening } from "./heritage";
 import { supplies, type Supplies } from "./commerce";
 import { scenario, type Scenario } from "./politics";
 import {
@@ -78,6 +79,7 @@ export const defaults = {
 };
 export type Settings = typeof defaults & {
   custom?: Definition[];
+  heritageSetup?: ReturnType<typeof opening.parse>;
   cargoSetup?: Supplies;
   relations?: Scenario;
 };
@@ -261,6 +263,7 @@ const configShape = z.object({
           : str,
     ]),
   ),
+  heritageSetup: opening.optional(),
   cargoSetup: supplies.optional(),
   relations: scenario.optional(),
   width: num.int().min(8).max(400),

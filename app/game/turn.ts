@@ -1,3 +1,4 @@
+import { prepareCulture, cultureTurn, earn } from "./heritage";
 import { dispatchTurn } from "./commerce";
 import { refreshLanes } from "./freight";
 import { international, leader } from "./foreign";
@@ -238,18 +239,10 @@ function auto(w: World, g: Game, b: Book, n: Nation) {
     }
   }
   p.idle = n.cities.every((c) => !c.queue.length) ? p.idle + 1 : 0;
-  if (n.renown >= 100) {
-    const hero = b.items.find(
-      (x) => x.kind === "Hero" && !x.disabled && !n.heroes.includes(x.id),
-    );
-    if (hero) {
-      n.heroes.push(hero.id);
-      n.renown -= 100;
-    }
-  }
 }
 export function turn(w: World, g: Game, b: Book, pilot = false) {
   if (g.winner) return;
+  prepareCulture(g);
   refreshLanes(w, g, b);
   g.recap = { start: g.log.length, end: g.log.length, completed: {} };
   discover(w, g, b);
@@ -267,7 +260,7 @@ export function turn(w: World, g: Game, b: Book, pilot = false) {
     }
     operate(w, g, b, n);
     const snapshots = n.cities.map((c) => ({ c, ...income(w, g, b, n, c) }));
-    for (const { c, y } of snapshots) {
+    for (const { c, y, land } of snapshots) {
       c.food += y.Food;
       const population = c.pop;
       const before = capacity(c);
@@ -296,12 +289,12 @@ export function turn(w: World, g: Game, b: Book, pilot = false) {
           }),
         );
       n.influence += y.Influence;
-      n.tourism += y.Tourism;
+      earn(g, b, i, c, y, land);
       n.pollution = Math.max(
         0,
         n.pollution + y.Pollution - (n.known.includes("T114") ? 10 : 0),
       );
-      n.renown += Math.max(0, (y.Culture + y.Science) / 10);
+
       const d = b.by[c.queue[0]],
         waiting =
           d && (missing(n, d).length > 0 || (d.id === "U4" && c.pop < 2));
@@ -372,6 +365,7 @@ export function turn(w: World, g: Game, b: Book, pilot = false) {
   international(w, g, b);
   tickDiplomacy(g);
   dispatchTurn(w, g, b);
+  cultureTurn(w, g, b, pilot);
   for (const n of g.nations) closeLedger(n, g.turn);
   for (const lane of g.commerce.routes) lane.used = 0;
   for (const n of g.nations) {

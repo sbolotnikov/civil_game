@@ -232,7 +232,7 @@ it("tracks original capitals, a space program, tourism and majority faith separa
   expect(victory(g, b, n)).toBe("Science");
   n.known = ["R3"];
   n.tourism = b.balance.thresholds.tourism;
-  expect(victory(g, b, n)).toBe("Cultural");
+  expect(victory(g, b, n)).toBe(""); // Lifetime tourism alone cannot win.
   o.tourism = n.tourism;
   expect(victory(g, b, n)).toBe("");
   for (const rival of g.nations)

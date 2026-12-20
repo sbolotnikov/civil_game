@@ -1,3 +1,4 @@
+import { field, fieldTargets } from "./heritage";
 import { agreements as commitments } from "./diplomacy";
 import { type World, water, peak, fresh, getTileYields } from "../engine/model";
 import { getNeighbors } from "../engine/hex";
@@ -361,7 +362,16 @@ function production(w: World, g: Game, b: Book, n: Nation, a: Assessment) {
     for (const d of pool) {
       let v = 10 + value(g, n, d);
       if (d.kind === "Unit") {
-        if (d.id === "U4") {
+        if (d.id === "U9" || d.id === "U11") {
+          if (
+            have(d.id) ||
+            !fieldTargets(w, g, n, d.id === "U11").some((j) =>
+              field(w, g, n, j, d.id === "U11"),
+            )
+          )
+            continue;
+          v = 89;
+        } else if (d.id === "U4") {
           if (
             have(d.id) ||
             towns.length >= cfg.cityLimit ||
@@ -427,6 +437,15 @@ function production(w: World, g: Game, b: Book, n: Nation, a: Assessment) {
       }
       if (!d.requires.every((k) => n.known.includes(k) || c.built.includes(k)))
         continue;
+      if (
+        ["D6", "B62", "B63", "B64", "B33", "B69", "D19", "D17"].includes(d.id)
+      )
+        v +=
+          n.profile.primary === "culture"
+            ? 85
+            : g.heritage.pools[g.nations.indexOf(n)]?.defense
+              ? 55
+              : 24;
       opts.push({
         d,
         v:
@@ -758,13 +777,19 @@ export function explore(
   const worker = ["U2", "U3"].includes(u.id),
     settler = u.id === "U4";
   const near = getNeighbors(w, w.tiles[u.at]);
-  if (u.id === "U1") {
+  const heritageUnit = ["U9", "U11"].includes(u.id);
+  if (u.id === "U1" || heritageUnit) {
     const action = order(w, g, n, u, b);
     if (action?.ready) {
       action.run();
       return true;
     }
   }
+  const site = heritageUnit
+    ? fieldTargets(w, g, n, u.id === "U11")
+        .filter((j) => field(w, g, n, j, u.id === "U11"))
+        .sort((x, y) => dist(w, x, u.at) - dist(w, y, u.at))[0]
+    : undefined;
   const project = worker && a.projects.find((x) => !g.tiles[x.j]);
   if (worker && !project) return false;
   if (project && project.j === u.at && build(w, g, b, n, u, b.by[project.id]))
@@ -777,7 +802,7 @@ export function explore(
       const t = w.tiles[j],
         seen = a.seen.has(j);
       let v = frontier(j) * 4;
-      const goal = u.assignment?.target;
+      const goal = site ?? u.assignment?.target;
       if (goal !== undefined) v -= dist(w, j, goal) * (settler ? 28 : 12);
       if (project) v -= dist(w, project.j, j) * 30;
       else if (settler) {

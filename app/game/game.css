@@ -1960,3 +1960,63 @@
   overflow: auto;
   max-height: 480px;
 }
+
+.heritage {
+  max-width: 1200px;
+  margin: auto;
+  padding: 12px 0 80px;
+}
+.heritage header,
+.heritage article {
+  border: 1px solid #b29557a8;
+  background: linear-gradient(130deg, #213e48, #0e202f);
+  padding: 16px;
+  border-radius: 12px;
+  box-shadow: 0 6px 14px #07101744;
+}
+.heritage header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 16px;
+}
+.heritage section {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(265px, 100%), 1fr));
+  gap: 12px;
+  margin: 16px 0;
+}
+.heritage article {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.heritage article img {
+  float: right;
+}
+.heritage small {
+  display: block;
+  color: #a8d9d5;
+  margin: 6px 0;
+}
+.heritage h3 {
+  color: #f2d18d;
+  margin: 8px 0;
+}
+.heritage progress {
+  accent-color: #5cd6b4;
+  width: 100%;
+  height: 10px;
+}
+.heritage button,
+.heritage select {
+  max-width: 100%;
+  margin: 4px 4px 4px 0;
+}
+.heritage article div {
+  border-top: 1px solid #ac905366;
+  padding: 10px 0;
+}
+.heritage p {
+  margin: 8px 0;
+  line-height: 1.45;
+}
