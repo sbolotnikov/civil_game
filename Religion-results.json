@@ -1,0 +1,2533 @@
+[
+  {
+    "scenario": {
+      "stocked": false,
+      "strain": 1,
+      "seed": "Cedar",
+      "spiritual": {
+        "mode": "Standard",
+        "identities": "Mixed",
+        "limit": 2,
+        "spread": "Fast",
+        "exclusivity": "Shared",
+        "stability": 5,
+        "victory": true,
+        "pantheons": true,
+        "reform": true,
+        "pilgrimage": true,
+        "heritage": true,
+        "promotions": true,
+        "automation": true,
+        "state": true
+      },
+      "width": 40,
+      "height": 30,
+      "endless": true,
+      "turns": 500,
+      "difficulty": "Normal",
+      "count": 2,
+      "abundance": 38,
+      "age": 0,
+      "pairs": [
+        [
+          "religion",
+          "culture"
+        ],
+        [
+          "science",
+          "commerce"
+        ]
+      ]
+    },
+    "winner": "",
+    "checkpoints": [
+      {
+        "spiritual": {
+          "faith": 390.2499999999999,
+          "prayers": 4,
+          "rituals": 4,
+          "pantheons": 2,
+          "prophets": 0,
+          "relics": 0,
+          "agreements": 0,
+          "religions": [],
+          "units": [
+            [],
+            []
+          ],
+          "pressure": 0
+        },
+        "turn": 25,
+        "contacts": 1,
+        "intentions": 1,
+        "wars": 0,
+        "peace": 0,
+        "eliminated": 0,
+        "msPerTurn": 39.53,
+        "peakMs": 134.4,
+        "nations": [
+          {
+            "extracted": 1,
+            "shortages": 0,
+            "idleCities": 0,
+            "blocked": 0,
+            "recruited": 3,
+            "founded": 1,
+            "emergencies": 1,
+            "primary": "religion",
+            "secondary": "culture",
+            "cities": 2,
+            "pop": 8,
+            "tech": 10,
+            "age": 1,
+            "gold": 244,
+            "score": 146,
+            "explored": 239,
+            "buildings": 1,
+            "districts": 2,
+            "wonders": 0,
+            "stock": 1,
+            "objective": "religion",
+            "idle": 0,
+            "progress": [
+              "1/2",
+              "0/3",
+              "0/100",
+              "0/2"
+            ]
+          },
+          {
+            "extracted": 1,
+            "shortages": 0,
+            "idleCities": 1,
+            "blocked": 0,
+            "recruited": 3,
+            "founded": 0,
+            "emergencies": 1,
+            "primary": "science",
+            "secondary": "commerce",
+            "cities": 1,
+            "pop": 4,
+            "tech": 8,
+            "age": 1,
+            "gold": 236,
+            "score": 101,
+            "explored": 269,
+            "buildings": 2,
+            "districts": 1,
+            "wonders": 0,
+            "stock": 1,
+            "objective": "science",
+            "idle": 0,
+            "progress": [
+              "1/2",
+              "0/3",
+              "0/100",
+              "0/2"
+            ]
+          }
+        ]
+      },
+      {
+        "spiritual": {
+          "faith": 2584.6800000000003,
+          "prayers": 4,
+          "rituals": 5,
+          "pantheons": 2,
+          "founded": 1,
+          "pilgrimages": 24,
+          "routePressure": 605.0249999999996,
+          "conversions": 11,
+          "missions": 9,
+          "unauthorized": 2,
+          "prophets": 1,
+          "relics": 1,
+          "agreements": 1,
+          "religions": [
+            {
+              "name": "Buddhism",
+              "turn": 27,
+              "holy": 390,
+              "beliefs": [
+                "F4",
+                "L5",
+                "Study houses",
+                "Itinerant teachers"
+              ],
+              "rows": [
+                {
+                  "j": 0,
+                  "total": 14,
+                  "count": 14,
+                  "visible": true,
+                  "majority": true
+                },
+                {
+                  "j": 1,
+                  "total": 12,
+                  "count": 10,
+                  "visible": true,
+                  "majority": true
+                }
+              ],
+              "turns": 5,
+              "streak": 0,
+              "ready": false,
+              "converted": 2
+            }
+          ],
+          "units": [
+            [
+              "U16",
+              "U16",
+              "U17"
+            ],
+            [
+              "U16"
+            ]
+          ],
+          "pressure": 64.9
+        },
+        "turn": 50,
+        "contacts": 1,
+        "intentions": 4,
+        "wars": 0,
+        "peace": 0,
+        "eliminated": 0,
+        "msPerTurn": 53.38,
+        "peakMs": 134.4,
+        "nations": [
+          {
+            "extracted": 47,
+            "shortages": 0,
+            "idleCities": 0,
+            "blocked": 54,
+            "recruited": 8,
+            "founded": 1,
+            "emergencies": 1,
+            "primary": "religion",
+            "secondary": "culture",
+            "cities": 2,
+            "pop": 14,
+            "tech": 24,
+            "age": 3,
+            "gold": 231,
+            "score": 328,
+            "explored": 429,
+            "buildings": 6,
+            "districts": 3,
+            "wonders": 2,
+            "stock": 5,
+            "objective": "religion",
+            "idle": 0,
+            "progress": [
+              "1/2",
+              "0/3",
+              "15/100",
+              "2/2"
+            ]
+          },
+          {
+            "extracted": 6,
+            "shortages": 0,
+            "idleCities": 1,
+            "blocked": 0,
+            "recruited": 7,
+            "founded": 1,
+            "emergencies": 1,
+            "primary": "science",
+            "secondary": "commerce",
+            "cities": 2,
+            "pop": 12,
+            "tech": 21,
+            "age": 3,
+            "gold": 453,
+            "score": 266,
+            "explored": 400,
+            "buildings": 3,
+            "districts": 4,
+            "wonders": 0,
+            "stock": 2,
+            "objective": "science",
+            "idle": 0,
+            "progress": [
+              "1/2",
+              "0/3",
+              "1/100",
+              "0/2"
+            ]
+          }
+        ]
+      },
+      {
+        "spiritual": {
+          "faith": 17815.920000000002,
+          "prayers": 4,
+          "rituals": 16,
+          "pantheons": 2,
+          "founded": 2,
+          "pilgrimages": 117,
+          "routePressure": 2887.874999999999,
+          "conversions": 85,
+          "missions": 51,
+          "unauthorized": 9,
+          "prophets": 2,
+          "relics": 2,
+          "agreements": 3,
+          "religions": [
+            {
+              "name": "Buddhism",
+              "turn": 27,
+              "holy": 390,
+              "beliefs": [
+                "F4",
+                "L5",
+                "Study houses",
+                "Itinerant teachers"
+              ],
+              "rows": [
+                {
+                  "j": 0,
+                  "total": 24,
+                  "count": 24,
+                  "visible": true,
+                  "majority": true
+                },
+                {
+                  "j": 1,
+                  "total": 36,
+                  "count": 10,
+                  "visible": true,
+                  "majority": false
+                }
+              ],
+              "turns": 5,
+              "streak": 0,
+              "ready": false,
+              "converted": 1
+            },
+            {
+              "name": "Christianity",
+              "turn": 58,
+              "holy": 519,
+              "beliefs": [
+                "F2",
+                "L2",
+                "Study houses",
+                "Itinerant teachers"
+              ],
+              "rows": [
+                {
+                  "j": 0,
+                  "total": 24,
+                  "count": 0,
+                  "visible": true,
+                  "majority": false
+                },
+                {
+                  "j": 1,
+                  "total": 36,
+                  "count": 25,
+                  "visible": true,
+                  "majority": true
+                }
+              ],
+              "turns": 5,
+              "streak": 0,
+              "ready": false,
+              "converted": 1
+            }
+          ],
+          "units": [
+            [
+              "U81",
+              "U20",
+              "U21"
+            ],
+            [
+              "U16",
+              "U16",
+              "U81"
+            ]
+          ],
+          "pressure": 119.96000000000001
+        },
+        "turn": 100,
+        "contacts": 1,
+        "intentions": 10,
+        "wars": 0,
+        "peace": 0,
+        "eliminated": 0,
+        "msPerTurn": 72.42,
+        "peakMs": 171.3,
+        "nations": [
+          {
+            "extracted": 87,
+            "shortages": 0,
+            "idleCities": 0,
+            "blocked": 153,
+            "recruited": 21,
+            "founded": 1,
+            "emergencies": 2,
+            "primary": "religion",
+            "secondary": "culture",
+            "cities": 2,
+            "pop": 24,
+            "tech": 53,
+            "age": 6,
+            "gold": 324,
+            "score": 698,
+            "explored": 1168,
+            "buildings": 11,
+            "districts": 10,
+            "wonders": 2,
+            "stock": 8,
+            "objective": "religion",
+            "idle": 0,
+            "progress": [
+              "1/2",
+              "0/3",
+              "28/100",
+              "1/2"
+            ]
+          },
+          {
+            "extracted": 110,
+            "shortages": 0,
+            "idleCities": 1,
+            "blocked": 28,
+            "recruited": 21,
+            "founded": 3,
+            "emergencies": 4,
+            "primary": "science",
+            "secondary": "commerce",
+            "cities": 4,
+            "pop": 36,
+            "tech": 70,
+            "age": 6,
+            "gold": 232,
+            "score": 857,
+            "explored": 856,
+            "buildings": 17,
+            "districts": 14,
+            "wonders": 0,
+            "stock": 8,
+            "objective": "culture",
+            "idle": 0,
+            "progress": [
+              "1/2",
+              "0/3",
+              "18/100",
+              "1/2"
+            ]
+          }
+        ]
+      },
+      {
+        "spiritual": {
+          "faith": 98798.28999999979,
+          "prayers": 4,
+          "rituals": 36,
+          "pantheons": 2,
+          "founded": 2,
+          "pilgrimages": 317,
+          "routePressure": 8620.875000000036,
+          "conversions": 285,
+          "missions": 139,
+          "unauthorized": 13,
+          "defenses": 1,
+          "prophets": 2,
+          "relics": 3,
+          "agreements": 8,
+          "religions": [
+            {
+              "name": "Buddhism",
+              "turn": 27,
+              "holy": 390,
+              "beliefs": [
+                "F4",
+                "L5",
+                "Study houses",
+                "Itinerant teachers"
+              ],
+              "rows": [
+                {
+                  "j": 0,
+                  "total": 51,
+                  "count": 37,
+                  "visible": true,
+                  "majority": true
+                },
+                {
+                  "j": 1,
+                  "total": 95,
+                  "count": 23,
+                  "visible": true,
+                  "majority": false
+                }
+              ],
+              "turns": 5,
+              "streak": 0,
+              "ready": false,
+              "converted": 1
+            },
+            {
+              "name": "Christianity",
+              "turn": 58,
+              "holy": 519,
+              "beliefs": [
+                "F2",
+                "L2",
+                "Study houses",
+                "Itinerant teachers"
+              ],
+              "rows": [
+                {
+                  "j": 0,
+                  "total": 51,
+                  "count": 14,
+                  "visible": true,
+                  "majority": false
+                },
+                {
+                  "j": 1,
+                  "total": 95,
+                  "count": 72,
+                  "visible": true,
+                  "majority": true
+                }
+              ],
+              "turns": 5,
+              "streak": 0,
+              "ready": false,
+              "converted": 1
+            }
+          ],
+          "units": [
+            [
+              "U81",
+              "U20",
+              "U21"
+            ],
+            [
+              "U20",
+              "U21",
+              "U81"
+            ]
+          ],
+          "pressure": 173.54000000000005
+        },
+        "turn": 200,
+        "contacts": 1,
+        "intentions": 22,
+        "wars": 0,
+        "peace": 0,
+        "eliminated": 0,
+        "msPerTurn": 112.69,
+        "peakMs": 306.7,
+        "nations": [
+          {
+            "extracted": 160,
+            "shortages": 0,
+            "idleCities": 0,
+            "blocked": 314,
+            "recruited": 51,
+            "founded": 2,
+            "emergencies": 28,
+            "primary": "religion",
+            "secondary": "culture",
+            "cities": 3,
+            "pop": 51,
+            "tech": 118,
+            "age": 9,
+            "gold": -551,
+            "score": 1620,
+            "explored": 1200,
+            "buildings": 36,
+            "districts": 19,
+            "wonders": 4,
+            "stock": 13,
+            "objective": "commerce",
+            "idle": 0,
+            "progress": [
+              "1/2",
+              "1/3",
+              "8/100",
+              "1/2"
+            ]
+          },
+          {
+            "extracted": 480,
+            "shortages": 0,
+            "idleCities": 1,
+            "blocked": 194,
+            "recruited": 40,
+            "founded": 6,
+            "emergencies": 36,
+            "primary": "science",
+            "secondary": "commerce",
+            "cities": 7,
+            "pop": 95,
+            "tech": 118,
+            "age": 9,
+            "gold": -388,
+            "score": 2093,
+            "explored": 1200,
+            "buildings": 78,
+            "districts": 42,
+            "wonders": 2,
+            "stock": 19,
+            "objective": "commerce",
+            "idle": 0,
+            "progress": [
+              "1/2",
+              "1/3",
+              "19/100",
+              "1/2"
+            ]
+          }
+        ]
+      },
+      {
+        "spiritual": {
+          "faith": 523062.0999999805,
+          "prayers": 4,
+          "rituals": 89,
+          "pantheons": 2,
+          "founded": 2,
+          "pilgrimages": 917,
+          "routePressure": 26440.874999999618,
+          "conversions": 875,
+          "missions": 416,
+          "unauthorized": 25,
+          "defenses": 1,
+          "prophets": 2,
+          "relics": 3,
+          "agreements": 23,
+          "religions": [
+            {
+              "name": "Buddhism",
+              "turn": 27,
+              "holy": 390,
+              "beliefs": [
+                "F4",
+                "L5",
+                "Study houses",
+                "Itinerant teachers"
+              ],
+              "rows": [
+                {
+                  "j": 0,
+                  "total": 93,
+                  "count": 63,
+                  "visible": true,
+                  "majority": true
+                },
+                {
+                  "j": 1,
+                  "total": 195,
+                  "count": 41,
+                  "visible": true,
+                  "majority": false
+                }
+              ],
+              "turns": 5,
+              "streak": 0,
+              "ready": false,
+              "converted": 1
+            },
+            {
+              "name": "Christianity",
+              "turn": 58,
+              "holy": 519,
+              "beliefs": [
+                "F2",
+                "L2",
+                "Study houses",
+                "Itinerant teachers"
+              ],
+              "rows": [
+                {
+                  "j": 0,
+                  "total": 93,
+                  "count": 30,
+                  "visible": true,
+                  "majority": false
+                },
+                {
+                  "j": 1,
+                  "total": 195,
+                  "count": 153,
+                  "visible": true,
+                  "majority": true
+                }
+              ],
+              "turns": 5,
+              "streak": 0,
+              "ready": false,
+              "converted": 1
+            }
+          ],
+          "units": [
+            [
+              "U81",
+              "U20",
+              "U21"
+            ],
+            [
+              "U21",
+              "U20",
+              "U81"
+            ]
+          ],
+          "pressure": 182.59000000000006
+        },
+        "turn": 500,
+        "contacts": 1,
+        "intentions": 52,
+        "wars": 0,
+        "peace": 0,
+        "eliminated": 0,
+        "msPerTurn": 194.79,
+        "peakMs": 605.6,
+        "nations": [
+          {
+            "extracted": 185,
+            "shortages": 1,
+            "idleCities": 0,
+            "blocked": 817,
+            "recruited": 134,
+            "founded": 2,
+            "emergencies": 328,
+            "primary": "religion",
+            "secondary": "culture",
+            "cities": 3,
+            "pop": 93,
+            "tech": 118,
+            "age": 9,
+            "gold": -76362,
+            "score": 4121,
+            "explored": 1200,
+            "buildings": 182,
+            "districts": 28,
+            "wonders": 4,
+            "stock": 14,
+            "objective": "commerce",
+            "idle": 29,
+            "progress": [
+              "1/2",
+              "3/3",
+              "15/100",
+              "1/2"
+            ]
+          },
+          {
+            "extracted": 1453,
+            "shortages": 165,
+            "idleCities": 1,
+            "blocked": 1293,
+            "recruited": 57,
+            "founded": 7,
+            "emergencies": 318,
+            "primary": "science",
+            "secondary": "commerce",
+            "cities": 8,
+            "pop": 195,
+            "tech": 118,
+            "age": 9,
+            "gold": -49795,
+            "score": 6569,
+            "explored": 1200,
+            "buildings": 446,
+            "districts": 63,
+            "wonders": 2,
+            "stock": 20,
+            "objective": "commerce",
+            "idle": 0,
+            "progress": [
+              "1/2",
+              "1/3",
+              "44/100",
+              "1/2"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "scenario": {
+      "stocked": false,
+      "strain": 1,
+      "seed": "Olive",
+      "spiritual": {
+        "mode": "Advanced",
+        "identities": "Mixed",
+        "limit": 3,
+        "spread": "Standard",
+        "exclusivity": "Shared",
+        "stability": 5,
+        "victory": true,
+        "pantheons": true,
+        "reform": true,
+        "pilgrimage": true,
+        "heritage": true,
+        "promotions": true,
+        "automation": true,
+        "state": true
+      },
+      "width": 45,
+      "height": 32,
+      "endless": true,
+      "turns": 200,
+      "difficulty": "Normal",
+      "count": 4,
+      "abundance": 38,
+      "age": 1
+    },
+    "winner": "",
+    "checkpoints": [
+      {
+        "spiritual": {
+          "prayers": 8,
+          "faith": 6571.299999999997,
+          "rituals": 8,
+          "pantheons": 4,
+          "founded": 3,
+          "missions": 5,
+          "pilgrimages": 4,
+          "routePressure": 54.675,
+          "conversions": 3,
+          "prophets": 3,
+          "relics": 3,
+          "agreements": 0,
+          "religions": [
+            {
+              "name": "Buddhism",
+              "turn": 23,
+              "holy": 317,
+              "beliefs": [
+                "F4",
+                "L5",
+                "Study houses",
+                "Itinerant teachers"
+              ],
+              "rows": [
+                {
+                  "j": 0,
+                  "total": 7,
+                  "count": 7,
+                  "visible": true,
+                  "majority": true
+                },
+                {
+                  "j": 1,
+                  "total": 5,
+                  "count": 0,
+                  "visible": true,
+                  "majority": false
+                },
+                {
+                  "j": 2,
+                  "total": 5,
+                  "count": 0,
+                  "visible": false,
+                  "majority": false
+                },
+                {
+                  "j": 3,
+                  "total": 3,
+                  "count": 0,
+                  "visible": false,
+                  "majority": false
+                }
+              ],
+              "turns": 5,
+              "streak": 0,
+              "ready": false,
+              "converted": 1
+            },
+            {
+              "name": "Christianity",
+              "turn": 10,
+              "holy": 642,
+              "beliefs": [
+                "F4",
+                "L5",
+                "Study houses",
+                "Itinerant teachers"
+              ],
+              "rows": [
+                {
+                  "j": 0,
+                  "total": 7,
+                  "count": 0,
+                  "visible": true,
+                  "majority": false
+                },
+                {
+                  "j": 1,
+                  "total": 5,
+                  "count": 4,
+                  "visible": true,
+                  "majority": true
+                },
+                {
+                  "j": 2,
+                  "total": 5,
+                  "count": 0,
+                  "visible": false,
+                  "majority": false
+                },
+                {
+                  "j": 3,
+                  "total": 3,
+                  "count": 0,
+                  "visible": false,
+                  "majority": false
+                }
+              ],
+              "turns": 5,
+              "streak": 0,
+              "ready": false,
+              "converted": 1
+            },
+            {
+              "name": "Hinduism",
+              "turn": 20,
+              "holy": 801,
+              "beliefs": [
+                "F3",
+                "L4",
+                "Sacred music",
+                "Itinerant teachers"
+              ],
+              "rows": [
+                {
+                  "j": 0,
+                  "total": 7,
+                  "count": 0,
+                  "visible": false,
+                  "majority": false
+                },
+                {
+                  "j": 1,
+                  "total": 5,
+                  "count": 0,
+                  "visible": false,
+                  "majority": false
+                },
+                {
+                  "j": 2,
+                  "total": 5,
+                  "count": 5,
+                  "visible": true,
+                  "majority": true
+                },
+                {
+                  "j": 3,
+                  "total": 3,
+                  "count": 0,
+                  "visible": false,
+                  "majority": false
+                }
+              ],
+              "turns": 5,
+              "streak": 0,
+              "ready": false,
+              "converted": 1
+            }
+          ],
+          "units": [
+            [
+              "U20",
+              "U17",
+              "U17"
+            ],
+            [
+              "U20",
+              "U17"
+            ],
+            [
+              "U20",
+              "U17"
+            ],
+            []
+          ],
+          "pressure": 79.675
+        },
+        "turn": 25,
+        "contacts": 1,
+        "intentions": 3,
+        "wars": 0,
+        "peace": 0,
+        "eliminated": 0,
+        "msPerTurn": 60.53,
+        "peakMs": 146.9,
+        "nations": [
+          {
+            "extracted": 2,
+            "shortages": 0,
+            "idleCities": 0,
+            "blocked": 3,
+            "recruited": 7,
+            "founded": 1,
+            "emergencies": 1,
+            "primary": "diplomacy",
+            "secondary": "military",
+            "cities": 2,
+            "pop": 7,
+            "tech": 15,
+            "age": 2,
+            "gold": 217,
+            "score": 221,
+            "explored": 166,
+            "buildings": 2,
+            "districts": 1,
+            "wonders": 0,
+            "stock": 2,
+            "objective": "expansion",
+            "idle": 0,
+            "progress": [
+              "1/4",
+              "0/3",
+              "0/100",
+              "1/4"
+            ]
+          },
+          {
+            "extracted": 2,
+            "shortages": 0,
+            "idleCities": 0,
+            "blocked": 26,
+            "recruited": 6,
+            "founded": 1,
+            "emergencies": 1,
+            "primary": "diplomacy",
+            "secondary": "religion",
+            "cities": 2,
+            "pop": 5,
+            "tech": 15,
+            "age": 1,
+            "gold": 263,
+            "score": 207,
+            "explored": 215,
+            "buildings": 1,
+            "districts": 2,
+            "wonders": 0,
+            "stock": 2,
+            "objective": "diplomacy",
+            "idle": 0,
+            "progress": [
+              "1/4",
+              "0/3",
+              "0/100",
+              "1/4"
+            ]
+          },
+          {
+            "extracted": 1,
+            "shortages": 0,
+            "idleCities": 0,
+            "blocked": 10,
+            "recruited": 4,
+            "founded": 0,
+            "emergencies": 1,
+            "primary": "culture",
+            "secondary": "industry",
+            "cities": 1,
+            "pop": 5,
+            "tech": 14,
+            "age": 2,
+            "gold": 192,
+            "score": 209,
+            "explored": 55,
+            "buildings": 3,
+            "districts": 1,
+            "wonders": 0,
+            "stock": 1,
+            "objective": "expansion",
+            "idle": 0,
+            "progress": [
+              "1/4",
+              "0/3",
+              "0/100",
+              "1/4"
+            ]
+          },
+          {
+            "extracted": 0,
+            "shortages": 0,
+            "idleCities": 0,
+            "blocked": 0,
+            "recruited": 3,
+            "founded": 0,
+            "emergencies": 1,
+            "primary": "military",
+            "secondary": "science",
+            "cities": 1,
+            "pop": 3,
+            "tech": 15,
+            "age": 2,
+            "gold": 239,
+            "score": 188,
+            "explored": 40,
+            "buildings": 1,
+            "districts": 1,
+            "wonders": 0,
+            "stock": 0,
+            "objective": "expansion",
+            "idle": 0,
+            "progress": [
+              "1/4",
+              "0/3",
+              "0/100",
+              "0/4"
+            ]
+          }
+        ]
+      },
+      {
+        "spiritual": {
+          "prayers": 8,
+          "faith": 19107.51999999999,
+          "rituals": 9,
+          "pantheons": 4,
+          "founded": 3,
+          "missions": 24,
+          "pilgrimages": 54,
+          "routePressure": 1080.2250000000001,
+          "conversions": 24,
+          "unauthorized": 7,
+          "prophets": 3,
+          "relics": 3,
+          "agreements": 0,
+          "religions": [
+            {
+              "name": "Buddhism",
+              "turn": 23,
+              "holy": 317,
+              "beliefs": [
+                "F4",
+                "L5",
+                "Study houses",
+                "Itinerant teachers"
+              ],
+              "rows": [
+                {
+                  "j": 0,
+                  "total": 18,
+                  "count": 17,
+                  "visible": true,
+                  "majority": true
+                },
+                {
+                  "j": 1,
+                  "total": 12,
+                  "count": 0,
+                  "visible": true,
+                  "majority": false
+                },
+                {
+                  "j": 2,
+                  "total": 8,
+                  "count": 0,
+                  "visible": false,
+                  "majority": false
+                },
+                {
+                  "j": 3,
+                  "total": 10,
+                  "count": 0,
+                  "visible": false,
+                  "majority": false
+                }
+              ],
+              "turns": 5,
+              "streak": 0,
+              "ready": false,
+              "converted": 1
+            },
+            {
+              "name": "Christianity",
+              "turn": 10,
+              "holy": 642,
+              "beliefs": [
+                "F4",
+                "L5",
+                "Study houses",
+                "Itinerant teachers"
+              ],
+              "rows": [
+                {
+                  "j": 0,
+                  "total": 18,
+                  "count": 0,
+                  "visible": true,
+                  "majority": false
+                },
+                {
+                  "j": 1,
+                  "total": 12,
+                  "count": 12,
+                  "visible": true,
+                  "majority": true
+                },
+                {
+                  "j": 2,
+                  "total": 8,
+                  "count": 0,
+                  "visible": false,
+                  "majority": false
+                },
+                {
+                  "j": 3,
+                  "total": 10,
+                  "count": 0,
+                  "visible": false,
+                  "majority": false
+                }
+              ],
+              "turns": 5,
+              "streak": 0,
+              "ready": false,
+              "converted": 1
+            },
+            {
+              "name": "Hinduism",
+              "turn": 20,
+              "holy": 801,
+              "beliefs": [
+                "F3",
+                "L4",
+                "Sacred music",
+                "Itinerant teachers"
+              ],
+              "rows": [
+                {
+                  "j": 0,
+                  "total": 18,
+                  "count": 0,
+                  "visible": false,
+                  "majority": false
+                },
+                {
+                  "j": 1,
+                  "total": 12,
+                  "count": 0,
+                  "visible": false,
+                  "majority": false
+                },
+                {
+                  "j": 2,
+                  "total": 8,
+                  "count": 8,
+                  "visible": true,
+                  "majority": true
+                },
+                {
+                  "j": 3,
+                  "total": 10,
+                  "count": 0,
+                  "visible": false,
+                  "majority": false
+                }
+              ],
+              "turns": 5,
+              "streak": 0,
+              "ready": false,
+              "converted": 1
+            }
+          ],
+          "units": [
+            [
+              "U21",
+              "U20",
+              "U17"
+            ],
+            [
+              "U20",
+              "U17",
+              "U17"
+            ],
+            [
+              "U20",
+              "U17"
+            ],
+            []
+          ],
+          "pressure": 99.525
+        },
+        "turn": 50,
+        "contacts": 1,
+        "intentions": 7,
+        "wars": 0,
+        "peace": 0,
+        "eliminated": 0,
+        "msPerTurn": 87.7,
+        "peakMs": 182.2,
+        "nations": [
+          {
+            "extracted": 24,
+            "shortages": 0,
+            "idleCities": 0,
+            "blocked": 48,
+            "recruited": 14,
+            "founded": 2,
+            "emergencies": 3,
+            "primary": "diplomacy",
+            "secondary": "military",
+            "cities": 3,
+            "pop": 18,
+            "tech": 35,
+            "age": 3,
+            "gold": 245,
+            "score": 444,
+            "explored": 310,
+            "buildings": 4,
+            "districts": 5,
+            "wonders": 0,
+            "stock": 5,
+            "objective": "diplomacy",
+            "idle": 0,
+            "progress": [
+              "1/4",
+              "0/3",
+              "0/100",
+              "1/4"
+            ]
+          },
+          {
+            "extracted": 2,
+            "shortages": 0,
+            "idleCities": 0,
+            "blocked": 26,
+            "recruited": 13,
+            "founded": 1,
+            "emergencies": 2,
+            "primary": "diplomacy",
+            "secondary": "religion",
+            "cities": 2,
+            "pop": 12,
+            "tech": 29,
+            "age": 3,
+            "gold": 245,
+            "score": 365,
+            "explored": 282,
+            "buildings": 2,
+            "districts": 5,
+            "wonders": 1,
+            "stock": 2,
+            "objective": "diplomacy",
+            "idle": 0,
+            "progress": [
+              "1/4",
+              "0/3",
+              "0/100",
+              "1/4"
+            ]
+          },
+          {
+            "extracted": 13,
+            "shortages": 0,
+            "idleCities": 0,
+            "blocked": 58,
+            "recruited": 6,
+            "founded": 0,
+            "emergencies": 1,
+            "primary": "culture",
+            "secondary": "industry",
+            "cities": 1,
+            "pop": 8,
+            "tech": 23,
+            "age": 2,
+            "gold": 214,
+            "score": 328,
+            "explored": 70,
+            "buildings": 6,
+            "districts": 5,
+            "wonders": 0,
+            "stock": 1,
+            "objective": "expansion",
+            "idle": 0,
+            "progress": [
+              "1/4",
+              "0/3",
+              "0/100",
+              "1/4"
+            ]
+          },
+          {
+            "extracted": 10,
+            "shortages": 0,
+            "idleCities": 0,
+            "blocked": 0,
+            "recruited": 4,
+            "founded": 1,
+            "emergencies": 1,
+            "primary": "military",
+            "secondary": "science",
+            "cities": 2,
+            "pop": 10,
+            "tech": 26,
+            "age": 3,
+            "gold": 319,
+            "score": 324,
+            "explored": 80,
+            "buildings": 2,
+            "districts": 5,
+            "wonders": 0,
+            "stock": 1,
+            "objective": "science",
+            "idle": 0,
+            "progress": [
+              "1/4",
+              "0/3",
+              "0/100",
+              "0/4"
+            ]
+          }
+        ]
+      },
+      {
+        "spiritual": {
+          "prayers": 8,
+          "faith": 59138.65999999997,
+          "rituals": 9,
+          "pantheons": 4,
+          "founded": 3,
+          "missions": 43,
+          "pilgrimages": 176,
+          "routePressure": 4122.899999999992,
+          "conversions": 57,
+          "unauthorized": 8,
+          "defenses": 1,
+          "prophets": 3,
+          "relics": 3,
+          "agreements": 0,
+          "religions": [
+            {
+              "name": "Buddhism",
+              "turn": 23,
+              "holy": 317,
+              "beliefs": [
+                "F4",
+                "L5",
+                "Study houses",
+                "Itinerant teachers"
+              ],
+              "rows": [
+                {
+                  "j": 0,
+                  "total": 44,
+                  "count": 44,
+                  "visible": true,
+                  "majority": true
+                },
+                {
+                  "j": 1,
+                  "total": 28,
+                  "count": 2,
+                  "visible": true,
+                  "majority": false
+                },
+                {
+                  "j": 2,
+                  "total": 19,
+                  "count": 0,
+                  "visible": false,
+                  "majority": false
+                },
+                {
+                  "j": 3,
+                  "total": 27,
+                  "count": 0,
+                  "visible": true,
+                  "majority": false
+                }
+              ],
+              "turns": 5,
+              "streak": 0,
+              "ready": false,
+              "converted": 1
+            },
+            {
+              "name": "Christianity",
+              "turn": 10,
+              "holy": 642,
+              "beliefs": [
+                "F4",
+                "L5",
+                "Study houses",
+                "Itinerant teachers"
+              ],
+              "rows": [
+                {
+                  "j": 0,
+                  "total": 44,
+                  "count": 0,
+                  "visible": true,
+                  "majority": false
+                },
+                {
+                  "j": 1,
+                  "total": 28,
+                  "count": 24,
+                  "visible": true,
+                  "majority": true
+                },
+                {
+                  "j": 2,
+                  "total": 19,
+                  "count": 0,
+                  "visible": true,
+                  "majority": false
+                },
+                {
+                  "j": 3,
+                  "total": 27,
+                  "count": 0,
+                  "visible": true,
+                  "majority": false
+                }
+              ],
+              "turns": 5,
+              "streak": 0,
+              "ready": false,
+              "converted": 1
+            },
+            {
+              "name": "Hinduism",
+              "turn": 20,
+              "holy": 801,
+              "beliefs": [
+                "F3",
+                "L4",
+                "Sacred music",
+                "Itinerant teachers"
+              ],
+              "rows": [
+                {
+                  "j": 0,
+                  "total": 44,
+                  "count": 0,
+                  "visible": false,
+                  "majority": false
+                },
+                {
+                  "j": 1,
+                  "total": 28,
+                  "count": 0,
+                  "visible": true,
+                  "majority": false
+                },
+                {
+                  "j": 2,
+                  "total": 19,
+                  "count": 19,
+                  "visible": true,
+                  "majority": true
+                },
+                {
+                  "j": 3,
+                  "total": 27,
+                  "count": 0,
+                  "visible": true,
+                  "majority": false
+                }
+              ],
+              "turns": 5,
+              "streak": 0,
+              "ready": false,
+              "converted": 1
+            }
+          ],
+          "units": [
+            [
+              "U20",
+              "U17",
+              "U17"
+            ],
+            [
+              "U20",
+              "U17",
+              "U17"
+            ],
+            [
+              "U20",
+              "U17",
+              "U17"
+            ],
+            []
+          ],
+          "pressure": 148.55
+        },
+        "turn": 100,
+        "contacts": 5,
+        "intentions": 21,
+        "wars": 0,
+        "peace": 0,
+        "eliminated": 0,
+        "msPerTurn": 157.84,
+        "peakMs": 475.5,
+        "nations": [
+          {
+            "extracted": 192,
+            "shortages": 0,
+            "idleCities": 0,
+            "blocked": 99,
+            "recruited": 22,
+            "founded": 4,
+            "emergencies": 3,
+            "primary": "diplomacy",
+            "secondary": "military",
+            "cities": 5,
+            "pop": 44,
+            "tech": 80,
+            "age": 8,
+            "gold": 986,
+            "score": 1060,
+            "explored": 871,
+            "buildings": 13,
+            "districts": 15,
+            "wonders": 0,
+            "stock": 12,
+            "objective": "culture",
+            "idle": 0,
+            "progress": [
+              "1/4",
+              "0/3",
+              "0/100",
+              "1/4"
+            ]
+          },
+          {
+            "extracted": 73,
+            "shortages": 0,
+            "idleCities": 0,
+            "blocked": 26,
+            "recruited": 17,
+            "founded": 2,
+            "emergencies": 3,
+            "primary": "diplomacy",
+            "secondary": "religion",
+            "cities": 3,
+            "pop": 28,
+            "tech": 62,
+            "age": 6,
+            "gold": 496,
+            "score": 759,
+            "explored": 379,
+            "buildings": 9,
+            "districts": 13,
+            "wonders": 2,
+            "stock": 5,
+            "objective": "diplomacy",
+            "idle": 0,
+            "progress": [
+              "1/4",
+              "0/3",
+              "2/100",
+              "1/4"
+            ]
+          },
+          {
+            "extracted": 105,
+            "shortages": 0,
+            "idleCities": 0,
+            "blocked": 174,
+            "recruited": 10,
+            "founded": 1,
+            "emergencies": 1,
+            "primary": "culture",
+            "secondary": "industry",
+            "cities": 2,
+            "pop": 19,
+            "tech": 44,
+            "age": 5,
+            "gold": 148,
+            "score": 600,
+            "explored": 104,
+            "buildings": 12,
+            "districts": 7,
+            "wonders": 2,
+            "stock": 3,
+            "objective": "culture",
+            "idle": 0,
+            "progress": [
+              "1/4",
+              "0/3",
+              "0/100",
+              "1/4"
+            ]
+          },
+          {
+            "extracted": 18,
+            "shortages": 2,
+            "idleCities": 0,
+            "blocked": 10,
+            "recruited": 9,
+            "founded": 3,
+            "emergencies": 5,
+            "primary": "military",
+            "secondary": "science",
+            "cities": 4,
+            "pop": 27,
+            "tech": 65,
+            "age": 6,
+            "gold": 134,
+            "score": 743,
+            "explored": 1021,
+            "buildings": 9,
+            "districts": 11,
+            "wonders": 0,
+            "stock": 4,
+            "objective": "science",
+            "idle": 0,
+            "progress": [
+              "1/4",
+              "0/3",
+              "0/100",
+              "0/4"
+            ]
+          }
+        ]
+      },
+      {
+        "spiritual": {
+          "prayers": 8,
+          "faith": 202221.10000000114,
+          "rituals": 13,
+          "pantheons": 4,
+          "founded": 3,
+          "missions": 55,
+          "pilgrimages": 476,
+          "routePressure": 12272.625000000087,
+          "conversions": 134,
+          "unauthorized": 8,
+          "defenses": 56,
+          "prophets": 3,
+          "relics": 3,
+          "agreements": 0,
+          "religions": [
+            {
+              "name": "Buddhism",
+              "turn": 23,
+              "holy": 317,
+              "beliefs": [
+                "F4",
+                "L5",
+                "Study houses",
+                "Itinerant teachers"
+              ],
+              "rows": [
+                {
+                  "j": 0,
+                  "total": 100,
+                  "count": 79,
+                  "visible": true,
+                  "majority": true
+                },
+                {
+                  "j": 1,
+                  "total": 69,
+                  "count": 2,
+                  "visible": true,
+                  "majority": false
+                },
+                {
+                  "j": 2,
+                  "total": 45,
+                  "count": 0,
+                  "visible": true,
+                  "majority": false
+                },
+                {
+                  "j": 3,
+                  "total": 64,
+                  "count": 0,
+                  "visible": true,
+                  "majority": false
+                }
+              ],
+              "turns": 5,
+              "streak": 0,
+              "ready": false,
+              "converted": 1
+            },
+            {
+              "name": "Christianity",
+              "turn": 10,
+              "holy": 642,
+              "beliefs": [
+                "F4",
+                "L5",
+                "Study houses",
+                "Itinerant teachers"
+              ],
+              "rows": [
+                {
+                  "j": 0,
+                  "total": 100,
+                  "count": 0,
+                  "visible": true,
+                  "majority": false
+                },
+                {
+                  "j": 1,
+                  "total": 69,
+                  "count": 40,
+                  "visible": true,
+                  "majority": true
+                },
+                {
+                  "j": 2,
+                  "total": 45,
+                  "count": 0,
+                  "visible": true,
+                  "majority": false
+                },
+                {
+                  "j": 3,
+                  "total": 64,
+                  "count": 0,
+                  "visible": true,
+                  "majority": false
+                }
+              ],
+              "turns": 5,
+              "streak": 0,
+              "ready": false,
+              "converted": 1
+            },
+            {
+              "name": "Hinduism",
+              "turn": 20,
+              "holy": 801,
+              "beliefs": [
+                "F3",
+                "L4",
+                "Sacred music",
+                "Itinerant teachers"
+              ],
+              "rows": [
+                {
+                  "j": 0,
+                  "total": 100,
+                  "count": 12,
+                  "visible": true,
+                  "majority": false
+                },
+                {
+                  "j": 1,
+                  "total": 69,
+                  "count": 0,
+                  "visible": true,
+                  "majority": false
+                },
+                {
+                  "j": 2,
+                  "total": 45,
+                  "count": 39,
+                  "visible": true,
+                  "majority": true
+                },
+                {
+                  "j": 3,
+                  "total": 64,
+                  "count": 0,
+                  "visible": true,
+                  "majority": false
+                }
+              ],
+              "turns": 5,
+              "streak": 0,
+              "ready": false,
+              "converted": 1
+            }
+          ],
+          "units": [
+            [
+              "U17",
+              "U81"
+            ],
+            [
+              "U20",
+              "U17",
+              "U17"
+            ],
+            [
+              "U20",
+              "U17",
+              "U17"
+            ],
+            []
+          ],
+          "pressure": 229.825
+        },
+        "turn": 200,
+        "contacts": 6,
+        "intentions": 81,
+        "wars": 0,
+        "peace": 0,
+        "eliminated": 0,
+        "msPerTurn": 432.5,
+        "peakMs": 1719.9,
+        "nations": [
+          {
+            "extracted": 437,
+            "shortages": 0,
+            "idleCities": 0,
+            "blocked": 134,
+            "recruited": 36,
+            "founded": 6,
+            "emergencies": 5,
+            "primary": "diplomacy",
+            "secondary": "military",
+            "cities": 7,
+            "pop": 100,
+            "tech": 118,
+            "age": 9,
+            "gold": 2965,
+            "score": 2307,
+            "explored": 1132,
+            "buildings": 76,
+            "districts": 40,
+            "wonders": 4,
+            "stock": 20,
+            "objective": "science",
+            "idle": 0,
+            "progress": [
+              "1/4",
+              "1/3",
+              "18/100",
+              "1/4"
+            ]
+          },
+          {
+            "extracted": 291,
+            "shortages": 0,
+            "idleCities": 0,
+            "blocked": 26,
+            "recruited": 23,
+            "founded": 4,
+            "emergencies": 46,
+            "primary": "diplomacy",
+            "secondary": "religion",
+            "cities": 5,
+            "pop": 69,
+            "tech": 118,
+            "age": 9,
+            "gold": 3019,
+            "score": 1773,
+            "explored": 994,
+            "buildings": 41,
+            "districts": 28,
+            "wonders": 4,
+            "stock": 15,
+            "objective": "industry",
+            "idle": 0,
+            "progress": [
+              "1/4",
+              "1/3",
+              "4/100",
+              "1/4"
+            ]
+          },
+          {
+            "extracted": 133,
+            "shortages": 0,
+            "idleCities": 0,
+            "blocked": 240,
+            "recruited": 16,
+            "founded": 2,
+            "emergencies": 22,
+            "primary": "culture",
+            "secondary": "industry",
+            "cities": 3,
+            "pop": 45,
+            "tech": 118,
+            "age": 9,
+            "gold": -34,
+            "score": 1486,
+            "explored": 619,
+            "buildings": 37,
+            "districts": 17,
+            "wonders": 2,
+            "stock": 6,
+            "objective": "commerce",
+            "idle": 0,
+            "progress": [
+              "1/4",
+              "1/3",
+              "3/100",
+              "1/4"
+            ]
+          },
+          {
+            "extracted": 152,
+            "shortages": 34,
+            "idleCities": 0,
+            "blocked": 235,
+            "recruited": 12,
+            "founded": 3,
+            "emergencies": 47,
+            "primary": "military",
+            "secondary": "science",
+            "cities": 4,
+            "pop": 64,
+            "tech": 118,
+            "age": 9,
+            "gold": -625,
+            "score": 1641,
+            "explored": 1435,
+            "buildings": 64,
+            "districts": 23,
+            "wonders": 1,
+            "stock": 7,
+            "objective": "commerce",
+            "idle": 0,
+            "progress": [
+              "1/4",
+              "1/3",
+              "2/100",
+              "0/4"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "scenario": {
+      "stocked": false,
+      "strain": 1,
+      "seed": "Spring",
+      "spiritual": {
+        "mode": "Simplified",
+        "identities": "Mixed",
+        "limit": 1,
+        "spread": "Slow",
+        "exclusivity": "Shared",
+        "stability": 5,
+        "victory": true,
+        "pantheons": true,
+        "reform": true,
+        "pilgrimage": true,
+        "heritage": true,
+        "promotions": true,
+        "automation": true,
+        "state": true
+      },
+      "width": 62,
+      "height": 42,
+      "endless": true,
+      "turns": 100,
+      "difficulty": "Normal",
+      "count": 3,
+      "abundance": 38,
+      "age": 3
+    },
+    "winner": "",
+    "checkpoints": [
+      {
+        "spiritual": {
+          "prayers": 6,
+          "faith": 6068,
+          "rituals": 6,
+          "pantheons": 3,
+          "founded": 1,
+          "missions": 3,
+          "pilgrimages": 4,
+          "routePressure": 54.675000000000004,
+          "conversions": 3,
+          "prophets": 1,
+          "relics": 1,
+          "agreements": 0,
+          "religions": [
+            {
+              "name": "Buddhism",
+              "turn": 12,
+              "holy": 412,
+              "beliefs": [
+                "F4",
+                "L5",
+                "Study houses",
+                "Itinerant teachers"
+              ],
+              "rows": [
+                {
+                  "j": 0,
+                  "total": 7,
+                  "count": 7,
+                  "visible": true,
+                  "majority": true
+                },
+                {
+                  "j": 1,
+                  "total": 8,
+                  "count": 0,
+                  "visible": true,
+                  "majority": false
+                },
+                {
+                  "j": 2,
+                  "total": 9,
+                  "count": 0,
+                  "visible": false,
+                  "majority": false
+                }
+              ],
+              "turns": 5,
+              "streak": 0,
+              "ready": false,
+              "converted": 1
+            }
+          ],
+          "units": [
+            [
+              "U20",
+              "U17",
+              "U17"
+            ],
+            [],
+            []
+          ],
+          "pressure": 38.225
+        },
+        "turn": 25,
+        "contacts": 1,
+        "intentions": 1,
+        "wars": 0,
+        "peace": 0,
+        "eliminated": 0,
+        "msPerTurn": 90.26,
+        "peakMs": 427.3,
+        "nations": [
+          {
+            "extracted": 15,
+            "shortages": 0,
+            "idleCities": 0,
+            "blocked": 24,
+            "recruited": 6,
+            "founded": 1,
+            "emergencies": 1,
+            "primary": "diplomacy",
+            "secondary": "military",
+            "cities": 2,
+            "pop": 7,
+            "tech": 40,
+            "age": 3,
+            "gold": 36,
+            "score": 404,
+            "explored": 183,
+            "buildings": 2,
+            "districts": 2,
+            "wonders": 0,
+            "stock": 6,
+            "objective": "expansion",
+            "idle": 0,
+            "progress": [
+              "1/3",
+              "0/3",
+              "0/100",
+              "1/3"
+            ]
+          },
+          {
+            "extracted": 68,
+            "shortages": 0,
+            "idleCities": 0,
+            "blocked": 0,
+            "recruited": 3,
+            "founded": 1,
+            "emergencies": 2,
+            "primary": "science",
+            "secondary": "commerce",
+            "cities": 2,
+            "pop": 8,
+            "tech": 42,
+            "age": 3,
+            "gold": 26,
+            "score": 413,
+            "explored": 193,
+            "buildings": 2,
+            "districts": 2,
+            "wonders": 0,
+            "stock": 3,
+            "objective": "expansion",
+            "idle": 0,
+            "progress": [
+              "1/3",
+              "0/3",
+              "0/100",
+              "0/3"
+            ]
+          },
+          {
+            "extracted": 16,
+            "shortages": 0,
+            "idleCities": 0,
+            "blocked": 0,
+            "recruited": 3,
+            "founded": 1,
+            "emergencies": 1,
+            "primary": "industry",
+            "secondary": "diplomacy",
+            "cities": 2,
+            "pop": 9,
+            "tech": 41,
+            "age": 3,
+            "gold": 70,
+            "score": 427,
+            "explored": 177,
+            "buildings": 3,
+            "districts": 4,
+            "wonders": 0,
+            "stock": 6,
+            "objective": "expansion",
+            "idle": 0,
+            "progress": [
+              "1/3",
+              "0/3",
+              "0/100",
+              "0/3"
+            ]
+          }
+        ]
+      },
+      {
+        "spiritual": {
+          "prayers": 6,
+          "faith": 18692.25,
+          "rituals": 6,
+          "pantheons": 3,
+          "founded": 1,
+          "missions": 7,
+          "pilgrimages": 29,
+          "routePressure": 510.2999999999995,
+          "conversions": 12,
+          "prophets": 1,
+          "relics": 1,
+          "agreements": 0,
+          "religions": [
+            {
+              "name": "Buddhism",
+              "turn": 12,
+              "holy": 412,
+              "beliefs": [
+                "F4",
+                "L5",
+                "Study houses",
+                "Itinerant teachers"
+              ],
+              "rows": [
+                {
+                  "j": 0,
+                  "total": 20,
+                  "count": 20,
+                  "visible": true,
+                  "majority": true
+                },
+                {
+                  "j": 1,
+                  "total": 17,
+                  "count": 0,
+                  "visible": true,
+                  "majority": false
+                },
+                {
+                  "j": 2,
+                  "total": 21,
+                  "count": 0,
+                  "visible": false,
+                  "majority": false
+                }
+              ],
+              "turns": 5,
+              "streak": 0,
+              "ready": false,
+              "converted": 1
+            }
+          ],
+          "units": [
+            [
+              "U17",
+              "U20",
+              "U17"
+            ],
+            [],
+            []
+          ],
+          "pressure": 36.225
+        },
+        "turn": 50,
+        "contacts": 2,
+        "intentions": 7,
+        "wars": 0,
+        "peace": 0,
+        "eliminated": 0,
+        "msPerTurn": 100.63,
+        "peakMs": 427.3,
+        "nations": [
+          {
+            "extracted": 47,
+            "shortages": 0,
+            "idleCities": 0,
+            "blocked": 74,
+            "recruited": 10,
+            "founded": 2,
+            "emergencies": 1,
+            "primary": "diplomacy",
+            "secondary": "military",
+            "cities": 3,
+            "pop": 20,
+            "tech": 57,
+            "age": 5,
+            "gold": 73,
+            "score": 628,
+            "explored": 359,
+            "buildings": 4,
+            "districts": 7,
+            "wonders": 0,
+            "stock": 8,
+            "objective": "military",
+            "idle": 0,
+            "progress": [
+              "1/3",
+              "0/3",
+              "0/100",
+              "1/3"
+            ]
+          },
+          {
+            "extracted": 127,
+            "shortages": 0,
+            "idleCities": 0,
+            "blocked": 6,
+            "recruited": 4,
+            "founded": 1,
+            "emergencies": 2,
+            "primary": "science",
+            "secondary": "commerce",
+            "cities": 2,
+            "pop": 17,
+            "tech": 59,
+            "age": 5,
+            "gold": 47,
+            "score": 606,
+            "explored": 1119,
+            "buildings": 5,
+            "districts": 7,
+            "wonders": 0,
+            "stock": 7,
+            "objective": "science",
+            "idle": 0,
+            "progress": [
+              "1/3",
+              "0/3",
+              "4/100",
+              "0/3"
+            ]
+          },
+          {
+            "extracted": 77,
+            "shortages": 0,
+            "idleCities": 0,
+            "blocked": 0,
+            "recruited": 7,
+            "founded": 3,
+            "emergencies": 1,
+            "primary": "industry",
+            "secondary": "diplomacy",
+            "cities": 4,
+            "pop": 21,
+            "tech": 58,
+            "age": 5,
+            "gold": 338,
+            "score": 669,
+            "explored": 406,
+            "buildings": 9,
+            "districts": 11,
+            "wonders": 0,
+            "stock": 8,
+            "objective": "expansion",
+            "idle": 0,
+            "progress": [
+              "1/3",
+              "0/3",
+              "0/100",
+              "0/3"
+            ]
+          }
+        ]
+      },
+      {
+        "spiritual": {
+          "prayers": 6,
+          "faith": 58987,
+          "rituals": 6,
+          "pantheons": 3,
+          "founded": 1,
+          "missions": 15,
+          "pilgrimages": 79,
+          "routePressure": 1476.2250000000001,
+          "conversions": 23,
+          "prophets": 1,
+          "relics": 1,
+          "agreements": 0,
+          "religions": [
+            {
+              "name": "Buddhism",
+              "turn": 12,
+              "holy": 412,
+              "beliefs": [
+                "F4",
+                "L5",
+                "Study houses",
+                "Itinerant teachers"
+              ],
+              "rows": [
+                {
+                  "j": 0,
+                  "total": 39,
+                  "count": 39,
+                  "visible": true,
+                  "majority": true
+                },
+                {
+                  "j": 1,
+                  "total": 39,
+                  "count": 0,
+                  "visible": true,
+                  "majority": false
+                },
+                {
+                  "j": 2,
+                  "total": 60,
+                  "count": 0,
+                  "visible": true,
+                  "majority": false
+                }
+              ],
+              "turns": 5,
+              "streak": 0,
+              "ready": false,
+              "converted": 1
+            }
+          ],
+          "units": [
+            [
+              "U20",
+              "U17",
+              "U17"
+            ],
+            [],
+            []
+          ],
+          "pressure": 42.25
+        },
+        "turn": 100,
+        "contacts": 3,
+        "intentions": 21,
+        "wars": 0,
+        "peace": 0,
+        "eliminated": 0,
+        "msPerTurn": 187.83,
+        "peakMs": 604.2,
+        "nations": [
+          {
+            "extracted": 153,
+            "shortages": 0,
+            "idleCities": 0,
+            "blocked": 180,
+            "recruited": 15,
+            "founded": 2,
+            "emergencies": 1,
+            "primary": "diplomacy",
+            "secondary": "military",
+            "cities": 3,
+            "pop": 39,
+            "tech": 103,
+            "age": 9,
+            "gold": 135,
+            "score": 1177,
+            "explored": 937,
+            "buildings": 14,
+            "districts": 11,
+            "wonders": 1,
+            "stock": 16,
+            "objective": "culture",
+            "idle": 0,
+            "progress": [
+              "1/3",
+              "0/3",
+              "4/100",
+              "1/3"
+            ]
+          },
+          {
+            "extracted": 383,
+            "shortages": 0,
+            "idleCities": 0,
+            "blocked": 11,
+            "recruited": 12,
+            "founded": 4,
+            "emergencies": 3,
+            "primary": "science",
+            "secondary": "commerce",
+            "cities": 5,
+            "pop": 39,
+            "tech": 106,
+            "age": 9,
+            "gold": 1047,
+            "score": 1173,
+            "explored": 2179,
+            "buildings": 16,
+            "districts": 12,
+            "wonders": 1,
+            "stock": 19,
+            "objective": "science",
+            "idle": 0,
+            "progress": [
+              "1/3",
+              "0/3",
+              "3/100",
+              "0/3"
+            ]
+          },
+          {
+            "extracted": 391,
+            "shortages": 0,
+            "idleCities": 0,
+            "blocked": 0,
+            "recruited": 16,
+            "founded": 5,
+            "emergencies": 4,
+            "primary": "industry",
+            "secondary": "diplomacy",
+            "cities": 6,
+            "pop": 60,
+            "tech": 108,
+            "age": 9,
+            "gold": 849,
+            "score": 1433,
+            "explored": 1061,
+            "buildings": 28,
+            "districts": 24,
+            "wonders": 0,
+            "stock": 19,
+            "objective": "industry",
+            "idle": 0,
+            "progress": [
+              "1/3",
+              "0/3",
+              "14/100",
+              "0/3"
+            ]
+          }
+        ]
+      }
+    ]
+  }
+]

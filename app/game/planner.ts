@@ -361,6 +361,16 @@ function production(w: World, g: Game, b: Book, n: Nation, a: Assessment) {
     const opts: { d: Def; v: number }[] = [];
     for (const d of pool) {
       let v = 10 + value(g, n, d);
+      if (
+        g.spirit.rules.mode !== "Disabled" &&
+        ["D5", "B2", "B3"].includes(d.id)
+      )
+        v +=
+          n.profile.primary === "religion"
+            ? 85
+            : !g.spirit.faiths[g.nations.indexOf(n)]
+              ? 20
+              : 0;
       if (d.kind === "Unit") {
         if (d.id === "U9" || d.id === "U11") {
           if (

@@ -120,7 +120,7 @@ export function Board({
               borders.set(
                 j,
                 faith
-                  ? palette[reach(c)]
+                  ? palette[reach(c, g.spirit.focus)]
                   : (g.diplomacy.factions[g.nations[k].factionId]?.color ??
                       colors[k]),
               );
@@ -253,6 +253,13 @@ export function Board({
               ctx.fillText(String(k + 1), x - 0.11, y - 0.18);
             }
           }
+          if (
+            faith &&
+            seen.has(j) &&
+            (g.spirit.sacred[j] !== undefined ||
+              Object.values(g.spirit.faiths).some((f) => f.holy === j))
+          )
+            paint("/Heritage/Prophet.svg", x - 0.5, y - 0.25, 0.65);
           if (layers.heritage && seen.has(j)) {
             const h = g.heritage;
             const mark = h.parks.includes(j)
@@ -342,14 +349,18 @@ export function Board({
                   c.name +
                   "  ·  " +
                   (faith
-                    ? g.nations[0].symbol + " " + followers(c) + "/" + c.pop
+                    ? g.nations[g.spirit.focus].symbol +
+                      " " +
+                      followers(c, g.spirit.focus) +
+                      "/" +
+                      c.pop
                     : c.pop) +
                   ((c.hp ?? 100) < 100 ? " ♥" + c.hp : ""),
                 width = ctx.measureText(label).width + 0.4;
               ctx.fillStyle = "#0b1d2b";
               ctx.fillRect(x - width / 2, y - 0.88 - size, width, size * 1.5);
               ctx.fillStyle = faith
-                ? palette[reach(c)]
+                ? palette[reach(c, g.spirit.focus)]
                 : (g.diplomacy.factions[g.nations[k].factionId]?.color ??
                   colors[k]);
               ctx.fillText(label, x, y - 0.78);
@@ -477,6 +488,12 @@ export function Board({
           ctx.fillRect(-0.3, top, 0.6, 0.072);
           ctx.fillStyle = color;
           ctx.fillRect(-0.3, top, 0.006 * value, 0.061);
+        }
+        if (faith && u.alignment !== undefined) {
+          ctx.font = "bold .22px sans-serif";
+          ctx.fillStyle = "#ffe8b6";
+          ctx.textAlign = "center";
+          ctx.fillText(g.nations[u.alignment].symbol, 0.3, -0.22);
         }
         if (faith) bar(0.325, u.resolve, "#dcafff");
         if (health)

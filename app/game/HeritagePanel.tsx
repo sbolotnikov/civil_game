@@ -393,7 +393,7 @@ export function Heritage({
                     {x.origin} / {b.balance.eras[x.era]}
                   </small>
                   <p>{x.effect}</p>
-                  {!a.owner && !!a.left && (
+                  {!a.owner && !!a.left && x.role !== "Prophet" && (
                     <button
                       onClick={() => act((v) => activate(w, v, b, 0, id, city))}
                     >

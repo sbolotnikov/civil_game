@@ -9,10 +9,10 @@
   "none": "No followers",
   "known": "Explored cities",
   "other": "No affiliation",
-  "legend": "Territory colors show your share of each city's population. A majority requires more than half.",
-  "unlock": "Research Organized Religion (R3) in Faith to begin spreading your religion.",
-  "how": "After R3, your cities gain one follower per turn until fully converted. Cities within six tiles and trade partners can gain a follower every four turns, or eight under religious resistance.",
-  "mission": "Use a faith unit in or next to a city to convert one citizen.",
+  "legend": "Territory colors show the selected religion. A majority requires more than half.",
+  "unlock": "Research Organized Religion in Faith, then found or adopt a religion.",
+  "how": "Pressure builds gradually from communities within six tiles and from trade routes. Guards and local traditions improve retention.",
+  "mission": "Use clergy within one tile to gain followers. Foreign missions without tolerance can strain relations.",
   "full": "Everyone follows your faith.",
   "clear": "Clear search",
   "all": "Show all",
@@ -22,5 +22,5 @@
   "breakdown": "Religions",
   "cities": "City majorities",
   "research": "Open Faith",
-  "victory": "For a religious victory, win a majority in more than half of each civilization?s cities."
+  "victory": "Found a religion and reach R7. Hold a majority of the population in every surviving major civilization."
 }

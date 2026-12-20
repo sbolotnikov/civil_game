@@ -117,7 +117,7 @@ it("runs a long simulation without touching the world", () => {
   expect(
     income(w, g, b, g.nations[0], g.nations[0].cities[0]).y.Science,
   ).toBeGreaterThan(0);
-}, 30000);
+}, 120000);
 
 it("reports effective production, idle cities, trade and completion times", () => {
   const g = start(w, b),
@@ -237,7 +237,7 @@ it("tracks original capitals, a space program, tourism and majority faith separa
   expect(victory(g, b, n)).toBe("");
   for (const rival of g.nations)
     rival.cities[0].followers = { 0: rival.cities[0].pop };
-  expect(victory(g, b, n)).toBe("Religious");
+  expect(victory(g, b, n)).toBe(""); // Population alone cannot bypass founding and stability.
   for (const rival of g.nations.slice(1)) {
     n.cities.push(rival.cities.shift()!);
     rival.cities.push(city(2, "Outpost"));

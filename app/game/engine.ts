@@ -1,3 +1,11 @@
+import {
+  spiritIncome,
+  seedSpirit,
+  enabled,
+  alignment,
+  majority,
+} from "./spirit";
+import { religion } from "../engine/religion";
 import { seedCulture, heritageIncome } from "./heritage";
 import { heritage } from "../engine/heritage";
 import { commerce } from "../engine/commerce";
@@ -82,6 +90,7 @@ export function unit(id: string, at: number, b: Book) {
         }
       | undefined,
     stance: "ready" as Stance,
+    alignment: undefined as number | undefined,
     resolve: 100,
     promotions: [] as Skill[],
     mp: allowance(d),
@@ -176,6 +185,7 @@ function seedGame(w: World, b: Book, speed: string, at: number, count = 4) {
     diplomacy: emptyDiplomacy(),
     nations,
     economy: settings.parse({}),
+    spirit: religion.parse({ rules: w.religionSetup?.rules }),
     heritage: heritage.parse(
       w.heritageSetup ? { rules: w.heritageSetup.rules } : {},
     ),
@@ -207,6 +217,7 @@ export function start(
   configure(game, w.seed, choices);
   discover(w, game, b);
   seedCulture(w, game, b);
+  seedSpirit(w, game, b);
   return game;
 }
 export function reveal(w: World, n: Nation, b: Book) {
@@ -415,7 +426,7 @@ export function income(w: World, g: Game, b: Book, n: Nation, c: City) {
     tags.push("border");
   if (tags.includes("trade") && near.some(water)) tags.push("seaTrade");
   if (worked.filter((j) => g.tiles[j] === "I1").length >= 2) tags.push("farms");
-  if (c.followers[owner] > c.pop / 2) tags.push("majority");
+  if (majority(c) >= 0) tags.push("majority");
   if (["U65", "U66", "U67"].includes(c.queue[0])) tags.push("space");
   const sources: { name: string; m: Mod }[] = [];
   function add(name: string, key: string, value: number, op: Mod["op"] = "+") {
@@ -434,30 +445,36 @@ export function income(w: World, g: Game, b: Book, n: Nation, c: City) {
         (!superseded(n, id) ||
           m.key === (d.kind === "Tech" ? "Science" : "Culture"))
       ) {
-        const followers = c.followers[owner] || 0;
-        const foreign = g.nations
-          .filter((o) => o !== n)
-          .flatMap((o) => o.cities)
-          .filter((x) => x.followers[owner] > 0).length;
-        const factor: Record<string, number> = {
-          F1: Math.floor(followers / 4),
-          F2: Math.floor(followers / 6),
-          F3: Math.floor(followers / 5),
-          F4: foreign,
-          F5: n.routes.length,
-          F8: Math.floor(foreign / 3),
-        };
-        sources.push({
-          name: d.name,
-          m: { ...m, value: m.value * (factor[id] ?? 1) },
-        });
+        let factor = 1;
+        if (d.kind === "Founder") {
+          const followers = c.followers[owner] || 0;
+          if (id === "F1") factor = Math.floor(followers / 4);
+          if (id === "F2") factor = Math.floor(followers / 6);
+          if (id === "F3") factor = Math.floor(followers / 5);
+          if (id === "F5") factor = n.routes.length;
+          if (id === "F4" || id === "F8") {
+            const foreign = g.nations.reduce(
+              (v, o) =>
+                v +
+                (o === n
+                  ? 0
+                  : o.cities.filter((x) => x.followers[owner] > 0).length),
+              0,
+            );
+            factor = id === "F4" ? foreign : Math.floor(foreign / 3);
+          }
+        }
+        sources.push({ name: d.name, m: { ...m, value: m.value * factor } });
       }
     if (!regional) add(d.name, "Maintenance", d.maintenance || 0);
   }
   for (const id of [
     n.gov,
     ...n.cards,
-    ...n.beliefs,
+    ...(enabled(g) ? n.beliefs.filter((id) => !id.startsWith("L")) : []),
+    ...(enabled(g) && g.spirit.faiths[majority(c)]
+      ? [g.spirit.faiths[majority(c)].follower]
+      : []),
     ...n.known,
     ...n.heroes,
     ...c.built,
@@ -625,6 +642,7 @@ export function income(w: World, g: Game, b: Book, n: Nation, c: City) {
   );
   if (fatigue >= 10)
     add("War exhaustion", "Happiness", -Math.min(6, Math.floor(fatigue / 10)));
+  spiritIncome(w, g, b, n, c, land, add);
   heritageIncome(w, g, b, n, c, land, add);
   const maintenance = calc("Maintenance");
   add(labelText("Maintenance"), "Gold", -maintenance);
@@ -697,7 +715,13 @@ export function reason(
   upgrading = false,
   checking = false,
 ) {
+  if (
+    d.domain === "Faith" &&
+    (!enabled(g) || (d.id !== "U15" && alignment(g, n, c) === undefined))
+  )
+    return "Found or adopt an organized religion";
   if (d.disabled || !d.cost) return labelText("Unavailable");
+  if (d.id === "U81" && !c.built.includes("D5")) return "Religious District";
   if (d.id === "U4" && c.pop < 2) return P.settler;
   const miss = d.requires.filter(
     (x) => !n.known.includes(x) && !c.built.includes(x),
@@ -939,6 +963,8 @@ export function finish(w: World, g: Game, b: Book, n: Nation, c: City, d: Def) {
       ),
     );
     n.units.at(-1)!.mp = allowance(d, n);
+    if (d.domain === "Faith" && d.id !== "U15")
+      n.units.at(-1)!.alignment = alignment(g, n, c);
     if (d.id === "U4") {
       loseCitizen(c);
       n.settlers++;

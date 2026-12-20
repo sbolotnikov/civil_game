@@ -24,21 +24,18 @@
   "homeTip": "Renew restores all charges and Resolve at a friendly city.",
   "order": "Choose a path",
   "support": "Nearby allied voices and local followers increase strength.",
-  "rank": [
-    "Novice",
-    "Guide",
-    "Elder",
-    "Luminary"
-  ],
-  "U15": "Shaman · Learns by spreading faith. Can advance to Priest.",
-  "U16": "Priest · Starts debates and gains extra strength near friendly cities.",
+  "rank": ["Novice", "Guide", "Elder", "Luminary"],
+  "U15": "Shaman / Pray for 8 Faith, plus 6 on sacred ground. Consecrate an owned tile for +2 Faith each turn.",
+  "U16": "Priest / Guard your nearby community for eight turns or debate a rival.",
   "U17": "Missionary · Converts up to two citizens per charge. Cannot initiate debates.",
   "U18": "Monk · Restores 35 Resolve to nearby allies for one charge.",
-  "U19": "Theologian · Gains 20% strength when starting debates.",
-  "U20": "Apostle · Converts two citizens and strengthens nearby allies in debates.",
-  "U21": "Reformer · Converts up to three citizens per charge.",
-  "U22": "Great Prophet · Converts up to four citizens and inspires nearby allies.",
+  "U19": "Theologian / Teach near home for 25 Science and 15 Culture. +20% debate attack.",
+  "U20": "Apostle / Lead a revival near home to convert one citizen in each friendly city within four tiles.",
+  "U21": "Reformer / Guard against foreign pressure and convert one local citizen.",
+  "U22": "Great Prophet unit / Advanced missionary. Recruit historical founders in the Faith panel.",
   "study": "Study at home (+1 XP)",
   "xp": "Spreading faith earns 3 XP. Debates grant 4 XP to the initiator and 2 to the defender.",
-  "of": "of"
+  "of": "of",
+  "U81": "Inquisitor / Protect a friendly community for twelve turns. Requires a religious district. Cannot preach.",
+  "U82": "Religious Scholar / Teach at home for 25 Science and 15 Culture. Preserve one manuscript per city."
 }

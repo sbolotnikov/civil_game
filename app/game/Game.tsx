@@ -1,3 +1,4 @@
+import { SpiritualLife } from "./ReligionPanel";
 import { reconcile } from "./heritage";
 import { Heritage } from "./HeritagePanel";
 import { Cities } from "./Cities";
@@ -857,7 +858,9 @@ function Match({
   }
   const project = b.by[c.queue[0]];
   const rates = ["Science", "Culture", "Faith"];
-  const needed = missingGoals(b, n);
+  const needed = missingGoals(b, n).filter(
+    (k) => k !== "Religion" || g.spirit.rules.mode !== "Disabled",
+  );
   return (
     <div
       className="play"
@@ -1698,6 +1701,7 @@ function Match({
               }}
             />
           )}
+          {tab === "Religion" && <SpiritualLife {...{ w, g, b, play, jump }} />}
           {tab === "Religion" && (
             <div className="faith-link">
               <button
@@ -2129,60 +2133,7 @@ function Match({
                   )}
                 </p>
               ))}
-              <h3>
-                {labelText("Religion ·")} {n.symbol}
-              </h3>
-              <input
-                value={n.religion}
-                onChange={(e) => act((a) => (a.religion = e.target.value))}
-              />
-              <select
-                value={n.symbol}
-                onChange={(e) => act((a) => (a.symbol = e.target.value))}
-              >
-                {["✦", "✺", "☽", "✧", "✹"].map((x) => (
-                  <option key={x}>{x}</option>
-                ))}
-              </select>
-              {["Pantheon", "Founder", "Belief"].map((k, i) => (
-                <div key={k}>
-                  <h3>
-                    {
-                      [
-                        labelText("Pantheon · R2"),
-                        labelText("Founder · R4"),
-                        labelText("Doctrine · R5"),
-                      ][i]
-                    }
-                  </h3>
-                  <div className="cards">
-                    {list(k).map((d) => (
-                      <button
-                        key={d.id}
-                        className={
-                          [...n.beliefs, ...n.heroes].includes(d.id)
-                            ? "sel"
-                            : ""
-                        }
-                        disabled={!n.known.includes(["R2", "R4", "R5"][i])}
-                        onClick={() =>
-                          act((a) => {
-                            a.beliefs = [
-                              ...a.beliefs.filter((id) => b.by[id].kind !== k),
-                              d.id,
-                            ];
-                          })
-                        }
-                      >
-                        <span>
-                          {d.name}
-                          <small>{d.info}</small>
-                        </span>
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              ))}
+              <button onClick={() => go("Religion")}>Faith and beliefs</button>
             </>
           )}
           {tab === "Resources" && (

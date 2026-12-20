@@ -216,7 +216,7 @@
       "name": "Zoroaster",
       "origin": "Iran",
       "era": 1,
-      "effect": "Faith +100 and preserve a relic",
+      "effect": "Found an organized religion in Faith",
       "works": [],
       "source": "https://www.iranicaonline.org/articles/zoroaster-ii-general-survey/?generate_pdf=1#page=1",
       "bio": "Religious teacher of ancient Iran whose dates remain disputed."
@@ -227,7 +227,7 @@
       "name": "Mani",
       "origin": "Persia",
       "era": 2,
-      "effect": "Faith +100 and preserve a relic",
+      "effect": "Found an organized religion in Faith",
       "works": [],
       "source": "https://en.wikipedia.org/wiki/Mani_%28prophet%29",
       "bio": "Founded Manichaeism in the third century."
@@ -238,7 +238,7 @@
       "name": "Guru Nanak",
       "origin": "Punjab",
       "era": 4,
-      "effect": "Faith +100 and preserve a relic",
+      "effect": "Found an organized religion in Faith",
       "works": [],
       "source": "https://en.wikipedia.org/wiki/Guru_Nanak",
       "bio": "Founder of the Sikh tradition."
@@ -249,7 +249,7 @@
       "name": "Safa Noor",
       "origin": "Fictional",
       "era": 9,
-      "effect": "Faith +100 and preserve a relic",
+      "effect": "Found an organized religion in Faith",
       "works": []
     },
     {
@@ -461,6 +461,17 @@
       "era": 9,
       "effect": "Gain 20 influence and 5 trust",
       "works": []
+    },
+    {
+      "id": "Prophet4",
+      "role": "Prophet",
+      "name": "Laozi",
+      "origin": "China",
+      "era": 2,
+      "effect": "Found an organized religion in Faith",
+      "works": [],
+      "bio": "Traditional figure associated with the Daodejing. Historical identity and dates are uncertain.",
+      "source": "https://plato.stanford.edu/entries/laozi/"
     }
   ],
   "base": 60,

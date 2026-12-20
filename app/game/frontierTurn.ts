@@ -308,16 +308,27 @@ export function prepareMinor(w: World, g: Game, b: Book, n: Nation) {
     const kind =
       n.war.length || n.units.length < 2
         ? "Protection"
-        : n.gold < 100
-          ? "Gold"
-          : c.food < 20
-            ? "Food"
-            : undefined;
+        : m.school === "Religious" &&
+            g.spirit.rules.mode !== "Disabled" &&
+            (n.points.Faith || 0) < 100
+          ? "Faith"
+          : n.gold < 100
+            ? "Gold"
+            : c.food < 20
+              ? "Food"
+              : undefined;
     if (kind) {
       m.request = {
         kind,
         expires: g.turn + R.questTurns,
-        amount: kind === "Gold" ? 50 : kind === "Food" ? 12 : 0,
+        amount:
+          kind === "Faith"
+            ? 30
+            : kind === "Gold"
+              ? 50
+              : kind === "Food"
+                ? 12
+                : 0,
       };
       note(g, n, "Requested " + kind.toLowerCase());
     }

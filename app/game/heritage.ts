@@ -1,3 +1,4 @@
+import { opportunity, prophet } from "./spirit";
 import config from "../../public/rules/heritage.json";
 import { pool } from "../engine/heritage";
 import { forest, water, peak, type World } from "../engine/model";
@@ -60,6 +61,7 @@ export function candidate(g: Game, b: Book, i: number, role: string) {
     missing,
     eligible:
       !!person &&
+      (role !== "Prophet" || (opportunity(g, i) && !prophet(g, i))) &&
       person.era <=
         age + Number(h.rules.pool === "Extended" && person.era > 1) &&
       !!n.cities.length &&
@@ -128,7 +130,7 @@ export function activate(
   if (g.winner || !x || !a?.left || a.owner !== i || !c) return false;
   const key = id + "-" + a.left,
     role = x.role;
-  if (h.works[key]) return false;
+  if (h.works[key] || role === "Prophet") return false;
   switch (role) {
     case "General":
     case "Admiral": {
@@ -176,12 +178,9 @@ export function activate(
     default: {
       if (role === "Scientist")
         n.points.Science = (n.points.Science || 0) + 120;
-      if (role === "Prophet") n.points.Faith = (n.points.Faith || 0) + 100;
+
       const title =
-        x.works[x.works.length - a.left] ||
-        x.name +
-          " / " +
-          (role === "Prophet" ? "Sacred tradition" : "Research archive");
+        x.works[x.works.length - a.left] || x.name + " / " + "Research archive";
       h.works[key] = {
         title,
         role,
@@ -569,7 +568,11 @@ export function earn(
     y.Science / 9,
     y.Production / 16,
     y.Gold / 13,
-    y.Faith / 9,
+    y.Faith / 9 +
+      Number(c.built.includes("B2")) +
+      Number(c.built.includes("B3")) +
+      Number(g.spirit.cities[c.at]?.festival >= g.turn) +
+      Number(c.built.includes("D5")) * c.specialists,
     y.Culture / 10,
     y.Culture / 12,
     y.Culture / 14,
@@ -578,15 +581,17 @@ export function earn(
   ];
   roles.forEach((role, k) => {
     const rate =
-      (Math.min(6, Math.max(0, base[k])) +
-        Number(c.built.includes(buildings[k])) * 2 +
-        0.1) *
-      (n.profile.primary === traits[k]
-        ? 1.5
-        : n.profile.secondary === traits[k]
-          ? 1.25
-          : 1) *
-      (!i && h.policy === "Patronage" ? 1.1 : 1);
+      role === "Prophet" && g.spirit.rules.mode === "Disabled"
+        ? 0
+        : (Math.min(6, Math.max(0, base[k])) +
+            Number(c.built.includes(buildings[k])) * 2 +
+            0.1) *
+          (n.profile.primary === traits[k]
+            ? 1.5
+            : n.profile.secondary === traits[k]
+              ? 1.25
+              : 1) *
+          (!i && h.policy === "Patronage" ? 1.1 : 1);
     p.rates[role] = (p.rates[role] || 0) + rate;
     p.points[role] = (p.points[role] || 0) + rate;
     metric(h, "generated", rate);
@@ -851,7 +856,7 @@ export function seedCulture(w: World, g: Game, b: Book) {
       if (!x || h.hall[id] || h.exclude.includes(id))
         throw Error("Invalid person " + id);
       commission(g, i, x);
-      if (x.role in config.yields)
+      if (x.role in config.yields && x.role !== "Prophet")
         for (let charge = 0; charge < (x.works.length || 1); charge++)
           activate(w, g, b, i, id, c.at);
     }
@@ -884,14 +889,19 @@ export function validateCulture(w: World, g: Game) {
       !g.nations[x.origin] ||
       !g.nations[x.owner] ||
       !(x.role in config.yields) ||
-      (x.role === "Artifact"
-        ? !/^site[0-9]+$/.test(key) || !h.sites[key.slice(4)]?.dug
-        : !h.hall[x.creator] ||
-          creator?.role !== x.role ||
-          !Array.from(
-            { length: h.hall[x.creator].history.length },
-            (_, k) => x.creator + "-" + (charges - k),
-          ).includes(key)) ||
+      (key.startsWith("manuscript")
+        ? x.role !== "Prophet" ||
+          !/^manuscript[0-9]+$/.test(key) ||
+          !w.tiles[+key.slice(10)] ||
+          x.creator !== "Academy #" + key.slice(10)
+        : x.role === "Artifact"
+          ? !/^site[0-9]+$/.test(key) || !h.sites[key.slice(4)]?.dug
+          : !h.hall[x.creator] ||
+            creator?.role !== x.role ||
+            !Array.from(
+              { length: h.hall[x.creator].history.length },
+              (_, k) => x.creator + "-" + (charges - k),
+            ).includes(key)) ||
       (x.city !== undefined &&
         (!c ||
           !v ||

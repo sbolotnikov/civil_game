@@ -1,4 +1,6 @@
-import { interaction } from "./diplomacy";
+import { enabled, alignment } from "./spirit";
+import { sharedAccess } from "./contacts";
+import { interaction, record } from "./diplomacy";
 import { spendCharge } from "./progression";
 import type { World } from "../engine/model";
 import { getHexDistance } from "../engine/hex";
@@ -34,14 +36,18 @@ export function strength(
   u: Unit,
   initiating = false,
 ) {
-  const i = g.nations.indexOf(n),
+  const i = u.alignment ?? g.nations.indexOf(n),
     near = g.nations.some((o) =>
       o.cities.some(
         (c) => dist(w, u.at, c.at) <= 1 && c.followers[i] > c.pop / 2,
       ),
     );
   const support = n.units.filter(
-    (a) => a !== u && b.by[a.id].domain === "Faith" && dist(w, u.at, a.at) <= 1,
+    (a) =>
+      a !== u &&
+      (a.alignment ?? g.nations.indexOf(n)) === i &&
+      b.by[a.id].domain === "Faith" &&
+      dist(w, u.at, a.at) <= 1,
   );
   const boost =
     (near ? 15 : 0) +
@@ -66,6 +72,7 @@ export function debate(
   j: number,
 ) {
   if (
+    !enabled(g) ||
     !path(u.id)?.debate ||
     g.winner ||
     !u.mp ||
@@ -74,15 +81,17 @@ export function debate(
     dist(w, u.at, j) !== 1
   )
     return;
+  const rivalFaith = (o: Nation, x: Unit) =>
+    x.at === j &&
+    b.by[x.id].domain === "Faith" &&
+    (x.alignment ?? g.nations.indexOf(o)) !==
+      (u.alignment ?? g.nations.indexOf(n));
   const enemy = g.nations.find(
-    (o) =>
-      o !== n &&
-      o.cities.length &&
-      o.units.some((x) => x.at === j && b.by[x.id].domain === "Faith"),
+    (o) => o !== n && o.cities.length && o.units.some((x) => rivalFaith(o, x)),
   );
   if (!enemy) return;
   const rival = enemy.units
-    .filter((x) => x.at === j && b.by[x.id].domain === "Faith")
+    .filter((x) => rivalFaith(enemy, x))
     .sort(
       (a, c) => strength(w, g, b, enemy, c) - strength(w, g, b, enemy, a),
     )[0];
@@ -99,7 +108,9 @@ export function debate(
   const win = hit === rival.resolve,
     lose = loss === u.resolve;
   const winner = win === lose ? undefined : win ? n : enemy;
-  const id = winner ? g.nations.indexOf(winner) : -1;
+  const id = winner
+    ? ((win ? u : rival).alignment ?? g.nations.indexOf(winner))
+    : -1;
   const city =
     winner &&
     g.nations
@@ -148,15 +159,17 @@ export function contest(
     g.log.push(
       F.battle +
         " / " +
-        n.religion +
+        g.nations[u.alignment ?? g.nations.indexOf(n)].religion +
         " -" +
         p.loss +
         " / " +
-        p.enemy.religion +
+        g.nations[p.rival.alignment ?? g.nations.indexOf(p.enemy)].religion +
         " -" +
         p.hit +
         (p.winner
-          ? " / " + p.winner.religion + (p.city ? " +1 " + p.city.name : "")
+          ? " / " +
+            g.nations[p.id].religion +
+            (p.city ? " +1 " + p.city.name : "")
           : ""),
     );
   return true;
@@ -170,6 +183,9 @@ export function promotion(g: Game, b: Book, n: Nation, u: Unit, d: Def) {
   return {
     cost,
     ready:
+      enabled(g) &&
+      g.spirit.rules.promotions &&
+      (u.id !== "U15" || alignment(g, n, n.cities[0]) !== undefined) &&
       !!rank?.next.some((id) => id === d.id) &&
       !g.winner &&
       u.mp > 0 &&
@@ -183,6 +199,7 @@ export function advance(g: Game, b: Book, n: Nation, u: Unit, d: Def) {
   const p = promotion(g, b, n, u, d);
   if (!p.ready) return false;
   n.points.Faith = (n.points.Faith || 0) - p.cost;
+  u.alignment ??= alignment(g, n, n.cities[0]) ?? g.nations.indexOf(n);
   u.id = d.id;
   u.mp = 0;
   u.charges = d.charges || 0;
@@ -197,11 +214,15 @@ export function preach(
   u: Unit,
   c: City,
 ) {
-  const i = g.nations.indexOf(n);
+  const i = u.alignment ?? g.nations.indexOf(n);
   if (
     g.winner ||
     !u.mp ||
     !u.charges ||
+    !enabled(g) ||
+    !n.units.includes(u) ||
+    !g.nations.some((o) => o.cities.includes(c)) ||
+    ["U15", "U81", "U82"].includes(u.id) ||
     b.by[u.id].domain !== "Faith" ||
     !n.known.includes("R3") ||
     dist(w, u.at, c.at) > 1 ||
@@ -212,27 +233,49 @@ export function preach(
     path(u.id)?.spread || 1,
     c.pop - (c.followers[i] || 0),
   );
+  u.alignment = i;
   for (let a = 0; a < count; a++) convert(c, i);
+  g.spirit.metrics.missions = (g.spirit.metrics.missions || 0) + 1;
   u.xp += 3;
   u.mp = 0;
   spendCharge(n, u);
   const owner = g.nations.find((o) => o.cities.includes(c));
-  if (owner && owner !== n)
+  if (owner && owner !== n) {
     interaction(g, n, owner, "mission", c.at, { count });
+    const authorized =
+      sharedAccess(g, n.factionId, owner.factionId)?.religiousTolerance ||
+      g.spirit.state[g.nations.indexOf(owner)] === i;
+    if (!authorized) {
+      record(g, n.factionId, owner.factionId, "adjustment", {
+        source: "mission-" + g.diplomacy.serial,
+        context: { action: "Unauthorized mission" },
+        delta: { trust: -2, grievances: 2 },
+      });
+      g.spirit.metrics.unauthorized = (g.spirit.metrics.unauthorized || 0) + 1;
+    }
+  }
   if (g.nations[0] === n || owner === g.nations[0])
-    g.log.push(c.name + " / " + n.religion + " +" + count);
+    g.log.push(c.name + " / " + g.nations[i].religion + " +" + count);
   return true;
 }
 export function renew(w: World, g: Game, b: Book, n: Nation, u: Unit) {
   const d = b.by[u.id];
-  if (g.winner || !u.mp || d.domain !== "Faith" || !home(w, n, u)) return false;
+  if (
+    !enabled(g) ||
+    g.winner ||
+    !u.mp ||
+    d.domain !== "Faith" ||
+    !home(w, n, u)
+  )
+    return false;
   u.mp = 0;
   u.resolve = 100;
   u.charges = Math.max(u.charges, d.charges || 0);
   return true;
 }
 export function tend(w: World, g: Game, b: Book, n: Nation, u: Unit) {
-  if (u.id !== "U18" || !u.mp || !u.charges || g.winner) return false;
+  if (!enabled(g) || u.id !== "U18" || !u.mp || !u.charges || g.winner)
+    return false;
   const allies = n.units.filter(
     (a) =>
       a !== u &&

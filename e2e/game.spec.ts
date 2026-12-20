@@ -384,6 +384,19 @@ test("faith map shows local and foreign followers and updates after spread", asy
     r = o.cities[0];
   n.known.push("R3");
   n.religion = "Sunrise";
+  // A registered Holy City near its next passive conversion.
+  s.g.spirit.faiths[0] = {
+    name: n.religion,
+    symbol: n.symbol,
+    founder: "F1",
+    follower: "L1",
+    worship: "Study houses",
+    enhancement: "Living tradition",
+    holy: c.at,
+    turn: 1,
+    prophet: "Scenario",
+  };
+  s.g.spirit.cities[c.at] = { carry: { 0: 12 } };
   n.seen.push(r.at);
   Object.assign(c, { pop: 4, followers: { 0: 2, 1: 1 }, food: 2 });
   Object.assign(r, { pop: 3, followers: { 0: 2, 1: 1 } });
@@ -517,7 +530,7 @@ test("faith paths, colored badges and a debate at peace", async ({ page }) => {
     .getByText(/Faith units/)
     .click();
   await game.getByLabel("Show future").check();
-  await expect(game.locator(".cards article")).toHaveCount(8);
+  await expect(game.locator(".cards article")).toHaveCount(10);
   await expect(game.locator(".cards")).toContainText("Theologian");
   await tabs.getByText("Game", { exact: true }).click();
   const wait = page.waitForEvent("download");
@@ -1115,4 +1128,38 @@ test("heritage recruitment, activation and display", async ({ page }) => {
   await expect(h.getByText("Iliad", { exact: true })).toBeVisible();
   await h.getByText("Tourism", { exact: true }).click();
   await expect(h.getByText("Tourism sources")).toBeVisible();
+});
+
+test("religion founding and demographic dashboard", async ({ page }) => {
+  await page.goto("/");
+  await page.locator(".game-start").click();
+  const game = page.locator(".empires"),
+    tabs = game.locator(".tabs");
+  await tabs.getByText("Game", { exact: true }).click();
+  const download = page.waitForEvent("download");
+  await game.getByText("Download game").click();
+  const s = JSON.parse(await readFile(await (await download).path(), "utf8"));
+  const n = s.g.nations[0];
+  n.known = ["R1", "R2", "R3", "T118"];
+  n.renown = 150;
+  n.points.Faith = 100;
+  await game.locator("input[type=file]").setInputFiles({
+    name: "founder.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(JSON.stringify(s)),
+  });
+  await tabs.getByText("Faith", { exact: true }).click();
+  const panel = game.locator(".spirit");
+  await panel.locator("summary").first().click();
+  await panel.getByText("Choose / 15 Faith").first().click();
+  await panel.getByText("Founding", { exact: true }).click();
+  await panel.getByText("Recruit Great Prophet", { exact: true }).click();
+  await panel.getByLabel("Custom religion").fill("River Lights");
+  await panel.getByText("Found religion", { exact: true }).click();
+  await expect(panel.locator("summary").first()).toContainText("River Lights");
+  await panel.getByText("Communities", { exact: true }).click();
+  await expect(panel.locator("article").first()).toContainText("Retention");
+  await panel.getByText("World faiths", { exact: true }).click();
+  await expect(panel).toContainText("Religious victory");
+  await expect(panel).toContainText("River Lights");
 });

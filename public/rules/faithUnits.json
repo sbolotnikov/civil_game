@@ -69,5 +69,19 @@
     "xp": 0,
     "debate": true,
     "spread": 4
+  },
+  "U81": {
+    "requires": "R6",
+    "next": [],
+    "xp": 0,
+    "debate": true,
+    "spread": 0
+  },
+  "U82": {
+    "requires": "R5",
+    "next": [],
+    "xp": 0,
+    "debate": false,
+    "spread": 0
   }
 }

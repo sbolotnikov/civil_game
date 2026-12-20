@@ -2020,3 +2020,30 @@
   margin: 8px 0;
   line-height: 1.45;
 }
+
+.spirit {
+  padding: 12px 16px;
+  margin: 12px auto;
+  background: #192d3d;
+  border: 1px solid #aa91bd;
+  border-radius: 12px;
+}
+.spirit summary {
+  cursor: pointer;
+  color: #ffe5b3;
+  font-weight: bold;
+}
+.spirit label {
+  display: inline-block;
+  max-width: 100%;
+  padding: 6px;
+}
+.spirit input {
+  max-width: 100%;
+}
+.spirit select {
+  min-height: 32px;
+}
+.spirit article {
+  background: linear-gradient(135deg, #30324a, #112636);
+}

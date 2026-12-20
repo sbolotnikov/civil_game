@@ -420,11 +420,13 @@ export function actions(g: Game, b: Book, n: Nation, o: Nation): Deal[] {
     q &&
     !q.completed &&
     q.expires > g.turn &&
-    (q.kind === "Protection"
-      ? result.includes("protect")
-      : q.kind === "Food"
-        ? n.cities[0].food >= q.amount
-        : n.gold >= q.amount)
+    (q.kind === "Faith"
+      ? (n.points.Faith || 0) >= q.amount
+      : q.kind === "Protection"
+        ? result.includes("protect")
+        : q.kind === "Food"
+          ? n.cities[0].food >= q.amount
+          : n.gold >= q.amount)
   )
     result.push("quest");
   if (willing(g, n, o)) result.push("integrate");
@@ -489,6 +491,15 @@ export function deal(g: Game, b: Book, n: Nation, o: Nation, k: Deal) {
     if (k === "protect" || (k === "quest" && q?.kind === "Protection"))
       m.protection[id] = g.turn + R.protection;
     if (k === "quest" && q) {
+      if (q.kind === "Faith") {
+        n.points.Faith -= q.amount;
+        o.points.Faith = (o.points.Faith || 0) + q.amount;
+        const k = g.nations.indexOf(n);
+        if (g.spirit.faiths[k]) {
+          const c = o.cities[0];
+          if (g.spirit.cities[c.at]) g.spirit.cities[c.at].shrine = k;
+        }
+      }
       if (q.kind === "Food") {
         n.cities[0].food -= q.amount;
         o.cities[0].food += q.amount;

@@ -1,3 +1,5 @@
+import { spiritual } from "../engine/religion";
+import { religiousGoal } from "./spirit";
 import { options } from "../engine/heritage";
 import { venues, collection, theme } from "./heritage";
 import { tradeRules } from "../engine/commerce";
@@ -32,6 +34,7 @@ const scenario = z.object({
   commerce: tradeRules.optional(),
   politics: policies.optional(),
   seed: z.string(),
+  spiritual: spiritual.optional(),
   culture: options.optional(),
   frontier: frontier.optional(),
   width: z.number().int().min(40).max(200).default(50),
@@ -70,6 +73,7 @@ function run(input: unknown) {
     s.difficulty,
     s.count,
   );
+  if (s.spiritual) g.spirit.rules = s.spiritual;
   if (s.culture) g.heritage.rules = s.culture;
   const stats = g.nations.map((n) => {
     if (s.age) {
@@ -203,6 +207,35 @@ function run(input: unknown) {
           ),
         );
       checkpoints.push({
+        spiritual: s.spiritual
+          ? {
+              ...g.spirit.metrics,
+              prophets: Object.keys(h.hall).filter((k) =>
+                k.startsWith("Prophet"),
+              ).length,
+              relics: Object.values(h.works).filter((x) => x.role === "Prophet")
+                .length,
+              agreements: db.treaties.filter((t) => t.kind === "tolerance")
+                .length,
+              religions: Object.entries(g.spirit.faiths).map(([k, f]) => ({
+                name: f.name,
+                turn: f.turn,
+                holy: f.holy,
+                beliefs: [f.founder, f.follower, f.worship, f.enhancement],
+                ...religiousGoal(g, b, +k),
+              })),
+              units: g.nations.map((n) =>
+                n.units
+                  .filter((u) => b.by[u.id].domain === "Faith")
+                  .map((u) => u.id),
+              ),
+              pressure: Object.values(g.spirit.cities).reduce(
+                (v, c) =>
+                  v + Object.values(c.pressure).reduce((a, x) => a + x, 0),
+                0,
+              ),
+            }
+          : undefined,
         culture: s.culture
           ? {
               ...h.metrics,
@@ -431,15 +464,17 @@ it.runIf(!!process.env.AI_LEAGUE)(
       );
     const reports = cases.map(run);
     writeFileSync(
-      reports.some((x: ReturnType<typeof run>) => x.scenario.culture)
-        ? "Heritage-results.json"
-        : reports.some((x: ReturnType<typeof run>) => x.scenario.commerce)
-          ? "Trade-results.json"
-          : reports.some((x: ReturnType<typeof run>) => x.scenario.politics)
-            ? "Diplomacy-results.json"
-            : reports.some((x: ReturnType<typeof run>) => x.scenario.frontier)
-              ? "Frontier-results.json"
-              : "AI-results.json",
+      reports.some((x: ReturnType<typeof run>) => x.scenario.spiritual)
+        ? "Religion-results.json"
+        : reports.some((x: ReturnType<typeof run>) => x.scenario.culture)
+          ? "Heritage-results.json"
+          : reports.some((x: ReturnType<typeof run>) => x.scenario.commerce)
+            ? "Trade-results.json"
+            : reports.some((x: ReturnType<typeof run>) => x.scenario.politics)
+              ? "Diplomacy-results.json"
+              : reports.some((x: ReturnType<typeof run>) => x.scenario.frontier)
+                ? "Frontier-results.json"
+                : "AI-results.json",
       JSON.stringify(reports, null, 2) + "\n",
     );
   },

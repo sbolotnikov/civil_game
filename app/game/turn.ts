@@ -1,3 +1,10 @@
+import {
+  alignment,
+  ritual,
+  resolveReligion,
+  spiritualPlan,
+  enabled,
+} from "./spirit";
 import { prepareCulture, cultureTurn, earn } from "./heritage";
 import { dispatchTurn } from "./commerce";
 import { refreshLanes } from "./freight";
@@ -18,7 +25,7 @@ import { allowance, level, promote, replenish } from "./tactics";
 
 import { posture, military, preview, pursuit } from "./battle";
 import { World } from "../engine/model";
-import { getHexDistance as distance, getNeighbors } from "../engine/hex";
+import { getNeighbors } from "../engine/hex";
 import { Book, tracks } from "./rules";
 import {
   Game,
@@ -79,10 +86,32 @@ function auto(w: World, g: Game, b: Book, n: Nation) {
   const p = n.profile;
   const clergy = n.units.filter((u) => b.by[u.id].domain === "Faith");
   if (
+    alignment(g, n, n.cities[0]) !== undefined &&
     n.known.includes("R3") &&
     clergy.length < Math.min(3, n.cities.length + 1)
   ) {
-    const d = b.by[n.known.includes("R6") ? "U20" : "U16"],
+    const d =
+        b.by[
+          n.known.includes("R6") &&
+          n.cities[0].built.includes("D5") &&
+          g.spirit.policies[g.nations.indexOf(n)] === "Orthodoxy" &&
+          !clergy.some((u) => u.id === "U81")
+            ? "U81"
+            : n.known.includes("R5") &&
+                n.profile.primary === "science" &&
+                !g.heritage.works["manuscript" + n.cities[0].at] &&
+                !clergy.some((u) => u.id === "U82")
+              ? "U82"
+              : n.known.includes("R8") &&
+                  g.spirit.policies[g.nations.indexOf(n)] === "Orthodoxy" &&
+                  !clergy.some((u) => u.id === "U21")
+                ? "U21"
+                : n.known.includes("R6") && !clergy.some((u) => u.id === "U20")
+                  ? "U20"
+                  : n.known.includes("R4")
+                    ? "U17"
+                    : "U16"
+        ],
       c = n.cities[0];
     if (d && c) {
       const cost = price(w, g, b, n, d);
@@ -128,6 +157,20 @@ function auto(w: World, g: Game, b: Book, n: Nation) {
     ) {
       visited.add(u.at);
       if (b.by[u.id].domain === "Faith") {
+        if (!enabled(g)) break;
+        if (u.id === "U15") {
+          ritual(w, g, b, n, u, "Pray");
+          break;
+        }
+        if (
+          ["U16", "U21", "U81"].includes(u.id) &&
+          g.spirit.policies[g.nations.indexOf(n)] === "Orthodoxy" &&
+          ritual(w, g, b, n, u, "Guard")
+        )
+          continue;
+        if (u.id === "U81") break;
+        if (["U19", "U82"].includes(u.id) && ritual(w, g, b, n, u, "Teach"))
+          continue;
         const near = getNeighbors(w, w.tiles[u.at]);
         if (near.some((j) => contest(w, g, b, n, u, j))) continue;
         const cities = g.nations.flatMap((o) =>
@@ -145,7 +188,7 @@ function auto(w: World, g: Game, b: Book, n: Nation) {
           renew(w, g, b, n, u)
         )
           continue;
-        const id = g.nations.indexOf(n);
+        const id = u.alignment ?? g.nations.indexOf(n);
         const goal = u.charges
           ? cities.filter((c) => (c.followers[id] || 0) < c.pop)
           : n.cities;
@@ -249,6 +292,7 @@ export function turn(w: World, g: Game, b: Book, pilot = false) {
   const rates = ["Science", "Culture", "Faith"];
   for (const [i, n] of g.nations.entries()) {
     if (!n.cities.length) continue;
+    spiritualPlan(w, g, b, i, pilot);
     if (n.minor) prepareMinor(w, g, b, n);
     else if (i || pilot) {
       majorRelations(g, b, n);
@@ -290,6 +334,8 @@ export function turn(w: World, g: Game, b: Book, pilot = false) {
         );
       n.influence += y.Influence;
       earn(g, b, i, c, y, land);
+      g.spirit.metrics.faith =
+        (g.spirit.metrics.faith || 0) + Math.max(0, y.Faith);
       n.pollution = Math.max(
         0,
         n.pollution + y.Pollution - (n.known.includes("T114") ? 10 : 0),
@@ -326,6 +372,7 @@ export function turn(w: World, g: Game, b: Book, pilot = false) {
     }
 
     for (const [j, k] of tracks.entries()) {
+      if (k === "Religion" && !enabled(g)) continue;
       const id = n.queue.find((x) => b.by[x].kind === k),
         d = id && b.by[id];
       if (!d || d.disabled || !d.requires.every((p) => n.known.includes(p)))
@@ -340,25 +387,6 @@ export function turn(w: World, g: Game, b: Book, pilot = false) {
         if (!i) g.log.push(g.turn + " · " + n.name + " · " + d.name);
       }
     }
-    if (n.known.includes("R3") && (!n.minor || n.minor.school === "Religious"))
-      for (const [j, o] of g.nations.entries())
-        for (const c of o.cities) {
-          const nearby = n.cities.some(
-            (s) => distance(w, w.tiles[s.at], w.tiles[c.at]) <= 6,
-          );
-          if (
-            i === j ||
-            ((nearby ||
-              g.commerce.routes.some(
-                (l) =>
-                  !l.blocked &&
-                  ((l.a === i && l.b === j) || (l.a === j && l.b === i)),
-              )) &&
-              g.turn % (o.cards.includes("P13") ? 8 : 4) ===
-                i % (o.cards.includes("P13") ? 8 : 4))
-          )
-            convert(c, i);
-        }
   }
   discover(w, g, b);
   finishFrontier(w, g, b);
@@ -366,6 +394,7 @@ export function turn(w: World, g: Game, b: Book, pilot = false) {
   tickDiplomacy(g);
   dispatchTurn(w, g, b);
   cultureTurn(w, g, b, pilot);
+  resolveReligion(w, g, b, pilot);
   for (const n of g.nations) closeLedger(n, g.turn);
   for (const lane of g.commerce.routes) lane.used = 0;
   for (const n of g.nations) {

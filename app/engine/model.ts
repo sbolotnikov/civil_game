@@ -1,3 +1,4 @@
+import { spiritualSetup } from "./religion";
 import { opening } from "./heritage";
 import { supplies, type Supplies } from "./commerce";
 import { scenario, type Scenario } from "./politics";
@@ -79,6 +80,7 @@ export const defaults = {
 };
 export type Settings = typeof defaults & {
   custom?: Definition[];
+  religionSetup?: ReturnType<typeof spiritualSetup.parse>;
   heritageSetup?: ReturnType<typeof opening.parse>;
   cargoSetup?: Supplies;
   relations?: Scenario;
@@ -263,6 +265,7 @@ const configShape = z.object({
           : str,
     ]),
   ),
+  religionSetup: spiritualSetup.optional(),
   heritageSetup: opening.optional(),
   cargoSetup: supplies.optional(),
   relations: scenario.optional(),

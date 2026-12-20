@@ -1528,5 +1528,37 @@
     "maintenance": 6,
     "role": "pike",
     "upgrade": "U40"
+  },
+  {
+    "id": "U81",
+    "kind": "Unit",
+    "name": "Inquisitor",
+    "cost": 275,
+    "info": "Protect a friendly community for twelve turns. Requires a religious district. Cannot preach.",
+    "era": 0,
+    "requires": [
+      "R6"
+    ],
+    "mods": [],
+    "domain": "Faith",
+    "move": 4,
+    "charges": 3,
+    "str": 70
+  },
+  {
+    "id": "U82",
+    "kind": "Unit",
+    "name": "Religious Scholar",
+    "cost": 225,
+    "info": "Teach at home for 25 Science and 15 Culture. Preserve one manuscript per city.",
+    "era": 0,
+    "requires": [
+      "R5"
+    ],
+    "mods": [],
+    "domain": "Faith",
+    "move": 4,
+    "charges": 3,
+    "str": 38
   }
 ]

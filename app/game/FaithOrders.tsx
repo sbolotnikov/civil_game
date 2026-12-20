@@ -1,3 +1,4 @@
+import { ritual, enabled } from "./spirit";
 import type { World } from "../engine/model";
 import { getNeighbors } from "../engine/hex";
 import type { Book } from "./rules";
@@ -16,7 +17,7 @@ import {
   strength,
   tend,
 } from "./faith";
-import { FaithShare, followers } from "./Spread";
+import { FaithShare } from "./Spread";
 import { icon } from "./Map";
 import { rim } from "./Colors";
 import F from "../../public/locales/en/faithUnits.json";
@@ -36,13 +37,20 @@ export function FaithOrders({
 } & Props) {
   const n = g.nations[0],
     u = n.units[ui],
+    id = u.alignment ?? 0,
+    faith = g.nations[id],
+    followers = (c: { followers: Record<string, number> }) =>
+      c.followers[id] || 0,
     rule = path(u.id),
     busy = !u.mp || !!g.winner,
     atHome = home(w, n, u);
   return (
     <div className="faith-orders">
       <strong>
-        {n.symbol} {n.religion} / {faithRank(u)}
+        {u.id === "U15"
+          ? "Local tradition"
+          : faith.symbol + " " + faith.religion}{" "}
+        / {faithRank(u)}
       </strong>
       <small>
         {F.power} {strength(w, g, b, n, u, true)} / {F.conviction} {u.resolve}
@@ -50,6 +58,35 @@ export function FaithOrders({
       </small>
       <progress value={u.resolve} max={100} />
       <p>{roleNote(u.id)}</p>
+      {enabled(g) &&
+        (u.id === "U15"
+          ? ["Pray", "Consecrate"]
+          : !atHome
+            ? []
+            : ["U16", "U21", "U81"].includes(u.id)
+              ? ["Guard"]
+              : ["U19", "U82"].includes(u.id)
+                ? ["Teach"]
+                : u.id === "U20"
+                  ? ["Revival"]
+                  : []
+        ).map((k) => (
+          <button
+            key={k}
+            disabled={
+              busy ||
+              !u.charges ||
+              (k === "Consecrate" && g.spirit.sacred[u.at] !== undefined)
+            }
+            onClick={() =>
+              play((v) =>
+                ritual(w, v, b, v.nations[0], v.nations[0].units[ui], k),
+              )
+            }
+          >
+            {k} / 1 charge
+          </button>
+        ))}
       {atHome && rule?.next.length > 0 && u.xp < rule.xp && (
         <button
           disabled={busy}
@@ -64,7 +101,7 @@ export function FaithOrders({
           {F.study}
         </button>
       )}
-      {!n.known.includes("R3") ? (
+      {u.id === "U15" || !n.known.includes("R3") ? (
         <small>{S.unlock}</small>
       ) : (
         <>
@@ -74,7 +111,12 @@ export function FaithOrders({
             return (
               p && (
                 <button key={j} onClick={() => select(j)}>
-                  {F.battle} / {p.enemy.religion} / {b.by[p.rival.id].name}
+                  {F.battle} /{" "}
+                  {
+                    g.nations[p.rival.alignment ?? g.nations.indexOf(p.enemy)]
+                      .religion
+                  }{" "}
+                  / {b.by[p.rival.id].name}
                 </button>
               )
             );
@@ -86,7 +128,9 @@ export function FaithOrders({
               <div key={c.at}>
                 <FaithShare g={g} c={c} />
                 <button
-                  disabled={busy || !u.charges || followers(c) >= c.pop}
+                  disabled={
+                    busy || !u.charges || !rule?.spread || followers(c) >= c.pop
+                  }
                   onClick={() =>
                     play((v) => {
                       const a = v.nations[0],

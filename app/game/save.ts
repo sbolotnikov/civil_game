@@ -1,3 +1,5 @@
+import { validateSpirit } from "./spirit";
+import { religion } from "../engine/religion";
 import { seedCulture, validateCulture, reconcile } from "./heritage";
 import { heritage } from "../engine/heritage";
 import { validateCommerce } from "./commerce";
@@ -68,6 +70,7 @@ export function readGame(raw: unknown, w: World, b: Book): Game {
         })
         .optional(),
       mp: num,
+      alignment: natural.optional(),
       resolve: natural.max(100).default(100),
       stance: z.enum(["ready", "fortified", "resting"]).default("ready"),
       hp: num,
@@ -78,7 +81,11 @@ export function readGame(raw: unknown, w: World, b: Book): Game {
         .default([]),
       charges: natural,
     })
-    .transform((x) => ({ ...x, assignment: x.assignment }));
+    .transform((x) => ({
+      ...x,
+      alignment: x.alignment,
+      assignment: x.assignment,
+    }));
   const nation = z
     .object({
       minor: community.extend({ origin: place, home: place }).optional(),
@@ -123,6 +130,7 @@ export function readGame(raw: unknown, w: World, b: Book): Game {
         tiles: z.record(str, ref),
         roads: z.record(str, ref),
         log: str.array(),
+        spirit: religion.default(() => religion.parse({})),
         heritage: heritage.default(() => heritage.parse({})),
         commerce: commerce.default(() => commerce.parse({})),
         economy: settings.default(() => settings.parse({})),
@@ -196,6 +204,12 @@ export function readGame(raw: unknown, w: World, b: Book): Game {
     seedCulture({ ...w, heritageSetup: undefined }, parsed, b);
   reconcile(parsed);
   validateCulture(w, parsed);
+  validateSpirit(
+    w,
+    parsed,
+    b,
+    !!raw && typeof raw === "object" && !("spirit" in raw),
+  );
   return parsed;
 }
 

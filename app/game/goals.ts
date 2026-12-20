@@ -1,3 +1,4 @@
+import { religiousGoal, enabled } from "./spirit";
 import { progress } from "./heritage";
 import type { Game, Nation } from "./engine";
 import type { Book } from "./rules";
@@ -12,11 +13,7 @@ export function goals(g: Game, b: Book, n: Nation) {
     n.known.includes("T118"),
   ];
   const cultural = progress(g, b, i);
-  const converted = alive.filter(
-    (o) =>
-      o.cities.filter((c) => (c.followers[i] || 0) > c.pop / 2).length >
-      o.cities.length / 2,
-  ).length;
+  const faith = religiousGoal(g, b, i);
   return [
     {
       title: L.military,
@@ -59,10 +56,13 @@ export function goals(g: Game, b: Book, n: Nation) {
     {
       title: L.religion,
       icon: "faith",
-      note: L.faithGoal,
-      value: converted,
+      note:
+        enabled(g) && g.spirit.rules.victory
+          ? L.faithGoal + " " + faith.streak + " / " + faith.turns + " turns"
+          : "Disabled",
+      value: faith.converted,
       total: alive.length,
-      ready: n.known.includes("R3"),
+      ready: faith.ready && faith.streak >= faith.turns,
     },
   ];
 }

@@ -1,0 +1,35 @@
+{
+  "identities": [
+    "Buddhism",
+    "Christianity",
+    "Hinduism",
+    "Islam",
+    "Judaism",
+    "Sikhism",
+    "Taoism",
+    "Zoroastrianism",
+    "Jainism",
+    "Shinto",
+    "Bahai Faith",
+    "Confucianism"
+  ],
+  "symbols": ["☸", "✝", "ॐ", "☪", "✡", "☬", "☯", "☀", "◇", "⛩", "✵", "◎"],
+  "worship": {
+    "Study houses": "+2 Science",
+    "Sacred music": "+2 Culture",
+    "Pilgrim inns": "+2 Gold",
+    "Community kitchens": "+2 Food"
+  },
+  "enhancement": {
+    "Itinerant teachers": "+35% outgoing pressure",
+    "Living tradition": "+4 retention",
+    "Open sanctuaries": "+3 Tourism",
+    "Devotional service": "+3 Faith"
+  },
+  "pantheonCost": 15,
+  "festivalCost": 40,
+  "reformCost": 120,
+  "conversionCost": 18,
+  "prayer": 8,
+  "radius": 6
+}

@@ -1,0 +1,204 @@
+import { expect, it } from "vitest";
+import { generateWorld } from "../engine/generate";
+import { defaults } from "../engine/model";
+import { spiritualSetup } from "../engine/religion";
+import { start, unit, city, income, finish } from "./engine";
+import { firstContact } from "./diplomacy";
+import { standard as b } from "./rules";
+import { readGame } from "./save";
+import { victory } from "./turn";
+import { preach, debate } from "./faith";
+import { candidate, recruit, activate } from "./heritage";
+import {
+  ritual,
+  dedicate,
+  adopt,
+  foundFaith,
+  reform,
+  majority,
+  local,
+  vacant,
+  resolveReligion,
+  spiritualPlan,
+  suggested,
+  religiousGoal,
+  validateSpirit,
+  feast,
+} from "./spirit";
+const w = generateWorld({ ...defaults, width: 40, height: 30, seed: "Sage" });
+function fixture() {
+  const g = start(w, b, "Standard", -1, undefined, "Normal", 2),
+    [n, o] = g.nations,
+    c = n.cities[0],
+    d = o.cities[0];
+  for (const x of [n, o]) {
+    x.known = ["R1", "R2", "R3", "R4", "R7", "R8", "T118"];
+    x.points.Faith = 500;
+    x.renown = 500;
+  }
+  return { g, n, o, c, d, s: g.spirit };
+}
+function founded() {
+  const f = fixture(),
+    { g, c } = f;
+  expect(dedicate(g, b, 0, "N14")).toBe(true);
+  expect(recruit(g, b, 0, "Prophet0")).toBe(true);
+  expect(foundFaith(w, g, b, 0, c.at, suggested(g, b, 0))).toBe(true);
+  return f;
+}
+it("starts a local tradition before organized religion and consumes charges once", () => {
+  const { g, n, c } = fixture();
+  n.known = ["R1"];
+  spiritualPlan(w, g, b, 0);
+  const u = n.units.find((x) => x.id === "U15")!;
+  expect(ritual(w, g, b, n, u, "Pray")).toBe(true);
+  expect(n.points.Faith).toBe(508);
+  expect(local(g, c)).toBe(1);
+  expect(ritual(w, g, b, n, u, "Pray")).toBe(false);
+  u.mp = 1;
+  expect(ritual(w, g, b, n, u, "Consecrate")).toBe(true);
+  expect(n.units.includes(u)).toBe(false);
+  expect(
+    income(w, g, b, n, c).sources.some((x) => x.name === "Sacred ground"),
+  ).toBe(true);
+  expect(dedicate(g, b, 0, "N14")).toBe(false);
+});
+it("validates pantheons and preserves the unique prophet until atomic founding", () => {
+  const { g, c, d, s } = fixture();
+  s.rules.limit = 1;
+  s.rules.exclusivity = "Exclusive";
+  expect(candidate(g, b, 0, "Prophet").eligible).toBe(false);
+  expect(dedicate(g, b, 0, "N14")).toBe(true);
+  expect(dedicate(g, b, 1, "N14")).toBe(false);
+  expect(dedicate(g, b, 0, "N13")).toBe(false);
+  expect(recruit(g, b, 0, "Prophet0")).toBe(true);
+  const def = suggested(g, b, 0);
+  expect(activate(w, g, b, 0, "Prophet0", c.at)).toBe(false);
+  expect(foundFaith(w, g, b, 0, d.at, def)).toBe(false);
+  expect(foundFaith(w, g, b, 0, c.at, { ...def, name: " " })).toBe(false);
+  expect(g.heritage.hall.Prophet0.left).toBe(1);
+  expect(foundFaith(w, g, b, 0, c.at, def)).toBe(true);
+  expect(foundFaith(w, g, b, 0, c.at, def)).toBe(false);
+  expect(g.heritage.hall.Prophet0.left).toBe(0);
+  expect(Object.keys(g.heritage.works)).toHaveLength(1);
+  expect(candidate(g, b, 1, "Prophet").eligible).toBe(false);
+  expect(readGame(g, w, b).spirit.faiths[0].holy).toBe(c.at);
+});
+it("state religion is distinct from demographics and unit identity survives a policy change", () => {
+  const { g, o, d, n } = founded();
+  d.pop = 6;
+  d.followers = { 0: 1 };
+  expect(adopt(g, 1, 0)).toBe(true);
+  expect(majority(d)).toBe(-1);
+  expect(finish(w, g, b, o, d, b.by.U17)).toBe(true);
+  const u = o.units.at(-1)!;
+  expect(u.alignment).toBe(0);
+  g.turn += 10;
+  expect(adopt(g, 1, -1)).toBe(true);
+  expect(preach(w, g, b, o, u, d)).toBe(true);
+  expect(d.followers[0]).toBe(3);
+  expect(vacant(d)).toBe(3);
+  expect(readGame(g, w, b).nations[1].units.at(-1)?.alignment).toBe(0);
+  const a = { ...unit("U16", d.at, b), alignment: 0 };
+  n.units.push(a);
+  expect(debate(w, g, b, n, a, d.at)).toBeUndefined();
+});
+it("accumulates pressure gradually and only once per turn, even across a reload", () => {
+  const { g, c } = founded();
+  c.pop = 8;
+  resolveReligion(w, g, b);
+  expect(c.followers[0]).toBe(1);
+  const copy = readGame(g, w, b);
+  resolveReligion(w, copy, b);
+  expect(copy.spirit).toEqual(g.spirit);
+  copy.turn++;
+  resolveReligion(w, copy, b);
+  expect(copy.nations[0].cities[0].followers[0]).toBe(2);
+});
+it("uses population and contact, holds stability, resets after losing the majority and excludes eliminated rivals", () => {
+  const { g, n, o, d, s } = founded();
+  o.cities.push(city(1, "Large"));
+  o.cities[1].pop = 9;
+  d.followers = { 0: 1 };
+  expect(religiousGoal(g, b, 0).ready).toBe(false);
+  firstContact(g, n.factionId, o.factionId, "intro");
+  expect(religiousGoal(g, b, 0).ready).toBe(false);
+  o.cities[1].followers = { 0: 5 };
+  for (let k = 0; k < 5; k++) {
+    expect(victory(g, b, n)).toBe("");
+    resolveReligion(w, g, b);
+    g.turn++;
+  }
+  expect(victory(g, b, n)).toBe("Religious");
+  s.rules.victory = false;
+  expect(victory(g, b, n)).toBe("");
+  s.rules.victory = true;
+  o.cities[1].followers = {};
+  resolveReligion(w, g, b);
+  expect(s.streak[0]).toBe(0);
+  o.cities = [];
+  expect(religiousGoal(g, b, 0).ready).toBe(false);
+});
+it("reforms, celebrates and retains the holy site after conquest", () => {
+  const { g, n, c, o, s } = founded();
+  expect(feast(g, 0, c)).toBe(true);
+  expect(feast(g, 0, c)).toBe(false);
+  expect(
+    reform(g, b, 0, { ...s.faiths[0], enhancement: "Open sanctuaries" }),
+  ).toBe(true);
+  expect(
+    reform(g, b, 0, { ...s.faiths[0], enhancement: "Living tradition" }),
+  ).toBe(false);
+  o.cities.push(n.cities.shift()!);
+  expect(s.faiths[0].holy).toBe(c.at);
+  expect(
+    income(w, g, b, o, c).sources.some((x) => x.name === "Holy City"),
+  ).toBe(true);
+});
+it("loads legacy affiliations and rejects invalid unit ownership references", () => {
+  const { g, n } = fixture();
+  n.units.push(unit("U16", n.cities[0].at, b));
+  const raw = JSON.parse(JSON.stringify(g));
+  delete raw.spirit;
+  const migrated = readGame(raw, w, b);
+  expect(migrated.spirit.faiths[0].prophet).toBe("Legacy");
+  expect(migrated.nations[0].units.at(-1)?.alignment).toBe(0);
+  n.units.at(-1)!.alignment = 99;
+  expect(() => validateSpirit(w, g, b)).toThrow();
+});
+it("validates a scenario-defined religion and prevents disabled founding", () => {
+  const { g } = fixture();
+  const custom = start(
+    {
+      ...w,
+      religionSetup: spiritualSetup.parse({
+        players: [
+          { religion: suggested(g, b, 0), pantheon: "N1", followers: { 0: 1 } },
+        ],
+      }),
+    },
+    b,
+  );
+  expect(readGame(custom, w, b).spirit.faiths[0].prophet).toBe("Scenario");
+  g.spirit.rules.mode = "Disabled";
+  expect(dedicate(g, b, 0, "N1")).toBe(false);
+  resolveReligion(w, g, b);
+  expect(g.spirit.processed).toBe(0);
+});
+
+it("guards without removing minorities and stores one scholar manuscript per city", () => {
+  const { g, n, c } = founded();
+  c.pop = 4;
+  c.followers = { 0: 2, 1: 1 };
+  const guard = { ...unit("U81", c.at, b), alignment: 0 },
+    teacher = { ...unit("U82", c.at, b), alignment: 0 };
+  n.units.push(guard, teacher);
+  expect(ritual(w, g, b, n, guard, "Guard")).toBe(true);
+  expect(c.followers[1]).toBe(1);
+  expect(g.spirit.cities[c.at].ward).toBe(g.turn + 11);
+  expect(ritual(w, g, b, n, teacher, "Teach")).toBe(true);
+  teacher.mp = 1;
+  expect(ritual(w, g, b, n, teacher, "Teach")).toBe(true);
+  expect(n.points.Science).toBe(50);
+  expect(Object.keys(readGame(g, w, b).heritage.works)).toHaveLength(2);
+});

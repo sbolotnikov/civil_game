@@ -481,7 +481,7 @@ it("lets every unit use its full budget on clear terrain or coast", () => {
   g.nations = [n];
   n.cities[0].at = 500;
   const defs = b.items.filter((d) => d.kind === "Unit");
-  expect(defs).toHaveLength(80);
+  expect(defs).toHaveLength(82);
   for (const d of defs) {
     const u = unit(d.id, 500, b);
     expect(u.mp, d.name).toBeGreaterThanOrEqual(3);

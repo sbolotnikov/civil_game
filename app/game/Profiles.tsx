@@ -1,3 +1,4 @@
+import { ReligionSettings } from "./ReligionPanel";
 import { CultureSettings } from "./HeritagePanel";
 import { TradeSettings } from "./Exchange";
 import { tradeRules } from "../engine/commerce";
@@ -80,6 +81,7 @@ export function Setup({
   replace?: boolean;
   reset: (g: Game) => void;
 }) {
+  const [religion, setReligion] = useState(g.spirit.rules);
   const [culture, setCulture] = useState(g.heritage.rules);
   const [problem, fail] = useState("");
   const [economics, tune] = useState(() => ({
@@ -342,6 +344,7 @@ export function Setup({
           </label>
         </div>
       </details>
+      <ReligionSettings rules={religion} set={setReligion} />
       <CultureSettings rules={culture} set={setCulture} />
       <TradeSettings rules={trade} set={changeTrade} />
       <PolicyForm s={rules} set={changeRules} />
@@ -364,6 +367,7 @@ export function Setup({
               trade,
             );
             Object.assign(next.economy, economics);
+            next.spirit.rules = { ...religion };
             next.heritage.rules = { ...culture };
             reset(next);
           } catch (e) {

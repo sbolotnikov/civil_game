@@ -1,4 +1,5 @@
 ﻿"use client";
+import { ReligionEditor } from "./game/ReligionPanel";
 import { CultureEditor } from "./game/HeritagePanel";
 import { useMemo, useEffect, useState, useRef, ReactNode } from "react";
 import {
@@ -662,6 +663,14 @@ export default function Page() {
     if (dialog === "Settings")
       return (
         <>
+          <ReligionEditor
+            w={w}
+            change={(s) => {
+              const before = settings(w);
+              w.religionSetup = s;
+              ed.commit([before, settings(w)]);
+            }}
+          />
           <CultureEditor
             w={w}
             change={(s) => {

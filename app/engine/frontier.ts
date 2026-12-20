@@ -56,7 +56,7 @@ export const community = z.object({
   protection: timers,
   request: z
     .object({
-      kind: z.enum(["Gold", "Food", "Protection"]),
+      kind: z.enum(["Gold", "Food", "Faith", "Protection"]),
       expires: time,
       amount: time,
       completed: z.string().optional(),
