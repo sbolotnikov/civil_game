@@ -234,6 +234,18 @@ export function sharedAccess(g: Game, viewer: string, target: string) {
   return {
     peace,
     openBorders: peace && terms.includes("openBorders"),
+    commerce: g.commerce.routes
+      .filter((l) => {
+        const a = g.nations[l.a].factionId,
+          b = g.nations[l.b].factionId;
+        return (a === viewer && b === target) || (a === target && b === viewer);
+      })
+      .map((l) => ({
+        id: l.id,
+        connected: peace && !l.blocked,
+        mode: l.mode,
+        capacity: l.capacity,
+      })),
     religiousTolerance: peace && terms.includes("tolerance"),
     culturalExchange: peace && terms.includes("culture"),
     tourism: ours.has("tourism") && peace,

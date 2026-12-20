@@ -1,3 +1,4 @@
+import { held } from "./market";
 import {
   commodity,
   compatible,
@@ -202,8 +203,7 @@ export function resourceReport(w: World, g: Game, b: Book, n: Nation) {
         if (!usesByKey.has(key)) usesByKey.set(key, []);
         usesByKey.get(key)!.push(x.id);
       }
-  const reserved = reservations(n, b),
-    seen = new Set(n.seen);
+  const seen = new Set(n.seen);
   const local = new Set(n.cities.flatMap((c) => territory(w, g, c)));
   const deposits = new Map<string, number[]>();
   for (const j of seen) {
@@ -219,7 +219,7 @@ export function resourceReport(w: World, g: Game, b: Book, n: Nation) {
       const key = d.name,
         stock = n.stock[key] || 0,
         row = n.ledger.last[key],
-        hold = reserved[key] || 0;
+        hold = held(g, b, n, key);
       const production = row?.production || 0,
         consumption = row?.consumption || 0,
         unmet = row?.unmet || 0;
@@ -254,7 +254,7 @@ export function resourceReport(w: World, g: Game, b: Book, n: Nation) {
         available,
         opening: row?.opening ?? stock,
         closing: row ? row.opening + net : stock,
-        reserved: hold,
+        reserved: Math.min(stock, hold),
         imports: row?.imports || 0,
         exports: row?.exports || 0,
         recycled: row?.recycling || 0,

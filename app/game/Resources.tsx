@@ -1,3 +1,5 @@
+import { Exchange } from "./Exchange";
+import { value as marketValue } from "./commerce";
 import { useMemo, useState } from "react";
 import type { Book } from "./rules";
 import { income, type Game } from "./engine";
@@ -97,6 +99,7 @@ export function Resources({
   const visible = (k: string) => rows.some((r) => r.name === k);
   return (
     <div className="economy">
+      <Exchange w={w} g={g} b={b} play={play} />
       <div className="lineup power-strip">
         <strong>{L.supply}</strong>
         {energy.map(([name, y], i) => (
@@ -225,7 +228,37 @@ export function Resources({
               <b>
                 {current.name} / {current.category}
               </b>{" "}
-              / {current.description} / {L.price} {current.value}
+              / {current.description} / {L.price}{" "}
+              {marketValue(g, b, n, current.name)}
+              {g.commerce.rules.reserves && (
+                <label>
+                  {" "}
+                  Export reserve{" "}
+                  <input
+                    type="number"
+                    min={0}
+                    max={current.capacity}
+                    value={g.commerce.reserves[0]?.[current.name] ?? 0}
+                    onChange={(e) => {
+                      const amount = Math.max(
+                        0,
+                        Math.min(current.capacity, Math.floor(+e.target.value)),
+                      );
+                      play((v) => {
+                        (v.commerce.reserves[0] ??= {})[current.name] = amount;
+                      });
+                    }}
+                  />
+                </label>
+              )}
+              <small>
+                Next turn estimate /{" "}
+                {Math.min(
+                  current.capacity,
+                  Math.max(0, current.stock + current.net),
+                )}{" "}
+                stored / {current.forecast} needed
+              </small>
               <p>
                 {L.discovery}{" "}
                 {current.discovery.map(label).join(", ") || L.start} /{" "}

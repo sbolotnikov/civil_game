@@ -552,7 +552,8 @@ export function canRoute(g: Game, a: string, b: string) {
     return false;
   return (
     r.route ||
-    (capabilities(g, a).has("trade") &&
+    (g.commerce.rules.international &&
+      capabilities(g, a).has("trade") &&
       n.routes.length <
         1 +
           2 * Number(n.gov === "G8") +

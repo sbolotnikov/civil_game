@@ -1,3 +1,5 @@
+import { TradeSettings } from "./Exchange";
+import { tradeRules } from "../engine/commerce";
 import { PolicyForm } from "./Council";
 import { policies } from "../engine/politics";
 import { FrontierSettings } from "./Frontier";
@@ -78,6 +80,15 @@ export function Setup({
   reset: (g: Game) => void;
 }) {
   const [problem, fail] = useState("");
+  const [economics, tune] = useState(() => ({
+    deposit: fresh ? 1 : g.economy.deposit,
+    depletion: fresh ? true : g.economy.depletion,
+    difficulty: fresh ? 1 : g.economy.difficulty,
+    recovery: fresh ? 0.4 : g.economy.recovery,
+  }));
+  const [trade, changeTrade] = useState(() =>
+    tradeRules.parse(fresh ? {} : g.commerce.rules),
+  );
   const [rules, changeRules] = useState(() =>
     policies.parse(fresh ? {} : g.diplomacy.office.settings),
   );
@@ -280,6 +291,56 @@ export function Setup({
       </p>
       {problem && <p role="alert">{problem}</p>}
       <FrontierSettings value={settings} onChange={adjust} />
+      <details>
+        <summary>Resources and consumption</summary>
+        <div className="lineup">
+          <label>
+            Deposit abundance
+            <select
+              value={economics.deposit}
+              onChange={(e) => tune({ ...economics, deposit: +e.target.value })}
+            >
+              <option value={0.5}>Scarce</option>
+              <option value={1}>Balanced</option>
+              <option value={2}>Abundant</option>
+            </select>
+          </label>
+          <label>
+            Economic difficulty
+            <select
+              value={economics.difficulty}
+              onChange={(e) =>
+                tune({ ...economics, difficulty: +e.target.value })
+              }
+            >
+              <option value={0.75}>Simplified</option>
+              <option value={1}>Standard</option>
+              <option value={1.3}>Advanced</option>
+            </select>
+          </label>
+          <label>
+            <input
+              type="checkbox"
+              checked={economics.depletion}
+              onChange={() =>
+                tune({ ...economics, depletion: !economics.depletion })
+              }
+            />{" "}
+            Finite deposits
+          </label>
+          <label>
+            <input
+              type="checkbox"
+              checked={!!economics.recovery}
+              onChange={() =>
+                tune({ ...economics, recovery: economics.recovery ? 0 : 0.4 })
+              }
+            />{" "}
+            Recycling
+          </label>
+        </div>
+      </details>
+      <TradeSettings rules={trade} set={changeTrade} />
       <PolicyForm s={rules} set={changeRules} />
       <button
         disabled={!ready}
@@ -288,18 +349,19 @@ export function Setup({
           if (replace && !confirm(t("Replace the autosave for this map?")))
             return;
           try {
-            reset(
-              start(
-                w,
-                b,
-                speed,
-                -1,
-                mode === "Automatic" ? [roster[0]] : roster,
-                level,
-                settings,
-                rules,
-              ),
+            const next = start(
+              w,
+              b,
+              speed,
+              -1,
+              mode === "Automatic" ? [roster[0]] : roster,
+              level,
+              settings,
+              rules,
+              trade,
             );
+            Object.assign(next.economy, economics);
+            reset(next);
           } catch (e) {
             fail(String(e));
           }

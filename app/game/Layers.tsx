@@ -14,6 +14,7 @@ export const defaults = {
   resources: true,
   wonders: true,
   improvements: true,
+  freight: false,
   roads: true,
   units: true,
   grid: false,

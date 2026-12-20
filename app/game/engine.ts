@@ -1,3 +1,4 @@
+import { commerce } from "../engine/commerce";
 import {
   create,
   configure,
@@ -173,6 +174,7 @@ function seedGame(w: World, b: Book, speed: string, at: number, count = 4) {
     diplomacy: emptyDiplomacy(),
     nations,
     economy: settings.parse({}),
+    commerce: commerce.parse({}),
     deposits: {} as Record<number, { left: number; turn: number }>,
     turn: 1,
     speed,
@@ -483,9 +485,28 @@ export function income(w: World, g: Game, b: Book, n: Nation, c: City) {
     }
     if (g.tiles[j]) use(g.tiles[j]);
   }
-  const trade = c === n.cities[0] ? n.routes.length * r.trade : 0;
+  const slot = g.nations.indexOf(n),
+    links = g.commerce.routes.filter((t) => t.a === slot || t.b === slot);
+  const trade = n.routes.reduce((sum, i) => {
+    if (!g.commerce.rules.international) return sum;
+    const lane = links.find((l) => l.a !== l.b && (l.a === i || l.b === i));
+    if (!lane) return sum + (c === n.cities[0] ? r.trade : 0);
+    if (lane.blocked || (lane.a === slot ? lane.start : lane.end) !== c.at)
+      return sum;
+    return (
+      sum +
+      Math.max(
+        1,
+        r.trade + Math.floor(lane.capacity / 4) - Math.floor(lane.cost / 2),
+      )
+    );
+  }, 0);
+  if (links.some((t) => t.a === t.b && !t.blocked && t.end === c.at)) {
+    add("Domestic freight", "Production", 1);
+    add("Domestic freight", "Food", 1);
+  }
+  add(labelText("Trade"), "Gold", trade);
   if (c === n.cities[0]) {
-    add(labelText("Trade"), "Gold", trade);
     for (const u of n.units)
       add(
         b.by[u.id].name,

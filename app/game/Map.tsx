@@ -141,6 +141,27 @@ export function Board({
         y: number;
         size: number;
       }[] = [];
+      const commercial = new Map<
+        number,
+        { next: number; blocked: boolean; sea: boolean }[]
+      >();
+      if (layers.freight)
+        for (const route of g.commerce.routes) {
+          if (route.a && route.b) continue;
+          for (const [i, j] of route.path.entries()) {
+            if (!seen.has(j)) continue;
+            for (const next of [route.path[i - 1], route.path[i + 1]])
+              if (seen.has(next)) {
+                const items = commercial.get(j) ?? [];
+                items.push({
+                  next,
+                  blocked: !!route.blocked,
+                  sea: route.mode === "Sea" || route.mode === "Mixed",
+                });
+                commercial.set(j, items);
+              }
+          }
+        }
       function paint(url: string, x: number, y: number, size: number) {
         if (!imgs.has(url)) {
           const img = new Image();
@@ -363,6 +384,29 @@ export function Board({
                 size - 0.26,
               );
             });
+            ctx.restore();
+          }
+          for (const edge of commercial.get(j) ?? []) {
+            const d = dirs.find(
+              ([q, r]) => index(w, { q: p.q + q, r: p.r + r }) === edge.next,
+            );
+            if (!d) continue;
+            const delta = pixel({ q: d[0], r: d[1] });
+            ctx.save();
+            ctx.beginPath();
+            ctx.moveTo(x, y);
+            ctx.lineTo(x + delta.x * 0.51, y + delta.y * 0.51);
+            ctx.lineWidth = 0.15;
+            ctx.strokeStyle = "#142237";
+            ctx.stroke();
+            ctx.lineWidth = 0.085;
+            ctx.strokeStyle = edge.blocked
+              ? "#ff6652"
+              : edge.sea
+                ? "#70faff"
+                : "#ffd264";
+            ctx.setLineDash([0.19, 0.09]);
+            ctx.stroke();
             ctx.restore();
           }
           if (trail.has(j) && tiles) {

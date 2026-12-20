@@ -92,35 +92,60 @@ export function getConnectedRegion<T extends Grid & { tiles: Point[] }>(
       if (!seen.has(j) && ok(j)) seen.add(j);
   return [...seen];
 }
+// Shared A* frontier. The minimum is a lower bound on one step.
 export function findPath(
-  g: Grid & { tiles: Point[] },
-  a: number,
-  b: number,
-  cost: (i: number) => number = () => 1,
+  w: Grid & { tiles: Point[] },
+  start: number,
+  end: number,
+  edge: (next: number, from: number) => number = () => 1,
+  minimum = 1,
 ) {
-  const open = new Set([a]),
-    d = new Map([[a, 0]]),
-    prev = new Map<number, number>();
-  const score = (i: number) =>
-    d.get(i)! + getHexDistance(g, g.tiles[i], g.tiles[b]);
-  while (open.size) {
-    let i = [...open].reduce((x, y) => (score(x) < score(y) ? x : y));
-    if (i === b) {
-      const path = [i];
-      while (i !== a) {
-        i = prev.get(i)!;
-        path.unshift(i);
-      }
-      return path;
+  const dist = new Map([[start, 0]]),
+    parent = new Map<number, number>(),
+    heap: [number, number, number][] = [];
+  function push(j: number, d: number) {
+    const node: [number, number, number] = [
+      d + getHexDistance(w, w.tiles[j], w.tiles[end]) * minimum,
+      d,
+      j,
+    ];
+    let i = heap.length;
+    while (i > 0) {
+      const up = (i - 1) >> 1;
+      if (heap[up][0] <= node[0]) break;
+      heap[i] = heap[up];
+      i = up;
     }
-    open.delete(i);
-    for (const j of getNeighbors(g, g.tiles[i])) {
-      const v = d.get(i)! + cost(j);
-      if (v < (d.get(j) ?? Infinity)) {
-        d.set(j, v);
-        prev.set(j, i);
-        open.add(j);
+    heap[i] = node;
+  }
+  push(start, 0);
+  while (heap.length) {
+    const [, cost, j] = heap[0],
+      tail = heap.pop()!;
+    if (heap.length) {
+      let i = 0;
+      while (i * 2 + 1 < heap.length) {
+        let k = i * 2 + 1;
+        if (k + 1 < heap.length && heap[k + 1][0] < heap[k][0]) k++;
+        if (heap[k][0] >= tail[0]) break;
+        heap[i] = heap[k];
+        i = k;
       }
+      heap[i] = tail;
+    }
+    if (dist.get(j) !== cost) continue;
+    if (j === end) {
+      const path = [end];
+      while (path.at(-1) !== start) path.push(parent.get(path.at(-1)!)!);
+      return path.reverse();
+    }
+    for (const next of getNeighbors(w, w.tiles[j])) {
+      const d = cost + edge(next, j);
+      if (!Number.isFinite(d)) continue;
+      if (d >= (dist.get(next) ?? Infinity)) continue;
+      dist.set(next, d);
+      parent.set(next, j);
+      push(next, d);
     }
   }
   return [];

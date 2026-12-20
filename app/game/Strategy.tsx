@@ -124,6 +124,22 @@ export function Market({
   const [n] = g.nations,
     o = g.nations[i];
   if (!n.routes.includes(i) || g.winner) return null;
+  if (g.commerce.rules.logistics === "Advanced")
+    return <p>Open Resources to schedule shipments.</p>;
+  const lane = g.commerce.routes.find((l) => l.id === "0-" + i);
+  if (lane?.blocked)
+    return (
+      <div className="market">
+        <strong>{lane.blocked}</strong>
+        <p>
+          {lane.blocked === "No accessible path"
+            ? "For overseas routes, research Sailing or develop a harbor. Check transit rights and city assignments in Resources."
+            : "Clear hostile forces or choose another city in Resources."}
+        </p>
+      </div>
+    );
+  if (lane && lane.used >= lane.capacity)
+    return <div className="market">Freight capacity used this turn.</div>;
   const keys = Array.from(
     new Set([...Object.keys(n.stock), ...Object.keys(o.stock)]),
   )
@@ -148,7 +164,11 @@ export function Market({
               offer && (
                 <button
                   key={String(buy)}
-                  title={offer.ready ? L.gold : L.short}
+                  title={
+                    offer.ready
+                      ? "Freight " + offer.fee + " / Duty " + offer.tariff
+                      : L.short
+                  }
                   disabled={!offer.ready}
                   onClick={() => trade(key, buy)}
                 >

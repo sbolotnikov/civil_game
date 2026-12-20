@@ -1,3 +1,4 @@
+import { supplies, type Supplies } from "./commerce";
 import { scenario, type Scenario } from "./politics";
 import {
   Definition,
@@ -77,6 +78,7 @@ export const defaults = {
 };
 export type Settings = typeof defaults & {
   custom?: Definition[];
+  cargoSetup?: Supplies;
   relations?: Scenario;
 };
 export const layers = [
@@ -259,6 +261,7 @@ const configShape = z.object({
           : str,
     ]),
   ),
+  cargoSetup: supplies.optional(),
   relations: scenario.optional(),
   width: num.int().min(8).max(400),
   height: num.int().min(8).max(250),

@@ -1,3 +1,5 @@
+import { setupCommerce } from "./commerce";
+import type { TradeRules } from "../engine/commerce";
 import { configureWorld } from "./accords";
 import type { Policies } from "../engine/politics";
 import { random } from "../engine/generate";
@@ -260,12 +262,13 @@ export function campaignStart(
   difficulty: Difficulty = "Normal",
   settings: Partial<Frontier> = {},
   policies?: Policies,
+  trade?: TradeRules,
 ) {
   const g = start(w, b, speed, at, choices, difficulty);
   g.frontier = frontier.parse(settings);
   seedCommunities(w, g, b);
   discover(w, g, b);
-  return configureWorld(w, g, policies);
+  return setupCommerce(w, configureWorld(w, g, policies), trade);
 }
 export function growthCheck(g: Game, n: Nation) {
   const m = n.minor!,

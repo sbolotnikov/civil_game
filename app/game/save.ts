@@ -1,3 +1,5 @@
+import { validateCommerce } from "./commerce";
+import { commerce } from "../engine/commerce";
 import {
   settings,
   ledger,
@@ -119,6 +121,7 @@ export function readGame(raw: unknown, w: World, b: Book): Game {
         tiles: z.record(str, ref),
         roads: z.record(str, ref),
         log: str.array(),
+        commerce: commerce.default(() => commerce.parse({})),
         economy: settings.default(() => settings.parse({})),
         deposits: geology.default({}),
         recap: z
@@ -163,6 +166,7 @@ export function readGame(raw: unknown, w: World, b: Book): Game {
         throw Error("Invalid independent faction");
     }
   initialize(parsed, b);
+  validateCommerce(w, parsed);
   const old = z
     .object({ nations: z.array(z.object({ profile: z.unknown().optional() })) })
     .parse(raw);

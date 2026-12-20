@@ -1,3 +1,5 @@
+import { dispatchTurn } from "./commerce";
+import { refreshLanes } from "./freight";
 import { international, leader } from "./foreign";
 import { prepareMinor, majorRelations, finishFrontier } from "./frontierTurn";
 import R from "../../public/rules/frontier.json";
@@ -48,7 +50,12 @@ export function victory(g: Game, b: Book, n: Nation) {
   const achieved = goals(g, b, n).find((x) => x.ready && x.value >= x.total);
   if (achieved) return achieved.title;
   if (leader(g, n)) return labelText("Diplomatic");
-  if (n.gold >= t.gold && n.gold > all.reduce((v, o) => v + o.gold, 0) * 0.6)
+  if (
+    g.commerce.rules.victory &&
+    (g.commerce.stats[g.nations.indexOf(n)]?.streak ?? 0) >= 10 &&
+    n.gold >= t.gold &&
+    n.gold > all.reduce((v, o) => v + o.gold, 0) * 0.6
+  )
     return labelText("Economic");
 
   if (
@@ -243,6 +250,7 @@ function auto(w: World, g: Game, b: Book, n: Nation) {
 }
 export function turn(w: World, g: Game, b: Book, pilot = false) {
   if (g.winner) return;
+  refreshLanes(w, g, b);
   g.recap = { start: g.log.length, end: g.log.length, completed: {} };
   discover(w, g, b);
   const rates = ["Science", "Culture", "Faith"];
@@ -323,7 +331,7 @@ export function turn(w: World, g: Game, b: Book, pilot = false) {
       for (const k of rates)
         n.points[k] = (n.points[k] || 0) + Math.max(0, y[k]);
     }
-    closeLedger(n, g.turn);
+
     for (const [j, k] of tracks.entries()) {
       const id = n.queue.find((x) => b.by[x].kind === k),
         d = id && b.by[id];
@@ -347,7 +355,12 @@ export function turn(w: World, g: Game, b: Book, pilot = false) {
           );
           if (
             i === j ||
-            ((nearby || n.routes.includes(j) || o.routes.includes(i)) &&
+            ((nearby ||
+              g.commerce.routes.some(
+                (l) =>
+                  !l.blocked &&
+                  ((l.a === i && l.b === j) || (l.a === j && l.b === i)),
+              )) &&
               g.turn % (o.cards.includes("P13") ? 8 : 4) ===
                 i % (o.cards.includes("P13") ? 8 : 4))
           )
@@ -358,6 +371,9 @@ export function turn(w: World, g: Game, b: Book, pilot = false) {
   finishFrontier(w, g, b);
   international(w, g, b);
   tickDiplomacy(g);
+  dispatchTurn(w, g, b);
+  for (const n of g.nations) closeLedger(n, g.turn);
+  for (const lane of g.commerce.routes) lane.used = 0;
   for (const n of g.nations) {
     const result = victory(g, b, n);
     if (result) {

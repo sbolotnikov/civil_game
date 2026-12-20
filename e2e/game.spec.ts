@@ -648,7 +648,8 @@ test("world goals, resource market and ship requirements", async ({ page }) => {
   await game.getByText("Download game").click();
   const s = JSON.parse(await readFile(await (await wait).path(), "utf8"));
   const [n, o] = s.g.nations;
-  n.known = ["C1", "C3", "C9", "T25", "T59"];
+  n.known = ["C1", "C3", "C9", "T13", "T25", "T59"];
+  o.known = ["T13", "C9", "T59"];
   n.seen.push(o.cities[0].at);
   o.stock.Coal = 1;
   await game.locator("input[type=file]").setInputFiles({
@@ -1031,4 +1032,53 @@ test("international negotiation signs a friendship and displays obligations", as
   await panel.locator("table").scrollIntoViewIfNeeded();
   await page.screenshot({ path: "test-results/assembly.png" });
   await expect(panel.getByText("Diplomacy inspector")).toHaveCount(0);
+});
+
+test("market settles a scheduled export, reserves the next load and persists it", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.locator(".game-start").click();
+  const game = page.locator(".empires"),
+    tab = (name: string) =>
+      game.locator(".tabs").getByText(name, { exact: true }).click();
+  await tab("Game");
+  const wait = page.waitForEvent("download");
+  await game.getByText("Download game").click();
+  const s = JSON.parse(await readFile(await (await wait).path(), "utf8"));
+  const [a, b] = s.g.nations;
+  a.known = b.known = ["C9", "T25", "T13"];
+  a.stock.Iron = 10;
+  a.seen.push(b.cities[0].at);
+  b.gold = 500;
+  s.g.turn = 4;
+  await game
+    .locator("input[type=file]")
+    .first()
+    .setInputFiles({
+      name: "export.json",
+      mimeType: "application/json",
+      buffer: Buffer.from(JSON.stringify(s)),
+    });
+  await expect(game.getByText("Turn 4 →")).toBeVisible();
+  await tab("Resources");
+  const market = game.locator(".exchange");
+  await market.getByText(/Market and new contract/).click();
+  await market.getByRole("button", { name: "Open route" }).click();
+  await market.getByLabel("Direction").selectOption("Sell");
+  await market.locator(".goodsList button").filter({ hasText: "Iron" }).click();
+  await market.getByLabel("Gold per delivery").fill("5");
+  await market.getByLabel("Deliveries", { exact: true }).fill("3");
+  await market.getByRole("button", { name: "Offer trade" }).click();
+  await expect(market.locator(".bill").first()).toContainText("1 of 3");
+  await market.locator(".bill").first().scrollIntoViewIfNeeded();
+  await page.screenshot({ path: "test-results/trade.png" });
+  await tab("Game");
+  const check = page.waitForEvent("download");
+  await game.getByText("Download game").click();
+  const h = JSON.parse(await readFile(await (await check).path(), "utf8")).g;
+  expect(h.nations[0].stock.Iron).toBe(9);
+  expect(h.nations[1].stock.Iron).toBe(1);
+  expect(h.commerce.cargo[0].state).toBe("Delivered");
+  await expect(market.getByText("Commerce inspector")).toHaveCount(0);
 });

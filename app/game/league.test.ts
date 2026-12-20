@@ -1,3 +1,4 @@
+import { tradeRules } from "../engine/commerce";
 import { policies } from "../engine/politics";
 import { it, expect } from "vitest";
 import { writeFileSync } from "node:fs";
@@ -8,7 +9,7 @@ import { seedCommunities, minors, factionOf } from "./communities";
 import { frontier } from "../engine/frontier";
 import { start, era } from "./engine";
 import { score, turn } from "./turn";
-import { diagnostics } from "./diplomacy";
+import { diagnostics, firstContact, setRoute } from "./diplomacy";
 import { goals } from "./goals";
 import { levels, focuses, type Focus } from "./profile";
 import { colors } from "./Colors";
@@ -24,6 +25,9 @@ const combinations: [Focus, Focus][] = [
   ["diplomacy", "religion"],
 ];
 const scenario = z.object({
+  stocked: z.boolean().default(false),
+  strain: z.number().min(0.25).max(4).default(1),
+  commerce: tradeRules.optional(),
   politics: policies.optional(),
   seed: z.string(),
   frontier: frontier.optional(),
@@ -90,6 +94,29 @@ function run(input: unknown) {
     g.frontier = s.frontier;
     seedCommunities(w, g, b);
   }
+  if (s.commerce) g.commerce.rules = s.commerce;
+  g.economy.difficulty = s.strain;
+  if (s.stocked) {
+    for (const [i, n] of g.nations.entries()) {
+      if (n.minor) continue;
+      n.known = [...new Set([...n.known, "T13", "T25", "C9", "T59"])];
+      n.stock[i % 2 ? "Coal" : "Iron"] = 18;
+      n.gold = 400;
+      if (i % 2) {
+        const a = g.nations[i - 1].factionId;
+        firstContact(g, a, n.factionId, "intro");
+        setRoute(g, a, n.factionId, true);
+      }
+    }
+  }
+  const totals = {
+    production: 0,
+    consumption: 0,
+    shortage: 0,
+    delays: 0,
+    embargo: 0,
+  };
+
   if (s.politics) g.diplomacy.office.settings = s.politics;
   const checkpoints = [];
   const recruited = new Map<string, number>();
@@ -104,6 +131,20 @@ function run(input: unknown) {
     if (s.endless) g.winner = "";
     const ms = performance.now() - before;
     elapsed += ms;
+    if (s.commerce) {
+      for (const n of g.nations)
+        for (const v of Object.values(n.ledger.last)) {
+          totals.production += v.production;
+          totals.consumption += v.consumption;
+          totals.shortage += v.unmet;
+        }
+      totals.delays += g.commerce.deals.filter(
+        (d) => d.state === "Delayed",
+      ).length;
+      totals.embargo += g.diplomacy.treaties.filter(
+        (t) => t.status === "active" && t.kind === "embargo",
+      ).length;
+    }
     g.nations.forEach((n, j) => {
       if (n.minor && units[j])
         recruited.set(
@@ -152,6 +193,45 @@ function run(input: unknown) {
             }),
         );
       checkpoints.push({
+        commerce: s.commerce
+          ? {
+              ...totals,
+              surplus: g.nations.map((n) =>
+                Object.values(n.stock).reduce((s, q) => s + q, 0),
+              ),
+              completed: g.commerce.deals.filter((d) => d.state === "Completed")
+                .length,
+              spot: g.commerce.deals.filter(
+                (d) => d.terms.count === 1 && d.delivered,
+              ).length,
+              minorExports: g.commerce.deals.filter(
+                (d) => g.nations[d.terms.from].minor && d.delivered,
+              ).length,
+              meanDuration:
+                g.commerce.deals.reduce(
+                  (v, d) => v + (d.terms.count - 1) * d.terms.interval + 1,
+                  0,
+                ) / Math.max(1, g.commerce.deals.length),
+              routes: g.commerce.routes.map((l) => [
+                l.id,
+                l.mode,
+                l.path.length,
+                l.capacity,
+                l.blocked,
+              ]),
+              deals: g.commerce.deals.length,
+              delivered: g.commerce.cargo.filter((s) => s.state === "Delivered")
+                .length,
+              moving: g.commerce.cargo.filter((s) => s.state === "Moving")
+                .length,
+              defaults: g.commerce.deals.filter((d) => d.state === "Defaulted")
+                .length,
+              recurring: g.commerce.deals.filter((d) => d.terms.count > 1)
+                .length,
+              prices: { ...g.commerce.prices },
+              stats: structuredClone(g.commerce.stats),
+            }
+          : undefined,
         diplomacy: s.politics
           ? {
               proposals: offers.length,
@@ -312,11 +392,13 @@ it.runIf(!!process.env.AI_LEAGUE)(
       );
     const reports = cases.map(run);
     writeFileSync(
-      reports.some((x: ReturnType<typeof run>) => x.scenario.politics)
-        ? "Diplomacy-results.json"
-        : reports.some((x: ReturnType<typeof run>) => x.scenario.frontier)
-          ? "Frontier-results.json"
-          : "AI-results.json",
+      reports.some((x: ReturnType<typeof run>) => x.scenario.commerce)
+        ? "Trade-results.json"
+        : reports.some((x: ReturnType<typeof run>) => x.scenario.politics)
+          ? "Diplomacy-results.json"
+          : reports.some((x: ReturnType<typeof run>) => x.scenario.frontier)
+            ? "Frontier-results.json"
+            : "AI-results.json",
       JSON.stringify(reports, null, 2) + "\n",
     );
   },

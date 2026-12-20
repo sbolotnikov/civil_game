@@ -79,6 +79,7 @@ import {
 import { Campaign } from "./game/Game";
 import { Generator } from "./generator";
 import { camera } from "./camera";
+import { StockEditor } from "./game/Exchange";
 import { ScenarioEditor } from "./game/Council";
 import { worlds, snapshots, Saved, settings, output, formats } from "./storage";
 const icons = [
@@ -660,6 +661,14 @@ export default function Page() {
     if (dialog === "Settings")
       return (
         <>
+          <StockEditor
+            rows={w.cargoSetup ?? []}
+            change={(rows) => {
+              const before = settings(w);
+              w.cargoSetup = rows;
+              ed.commit([before, settings(w)]);
+            }}
+          />
           <ScenarioEditor
             rows={w.relations ?? []}
             change={(rows) => {

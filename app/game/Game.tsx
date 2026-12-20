@@ -12,6 +12,7 @@ import { AppPanel } from "../pwa";
 import { guide, say as tr } from "./text";
 import { fabrication, recipe, materials, consume, missing } from "./market";
 import { Communities } from "./Frontier";
+import { refreshLanes } from "./freight";
 import { Diplomacy } from "./Embassy";
 import { known as hasContact } from "./diplomacy";
 import { build as executeBuild } from "./planner";
@@ -622,7 +623,10 @@ function Match({
     say("");
     const active = v.nations[0].units[ui];
     fn(v);
-    if (g.turn === v.turn) discover(w, v, b);
+    if (g.turn === v.turn) {
+      discover(w, v, b);
+      refreshLanes(w, v, b);
+    }
     skip(v.turn === g.turn ? held : []);
     mark(v.turn === g.turn ? task : undefined);
     if (v.turn !== g.turn) reviewing(false);
