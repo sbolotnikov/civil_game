@@ -1,3 +1,4 @@
+import { policies } from "../engine/politics";
 import { it, expect } from "vitest";
 import { writeFileSync } from "node:fs";
 import { generateWorld } from "../engine/generate";
@@ -23,6 +24,7 @@ const combinations: [Focus, Focus][] = [
   ["diplomacy", "religion"],
 ];
 const scenario = z.object({
+  politics: policies.optional(),
   seed: z.string(),
   frontier: frontier.optional(),
   width: z.number().int().min(40).max(200).default(50),
@@ -88,6 +90,7 @@ function run(input: unknown) {
     g.frontier = s.frontier;
     seedCommunities(w, g, b);
   }
+  if (s.politics) g.diplomacy.office.settings = s.politics;
   const checkpoints = [];
   const recruited = new Map<string, number>();
 
@@ -135,7 +138,50 @@ function run(input: unknown) {
       const history = communities.flatMap((o) => o.minor!.history);
       const count = (action: string) =>
         history.filter((x) => x.includes(action)).length;
+      const db = g.diplomacy,
+        offers = db.intentions.filter((p) => p.terms?.pact),
+        signed = db.treaties,
+        spans = Object.values(db.pairs).flatMap((r) =>
+          r.history
+            .filter((e) => e.type === "peace")
+            .flatMap((e) => {
+              const war = r.history.findLast(
+                (p) => p.type === "war" && p.turn <= e.turn,
+              );
+              return war ? [e.turn - war.turn] : [];
+            }),
+        );
       checkpoints.push({
+        diplomacy: s.politics
+          ? {
+              proposals: offers.length,
+              accepted: offers.filter((p) => p.status === "fulfilled").length,
+              rejected: offers.filter((p) => p.status === "rejected").length,
+              counters: offers.filter((p) => p.terms?.round).length,
+              expired: signed.filter((t) => t.status === "expired").length,
+              renewals: signed.filter((t, i) =>
+                signed
+                  .slice(0, i)
+                  .some(
+                    (x) =>
+                      x.kind === t.kind &&
+                      x.members.every((id) => t.members.includes(id)),
+                  ),
+              ).length,
+              violations: signed.filter((t) => t.status === "violated").length,
+              meanConflict: spans.length
+                ? spans.reduce((a, b) => a + b, 0) / spans.length
+                : null,
+              politics: db.office,
+              agreements: signed.reduce<Record<string, number>>((s, t) => {
+                s[t.kind] = (s[t.kind] ?? 0) + 1;
+                return s;
+              }, {}),
+              partners: signed.filter((t) =>
+                t.members.some((id) => db.factions[id].kind === "cityState"),
+              ).length,
+            }
+          : undefined,
         turn: i,
         communities: s.frontier
           ? {
@@ -266,9 +312,11 @@ it.runIf(!!process.env.AI_LEAGUE)(
       );
     const reports = cases.map(run);
     writeFileSync(
-      reports.some((x: ReturnType<typeof run>) => x.scenario.frontier)
-        ? "Frontier-results.json"
-        : "AI-results.json",
+      reports.some((x: ReturnType<typeof run>) => x.scenario.politics)
+        ? "Diplomacy-results.json"
+        : reports.some((x: ReturnType<typeof run>) => x.scenario.frontier)
+          ? "Frontier-results.json"
+          : "AI-results.json",
       JSON.stringify(reports, null, 2) + "\n",
     );
   },

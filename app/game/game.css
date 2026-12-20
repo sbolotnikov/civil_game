@@ -1837,3 +1837,40 @@
 .tile-info .community {
   margin: 8px 0;
 }
+
+.councilBox {
+  border: 1px solid #54788480;
+  border-radius: 8px;
+  padding: 10px 14px;
+  background: #122a3c;
+  margin: 8px 0;
+  color: #c9dee5;
+  min-width: 0;
+}
+.councilBox summary {
+  cursor: pointer;
+  color: #f2cc85;
+  font-weight: 600;
+}
+.councilBox table {
+  border-collapse: collapse;
+  text-align: left;
+}
+.councilBox th,
+.councilBox td {
+  padding: 6px 12px;
+  border: 1px solid #385261;
+}
+.councilBox input[type="number"] {
+  width: 80px;
+}
+.councilBox select {
+  max-width: 100%;
+}
+.councilBox small {
+  display: block;
+  margin: 0.5rem 0;
+}
+.councilBox button {
+  margin: 4px;
+}

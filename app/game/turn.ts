@@ -1,3 +1,4 @@
+import { international, leader } from "./foreign";
 import { prepareMinor, majorRelations, finishFrontier } from "./frontierTurn";
 import R from "../../public/rules/frontier.json";
 import { discover, borderEvent } from "./contacts";
@@ -46,12 +47,7 @@ export function victory(g: Game, b: Book, n: Nation) {
   if (n.minor || !n.cities.length) return "";
   const achieved = goals(g, b, n).find((x) => x.ready && x.value >= x.total);
   if (achieved) return achieved.title;
-  if (
-    n.influence >= t.influence &&
-    n.gov === "G15" &&
-    n.routes.length >= all.length - 1
-  )
-    return labelText("Diplomatic");
+  if (leader(g, n)) return labelText("Diplomatic");
   if (n.gold >= t.gold && n.gold > all.reduce((v, o) => v + o.gold, 0) * 0.6)
     return labelText("Economic");
 
@@ -360,6 +356,7 @@ export function turn(w: World, g: Game, b: Book, pilot = false) {
   }
   discover(w, g, b);
   finishFrontier(w, g, b);
+  international(w, g, b);
   tickDiplomacy(g);
   for (const n of g.nations) {
     const result = victory(g, b, n);

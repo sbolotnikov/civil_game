@@ -1,3 +1,5 @@
+import { PolicyForm } from "./Council";
+import { policies } from "../engine/politics";
 import { FrontierSettings } from "./Frontier";
 import { useState } from "react";
 import {
@@ -76,6 +78,9 @@ export function Setup({
   reset: (g: Game) => void;
 }) {
   const [problem, fail] = useState("");
+  const [rules, changeRules] = useState(() =>
+    policies.parse(fresh ? {} : g.diplomacy.office.settings),
+  );
   const [settings, adjust] = useState(() =>
     frontier.parse(fresh ? {} : g.frontier),
   );
@@ -275,6 +280,7 @@ export function Setup({
       </p>
       {problem && <p role="alert">{problem}</p>}
       <FrontierSettings value={settings} onChange={adjust} />
+      <PolicyForm s={rules} set={changeRules} />
       <button
         disabled={!ready}
         className="primary"
@@ -291,6 +297,7 @@ export function Setup({
                 mode === "Automatic" ? [roster[0]] : roster,
                 level,
                 settings,
+                rules,
               ),
             );
           } catch (e) {

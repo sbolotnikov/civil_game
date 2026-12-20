@@ -1,3 +1,4 @@
+import { Council, Negotiator } from "./Council";
 import { useState } from "react";
 import { Market } from "./Strategy";
 import type { Game } from "./engine";
@@ -30,6 +31,7 @@ export function Diplomacy({
   b: Book;
   play: (action: (game: Game) => void) => void;
 }) {
+  const [aim, setAim] = useState("Secure borders");
   const [selected, choose] = useState(""),
     [ours, direction] = useState(false);
   const me = g.nations[0].factionId,
@@ -41,6 +43,7 @@ export function Diplomacy({
   return (
     <section className="relations">
       <h2>{L.title}</h2>
+      <Council g={g} play={play} />
       {actionable(g, me).map((x) => (
         <div className="lineup" key={x.id}>
           <b>{g.diplomacy.factions[x.actor].name}</b>{" "}
@@ -131,29 +134,74 @@ export function Diplomacy({
                 );
               })}
             </div>
+            {can && f.slot !== undefined && (
+              <Negotiator key={f.id + pair.state} g={g} play={play} id={f.id} />
+            )}
+            {pair.state === "war" ? (
+              <p>
+                {pair.objective} / Exhaustion {pair.fatigue?.[me] ?? 0} /
+                Opponent {pair.fatigue?.[f.id] ?? 0}
+              </p>
+            ) : (
+              can && (
+                <label>
+                  War objective{" "}
+                  <select value={aim} onChange={(e) => setAim(e.target.value)}>
+                    {[
+                      "Secure borders",
+                      "Capture territory",
+                      "Protect partners",
+                      "Disable rival forces",
+                    ].map((x) => (
+                      <option key={x}>{x}</option>
+                    ))}
+                  </select>
+                  <small>
+                    War ends trade and breaks treaties.{" "}
+                    {pair.views[me].grievances < 12
+                      ? "Surprise attack / reputation penalty"
+                      : ""}
+                  </small>
+                </label>
+              )
+            )}
             {can ? (
               <div className="lineup">
-                {capabilities(g, me).has(
-                  pair.state === "war" ? "peace" : "war",
-                ) && (
-                  <button
-                    className={pair.state === "war" ? "primary" : "warring"}
-                    onClick={() =>
-                      play((v) =>
-                        formal(
-                          v,
-                          me,
-                          f.id,
-                          pair.state === "war" ? "peace" : "war",
-                        ),
-                      )
-                    }
-                  >
-                    {labelText(
-                      pair.state === "war" ? "Make peace" : "Declare war",
-                    )}
-                  </button>
-                )}
+                {(pair.state !== "war" ||
+                  (pair.since === g.turn &&
+                    !pair.history.some(
+                      (e) =>
+                        e.turn === g.turn &&
+                        ["attack", "capture"].includes(e.type),
+                    ))) &&
+                  capabilities(g, me).has(
+                    pair.state === "war" ? "peace" : "war",
+                  ) && (
+                    <button
+                      disabled={
+                        pair.state === "ceasefire" ||
+                        (pair.state === "peace" &&
+                          !g.diplomacy.office.settings.surprise &&
+                          pair.views[me].grievances < 12)
+                      }
+                      className={pair.state === "war" ? "primary" : "warring"}
+                      onClick={() =>
+                        play((v) =>
+                          formal(
+                            v,
+                            me,
+                            f.id,
+                            pair.state === "war" ? "peace" : "war",
+                            aim,
+                          ),
+                        )
+                      }
+                    >
+                      {labelText(
+                        pair.state === "war" ? "Make peace" : "Declare war",
+                      )}
+                    </button>
+                  )}
                 {f.slot !== undefined && pair.state === "peace" && (
                   <button
                     title={L.trade}

@@ -10,7 +10,7 @@ import labels from "../../public/locales/en/strategyProfiles.json";
 import { partnership } from "./cooperation";
 import frontierRules from "../../public/rules/frontier.json";
 import { frontier, type Community } from "../engine/frontier";
-import { initialize } from "./diplomacy";
+import { initialize, relation } from "./diplomacy";
 import { emptyDiplomacy } from "./factions";
 import { discover, crossing, borderEvent } from "./contacts";
 import { sitePower } from "./economy";
@@ -537,6 +537,67 @@ export function income(w: World, g: Game, b: Book, n: Nation, c: City) {
       const [name, key, amount] = frontierRules.abilities[o.minor.school];
       add(o.name + " / " + name, String(key), Number(amount) * share);
     }
+  if (n.cities[0] === c)
+    for (const t of g.diplomacy.treaties) {
+      if (
+        t.status !== "active" ||
+        !t.members.includes(n.factionId) ||
+        (t.expires ?? Infinity) <= g.turn ||
+        !t.clauses[0]?.pact
+      )
+        continue;
+      const k = (
+        {
+          trade: "Gold",
+          research: "Science",
+          culture: "Culture",
+          tolerance: "Faith",
+          embassy: "Influence",
+          alliance: "Production",
+          protectorate: "Production",
+        } as Record<string, string>
+      )[t.kind];
+      if (k) add("Treaty / " + t.kind, k, t.kind === "trade" ? 3 : 2);
+    }
+  if (n.cities[0] === c) {
+    const o = g.diplomacy.office;
+    if (
+      o.settings.organizations &&
+      o.settings.voting &&
+      o.mandate &&
+      o.members.includes(n.factionId) &&
+      o.mandate.until > g.turn
+    )
+      add("Assembly initiative", o.mandate.yield, 2);
+    const leagues = g.diplomacy.treaties.filter(
+      (t) =>
+        t.kind === "league" &&
+        t.status === "active" &&
+        (t.expires ?? 0) > g.turn,
+    );
+    const sponsors = new Set(
+      leagues
+        .filter((t) => t.members.includes(n.factionId))
+        .map((t) => t.actor),
+    );
+    for (const sponsor of sponsors)
+      add(
+        "Scholars league",
+        "Science",
+        Math.min(3, leagues.filter((t) => t.actor === sponsor).length),
+      );
+  }
+  const fatigue = Math.max(
+    0,
+    ...n.war.map(
+      (i) =>
+        relation(g, n.factionId, g.nations[i].factionId)?.fatigue?.[
+          n.factionId
+        ] ?? 0,
+    ),
+  );
+  if (fatigue >= 10)
+    add("War exhaustion", "Happiness", -Math.min(6, Math.floor(fatigue / 10)));
   const maintenance = calc("Maintenance");
   add(labelText("Maintenance"), "Gold", -maintenance);
   add(labelText("Pollution"), "Health", -Math.floor(n.pollution / 50));

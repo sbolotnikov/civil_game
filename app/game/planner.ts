@@ -1,3 +1,4 @@
+import { agreements as commitments } from "./diplomacy";
 import { type World, water, peak, fresh, getTileYields } from "../engine/model";
 import { getNeighbors } from "../engine/hex";
 import { improvement } from "../engine/commodities";
@@ -546,7 +547,14 @@ function outreach(w: World, b: Book, g: Game, n: Nation, a: Assessment) {
     if (
       !war &&
       !r.route &&
-      p.behavior.aggression > 65 &&
+      g.diplomacy.office.settings.aggression !== "Peaceful" &&
+      p.behavior.aggression >
+        { Low: 82, Normal: 65, High: 48, Extreme: 30, Peaceful: 100 }[
+          g.diplomacy.office.settings.aggression
+        ] &&
+      (!commitments(g, me, f.id).length ||
+        (g.diplomacy.office.settings.reliability === "Opportunistic" &&
+          pressure > 55)) &&
       (["hostile", "extreme"].includes(attitude(r, me)) ||
         (rivalTown &&
           pressure > 27 &&
@@ -555,7 +563,17 @@ function outreach(w: World, b: Book, g: Game, n: Nation, a: Assessment) {
       a.army >= n.cities.length &&
       a.army > a.danger.length &&
       !p.emergency &&
-      formal(g, me, f.id, "war")
+      formal(
+        g,
+        me,
+        f.id,
+        "war",
+        rivalTown && p.primary === "expansion"
+          ? "Capture territory"
+          : p.primary === "military"
+            ? "Disable rival forces"
+            : "Secure borders",
+      )
     ) {
       p.cooldown[f.id] = g.turn + cfg.cooldown;
       break;

@@ -1,3 +1,4 @@
+import { terms as agreementTerms } from "../engine/politics";
 import type { Game, Nation } from "./engine";
 import { standard } from "./rules";
 const advanceEras = new Map(standard.items.map((x) => [x.id, x.era]));
@@ -421,6 +422,8 @@ export function formal(
   a: string,
   b: string,
   state: "war" | "peace" | "ceasefire",
+  objective = "Secure borders",
+  response = false,
 ) {
   const r = relation(g, a, b);
   if (
@@ -433,7 +436,44 @@ export function formal(
     (state === "ceasefire" && r.state !== "war")
   )
     return false;
+  const db = g.diplomacy,
+    office = db.office;
   if (state === "war") {
+    const surprise =
+      r.views[a].grievances < 12 && !response && objective !== "Retaliation";
+    if (
+      !response &&
+      ((!office.settings.surprise && surprise) || r.state === "ceasefire")
+    )
+      return false;
+    const broken = agreements(g, a, b);
+    for (const t of broken) {
+      t.status = "violated";
+      t.violations.push(a);
+      t.history.push(g.turn + " / Breach by " + a);
+    }
+    if (broken.length || surprise) {
+      office.reputation[a] = Math.max(
+        -100,
+        (office.reputation[a] ?? 0) - (broken.length ? 25 : 10),
+      );
+      if (broken.length)
+        record(g, a, b, "adjustment", {
+          source: "war-cost-" + g.turn + "-" + a,
+          context: {
+            action: broken.length ? "Treaty breach" : "Surprise attack",
+          },
+          delta: { trust: -24, grievances: 20 },
+        });
+    }
+    delete office.cooldown[key(a, b)];
+    for (const p of db.intentions)
+      if (p.status === "pending" && key(p.actor, p.target) === key(a, b))
+        p.status = "cancelled";
+    r.objective = objective;
+    r.aggressor = a;
+    r.since = g.turn;
+    r.fatigue = { [a]: 0, [b]: 0 };
     r.route = false;
     for (const [x, y] of [
       [a, b],
@@ -456,9 +496,42 @@ export function formal(
       }
     }
   }
+  if (state === "peace")
+    for (const t of agreements(g, a, b))
+      if (t.kind === "ceasefire") t.status = "fulfilled";
   r.state = state;
   sync(g, r);
-  return emit(g, r, a, b, state);
+  const done = emit(g, r, a, b, state);
+  if (done && state === "war" && !response)
+    for (const t of db.treaties) {
+      if (
+        t.status !== "active" ||
+        !["defense", "alliance", "protectorate"].includes(t.kind) ||
+        !t.members.includes(b) ||
+        (t.expires ?? Infinity) <= g.turn ||
+        (t.kind === "protectorate" && t.actor === b)
+      )
+        continue;
+      const ally = t.members.find((x) => x !== b)!;
+      if (
+        ally === a ||
+        !active(db.factions[ally]) ||
+        agreements(g, a, ally).some((p) =>
+          [
+            "peace",
+            "defense",
+            "alliance",
+            "nonaggression",
+            "ceasefire",
+          ].includes(p.kind),
+        )
+      )
+        continue;
+      if (!known(g, ally, a)) firstContact(g, ally, a, "intro");
+      if (formal(g, ally, a, "war", "Defend " + db.factions[b].name, true))
+        t.history.push(g.turn + " / Defense activated");
+    }
+  return done;
 }
 export function canRoute(g: Game, a: string, b: string) {
   const f = g.diplomacy.factions[a],
@@ -466,6 +539,7 @@ export function canRoute(g: Game, a: string, b: string) {
   if (
     !r ||
     !eligible(g, a, b) ||
+    agreements(g, a, b).some((t) => t.kind === "embargo") ||
     r.state !== "peace" ||
     g.winner ||
     f.slot === undefined ||
@@ -782,14 +856,39 @@ export function diagnostics(g: Game) {
   }
   for (const x of db.intentions) {
     unique(x.id);
+    if (x.terms?.pact && !agreementTerms.safeParse(x.terms).success)
+      errors.push("Invalid negotiation " + x.id);
     if (!db.factions[x.actor] || !db.factions[x.target])
       errors.push("Invalid intention " + x.id);
   }
   for (const t of db.treaties) {
     unique(t.id);
+    if (
+      t.clauses[0]?.pact &&
+      (!agreementTerms.safeParse(t.clauses[0]).success ||
+        t.clauses[0].pact !== t.kind ||
+        t.members.length !== 2 ||
+        !relation(g, t.members[0], t.members[1]) ||
+        t.expires !== t.start + Number(t.clauses[0].duration))
+    )
+      errors.push("Invalid agreement " + t.id);
     if (t.members.some((id) => !db.factions[id]))
       errors.push("Invalid treaty " + t.id);
   }
+  const office = db.office;
+  if (
+    office.processed > g.turn ||
+    [
+      ...office.members,
+      ...Object.keys(office.ballots),
+      ...Object.keys(office.votes),
+      ...Object.values(office.votes),
+      ...Object.keys(office.wins),
+      ...Object.keys(office.reputation),
+      ...(office.chair ? [office.chair] : []),
+    ].some((id) => !Object.hasOwn(db.factions, id))
+  )
+    errors.push("Invalid assembly");
   return errors;
 }
 export function initialize(g: Game, b?: typeof standard) {
@@ -885,6 +984,7 @@ export function actionable(g: Game, target: string) {
   return g.diplomacy.intentions.filter(
     (x) =>
       !g.winner &&
+      !x.terms?.pact &&
       x.target === target &&
       x.status === "pending" &&
       x.expires > g.turn &&

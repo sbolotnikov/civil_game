@@ -938,6 +938,20 @@ function Match({
               onClick={() => {
                 if (!turnDialog.current?.open || g.winner || needed.length)
                   return;
+                if (
+                  g.diplomacy.office.settings.pause &&
+                  g.diplomacy.intentions.some(
+                    (p) =>
+                      p.target === n.factionId &&
+                      p.status === "pending" &&
+                      p.priority >= 90 &&
+                      p.expires > g.turn,
+                  ) &&
+                  !confirm(
+                    "Important diplomatic proposals are pending in World. End turn anyway?",
+                  )
+                )
+                  return;
                 turnDialog.current.close();
                 play((v) => turn(w, v, b));
                 pick(-1);

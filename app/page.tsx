@@ -79,6 +79,7 @@ import {
 import { Campaign } from "./game/Game";
 import { Generator } from "./generator";
 import { camera } from "./camera";
+import { ScenarioEditor } from "./game/Council";
 import { worlds, snapshots, Saved, settings, output, formats } from "./storage";
 const icons = [
   MousePointer2,
@@ -659,6 +660,14 @@ export default function Page() {
     if (dialog === "Settings")
       return (
         <>
+          <ScenarioEditor
+            rows={w.relations ?? []}
+            change={(rows) => {
+              const before = settings(w);
+              w.relations = rows;
+              ed.commit([before, settings(w)]);
+            }}
+          />
           {[
             ["Light theme", light, () => theme(!light)],
             [

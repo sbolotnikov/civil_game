@@ -1,4 +1,5 @@
-import { interaction, deactivate } from "./diplomacy";
+import { territory } from "./engine";
+import { agreements, relation, interaction, deactivate } from "./diplomacy";
 import {
   restricted,
   fires,
@@ -60,6 +61,38 @@ export function openStep(
     u.mp > 0 &&
     getHexDistance(w, w.tiles[u.at], w.tiles[j]) === 1 &&
     passable(w, n, b.by[u.id], j) &&
+    !g.nations.some((o) => {
+      if (o === n || !o.cities.length) return false;
+      const r = relation(g, n.factionId, o.factionId);
+      if (
+        !r ||
+        r.state === "war" ||
+        r.state === "closed" ||
+        !o.cities.some(
+          (c) =>
+            getHexDistance(w, w.tiles[c.at], w.tiles[j]) <= 3 &&
+            territory(w, g, c).includes(j),
+        )
+      )
+        return false;
+      const treaties = agreements(g, r.a, r.b),
+        soldier = military(b.by[u.id]);
+      if (
+        treaties.some(
+          (t) =>
+            ["access", "alliance"].includes(t.kind) ||
+            (!soldier &&
+              (t.kind === "openBorders" ||
+                (t.kind === "tolerance" && b.by[u.id].domain === "Faith"))),
+        )
+      )
+        return false;
+      return !o.cities.some(
+        (c) =>
+          getHexDistance(w, w.tiles[c.at], w.tiles[u.at]) <= 3 &&
+          territory(w, g, c).includes(u.at),
+      );
+    }) &&
     !g.nations.some(
       (o) =>
         o !== n &&

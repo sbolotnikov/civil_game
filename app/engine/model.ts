@@ -1,3 +1,4 @@
+import { scenario, type Scenario } from "./politics";
 import {
   Definition,
   builtinDefinition,
@@ -74,7 +75,10 @@ export const defaults = {
   balance: "Balanced",
   radius: 2,
 };
-export type Settings = typeof defaults & { custom?: Definition[] };
+export type Settings = typeof defaults & {
+  custom?: Definition[];
+  relations?: Scenario;
+};
 export const layers = [
   "Geography",
   "Elevation",
@@ -255,6 +259,7 @@ const configShape = z.object({
           : str,
     ]),
   ),
+  relations: scenario.optional(),
   width: num.int().min(8).max(400),
   height: num.int().min(8).max(250),
 });

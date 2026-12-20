@@ -1,3 +1,4 @@
+import { office, accords } from "../engine/politics";
 import { z } from "zod";
 import type { City, Unit } from "./engine";
 import rules from "../../public/rules/diplomacy.json";
@@ -184,6 +185,10 @@ const pair = z.object({
   first: turn,
   last: turn,
   method: methods,
+  objective: z.string().optional(),
+  aggressor: id.optional(),
+  since: turn.optional(),
+  fatigue: z.record(id, turn).optional(),
   state: z.enum(["peace", "war", "ceasefire", "closed"]),
   route: z.boolean(),
   views: z.record(id, scores),
@@ -237,22 +242,7 @@ export type Intention = z.infer<typeof intention>;
 export const treaty = z
   .object({
     id,
-    kind: z.enum([
-      "friendship",
-      "nonaggression",
-      "openBorders",
-      "defense",
-      "alliance",
-      "peace",
-      "ceasefire",
-      "trade",
-      "research",
-      "culture",
-      "tolerance",
-      "protectorate",
-      "tribute",
-      "international",
-    ]),
+    kind: z.enum([...accords, "tribute", "international"]),
     members: id.array().min(2),
     actor: id,
     start: turn,
@@ -285,6 +275,7 @@ export const treaty = z
   );
 export type Treaty = z.infer<typeof treaty>;
 export const schema = z.object({
+  office: office.default(() => office.parse({})),
   version: z.literal(1),
   serial: turn,
   updated: turn,
@@ -297,6 +288,7 @@ export const schema = z.object({
 });
 export const emptyDiplomacy = (): z.infer<typeof schema> => ({
   version: 1,
+  office: office.parse({}),
   serial: 0,
   updated: 0,
   scale: 1,

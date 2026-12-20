@@ -79,7 +79,9 @@ export function crossing(w: World, g: Game, n: Nation, u: Unit, from: number) {
     const r = relation(g, n.factionId, o.id);
     if (
       r?.state !== "peace" ||
-      agreements(g, r.a, r.b).some((t) => t.kind === "openBorders")
+      agreements(g, r.a, r.b).some((t) =>
+        ["openBorders", "access", "alliance", "tolerance"].includes(t.kind),
+      )
     )
       continue;
     const land =

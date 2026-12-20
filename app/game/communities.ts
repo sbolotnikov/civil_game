@@ -1,3 +1,5 @@
+import { configureWorld } from "./accords";
+import type { Policies } from "../engine/politics";
 import { random } from "../engine/generate";
 import { water, peak, getTileYields, type World } from "../engine/model";
 import { getNeighbors } from "../engine/hex";
@@ -257,12 +259,13 @@ export function campaignStart(
   choices?: Identity[],
   difficulty: Difficulty = "Normal",
   settings: Partial<Frontier> = {},
+  policies?: Policies,
 ) {
   const g = start(w, b, speed, at, choices, difficulty);
   g.frontier = frontier.parse(settings);
   seedCommunities(w, g, b);
   discover(w, g, b);
-  return g;
+  return configureWorld(w, g, policies);
 }
 export function growthCheck(g: Game, n: Nation) {
   const m = n.minor!,
@@ -336,6 +339,13 @@ export function willing(g: Game, n: Nation, o: Nation) {
     !!v &&
     factionOf(g, o).stage === 4 &&
     g.frontier.integration &&
+    !g.diplomacy.treaties.some(
+      (t) =>
+        t.status === "active" &&
+        t.kind === "protectorate" &&
+        t.members.includes(o.factionId) &&
+        t.actor !== n.factionId,
+    ) &&
     tier(g, n, o) === "Preferred partner" &&
     v.trust >= 65 &&
     v.grievances < 12 &&

@@ -993,3 +993,42 @@ test("independent faction discovery, diplomacy and gift cooldown", async ({
   await page.screenshot({ path: "test-results/community.png" });
   await expect(game.getByText("Minor-faction inspector")).toHaveCount(0);
 });
+
+test("international negotiation signs a friendship and displays obligations", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.locator(".game-start").click();
+  const game = page.locator(".empires"),
+    tabs = game.locator(".tabs");
+  await tabs.getByText("Game", { exact: true }).click();
+  const wait = page.waitForEvent("download");
+  await game.getByText("Download game").click();
+  const s = JSON.parse(await readFile(await (await wait).path(), "utf8"));
+  s.g.nations[0].seen.push(s.g.nations[1].cities[0].at);
+  s.g.nations[0].gold = 500;
+  s.g.turn = 3;
+  await game
+    .locator("input[type=file]")
+    .first()
+    .setInputFiles({
+      name: "international.json",
+      mimeType: "application/json",
+      buffer: Buffer.from(JSON.stringify(s)),
+    });
+  await expect(game.getByText("Turn 3 →")).toBeVisible();
+  await tabs.getByText("World", { exact: true }).click();
+  const panel = game.locator(".relations");
+  await panel.getByText("Negotiate agreement", { exact: true }).click();
+  await panel.getByRole("spinbutton", { name: "Gold now" }).fill("50");
+  await panel.getByRole("button", { name: "Send proposal" }).click();
+  await panel.getByText(/Treaties and timeline \/ 1 active/).click();
+  await expect(panel.getByText(/Signed/).first()).toBeVisible();
+  await expect(
+    panel.getByRole("button", { name: /Cancel after/ }),
+  ).toBeDisabled();
+  await panel.getByText("International relations map").click();
+  await panel.locator("table").scrollIntoViewIfNeeded();
+  await page.screenshot({ path: "test-results/assembly.png" });
+  await expect(panel.getByText("Diplomacy inspector")).toHaveCount(0);
+});
