@@ -24,5 +24,15 @@
   "treasury": "Gold",
   "once": "Once per city for your civilization.",
   "dismiss": "Dismiss rewards",
-  "freight": "Trade routes"
+  "freight": "Trade routes",
+  "dynamic": "Dynamic architecture",
+  "evolution": "Era styles",
+  "density": "Population density",
+  "development": "District development",
+  "landmarks": "Landmarks",
+  "construction": "Construction",
+  "damage": "Damage and ruins",
+  "banners": "Banners and crowns",
+  "architectureFaith": "Temple affiliation",
+  "simpleArt": "Simplified artwork"
 }

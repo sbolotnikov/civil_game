@@ -1,3 +1,4 @@
+import { ArchitectureGallery } from "./ArchitectureGallery";
 import { SpiritualLife } from "./ReligionPanel";
 import { reconcile } from "./heritage";
 import { Heritage } from "./HeritagePanel";
@@ -326,6 +327,7 @@ const tabs = [
   "Empire",
   "World",
   "Resources",
+  "Architecture",
   "Atlas",
   "Balance",
   "Simulate",
@@ -342,6 +344,7 @@ const titles = [
   labelText("Empire"),
   labelText("World"),
   labelText("Resources"),
+  "Architecture",
   labelText("Atlas"),
   labelText("Balance"),
   labelText("Simulate"),
@@ -1683,6 +1686,7 @@ function Match({
             </button>
           </div>
           {tab === "Heritage" && <Heritage {...{ g, b, w, play, jump }} />}
+          {tab === "Architecture" && <ArchitectureGallery w={w} g={g} b={b} />}
           {tab === "Cities" && (
             <Cities
               g={g}

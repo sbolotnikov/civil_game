@@ -1,3 +1,4 @@
+import { snapshots } from "../engine/architecture";
 import { validateSpirit } from "./spirit";
 import { religion } from "../engine/religion";
 import { seedCulture, validateCulture, reconcile } from "./heritage";
@@ -130,6 +131,7 @@ export function readGame(raw: unknown, w: World, b: Book): Game {
         tiles: z.record(str, ref),
         roads: z.record(str, ref),
         log: str.array(),
+        observed: snapshots.default({}),
         spirit: religion.default(() => religion.parse({})),
         heritage: heritage.default(() => heritage.parse({})),
         commerce: commerce.default(() => commerce.parse({})),

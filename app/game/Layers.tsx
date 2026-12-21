@@ -20,6 +20,16 @@ export const defaults = {
   units: true,
   grid: false,
   rivers: true,
+  dynamic: true,
+  evolution: true,
+  density: true,
+  development: true,
+  landmarks: true,
+  construction: true,
+  damage: true,
+  banners: true,
+  architectureFaith: true,
+  simpleArt: false,
 };
 export type Layers = typeof defaults;
 const keys = Object.keys(defaults) as (keyof Layers)[];

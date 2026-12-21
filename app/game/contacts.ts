@@ -1,3 +1,4 @@
+import { observe } from "./architecture";
 import { getHexDistance } from "../engine/hex";
 import type { World } from "../engine/model";
 import {
@@ -37,6 +38,7 @@ export type DiplomaticOffer = Pick<
 };
 // Index positions once per discovery pass. Minor factions need no full Nation.
 export function discover(w: World, g: Game, b: Book, observer?: Nation) {
+  if (!observer || observer === g.nations[0]) observe(w, g, b);
   const positions = new Map<
     number,
     { id: string; method: "citySight" | "unit" | "naval" | "border" }[]

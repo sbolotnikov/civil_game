@@ -742,6 +742,8 @@
   flex: none;
 }
 .layer-options {
+  max-height: min(70vh, 560px);
+  overflow: auto;
   margin-top: 5px;
   background: linear-gradient(145deg, #193a4a, #0c1b29 90%);
   padding: 10px;
@@ -2046,4 +2048,103 @@
 }
 .spirit article {
   background: linear-gradient(135deg, #30324a, #112636);
+}
+
+.architecture {
+  max-width: 1090px;
+  margin: 0 auto 60px;
+  padding: 14px;
+  color: #e1eaf0;
+}
+.arch-tools {
+  display: grid;
+  grid-template-columns: minmax(145px, 28%) minmax(0, 1fr);
+  gap: 18px;
+  background: linear-gradient(140deg, #173746, #152332);
+  border: 1px solid #a88347;
+  border-radius: 14px;
+  padding: 16px;
+}
+.arch-tools > div:first-child {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+.arch-tools canvas,
+.arch-grid img {
+  width: 100%;
+  max-width: 240px;
+  height: auto;
+  aspect-ratio: 1;
+  display: block;
+  background: radial-gradient(
+    ellipse at 50% 63%,
+    #57765e,
+    #294745 54%,
+    #1a323c 74%
+  );
+  border-radius: 10px;
+}
+.architecture small,
+.arch-tools a {
+  color: #f0cd89;
+}
+.architecture label,
+.empires .architecture label {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  max-width: 100%;
+  gap: 6px;
+  margin: 6px 10px 6px 0;
+  text-transform: capitalize;
+}
+.architecture select,
+.architecture input {
+  max-width: 100%;
+}
+.architecture input[type="color"] {
+  width: 45px;
+  height: 32px;
+  padding: 1px;
+}
+.architecture .arch-choices {
+  max-height: 210px;
+  overflow: auto;
+}
+.arch-choices img {
+  width: 40px;
+  height: 40px;
+}
+.arch-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 9px;
+}
+.arch-grid button,
+.empires .arch-grid button {
+  display: flex;
+  flex-direction: column;
+  font-size: 13px;
+  align-items: center;
+  text-align: center;
+  gap: 6px;
+  text-transform: capitalize;
+  white-space: normal;
+  padding: 7px;
+  overflow-wrap: anywhere;
+}
+.architecture summary {
+  cursor: pointer;
+  color: #efce88;
+}
+@media (max-width: 650px) {
+  .arch-tools {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .arch-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }

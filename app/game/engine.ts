@@ -1,3 +1,4 @@
+import type { View } from "../engine/architecture";
 import {
   spiritIncome,
   seedSpirit,
@@ -185,6 +186,7 @@ function seedGame(w: World, b: Book, speed: string, at: number, count = 4) {
     diplomacy: emptyDiplomacy(),
     nations,
     economy: settings.parse({}),
+    observed: {} as Record<string, View>,
     spirit: religion.parse({ rules: w.religionSetup?.rules }),
     heritage: heritage.parse(
       w.heritageSetup ? { rules: w.heritageSetup.rules } : {},

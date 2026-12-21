@@ -1,4 +1,6 @@
-import { visual } from "./Frontier";
+import { useMemo } from "react";
+import { sight, views } from "./architecture";
+import { skyline, clearUnused } from "./skyline";
 import { useEffect, useRef, useState } from "react";
 import { draw, hex, rt } from "../art";
 import { drawRoutes } from "./drawRoutes";
@@ -15,7 +17,7 @@ import {
 } from "./Layers";
 import { peak } from "../engine/model";
 import F from "../../public/locales/en/spread.json";
-import { palette, reach, followers } from "./Spread";
+import { palette, reach } from "./Spread";
 import { colors } from "./Colors";
 import { debate } from "./faith";
 import type { Destinations } from "./reach";
@@ -69,6 +71,10 @@ export function Board({
   select: (j: number) => void;
 }) {
   const faith = layers.faith;
+  const { visible, buildings } = useMemo(() => {
+    const visible = sight(w, g, b);
+    return { visible, buildings: views(w, g, b, visible) };
+  }, [w, g, b]);
   const ref = useRef<HTMLCanvasElement>(null),
     [center, pan] = useState(pixel(w.tiles[focus[0]])),
     [z, zoom] = useState(44),
@@ -79,6 +85,13 @@ export function Board({
       ctx = canvas.getContext("2d")!,
       imgs = new Map<string, HTMLImageElement>();
     let frame = 0;
+    const refresh = () => {
+      if (!frame)
+        frame = requestAnimationFrame(() => {
+          frame = 0;
+          render();
+        });
+    };
     const museumTiles = new Set(
       layers.heritage ? Object.values(g.heritage.works).map((x) => x.city) : [],
     );
@@ -116,7 +129,10 @@ export function Board({
       g.nations.forEach((n, k) =>
         n.cities.forEach((c) =>
           territory(w, g, c).forEach((j) => {
-            if (faith ? seen.has(c.at) : layers.borders)
+            if (
+              (!k || visible.has(c.at)) &&
+              (faith ? seen.has(c.at) : layers.borders)
+            )
               borders.set(
                 j,
                 faith
@@ -132,6 +148,7 @@ export function Board({
       if (layers.units)
         g.nations.forEach((n, k) =>
           n.units.forEach((u) => {
+            if (k && !visible.has(u.at)) return;
             const stack = stacks.get(u.at) ?? [];
             stack.push({ u, k });
             stacks.set(u.at, stack);
@@ -169,10 +186,7 @@ export function Board({
         if (!imgs.has(url)) {
           const img = new Image();
           imgs.set(url, img);
-          img.onload = () => {
-            cancelAnimationFrame(frame);
-            frame = requestAnimationFrame(render);
-          };
+          img.onload = refresh;
           img.src = url;
         }
         const img = imgs.get(url)!;
@@ -256,8 +270,7 @@ export function Board({
           if (
             faith &&
             seen.has(j) &&
-            (g.spirit.sacred[j] !== undefined ||
-              Object.values(g.spirit.faiths).some((f) => f.holy === j))
+            (g.spirit.sacred[j] !== undefined || buildings.get(j)?.faith)
           )
             paint("/Heritage/Prophet.svg", x - 0.5, y - 0.25, 0.65);
           if (layers.heritage && seen.has(j)) {
@@ -268,7 +281,8 @@ export function Board({
                   h.sites[j] &&
                   !h.sites[j].dug
                 ? "Artifact"
-                : h.protected.includes(j) || museumTiles.has(j)
+                : visible.has(j) &&
+                    (h.protected.includes(j) || museumTiles.has(j))
                   ? "Museum"
                   : "";
             if (mark)
@@ -329,43 +343,55 @@ export function Board({
               }
             }
           }
-          g.nations.forEach((n, k) => {
-            for (const c of n.cities) {
-              const district = Object.keys(c.sites).find(
-                (id) => c.sites[id] === j,
-              );
-              if (district) paint(icon(b.by[district]), x, y, 1.25);
-              if (c.at !== j) continue;
-              if (n.minor) {
-                const v = visual(g, b, n);
-                paint(v.src, x, y, v.size);
-                if (v.emblem) paint(v.emblem, x + 0.54, y - 0.46, 0.54);
-                if (v.damage) paint("/game/fire.svg", x - 0.41, y - 0.32, 0.54);
-              } else paint("/game/city.svg", x, y, 1.65);
-              const size = Math.max(0.25, 12 / z);
+          const art = buildings.get(j);
+          if (art) {
+            const stale = art.owner !== 0 && !visible.has(j);
+            skyline(ctx, x, y, art, layers, z, refresh, stale);
+            if (art.type === "city" || art.type === "settlement") {
+              const size = Math.max(0.25, 11 / z);
+              ctx.save();
               ctx.font = "bold " + size + "px Georgia";
               ctx.textAlign = "center";
+              const count = art.followers[g.spirit.focus] || 0;
               const label =
-                  c.name +
-                  "  ·  " +
-                  (faith
-                    ? g.nations[g.spirit.focus].symbol +
-                      " " +
-                      followers(c, g.spirit.focus) +
-                      "/" +
-                      c.pop
-                    : c.pop) +
-                  ((c.hp ?? 100) < 100 ? " ♥" + c.hp : ""),
-                width = ctx.measureText(label).width + 0.4;
-              ctx.fillStyle = "#0b1d2b";
-              ctx.fillRect(x - width / 2, y - 0.88 - size, width, size * 1.5);
+                (stale ? "~ " : "") +
+                art.name +
+                " / " +
+                (faith
+                  ? g.nations[g.spirit.focus].symbol +
+                    " " +
+                    count +
+                    "/" +
+                    art.pop
+                  : art.pop) +
+                (art.hp < 100 ? " HP " + art.hp : "");
+              const width = Math.min(
+                ctx.measureText(label).width + 0.36,
+                Math.max(1.6, 144 / z),
+              );
+              ctx.fillStyle = "#0b1d2bea";
+              ctx.beginPath();
+              ctx.roundRect(
+                -width / 2 + x,
+                y - 0.85 - size,
+                width,
+                size * 1.44,
+                0.11,
+              );
+              ctx.fill();
               ctx.fillStyle = faith
-                ? palette[reach(c, g.spirit.focus)]
-                : (g.diplomacy.factions[g.nations[k].factionId]?.color ??
-                  colors[k]);
-              ctx.fillText(label, x, y - 0.78);
+                ? palette[
+                    count > art.pop / 2
+                      ? "majority"
+                      : count
+                        ? "partial"
+                        : "none"
+                  ]
+                : art.flag;
+              ctx.fillText(label, x, y - 0.78, width - 0.16);
+              ctx.restore();
             }
-          });
+          }
           const stack = stacks.get(j);
           if (stack) {
             const columns = Math.ceil(Math.sqrt(stack.length));
@@ -516,11 +542,27 @@ export function Board({
     const ro = new ResizeObserver(render);
     ro.observe(canvas);
     return () => {
+      clearUnused(refresh);
       ro.disconnect();
       cancelAnimationFrame(frame);
       imgs.forEach((i) => (i.onload = null));
     };
-  }, [w, g, z, center, target, active, b, sites, faith, layers, tiles, path]);
+  }, [
+    w,
+    g,
+    z,
+    center,
+    target,
+    active,
+    b,
+    sites,
+    faith,
+    layers,
+    tiles,
+    path,
+    visible,
+    buildings,
+  ]);
   const change = (v: number) => zoom(Math.max(16, Math.min(86, v)));
   return (
     <div className="board">

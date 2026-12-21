@@ -1,4 +1,5 @@
 ﻿"use client";
+import { ArchitectureGallery } from "./game/ArchitectureGallery";
 import { ReligionEditor } from "./game/ReligionPanel";
 import { CultureEditor } from "./game/HeritagePanel";
 import { useMemo, useEffect, useState, useRef, ReactNode } from "react";
@@ -663,6 +664,21 @@ export default function Page() {
     if (dialog === "Settings")
       return (
         <>
+          <details>
+            <summary>Architecture studio</summary>
+            <ArchitectureGallery
+              w={w}
+              tile={ui.selection[0]}
+              change={(j, v) => {
+                const before = settings(w);
+                const next = { ...w.architecture };
+                if (v) next[j] = v;
+                else delete next[j];
+                w.architecture = Object.keys(next).length ? next : undefined;
+                ed.commit([before, settings(w)]);
+              }}
+            />
+          </details>
           <ReligionEditor
             w={w}
             change={(s) => {
