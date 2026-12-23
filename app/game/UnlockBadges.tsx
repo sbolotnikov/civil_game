@@ -1,3 +1,4 @@
+import { GameIcon } from "./GameIcon";
 import type { Def, Book } from "./rules";
 import type { Nation, City } from "./engine";
 import { extraNeeds, type Unlock } from "./researchRewards";
@@ -22,7 +23,7 @@ export function Badges({ items }: { items: Unlock[] }) {
     <span className="unlock-strip" aria-label={L.direct}>
       <span aria-hidden="true">&#10022;</span>
       {items.slice(0, 5).map((x) => (
-        <img
+        <GameIcon
           key={x.id}
           alt={x.name}
           title={title(x)}
@@ -58,7 +59,7 @@ export function Unlocks({
     const needs = x.item ? extraNeeds(b, n, c, d, x.item) : [];
     return (
       <div className="unlock-row" key={x.id}>
-        <img alt="" src={src(x)} onError={fallback} />
+        <GameIcon alt="" src={src(x)} onError={fallback} />
         <span>
           {x.name}
           <small>

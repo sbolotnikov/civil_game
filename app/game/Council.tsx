@@ -142,7 +142,7 @@ const benefits: Record<string, string> = {
   research: "+2 science",
   culture: "+2 culture",
   trade: "+3 gold",
-  tolerance: "+2 faith and religious passage",
+  tolerance: "+2 faith and permission to spread religion",
   embassy: "+2 influence",
   alliance: "Mutual defense, military access and +2 production",
   protectorate: "Defend the independent state and gain +2 production",

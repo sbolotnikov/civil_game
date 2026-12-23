@@ -1,3 +1,4 @@
+import WS from "../../public/locales/en/wonderSites.json";
 import {
   alignment,
   ritual,
@@ -23,7 +24,7 @@ import { labelText, say } from "./text";
 import L from "../../public/locales/en/city.json";
 import { allowance, level, promote, replenish } from "./tactics";
 
-import { posture, military, preview, pursuit } from "./battle";
+import { condemn, posture, military, preview, pursuit } from "./battle";
 import { World } from "../engine/model";
 import { getNeighbors } from "../engine/hex";
 import { Book, tracks } from "./rules";
@@ -156,6 +157,7 @@ function auto(w: World, g: Game, b: Book, n: Nation) {
       !visited.has(u.at)
     ) {
       visited.add(u.at);
+      if (n.war.length && condemn(g, b, n, u)) break;
       if (b.by[u.id].domain === "Faith") {
         if (!enabled(g)) break;
         if (u.id === "U15") {
@@ -348,9 +350,14 @@ export function turn(w: World, g: Game, b: Book, pilot = false) {
       if (d && !waiting) {
         const cost = price(w, g, b, n, d);
         if (reason(w, g, b, n, c, d)) {
-          if (d.kind === "District") {
+          if (d.kind === "District" || d.kind === "Wonder") {
             delete c.plans[d.id];
-            if (!i) g.log.push(c.name + " - " + L.lost);
+            if (!i)
+              g.log.push(
+                c.name +
+                  " - " +
+                  (d.kind === "Wonder" ? d.name + " / " + WS.lost : L.lost),
+              );
           }
           c.queue.shift();
         } else if (

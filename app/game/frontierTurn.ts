@@ -33,7 +33,7 @@ import {
   canRoute,
   setRoute,
 } from "./diplomacy";
-import { military, preview, openStep, posture } from "./battle";
+import { condemn, military, preview, openStep, posture } from "./battle";
 import { dist } from "./faith";
 import { missing } from "./market";
 import { build } from "./planner";
@@ -124,7 +124,7 @@ function army(w: World, g: Game, b: Book, n: Nation) {
     targets = foes.flatMap((o) => o.units.filter((u) => seen.has(u.at)));
   const guards = n.units.filter((u) => military(b.by[u.id]));
   for (const [index, u] of guards.entries()) {
-    if (u.mp <= 0) continue;
+    if (u.mp <= 0 || condemn(g, b, n, u)) continue;
     const retreat = u.hp < 45 || m.raid > g.turn;
     if (retreat && u.at === m.home) {
       if (!posture(w, g, b, u, "resting")) posture(w, g, b, u, "fortified");
@@ -263,7 +263,8 @@ function projects(w: World, g: Game, b: Book, n: Nation) {
         : (!count || n.war.length ? 180 : 55) + (d.str ?? 0)
       : d.id === preferred
         ? 100
-        : d.kind === "District" && !Object.keys(c.sites).length
+        : d.kind === "District" &&
+            !Object.keys(c.sites).some((id) => id.startsWith("D"))
           ? 85
           : d.id === "B12"
             ? 63
@@ -273,7 +274,7 @@ function projects(w: World, g: Game, b: Book, n: Nation) {
     .sort((a, b) => score(b) - score(a))
     .find((d) => !missing(n, d).length && !reason(w, g, b, n, c, d));
   if (best) {
-    if (best.kind === "District")
+    if (best.kind === "District" || best.kind === "Wonder")
       c.plans[best.id] = choices(w, g, c, best, b)[0].j;
     c.queue.push(best.id);
     m.task = "Produce " + best.name;

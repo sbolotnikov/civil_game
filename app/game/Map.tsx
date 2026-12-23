@@ -25,6 +25,7 @@ import { preview } from "./battle";
 import { Unit } from "./engine";
 import { Game, territory } from "./engine";
 import { Book, Def } from "./rules";
+import { applyUnitColor } from "./GameIcon";
 import unitPack from "./unitPack.json";
 import { wonderArt } from "./wonderArt";
 export function icon(d: Def) {
@@ -182,14 +183,22 @@ export function Board({
               }
           }
         }
-      function paint(url: string, x: number, y: number, size: number) {
-        if (!imgs.has(url)) {
+      function paint(
+        url: string,
+        x: number,
+        y: number,
+        size: number,
+        accent = "",
+      ) {
+        const key = url + accent;
+        if (!imgs.has(key)) {
           const img = new Image();
-          imgs.set(url, img);
+          imgs.set(key, img);
           img.onload = refresh;
-          img.src = url;
+          if (accent) applyUnitColor(img, url, accent);
+          else img.src = url;
         }
-        const img = imgs.get(url)!;
+        const img = imgs.get(key)!;
         if (img.naturalWidth)
           ctx.drawImage(img, x - size / 2, y - size / 2, size, size);
       }
@@ -490,23 +499,20 @@ export function Board({
           }
         }
 
-      // Finish every civilization backing before painting any unit artwork.
       ctx.save();
-      for (const { k, x, y, size } of tokens) {
-        ctx.beginPath();
-        ctx.arc(x, y, 0.37 * size, 0, Math.PI * 2);
-        ctx.fillStyle =
-          g.diplomacy.factions[g.nations[k].factionId]?.color ?? colors[k];
-        ctx.fill();
-        ctx.strokeStyle = "#092032";
-        ctx.lineWidth = 0.036 * size;
-        ctx.stroke();
-      }
-      for (const { u, x, y, size } of tokens) {
+      for (const { u, k, x, y, size } of tokens) {
         ctx.save();
         ctx.translate(x, y);
         ctx.scale(size, size);
-        paint(icon(b.by[u.id]), 0, 0, 0.65);
+        paint(
+          icon(b.by[u.id]),
+          0,
+          0,
+          0.76,
+          g.diplomacy.factions[g.nations[k].factionId]?.color ??
+            colors[k] ??
+            colors[0],
+        );
         const faith = b.by[u.id].domain === "Faith";
         const health = u.hp < 100 || active === u;
         function bar(top: number, value: number, color: string) {

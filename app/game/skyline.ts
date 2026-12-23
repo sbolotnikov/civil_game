@@ -1,3 +1,4 @@
+import { coloredSource, usesAccent } from "./accent";
 import { artStack } from "./architecture";
 import type { View } from "../engine/architecture";
 import type { Layers } from "./Layers";
@@ -12,16 +13,22 @@ export const missingArt = new Map<string, { fallback: string; uses: number }>();
 export function clearUnused(callback: () => void) {
   for (const x of images.values()) x.waiting.delete(callback);
 }
-function load(urls: string[], refresh: () => void, preview: boolean) {
+function load(
+  urls: string[],
+  refresh: () => void,
+  preview: boolean,
+  color: string,
+) {
   for (const url of urls) {
     if (!url) continue;
-    let entry = images.get(url);
+    const key = usesAccent(url) ? url + color : url;
+    let entry = images.get(key);
     if (!entry) {
       const image = new Image(),
         waiting = new Set<() => void>();
       const item = { image, waiting, failed: false };
       entry = item;
-      images.set(url, item);
+      images.set(key, item);
       function ready() {
         for (const listener of waiting) listener();
         waiting.clear();
@@ -35,10 +42,14 @@ function load(urls: string[], refresh: () => void, preview: boolean) {
         });
         ready();
       };
-      image.src = url;
+      if (usesAccent(url))
+        coloredSource(url, color).then((src) => {
+          image.src = src;
+        });
+      else image.src = url;
       if (images.size > 400)
         for (const [k, v] of images)
-          if (!v.waiting.size && k !== url) {
+          if (!v.waiting.size && k !== key) {
             images.delete(k);
             break;
           }
@@ -114,7 +125,7 @@ export function skyline(
     ctx.fill();
   }
   for (const layer of layers) {
-    const img = load(layer.urls, refresh, preview);
+    const img = load(layer.urls, refresh, preview, v.flag);
     if (!img) continue;
     ctx.save();
     ctx.translate(layer.x, layer.y);

@@ -51,11 +51,17 @@ export function resolveView(
     f = g.diplomacy.factions[n.factionId],
     city = type === "city",
     pending = !city && !c.built.includes(type);
-  const done = c.built.filter((k) => belongs(b, k, type)),
+  const done = c.built.filter(
+      (k) => belongs(b, k, type) && !(city && c.sites[k] != null),
+    ),
     head = c.queue[0],
     next = b.by[head];
   const building =
-    next && (pending ? head === type : belongs(b, head, type)) ? head : "";
+    next &&
+    !(city && c.plans[head] != null) &&
+    (pending ? head === type : belongs(b, head, type))
+      ? head
+      : "";
   const sacred =
     g.spirit.cities[c.at]?.shrine ??
     Number(Object.keys(c.followers).find((k) => c.followers[k] > c.pop / 2));
@@ -113,6 +119,7 @@ export function resolveView(
     followers: city ? { ...c.followers } : {},
     pillaged: false,
   };
+  if (type.startsWith("W")) return result;
   const override = w.architecture?.[j];
   if (!override) return result;
   return {
@@ -177,6 +184,7 @@ export function observe(w: World, g: Game, b: Book) {
 export const entries: Record<string, string> = matrix.entries;
 export const types = matrix.types;
 export function baseKey(v: View, l: Layers) {
+  if (v.type.startsWith("W")) return v.type;
   if (v.type === "ruin") return "ruin";
   if (v.type === "settlement") return "settlement_" + v.stage;
   if (v.density === "empty") return "foundation";
@@ -187,6 +195,10 @@ export function baseKey(v: View, l: Layers) {
   return type + "_" + (l.evolution ? v.era : "ancient") + "_" + size;
 }
 export function sources(v: View, l: Layers) {
+  if (v.type.startsWith("W"))
+    return v.density === "empty"
+      ? [entries.foundation]
+      : [wonderArt(v.type) ?? "/game/book.svg", "/game/book.svg"];
   const legacy =
     v.type === "city"
       ? "/game/city.svg"
@@ -201,6 +213,9 @@ export function sources(v: View, l: Layers) {
         ...new Set(
           [
             entries[key],
+            ...(v.type === "city" && entries[key]?.includes("city_center_")
+              ? ["/assets/cities/" + key.split("_")[1] + "/" + key + ".svg"]
+              : []),
             entries[key.replace(/_(medium|large)$/, "_small")],
             entries[
               key.replace(

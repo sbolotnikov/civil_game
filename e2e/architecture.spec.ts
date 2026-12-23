@@ -30,6 +30,32 @@ test("architecture preview and all four eras", async ({ page }, info) => {
       }),
     )
     .toBeGreaterThan(5000);
+  const choose = gallery.locator('input[type="color"]').first();
+  async function checkColor(color: string) {
+    await choose.fill(color);
+    await expect
+      .poll(
+        () =>
+          preview.evaluate((c, hex) => {
+            const pixels = (c as HTMLCanvasElement)
+              .getContext("2d")!
+              .getImageData(0, 0, 155, 240).data;
+            const rgb = parseInt(hex.slice(1), 16);
+            let count = 0;
+            for (let i = 0; i < pixels.length; i += 4)
+              if (
+                ((pixels[i] << 16) | (pixels[i + 1] << 8) | pixels[i + 2]) ===
+                rgb
+              )
+                count++;
+            return count;
+          }, color),
+        { timeout: 20000 },
+      )
+      .toBeGreaterThan(10);
+  }
+  await checkColor("#ee01ad");
+  await checkColor("#01eeee");
   const modern = await preview.screenshot();
   await gallery
     .locator(".arch-grid")
@@ -48,6 +74,7 @@ test("architecture preview and all four eras", async ({ page }, info) => {
     .screenshot({ path: info.outputPath("eras.png") });
   await page.setViewportSize({ width: 1280, height: 720 });
   await gallery.getByLabel(/^Subject/).selectOption("D8");
+  await checkColor("#f102bc");
   await gallery.getByLabel("mirror", { exact: true }).check();
   await gallery.getByLabel("pillaged", { exact: true }).check();
   await expect(preview).toHaveAttribute("aria-label", "harbor ancient small");

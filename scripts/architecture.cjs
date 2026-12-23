@@ -394,7 +394,14 @@ function emit(key, dir) {
     if (n === 2) block(69, 57, 7, 38, "plain");
   }
 
-  const url = "/assets/" + dir + "/" + key + ".svg",
+  const alternate =
+    "/assets/cities/" +
+    key.replace(/^city_(\w+)_(\w+)$/, "city_center_$2_$1") +
+    ".svg";
+  const url =
+      key.startsWith("city_") && fs.existsSync("public" + alternate)
+        ? alternate
+        : "/assets/" + dir + "/" + key + ".svg",
     file = path.join("public", url);
   const body =
     '<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100" stroke-linejoin="round" stroke-linecap="round"><title>' +
@@ -421,7 +428,7 @@ function emit(key, dir) {
       svg,
     ) ||
     svg.includes("NaN") ||
-    svg.length > 60000
+    svg.length > (/^(city|agriculture)_/.test(key) ? 100000 : 60000)
   )
     issues.push(key + " invalid");
 }

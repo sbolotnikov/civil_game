@@ -21,7 +21,15 @@ import {
 } from "./engine";
 import { movement, riverRoute, promote, level } from "./tactics";
 import { restoreRoster } from "./rules";
-import { passable, fight, preview, posture } from "./battle";
+import {
+  condemn,
+  condemnTarget,
+  openStep,
+  passable,
+  fight,
+  preview,
+  posture,
+} from "./battle";
 import { standard as b } from "./rules";
 import { order } from "./orders";
 import { readGame } from "./save";
@@ -516,4 +524,51 @@ it("keeps a second step in woods and lets scouts cross three rough tiles", () =>
   expect(reachable(map, g, b, u).has(523)).toBe(false);
   u.id = "U26";
   expect(reachable(map, g, b, u).get(523)?.cost).toBe(3);
+});
+
+it("separates military movement from wartime condemnation and protects clergy at peace", () => {
+  const { map, g, n, o, u, j, def, a } = arena();
+  def.id = "U17";
+  n.war = [];
+  o.war = [];
+  expect(preview(map, g, b, n, u, j)).toBeUndefined();
+  expect(fight(map, g, b, n, u, j)).toBe(false);
+  expect(reachable(map, g, b, u).has(j)).toBe(true);
+  expect(move(map, g, b, n, u, j)).toBe(true);
+  u.mp = 2;
+  expect(condemn(g, b, n, u)).toBe(false);
+  expect(def.hp).toBe(100);
+  n.war = [1];
+  o.war = [0];
+  u.at = a.id;
+  expect(preview(map, g, b, n, u, j)).toBeUndefined();
+  expect(preview(map, g, b, n, unit("U27", a.id, b), j)).toBeUndefined();
+  expect(condemnTarget(g, b, n, u)).toBeUndefined();
+  expect(move(map, g, b, n, u, j)).toBe(true);
+  expect(o.units).toContain(def);
+  u.mp = 0;
+  expect(condemn(g, b, n, u)).toBe(false);
+  u.mp = 1;
+  expect(condemnTarget(g, b, n, u)?.rival).toBe(def);
+  expect(condemn(g, b, n, u)).toBe(true);
+  expect(o.units).not.toContain(def);
+  expect(u.mp).toBe(0);
+});
+it("keeps rival faith units distinct from a military stack", () => {
+  const { map, g, n, o, u, j, def } = arena();
+  const visitor = unit("U17", j, b);
+  o.units.unshift(visitor);
+  expect(preview(map, g, b, n, u, j)?.defender).toBe(def);
+  n.war = [];
+  o.war = [];
+  n.known.push("R3");
+  u.id = "U16";
+  expect(openStep(map, g, b, n, u, j)).toBe(false);
+  expect(debate(map, g, b, n, u, j)?.rival).toBe(visitor);
+  u.id = "U17";
+  expect(debate(map, g, b, n, u, j)).toBeUndefined();
+  o.units.shift();
+  expect(openStep(map, g, b, n, u, j)).toBe(true);
+  o.cities[0].at = j;
+  expect(openStep(map, g, b, n, u, j)).toBe(false);
 });

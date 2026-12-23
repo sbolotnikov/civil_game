@@ -1,3 +1,4 @@
+import { GameIcon } from "./GameIcon";
 import { ritual, enabled } from "./spirit";
 import type { World } from "../engine/model";
 import { getNeighbors } from "../engine/hex";
@@ -58,6 +59,9 @@ export function FaithOrders({
       </small>
       <progress value={u.resolve} max={100} />
       <p>{roleNote(u.id)}</p>
+      <small>
+        {F.passage} {F.protection}
+      </small>
       {enabled(g) &&
         (u.id === "U15"
           ? ["Pray", "Consecrate"]
@@ -206,7 +210,7 @@ export function FaithOrders({
                   )
                 }
               >
-                <img src={icon(d)} alt="" />
+                <GameIcon src={icon(d)} alt="" />
                 {d.name} / {p.cost} {F.faith}
                 <small>{d.requires.map((k) => b.by[k].name).join(", ")}</small>
               </button>
@@ -239,7 +243,7 @@ export function DebatePanel({
   function row(o: Nation, x: typeof u, power: number, loss: number) {
     return (
       <div className="lineup">
-        <img
+        <GameIcon
           style={rim(
             g.nations.indexOf(o),
             g.diplomacy.factions[o.factionId]?.color,

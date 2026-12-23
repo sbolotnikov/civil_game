@@ -37,5 +37,10 @@
   "xp": "Spreading faith earns 3 XP. Debates grant 4 XP to the initiator and 2 to the defender.",
   "of": "of",
   "U81": "Inquisitor / Protect a friendly community for twelve turns. Requires a religious district. Cannot preach.",
-  "U82": "Religious Scholar / Teach at home for 25 Science and 15 Culture. Preserve one manuscript per city."
+  "U82": "Religious Scholar / Teach at home for 25 Science and 15 Culture. Preserve one manuscript per city.",
+  "passage": "Cross closed borders and share tiles with troops. Foreign cities and rival clergy block movement. Spread from an adjacent tile. Missions without tolerance can strain relations.",
+  "protection": "At peace only rival clergy can debate you. At war an enemy soldier on your tile can condemn your unit.",
+  "condemn": "Condemn",
+  "condemnHint": "Move onto an enemy faith unit during war to condemn it. This removes the unit and ends movement.",
+  "blocked": "Rival clergy block this tile. Select an eligible faith unit to debate from an adjacent tile."
 }

@@ -1,3 +1,5 @@
+import { wonderRequirement, wonderFits } from "./wonderSites";
+import WS from "../../public/locales/en/wonderSites.json";
 import type { View } from "../engine/architecture";
 import {
   spiritIncome,
@@ -780,11 +782,15 @@ export function reason(
     if (newer) return P.retired + " " + newer.name;
   }
   if (c.built.includes(d.id)) return labelText("Built");
-  if (d.kind === "District") {
+  if (
+    d.kind === "Wonder" &&
+    n.cities.some((o) => o !== c && o.queue.includes(d.id))
+  )
+    return WS.reserved;
+  if (d.kind === "District" || d.kind === "Wonder") {
     if (
-      Object.keys(c.sites).length +
-        Object.keys(c.plans).filter((id) => id !== d.id).length >=
-      capacity(c)
+      d.kind === "District" &&
+      districtCount(c.sites) + districtCount(c.plans, d.id) >= capacity(c)
     )
       return L.full;
     if (c.plans[d.id] != null)
@@ -793,6 +799,8 @@ export function reason(
   }
   return "";
 }
+export const districtCount = (sites: Record<string, number>, except?: string) =>
+  Object.keys(sites).filter((id) => id.startsWith("D") && id !== except).length;
 export const capacity = (c: City) =>
   Math.ceil(c.pop / 3) + Number(c.border >= 40) + Number(c.border >= 250);
 export const recovery = (n: Nation, c: City, b: Book) =>
@@ -801,6 +809,7 @@ export const recovery = (n: Nation, c: City, b: Book) =>
     ? cfg.garrison
     : 0);
 export function requirement(d: Def) {
+  if (d.kind === "Wonder") return wonderRequirement(d.id);
   return (
     (
       {
@@ -842,7 +851,11 @@ export function issue(
         : tile,
     id = d.id,
     near = getNeighbors(w, t).map((i) => w.tiles[i]);
-  if (d.kind === "District" && tile.resource && !t.resource)
+  if (
+    (d.kind === "District" || d.kind === "Wonder") &&
+    tile.resource &&
+    !t.resource
+  )
     return labelText("Unavailable");
   if (t.wonder || g.heritage.parks.includes(j)) return L.protected;
   if (d.terrain && t.terrain !== d.terrain) return d.terrain;
@@ -867,6 +880,10 @@ export function issue(
     g.tiles[j]
   )
     return L.busy;
+  if (d.kind === "Wonder") {
+    if (tile.resource) return L.protected;
+    return wonderFits(w, t, near, id) ? "" : wonderRequirement(id);
+  }
   if (t.resource && !compatible(t.resource, id, water(t))) return L.protected;
   if (id === "D8")
     return t.terrain === "Coast" && near.some((a) => !water(a)) ? "" : L.coast;
@@ -903,7 +920,11 @@ export function projects(
     !c ||
     !n.known.includes(cfg.tech) ||
     g.winner ||
-    g.nations.some((o) => o !== n && o.units.some((u) => u.at === j))
+    g.nations.some(
+      (o) =>
+        o !== n &&
+        o.units.some((u) => u.at === j && b.by[u.id].domain !== "Faith"),
+    )
   )
     return [];
   const land = territory(w, g, c);
@@ -981,7 +1002,19 @@ export function finish(w: World, g: Game, b: Book, n: Nation, c: City, d: Def) {
   } else {
     c.built.push(d.id);
     if (d.id === "W13") n.cities.forEach((x) => x.pop++);
-    if (d.kind === "District") {
+    if (d.kind === "Wonder") {
+      for (const o of g.nations)
+        for (const other of o.cities) {
+          if (other === c || !other.queue.includes(d.id)) continue;
+          other.queue = other.queue.filter((key) => key !== d.id);
+          delete other.plans[d.id];
+          if (o === g.nations[0])
+            g.log.push(
+              other.name + " / " + d.name + " / " + labelText("Already built"),
+            );
+        }
+    }
+    if (d.kind === "District" || d.kind === "Wonder") {
       c.sites[d.id] = c.plans[d.id] ?? choices(w, g, c, d, b)[0].j;
       delete c.plans[d.id];
     }
@@ -1008,7 +1041,7 @@ export function move(
   u.mp = Math.max(0, Math.round((u.mp - cost) * 100) / 100);
   reveal(w, n, b);
   discover(w, g, b, n);
-  crossing(w, g, n, u, from);
+  if (b.by[u.id].domain !== "Faith") crossing(w, g, n, u, from);
   return true;
 }
 export function found(w: World, g: Game, n: Nation, u: Unit) {

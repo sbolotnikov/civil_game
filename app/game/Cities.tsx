@@ -1,6 +1,7 @@
+import { GameIcon } from "./GameIcon";
 import { Fragment, useState } from "react";
 import type { World } from "../engine/model";
-import { capacity, type Game, type income } from "./engine";
+import { capacity, districtCount, type Game, type income } from "./engine";
 import type { Book } from "./rules";
 import { cityReport, type CityRow } from "./cityReport";
 import { icon } from "./Map";
@@ -134,7 +135,7 @@ export function Cities({
       case "Project":
         return (
           <button className="city-project" onClick={() => visit(i, "Build")}>
-            <img src={d ? icon(d) : "/game/gear.svg"} alt="" />
+            <GameIcon src={d ? icon(d) : "/game/gear.svg"} alt="" />
             <span>
               {d?.name || L.choose}
               {d && <progress value={Math.min(c.work, cost)} max={cost} />}
@@ -332,7 +333,7 @@ export function Cities({
                         <p>
                           {L.food} {fmt(r.c.food)} / {r.threshold} &middot;{" "}
                           {L.workers} {r.worked.length}/{r.land.length} &middot;{" "}
-                          {L.districts} {Object.keys(r.c.sites).length}/
+                          {L.districts} {districtCount(r.c.sites)}/
                           {capacity(r.c)} &middot; {L.focus}{" "}
                           {labelText(r.c.focus || L.balance)}
                         </p>

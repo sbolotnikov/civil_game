@@ -1,7 +1,7 @@
 {
   "outside": "Choose a tile inside this city's borders.",
   "protected": "Resources and natural wonders are protected.",
-  "busy": "City center, district, reserved site or existing improvement.",
+  "busy": "City center, district, world wonder, reserved site or existing improvement.",
   "coast": "Requires coastal water next to land.",
   "sea": "Requires open ocean.",
   "land": "Requires buildable land.",

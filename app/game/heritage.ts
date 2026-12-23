@@ -416,7 +416,12 @@ export function field(
   if (
     park &&
     (owner !== i ||
-      n.cities.some((c) => c.at === j || Object.values(c.sites).includes(j)))
+      n.cities.some(
+        (c) =>
+          c.at === j ||
+          Object.values(c.sites).includes(j) ||
+          Object.values(c.plans).includes(j),
+      ))
   )
     return false;
   if (owner >= 0 && owner !== i) {

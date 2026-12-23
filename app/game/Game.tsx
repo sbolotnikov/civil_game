@@ -1,3 +1,4 @@
+import { GameIcon } from "./GameIcon";
 import { ArchitectureGallery } from "./ArchitectureGallery";
 import { SpiritualLife } from "./ReligionPanel";
 import { reconcile } from "./heritage";
@@ -27,7 +28,14 @@ import { classGuide, fires, line, restricted } from "./classes";
 import names from "../../public/locales/en/classes.json";
 import { restoreRoster } from "./rules";
 import { allowance } from "./tactics";
-import { preview, military, pursuit, openStep } from "./battle";
+import {
+  condemn,
+  condemnTarget,
+  preview,
+  military,
+  pursuit,
+  openStep,
+} from "./battle";
 import { price as buildPrice } from "./routes";
 import { order } from "./orders";
 import cfg from "../../public/rules/cities.json";
@@ -65,6 +73,7 @@ import {
   replacement,
   finish,
   capacity,
+  districtCount,
   choices,
   issue,
   recovery,
@@ -715,7 +724,8 @@ function Match({
     city(a.cities.length - 1);
     notifyReward(s.name + " / " + s.history.at(-1));
   }
-  const special = u && order(w, g, n, u, b),
+  const heretic = u && condemnTarget(g, b, n, u),
+    special = u && order(w, g, n, u, b),
     challenge = u && debate(w, g, b, n, u, target),
     battle = u && preview(w, g, b, n, u, target);
   function select(j: number, execute = false) {
@@ -733,7 +743,7 @@ function Match({
       return;
     }
     showTile(false);
-    if (preview(w, g, b, n, u, j)) return;
+    if (preview(w, g, b, n, u, j) || debate(w, g, b, n, u, j)) return;
     if (u && u.at !== j) {
       act((a, c, v) => {
         if (march(w, v, b, a.units[ui], itinerary(tiles, j))) {
@@ -741,15 +751,27 @@ function Match({
           if (j !== target && tiles.get(j)?.from !== u.at) center([j]);
         } else
           say(
-            v.nations.some(
-              (o, k) =>
-                k > 0 &&
-                !a.war.includes(k) &&
-                (o.units.some((x) => x.at === j) ||
-                  o.cities.some((x) => x.at === j)),
-            )
-              ? tr("peace")
-              : tr("blocked"),
+            b.by[u.id].domain === "Faith"
+              ? v.nations.some(
+                  (o) =>
+                    o !== a &&
+                    o.units.some(
+                      (x) => x.at === j && b.by[x.id].domain === "Faith",
+                    ),
+                )
+                ? R.blocked
+                : tr("blocked")
+              : v.nations.some(
+                    (o, k) =>
+                      k > 0 &&
+                      !a.war.includes(k) &&
+                      (o.units.some(
+                        (x) => x.at === j && b.by[x.id].domain !== "Faith",
+                      ) ||
+                        o.cities.some((x) => x.at === j)),
+                  )
+                ? tr("peace")
+                : tr("blocked"),
           );
       });
       return;
@@ -806,7 +828,7 @@ function Match({
         />
         <section className="sidebar">
           <h2>
-            <img alt="" src={icon(d)} />
+            <GameIcon alt="" src={icon(d)} />
             {d.name}
           </h2>
           <b>
@@ -1079,7 +1101,7 @@ function Match({
                 {fmt(battle.resistance)}
               </small>
               <div className="lineup">
-                <img src={icon(b.by[u.id])} alt="" />
+                <GameIcon src={icon(b.by[u.id])} alt="" />
                 <span>
                   <small>
                     {n.name} · {tr("loss")} {battle.counter}
@@ -1088,15 +1110,11 @@ function Match({
                 </span>
               </div>
               <div className="lineup">
-                <img
-                  style={
-                    battle.defender
-                      ? rim(
-                          g.nations.indexOf(battle.enemy),
-                          g.diplomacy.factions[battle.enemy.factionId]?.color,
-                        )
-                      : undefined
-                  }
+                <GameIcon
+                  style={rim(
+                    g.nations.indexOf(battle.enemy),
+                    g.diplomacy.factions[battle.enemy.factionId]?.color,
+                  )}
                   src={
                     battle.defender
                       ? icon(b.by[battle.defender.id])
@@ -1227,7 +1245,7 @@ function Match({
               <>
                 <div className="unit-guide">
                   <div className="lineup">
-                    <img src={icon(b.by[u.id])} alt="" />
+                    <GameIcon src={icon(b.by[u.id])} alt="" />
                     <strong>{b.by[u.id].name}</strong>
                   </div>
                   <small>
@@ -1357,13 +1375,33 @@ function Match({
                       {special.label}
                     </button>
                   )}
+                  {heretic && (
+                    <button
+                      title={R.condemnHint}
+                      onClick={() =>
+                        act((a, c, v) => condemn(v, b, a, a.units[ui]))
+                      }
+                    >
+                      {R.condemn} / {heretic.enemy.name} /{" "}
+                      {b.by[heretic.rival.id].name}
+                    </button>
+                  )}
+                  {military(b.by[u.id]) &&
+                    n.war.length > 0 &&
+                    b.by[u.id].domain !== "Air" && (
+                      <small>{R.condemnHint}</small>
+                    )}
                   {military(b.by[u.id]) && n.war.length > 0 && u.mp > 0 && (
                     <button
                       onClick={() => {
                         act((a, c, v) => {
                           const x = a.units[ui],
                             visited = new Set<number>();
-                          while (x.mp > 0 && !visited.has(x.at)) {
+                          while (
+                            x.mp > 0 &&
+                            !visited.has(x.at) &&
+                            !condemnTarget(v, b, a, x)
+                          ) {
                             visited.add(x.at);
                             const j = pursuit(w, v, b, a, x);
                             if (j < 0 || visited.has(j)) break;
@@ -1518,7 +1556,7 @@ function Match({
               {n.name} / {b.balance.eras[era(b, n)]} · {g.speed} {saved}
             </small>
             <h2>
-              <img alt="" src="/game/city.svg" />
+              <GameIcon alt="" src="/game/city.svg" />
               <select
                 value={ci}
                 onChange={(e) => {
@@ -1582,14 +1620,16 @@ function Match({
                 go("Build");
               }}
             >
-              {L.slots}{" "}
-              {Object.keys(c.sites).length + Object.keys(c.plans).length}/
+              {L.slots} {districtCount(c.sites) + districtCount(c.plans)}/
               {capacity(c)} / {L.border} {fmt(c.border)}
               {c.border < 250 ? " / " + (c.border < 40 ? 40 : 250) : ""}
             </button>
             <progress max={growth(b, c.pop)} value={c.food} />
             <button className="project" onClick={() => go("Build")}>
-              <img src={project ? icon(project) : "/game/gear.svg"} alt="" />
+              <GameIcon
+                src={project ? icon(project) : "/game/gear.svg"}
+                alt=""
+              />
               {project
                 ? project.name + " · " + fmt(c.work) + "/" + cost(project)
                 : labelText("Choose production")}{" "}
@@ -1627,7 +1667,7 @@ function Match({
                     jump(x.at);
                   }}
                 >
-                  <img src={icon(b.by[x.id])} alt="" />
+                  <GameIcon src={icon(b.by[x.id])} alt="" />
                   {b.by[x.id].name} · {x.mp}/{allowance(b.by[x.id], n)}{" "}
                   {military(b.by[x.id]) &&
                     level(x) > x.promotions.length &&
@@ -1865,6 +1905,7 @@ function Match({
                             )}
                           </>
                         )}
+                        {d.kind === "Wonder" && <small>{requirement(d)}</small>}
                         {d.id === "U4" && <small>{P.settler}</small>}
                         {d.kind === "Unit" && (
                           <small>
@@ -1923,22 +1964,24 @@ function Match({
                                   c.queue.includes(d.id) && kind !== "Unit"
                                 }
                                 onClick={() =>
-                                  kind === "District"
+                                  kind === "District" || kind === "Wonder"
                                     ? plan(d)
                                     : act((a, s) => s.queue.push(d.id))
                                 }
                               >
-                                ＋ {cost(d)} ⚙ {kind === "District" && L.place}
+                                ＋ {cost(d)} ⚙{" "}
+                                {(kind === "District" || kind === "Wonder") &&
+                                  L.place}
                               </button>
                             )}
                             <button
                               disabled={
-                                (kind === "District" &&
+                                ((kind === "District" || kind === "Wonder") &&
                                   c.queue.includes(d.id)) ||
                                 (faith ? n.points.Faith || 0 : n.gold) < buy
                               }
                               onClick={() =>
-                                kind === "District"
+                                kind === "District" || kind === "Wonder"
                                   ? plan(d, buy)
                                   : act((a, s, v) => {
                                       if (finish(w, v, b, a, s, d)) {
@@ -2325,7 +2368,7 @@ function Match({
                 <h3>{title}</h3>
                 {rows.map(({ line, d }, j) => (
                   <div key={j}>
-                    {d && <img alt="" src={icon(d)} />}
+                    {d && <GameIcon alt="" src={icon(d)} />}
                     {d && tracks.includes(d.kind) ? d.name : line}
                   </div>
                 ))}

@@ -21,7 +21,7 @@ import { community, frontier } from "../engine/frontier";
 import { z } from "zod";
 import { World } from "../engine/model";
 import { Book } from "./rules";
-import { Game } from "./engine";
+import { choices, type Game } from "./engine";
 export function readGame(raw: unknown, w: World, b: Book): Game {
   const num = z.number(),
     str = z.string(),
@@ -201,6 +201,14 @@ export function readGame(raw: unknown, w: World, b: Book): Game {
     }
   });
   configure(parsed, w.seed);
+  // Older queues predate selected wonder sites. Keep completed legacy wonders at the center.
+  for (const n of parsed.nations)
+    for (const c of n.cities)
+      for (const id of c.queue) {
+        if (b.by[id].kind !== "Wonder" || c.plans[id] != null) continue;
+        const site = choices(w, parsed, c, b.by[id], b)[0];
+        if (site) c.plans[id] = site.j;
+      }
   discover(w, parsed, b);
   if (raw && typeof raw === "object" && !("heritage" in raw))
     seedCulture({ ...w, heritageSetup: undefined }, parsed, b);

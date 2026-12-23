@@ -1,4 +1,4 @@
-﻿import unitPack from "../app/game/unitPack.json";
+import unitPack from "../app/game/unitPack.json";
 import { mapId } from "../app/game/recovery";
 import { test, expect } from "@playwright/test";
 import { readFile } from "node:fs/promises";
@@ -324,6 +324,65 @@ test("inspect a destination before moving", async ({ page }) => {
   await expect(game.locator(".tile-info")).toContainText("Tribal Guard");
 });
 
+test("unit artwork uses the faction accent without a disc", async ({
+  page,
+}, info) => {
+  await page.addInitScript(() => {
+    const draw = CanvasRenderingContext2D.prototype.drawImage;
+    CanvasRenderingContext2D.prototype.drawImage = function (
+      this: CanvasRenderingContext2D,
+      ...args: Parameters<typeof draw>
+    ) {
+      const img = args[0];
+      if (
+        img instanceof HTMLImageElement &&
+        img.src.endsWith("/Unit_pack/gatherer.svg") &&
+        img.currentSrc.startsWith("data:")
+      ) {
+        const svg = decodeURIComponent(img.currentSrc.split(",")[1]);
+        const color = document
+          .querySelector<HTMLElement>(".play")
+          ?.style.getPropertyValue("--unit-rim")
+          .trim();
+        if (
+          color &&
+          svg.toLowerCase().includes(color.toLowerCase()) &&
+          !/#5d8584/i.test(svg)
+        )
+          this.canvas.dataset.unitPainted = "yes";
+      }
+      return draw.apply(this, args);
+    } as typeof draw;
+  });
+  await page.goto("/");
+  await page.locator(".game-start").click();
+  const unit = page.locator('img[src$="/Unit_pack/gatherer.svg"]').first();
+  await expect(unit).toHaveCSS("background-image", "none");
+  await expect(unit).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+  await expect
+    .poll(
+      () =>
+        unit.evaluate((img: HTMLImageElement) => {
+          const color = getComputedStyle(img)
+            .getPropertyValue("--unit-rim")
+            .trim();
+          const svg = decodeURIComponent(img.currentSrc.split(",")[1] || "");
+          return (
+            !!color &&
+            svg.toLowerCase().includes(color.toLowerCase()) &&
+            !/#5d8584/i.test(svg) &&
+            img.naturalWidth > 0
+          );
+        }),
+      { timeout: 30000 },
+    )
+    .toBe(true);
+  await expect(
+    page.locator('canvas[data-unit-painted="yes"]').first(),
+  ).toBeVisible({ timeout: 30000 });
+  await page.screenshot({ path: info.outputPath("units.png") });
+});
+
 test("shows the new Settler artwork and separate military paths", async ({
   page,
 }) => {
@@ -519,6 +578,43 @@ test("compare cities, sort production and manage the selected queue", async ({
   await expect(game.locator(".sidebar h2 select")).toHaveValue("1");
 });
 
+test("wartime condemnation requires an explicit military order", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.locator(".game-start").click();
+  const game = page.locator(".empires");
+  await game.locator(".tabs").getByText("Game", { exact: true }).click();
+  const wait = page.waitForEvent("download");
+  await game.getByText("Download game").click();
+  const s = JSON.parse(await readFile(await (await wait).path(), "utf8"));
+  const [n, o] = s.g.nations;
+  o.units = [{ ...n.units[1], id: "U16", charges: 3 }];
+  for (const war of [false, true]) {
+    n.war = war ? [1] : [];
+    o.war = war ? [0] : [];
+    if (war)
+      await game.locator(".tabs").getByText("Game", { exact: true }).click();
+    await game.locator("input[type=file]").setInputFiles({
+      name: war ? "hostile.json" : "peace.json",
+      mimeType: "application/json",
+      buffer: Buffer.from(JSON.stringify(s)),
+    });
+    await game
+      .locator(".sidebar button")
+      .filter({ hasText: "Tribal Guard" })
+      .click();
+    const action = game.getByRole("button", { name: /Condemn .*Priest/ });
+    if (!war) {
+      await expect(action).toHaveCount(0);
+      continue;
+    }
+    await action.click();
+    await expect(game.locator(".chronicle")).toContainText("Condemn");
+    await expect(action).toHaveCount(0);
+  }
+});
+
 test("faith paths, colored badges and a debate at peace", async ({ page }) => {
   await page.goto("/");
   await page.locator(".game-start").click();
@@ -555,15 +651,14 @@ test("faith paths, colored badges and a debate at peace", async ({ page }) => {
     .click();
   const dialog = game.getByRole("dialog", { name: "Religious debate" });
   await expect(dialog).toContainText("Retreat");
-  for (const [i, color] of [
-    "rgb(255, 215, 127)",
-    "rgb(100, 227, 255)",
-  ].entries()) {
+  for (const [i, owner] of [n, o].entries()) {
     const img = dialog.locator("img").nth(i);
-    await expect(img).toHaveCSS("border-radius", "0px");
+    await expect(img).toHaveCSS("background-image", "none");
     expect(
-      await img.evaluate((el) => getComputedStyle(el).backgroundImage),
-    ).toContain(color);
+      await img.evaluate((el) =>
+        getComputedStyle(el).getPropertyValue("--unit-rim").trim(),
+      ),
+    ).toBe(s.g.diplomacy.factions[owner.factionId].color);
   }
   await page.screenshot({ path: "shotDebate.png" });
   await dialog.getByText("Begin debate").click();

@@ -1,3 +1,4 @@
+import { GameIcon } from "./GameIcon";
 import { labelText } from "./text";
 import S from "../../public/locales/en/strategy.json";
 import P from "../../public/locales/en/progression.json";
@@ -28,7 +29,7 @@ export function clean(b: Book) {
 export function Card({ d }: { d: Def }) {
   return (
     <>
-      <img
+      <GameIcon
         src={icon(d)}
         alt=""
         onError={(e) => {
@@ -413,7 +414,11 @@ export function Codex({
                         <small>{U.eraNote}</small>
                         {byEra[i].map((x) => (
                           <span key={x.id}>
-                            <img src={icon(x.item!)} alt="" draggable={false} />
+                            <GameIcon
+                              src={icon(x.item!)}
+                              alt=""
+                              draggable={false}
+                            />
                             {x.name}
                             <small>{x.kind}</small>
                           </span>
@@ -472,7 +477,7 @@ export function Codex({
                       }}
                       onClick={() => select(a)}
                     >
-                      <img src={icon(a)} alt="" />
+                      <GameIcon src={icon(a)} alt="" />
                       <span>
                         {a.name}
                         <small>
@@ -519,7 +524,7 @@ export function Codex({
         )}
         <section key={tree ? id : "details"}>
           <h2>
-            <img src={icon(d)} alt="" />
+            <GameIcon src={icon(d)} alt="" />
             {d.name}
           </h2>
           {edit ? (

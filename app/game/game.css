@@ -1001,13 +1001,8 @@
 }
 
 .empires img[src^="/game/Unit/"] {
-  background: radial-gradient(
-    circle closest-side,
-    var(--unit-rim, #ffd77f) 92%,
-    #0c1f2b 94% 98%,
-    transparent 100%
-  );
-  padding: 0.12em;
+  background: transparent;
+  padding: 0;
   box-sizing: border-box;
   border-radius: 0;
   border: 0;

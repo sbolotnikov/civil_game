@@ -1,0 +1,22 @@
+{
+  "meadow": "Flat grassland or plains.",
+  "desert": "Flat desert.",
+  "river": "Land along a river.",
+  "coastalLand": "Land adjoining coastal water.",
+  "coast": "Coastal water adjoining land.",
+  "hill": "Hills.",
+  "flat": "Flat land.",
+  "dry": "Desert, including desert hills.",
+  "fresh": "Land beside a river or lake.",
+  "highland": "Hills beside a mountain.",
+  "forestHill": "Wooded hills.",
+  "cold": "Land on tundra or snow.",
+  "plain": "Flat plains or tundra.",
+  "canal": "Flat land between two non-adjacent bodies of water.",
+  "mountain": "Land beside a mountain.",
+  "green": "Woodland, grassland or plains.",
+  "land": "Buildable land.",
+  "lost": "Wonder canceled. Site or requirements changed.",
+  "sites": "Districts and wonders",
+  "reserved": "Already reserved by another city."
+}

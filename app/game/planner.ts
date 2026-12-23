@@ -486,7 +486,8 @@ function production(w: World, g: Game, b: Book, n: Nation, a: Assessment) {
       continue;
     }
     const d = top.d;
-    if (d.kind === "District") c.plans[d.id] = choices(w, g, c, d, b)[0].j;
+    if (d.kind === "District" || d.kind === "Wonder")
+      c.plans[d.id] = choices(w, g, c, d, b)[0].j;
     c.queue.push(d.id);
     p.decisions.push(
       c.name +

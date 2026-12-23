@@ -1,3 +1,4 @@
+import { GameIcon } from "./GameIcon";
 import { partnership } from "./cooperation";
 import { useState } from "react";
 import { keys, type Frontier } from "../engine/frontier";
@@ -171,7 +172,12 @@ export function CommunityCard({ w, g, b, o, play }: { o: Nation } & Props) {
           </small>
           {f.stage >= 3 && (
             <p>
-              <img className="crest" alt="" src={visual(g, b, o).emblem} />
+              <GameIcon
+                accent={f.color}
+                className="crest"
+                alt=""
+                src={visual(g, b, o).emblem}
+              />
               {m.school} /{" "}
               {f.stage === 4
                 ? R.abilities[m.school][0] +

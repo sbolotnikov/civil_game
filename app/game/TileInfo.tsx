@@ -1,3 +1,5 @@
+import WS from "../../public/locales/en/wonderSites.json";
+import { GameIcon } from "./GameIcon";
 import { CommunityCard } from "./Frontier";
 import { allowance } from "./tactics";
 import { keep, classGuide } from "./classes";
@@ -42,7 +44,7 @@ export function tileSite(g: Game, j: number) {
 function entry(d: Def) {
   return (
     <div key={d.id} className="tile-row">
-      <img src={icon(d)} alt="" />
+      <GameIcon src={icon(d)} alt="" />
       <div>
         {d.name}
         <small>
@@ -107,11 +109,17 @@ export function TileInfo({
   const inside = (d: Def) =>
     d.kind === "Building"
       ? (d.district || "") === (district?.name || "")
-      : !district && d.kind === "Wonder";
+      : d.kind === "Wonder" &&
+        (district
+          ? district.id === d.id
+          : site?.city.sites[d.id] == null && site?.city.plans[d.id] == null);
   const contents = site?.city.built.map((id) => b.by[id]).filter(inside) ?? [];
   const units = g.nations.flatMap((o) =>
     o.units.flatMap((u, i) => (u.at === j ? [{ o, u, i }] : [])),
   );
+  const siteOwner = site && g.nations.find((o) => o.cities.includes(site.city));
+  const siteAccent =
+    siteOwner && g.diplomacy.factions[siteOwner.factionId]?.color;
   const center = site && !district ? site.city : undefined,
     rounded = (x: number) => Number(x.toFixed(1));
   const wonder = t.wonder && lookupDefinition(w, t.wonder),
@@ -298,7 +306,7 @@ export function TileInfo({
               ) === u;
             const row = (
               <>
-                <img
+                <GameIcon
                   style={rim(
                     g.nations.indexOf(o),
                     g.diplomacy.factions[o.factionId]?.color,
@@ -415,11 +423,11 @@ export function TileInfo({
           })}
         </>
       )}
-      {site && (
+      {site && district?.kind !== "Wonder" && (
         <>
           {district && (
             <div className="tile-row">
-              <img src={icon(district)} alt="" />
+              <GameIcon accent={siteAccent} src={icon(district)} alt="" />
               {district.mods
                 .map(
                   (m) =>
@@ -451,12 +459,12 @@ export function TileInfo({
               ))}
           {!district && Object.keys(site.city.sites).length > 0 && (
             <>
-              <h3>{tr("districts")}</h3>
+              <h3>{WS.sites}</h3>
               {Object.entries(site.city.sites)
                 .filter(([, at]) => n.seen.includes(at))
                 .map(([id, at]) => (
                   <button key={id} onClick={() => visit(at)}>
-                    <img alt="" src={icon(b.by[id])} />
+                    <GameIcon accent={siteAccent} alt="" src={icon(b.by[id])} />
                     {b.by[id].name} ›
                   </button>
                 ))}
@@ -539,7 +547,7 @@ export function TileInfo({
                   disabled={n.gold < cfg.contract + d.cost}
                   onClick={() => improve(d.id)}
                 >
-                  <img width="22" alt="" src={icon(d)} />
+                  <GameIcon width="22" alt="" src={icon(d)} />
                   {d.name} {cfg.contract + d.cost} &#9673;{" "}
                   <small>{d.info}</small>
                 </button>

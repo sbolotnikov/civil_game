@@ -1,3 +1,4 @@
+import { GameIcon } from "./GameIcon";
 import { useEffect, useRef, useState } from "react";
 import { view, periods, scales, type View } from "../engine/architecture";
 import {
@@ -247,7 +248,10 @@ export function ArchitectureGallery({
                   Select city or district
                 </option>
                 {g.nations[0].cities.flatMap((c, i) =>
-                  ["city", ...Object.keys(c.sites)].map((k) => (
+                  [
+                    "city",
+                    ...Object.keys(c.sites).filter((k) => k.startsWith("D")),
+                  ].map((k) => (
                     <option value={i + "/" + k} key={i + k}>
                       {c.name} / {label(k, b)}
                     </option>
@@ -535,7 +539,8 @@ export function ArchitectureGallery({
                     set({ ...x, flag: v.flag, capital: id === "city" })
                   }
                 >
-                  <img
+                  <GameIcon
+                    accent={v.flag}
                     src={entries[key]}
                     loading="lazy"
                     alt=""

@@ -5,7 +5,7 @@ const id = z.number().int().nonnegative();
 export const view = z.object({
   type: z
     .string()
-    .regex(/^(city|D[0-9]+|settlement|ruin)$/)
+    .regex(/^(city|[DW][0-9]+|settlement|ruin)$/)
     .default("city"),
   name: z.string().max(200).default("City"),
   era: z.enum(periods).default("ancient"),

@@ -1,3 +1,4 @@
+import F from "../../public/locales/en/faithUnits.json";
 import { territory } from "./engine";
 import { agreements, relation, interaction, deactivate } from "./diplomacy";
 import {
@@ -57,12 +58,13 @@ export function openStep(
   u: Unit,
   j: number,
 ) {
+  const faith = b.by[u.id].domain === "Faith";
   return (
     u.mp > 0 &&
     getHexDistance(w, w.tiles[u.at], w.tiles[j]) === 1 &&
     passable(w, n, b.by[u.id], j) &&
     !g.nations.some((o) => {
-      if (o === n || !o.cities.length) return false;
+      if (faith || o === n || !o.cities.length) return false;
       const r = relation(g, n.factionId, o.factionId);
       if (
         !r ||
@@ -81,9 +83,7 @@ export function openStep(
         treaties.some(
           (t) =>
             ["access", "alliance"].includes(t.kind) ||
-            (!soldier &&
-              (t.kind === "openBorders" ||
-                (t.kind === "tolerance" && b.by[u.id].domain === "Faith"))),
+            (!soldier && t.kind === "openBorders"),
         )
       )
         return false;
@@ -96,7 +96,10 @@ export function openStep(
     !g.nations.some(
       (o) =>
         o !== n &&
-        (o.units.some((x) => x.at === j) || o.cities.some((c) => c.at === j)),
+        (o.units.some(
+          (x) => x.at === j && (b.by[x.id].domain === "Faith") === faith,
+        ) ||
+          o.cities.some((c) => c.at === j)),
     )
   );
 }
@@ -176,6 +179,49 @@ export function defenseStrength(
     resistance: (base + fort) * factor(defenseMods),
   };
 }
+// Faith occupies a separate layer. Military suppression is an explicit order.
+export function condemnTarget(g: Game, b: Book, n: Nation, u: Unit) {
+  if (
+    g.winner ||
+    u.mp <= 0 ||
+    !military(b.by[u.id]) ||
+    b.by[u.id].domain === "Air" ||
+    !n.units.includes(u)
+  )
+    return;
+  for (const i of n.war) {
+    const enemy = g.nations[i];
+    if (!enemy?.cities.length || enemy === n) continue;
+    const rival = enemy.units.find(
+      (x) => x.at === u.at && b.by[x.id].domain === "Faith",
+    );
+    if (rival) return { enemy, rival };
+  }
+}
+export function condemn(g: Game, b: Book, n: Nation, u: Unit) {
+  const target = condemnTarget(g, b, n, u);
+  if (!target) return false;
+  const { enemy, rival } = target;
+  enemy.units.splice(enemy.units.indexOf(rival), 1);
+  u.mp = 0;
+  u.stance = "ready";
+  interaction(g, n, enemy, "civilian", u.at, {
+    unit: u.id,
+    target: b.by[rival.id].name,
+    action: F.condemn,
+  });
+  if (n === g.nations[0] || enemy === g.nations[0])
+    g.log.push(
+      n.name +
+        " / " +
+        F.condemn +
+        " / " +
+        enemy.name +
+        " / " +
+        b.by[rival.id].name,
+    );
+  return true;
+}
 export function firstDefender(b: Book, stack: Unit[]) {
   return stack
     .filter((x) => military(b.by[x.id]))
@@ -200,10 +246,13 @@ export function preview(
     (o, i) =>
       o.cities.length &&
       n.war.includes(i) &&
-      (o.units.some((x) => x.at === j) || o.cities.some((x) => x.at === j)),
+      (o.units.some((x) => x.at === j && b.by[x.id].domain !== "Faith") ||
+        o.cities.some((x) => x.at === j)),
   );
   if (!enemy) return;
-  const stack = enemy.units.filter((x) => x.at === j);
+  const stack = enemy.units.filter(
+    (x) => x.at === j && b.by[x.id].domain !== "Faith",
+  );
   const city = enemy.cities.find((x) => x.at === j);
   const defender = firstDefender(b, stack) ?? (city ? undefined : stack[0]);
   const target = defender || city;
@@ -382,7 +431,13 @@ export function pursuit(w: World, g: Game, b: Book, n: Nation, u: Unit) {
     enemies.flatMap((o) =>
       [
         ...o.cities.filter((x) => n.seen.includes(x.at)),
-        ...o.units.filter((x) => n.seen.includes(x.at)),
+        ...o.units.filter(
+          (x) =>
+            n.seen.includes(x.at) &&
+            (b.by[x.id].domain !== "Faith" ||
+              (b.by[u.id].domain !== "Air" &&
+                passable(w, n, b.by[u.id], x.at))),
+        ),
       ].map((x) => x.at),
     ),
   );

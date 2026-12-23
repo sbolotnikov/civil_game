@@ -281,7 +281,8 @@ export function growthCheck(g: Game, n: Nation) {
   if (c.pop < r.pop) return "Population " + r.pop;
   if (n.gold < r.wealth) return "Treasury " + r.wealth;
   if (f.stage >= 1 && !c.built.length) return "Infrastructure";
-  if (f.stage >= 2 && !Object.keys(c.sites).length) return "District";
+  if (f.stage >= 2 && !Object.keys(c.sites).some((id) => id.startsWith("D")))
+    return "District";
   if (f.stage === 3) {
     if (c.built.length < 2) return "Two structures";
     if (

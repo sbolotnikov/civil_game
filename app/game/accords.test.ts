@@ -2,7 +2,7 @@ import { expect, it } from "vitest";
 import { generateWorld } from "../engine/generate";
 import { defaults } from "../engine/model";
 import { getNeighbors } from "../engine/hex";
-import { start, income, territory, unit } from "./engine";
+import { move, start, income, territory, unit } from "./engine";
 import { standard as b } from "./rules";
 import {
   agreements,
@@ -145,6 +145,16 @@ it("keeps civilian and military access separate", () => {
     civilian = unit("U1", at, b),
     soldier = unit("U23", at, b);
   expect(openStep(w, g, b, n, civilian, j)).toBe(false);
+  const missionary = unit("U17", at, b);
+  n.units.push(missionary);
+  n.seen.push(j);
+  o.units.push(unit("U23", j, b));
+  expect(openStep(w, g, b, n, missionary, j)).toBe(true);
+  const before = g.diplomacy.serial;
+  expect(move(w, g, b, n, missionary, j)).toBe(true);
+  expect(g.diplomacy.serial).toBe(before);
+  expect(n.war).toEqual([]);
+  o.units.pop();
   sign("openBorders");
   expect(openStep(w, g, b, n, civilian, j)).toBe(true);
   expect(openStep(w, g, b, n, soldier, j)).toBe(false);
