@@ -1,3 +1,7 @@
+import { RecoveryPanel } from "./RecoveryPanel";
+import damageText from "../../public/locales/en/damage.json";
+import { StaffMap } from "./StaffMap";
+import S from "../../public/locales/en/staff.json";
 import { GameIcon } from "./GameIcon";
 import { Fragment, useState } from "react";
 import type { World } from "../engine/model";
@@ -63,12 +67,16 @@ const icons: Partial<Record<Column, string>> = {
 };
 const fmt = (x: number) => String(Number(x.toFixed(1)));
 export function Cities({
+  play,
+  initialCity,
   g,
   w,
   b,
   accounts,
   visit,
 }: {
+  play: (fn: (game: Game) => void) => void;
+  initialCity: number;
   g: Game;
   w: World;
   b: Book;
@@ -79,6 +87,9 @@ export function Cities({
     metric?: string,
   ) => void;
 }) {
+  const [showDamage, setDamage] = useState(false);
+  const [showStaff, toggleStaff] = useState(false),
+    [chosen, choose] = useState(initialCity);
   const [mode, view] = useState<View>("overview"),
     [q, search] = useState(""),
     [filter, select] = useState("all"),
@@ -172,10 +183,16 @@ export function Cities({
               : "\u2014";
       case "Population":
         return (
-          <span title={L.Housing}>
+          <button
+            title={S.title}
+            onClick={() => {
+              choose(i);
+              toggleStaff(true);
+            }}
+          >
             {c.pop}
             <small>/ {fmt(v.Housing)}</small>
-          </span>
+          </button>
         );
       case "Unrest":
         return <span className={c.unrest ? "warn" : ""}>{c.unrest}%</span>;
@@ -232,9 +249,11 @@ export function Cities({
         {(Object.keys(views) as View[]).map((k) => (
           <button
             key={k}
-            aria-pressed={mode === k}
-            className={mode === k ? "sel" : ""}
+            aria-pressed={!showDamage && !showStaff && mode === k}
+            className={!showDamage && !showStaff && mode === k ? "sel" : ""}
             onClick={() => {
+              setDamage(false);
+              toggleStaff(false);
               view(k);
               sort(undefined);
             }}
@@ -242,169 +261,247 @@ export function Cities({
             {L[k]}
           </button>
         ))}
-        <input
-          type="search"
-          placeholder={L.search}
-          aria-label={L.search}
-          value={q}
-          onChange={(e) => search(e.target.value)}
-        />
-        <select
-          aria-label={L.title}
-          value={filter}
-          onChange={(e) => select(e.target.value)}
+        <button
+          className={showStaff ? "sel" : ""}
+          aria-pressed={showStaff}
+          onClick={() => {
+            setDamage(false);
+            toggleStaff(!showStaff);
+          }}
         >
-          {(["all", "alerts", "idle"] as const).map((k) => (
-            <option key={k} value={k}>
-              {L[k]} (
-              {
-                rows.filter((r) =>
-                  k === "idle" ? !r.d : k === "alerts" ? r.issues.length : true,
-                ).length
-              }
-              )
-            </option>
-          ))}
-        </select>
-      </div>
-      <small>
-        {L.perTurn} &middot; {L.turn} {g.turn}
-      </small>
-      <div className="city-scroll">
-        <table aria-label={L.title}>
-          <thead>
-            <tr>
-              {cols.map((k) => (
-                <th
-                  key={k}
-                  scope="col"
-                  aria-sort={
-                    order?.key === k
-                      ? order.dir === 1
-                        ? "ascending"
-                        : "descending"
-                      : "none"
+          {S.title}
+        </button>
+        <button
+          aria-pressed={showDamage}
+          className={showDamage ? "sel" : ""}
+          onClick={() => {
+            toggleStaff(false);
+            setDamage(!showDamage);
+          }}
+        >
+          {damageText.title}
+        </button>
+        {showDamage || showStaff ? (
+          <select
+            aria-label={S.choose}
+            value={chosen}
+            onChange={(e) => choose(+e.target.value)}
+          >
+            {n.cities.map((c, i) => (
+              <option key={c.at} value={i}>
+                {c.name}
+              </option>
+            ))}
+          </select>
+        ) : (
+          <>
+            <input
+              type="search"
+              placeholder={L.search}
+              aria-label={L.search}
+              value={q}
+              onChange={(e) => search(e.target.value)}
+            />
+            <select
+              aria-label={L.title}
+              value={filter}
+              onChange={(e) => select(e.target.value)}
+            >
+              {(["all", "alerts", "idle"] as const).map((k) => (
+                <option key={k} value={k}>
+                  {L[k]} (
+                  {
+                    rows.filter((r) =>
+                      k === "idle"
+                        ? !r.d
+                        : k === "alerts"
+                          ? r.issues.length
+                          : true,
+                    ).length
                   }
-                >
-                  <button
-                    onClick={() =>
-                      sort({
-                        key: k,
-                        dir:
-                          order?.key === k
-                            ? -order.dir
-                            : k === "City" ||
-                                k === "Project" ||
-                                k === "Turns" ||
-                                k === "Growth"
-                              ? 1
-                              : -1,
-                      })
-                    }
-                  >
-                    {icons[k] && (
-                      <img src={"/game/" + icons[k] + ".svg"} alt="" />
-                    )}
-                    {L[k]}{" "}
-                    {order?.key === k
-                      ? order.dir === 1
-                        ? "\u2191"
-                        : "\u2193"
-                      : "\u2195"}
-                  </button>
-                </th>
+                  )
+                </option>
               ))}
-            </tr>
-          </thead>
-          <tbody>
-            {visible.map((r) => (
-              <Fragment key={r.c.at}>
+            </select>
+          </>
+        )}
+      </div>
+      {showDamage ? (
+        <RecoveryPanel
+          w={w}
+          g={g}
+          b={b}
+          c={n.cities[chosen] || n.cities[0]}
+          y={(accounts[chosen] || accounts[0]).y}
+          play={play}
+        />
+      ) : showStaff ? (
+        <StaffMap
+          key={n.cities[chosen]?.at ?? n.cities[0].at}
+          g={g}
+          b={b}
+          w={w}
+          c={n.cities[chosen] || n.cities[0]}
+          account={accounts[chosen] || accounts[0]}
+          edit={(fn) =>
+            play((v) =>
+              fn(v.nations[0].cities[chosen] || v.nations[0].cities[0]),
+            )
+          }
+        />
+      ) : (
+        <>
+          <small>
+            {L.perTurn} &middot; {L.turn} {g.turn}
+          </small>
+          <div className="city-scroll">
+            <table aria-label={L.title}>
+              <thead>
                 <tr>
                   {cols.map((k) => (
-                    <td key={k}>{cell(r, k)}</td>
+                    <th
+                      key={k}
+                      scope="col"
+                      aria-sort={
+                        order?.key === k
+                          ? order.dir === 1
+                            ? "ascending"
+                            : "descending"
+                          : "none"
+                      }
+                    >
+                      <button
+                        onClick={() =>
+                          sort({
+                            key: k,
+                            dir:
+                              order?.key === k
+                                ? -order.dir
+                                : k === "City" ||
+                                    k === "Project" ||
+                                    k === "Turns" ||
+                                    k === "Growth"
+                                  ? 1
+                                  : -1,
+                          })
+                        }
+                      >
+                        {icons[k] && (
+                          <img src={"/game/" + icons[k] + ".svg"} alt="" />
+                        )}
+                        {L[k]}{" "}
+                        {order?.key === k
+                          ? order.dir === 1
+                            ? "\u2191"
+                            : "\u2193"
+                          : "\u2195"}
+                      </button>
+                    </th>
                   ))}
                 </tr>
-                {expanded === r.c.at && (
-                  <tr className="city-extra">
-                    <td colSpan={cols.length}>
-                      <div>
-                        <b>{r.c.name}</b> &middot;{" "}
-                        {r.issues.join(" / ") || L.normal} {r.lock}
-                        <p>
-                          {L.food} {fmt(r.c.food)} / {r.threshold} &middot;{" "}
-                          {L.workers} {r.worked.length}/{r.land.length} &middot;{" "}
-                          {L.districts} {districtCount(r.c.sites)}/
-                          {capacity(r.c)} &middot; {L.focus}{" "}
-                          {labelText(r.c.focus || L.balance)}
-                        </p>
-                        <p>
-                          {r.d
-                            ? L.queue +
-                              " / " +
-                              r.c.queue
-                                .map((id) => b.by[id].name)
-                                .join(" \u2192 ")
-                            : L.inactive}
-                        </p>
-                        {!r.i && (
-                          <p>
-                            {L.routes} /{" "}
-                            {n.routes
-                              .map((j) => g.nations[j]?.name)
-                              .join(", ") || L.noRoutes}
-                          </p>
-                        )}
-                        <FaithShare c={r.c} g={g} />
-                        <button onClick={() => visit(r.i, "Income")}>
-                          {L.manage}
-                        </button>{" "}
-                        <button onClick={() => visit(r.i, "Build")}>
-                          {L.Project}
-                        </button>
-                      </div>
-                    </td>
+              </thead>
+              <tbody>
+                {visible.map((r) => (
+                  <Fragment key={r.c.at}>
+                    <tr>
+                      {cols.map((k) => (
+                        <td key={k}>{cell(r, k)}</td>
+                      ))}
+                    </tr>
+                    {expanded === r.c.at && (
+                      <tr className="city-extra">
+                        <td colSpan={cols.length}>
+                          <div>
+                            <b>{r.c.name}</b> &middot;{" "}
+                            {r.issues.join(" / ") || L.normal} {r.lock}
+                            <p>
+                              {L.food} {fmt(r.c.food)} / {r.threshold} &middot;{" "}
+                              {L.workers} {r.worked.length}/{r.land.length}{" "}
+                              &middot; {L.districts} {districtCount(r.c.sites)}/
+                              {capacity(r.c)} &middot; {L.focus}{" "}
+                              {labelText(r.c.focus || L.balance)}
+                            </p>
+                            <p>
+                              {r.d
+                                ? L.queue +
+                                  " / " +
+                                  r.c.queue
+                                    .map((id) => b.by[id].name)
+                                    .join(" \u2192 ")
+                                : L.inactive}
+                            </p>
+                            {!r.i && (
+                              <p>
+                                {L.routes} /{" "}
+                                {n.routes
+                                  .map((j) => g.nations[j]?.name)
+                                  .join(", ") || L.noRoutes}
+                              </p>
+                            )}
+                            <small>
+                              {damageText.hp} {Math.floor(r.c.hp)}/100
+                            </small>
+                            <button
+                              onClick={() => {
+                                choose(r.i);
+                                setDamage(true);
+                              }}
+                            >
+                              {damageText.title}
+                            </button>
+                            <FaithShare c={r.c} g={g} />
+                            <button onClick={() => visit(r.i, "Income")}>
+                              {L.manage}
+                            </button>{" "}
+                            <button onClick={() => visit(r.i, "Build")}>
+                              {L.Project}
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    )}
+                  </Fragment>
+                ))}
+                {!visible.length && (
+                  <tr>
+                    <td colSpan={cols.length}>{L.empty}</td>
                   </tr>
                 )}
-              </Fragment>
-            ))}
-            {!visible.length && (
-              <tr>
-                <td colSpan={cols.length}>{L.empty}</td>
-              </tr>
-            )}
-          </tbody>
-          <tfoot>
-            <tr>
-              {cols.map((k) => (
-                <td key={k}>
-                  {k === "City"
-                    ? L.total
-                    : [
-                          "City",
-                          "Population",
-                          "Housing",
-                          "Production",
-                          "Food",
-                          "Trade",
-                          "Gold",
-                          "Maintenance",
-                          "Science",
-                          "Culture",
-                          "Faith",
-                          "Influence",
-                          "Tourism",
-                        ].includes(k)
-                      ? fmt(sum(k))
-                      : ""}
-                </td>
-              ))}
-            </tr>
-          </tfoot>
-        </table>
-      </div>
-      <small>
-        {L.hint} {L.tradeNote}
-      </small>
+              </tbody>
+              <tfoot>
+                <tr>
+                  {cols.map((k) => (
+                    <td key={k}>
+                      {k === "City"
+                        ? L.total
+                        : [
+                              "City",
+                              "Population",
+                              "Housing",
+                              "Production",
+                              "Food",
+                              "Trade",
+                              "Gold",
+                              "Maintenance",
+                              "Science",
+                              "Culture",
+                              "Faith",
+                              "Influence",
+                              "Tourism",
+                            ].includes(k)
+                          ? fmt(sum(k))
+                          : ""}
+                    </td>
+                  ))}
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+          <small>
+            {L.hint} {L.tradeNote}
+          </small>
+        </>
+      )}
     </div>
   );
 }

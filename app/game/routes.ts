@@ -1,11 +1,12 @@
+import { roadAt } from "./condition";
 import type { Game } from "./engine";
 import type { Def, Book } from "./rules";
 export function junction(g: Game, j: number) {
   return g.nations.some((n) => n.cities.some((c) => c.at === j));
 }
 export function link(g: Game, i: number, j: number) {
-  const a = g.roads[i],
-    b = g.roads[j];
+  const a = roadAt(g, i),
+    b = roadAt(g, j);
   if (a && b) {
     if (junction(g, i)) return [b, b];
     if (junction(g, j)) return [a, a];

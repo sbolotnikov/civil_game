@@ -1,3 +1,4 @@
+import { broken, online } from "./condition";
 import { held } from "./market";
 import {
   commodity,
@@ -55,6 +56,7 @@ export function extract(
   if (!d || !discovered(b, n, d.name) || g.deposits[j]?.turn === g.turn)
     return 0;
   const imp = g.tiles[j];
+  if (broken(g, j, imp)) return 0;
   if (manual && g.deposits[j] && !compatible(t.resource, imp, water(t)))
     return 0;
   if (
@@ -71,7 +73,10 @@ export function extract(
     1 +
     Number(n.known.includes("T60")) * 0.25 +
     Number(n.known.includes("T103")) * 0.5 +
-    Number(n.cities.some((c) => c.built.includes("B53"))) * 0.25;
+    Number(
+      n.cities.some((c) => c.built.includes("B53") && online(g, b, c, "B53")),
+    ) *
+      0.25;
   const rate = manual
     ? 1
     : Math.max(1, Math.round(d.rate * boost * g.economy.extraction));
@@ -151,7 +156,8 @@ export function operate(w: World, g: Game, b: Book, n: Nation) {
   for (const { c, land } of snapshots) {
     const off: string[] = (l.off[c.at] = []);
     for (const [id, key] of Object.entries(industry.fuel)) {
-      if (!c.built.includes(id) || b.by[id]?.disabled) continue;
+      if (!c.built.includes(id) || !online(g, b, c, id) || b.by[id]?.disabled)
+        continue;
       if (!spend([key], 1, true)) off.push(id);
     }
     for (const id of ["B97", "B101", "B102"])
@@ -175,6 +181,7 @@ export function operate(w: World, g: Game, b: Book, n: Nation) {
     for (const [plant, tech, product, ...inputs] of industry.chains) {
       if (
         !c.built.includes(plant) ||
+        !online(g, b, c, plant) ||
         !n.known.includes(tech) ||
         b.by[plant]?.disabled
       )
@@ -230,7 +237,9 @@ export function resourceReport(w: World, g: Game, b: Book, n: Nation) {
         owned: local.has(j),
         improvement: improvement(w.tiles[j].resource, water(w.tiles[j])),
         ...reserves(w, g, b, j),
-        active: compatible(w.tiles[j].resource, g.tiles[j], water(w.tiles[j])),
+        active:
+          !broken(g, j, g.tiles[j]) &&
+          compatible(w.tiles[j].resource, g.tiles[j], water(w.tiles[j])),
       }));
       const uses = usesByKey.get(key) ?? [];
       const net =

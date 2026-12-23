@@ -12,6 +12,8 @@ export const view = z.object({
   density: z.enum(scales).default("small"),
   pop: id.default(1),
   stage: id.max(4).default(0),
+  unrest: z.number().default(0),
+  combat: z.boolean().default(false),
   hp: z.number().default(100),
   flag: z
     .string()

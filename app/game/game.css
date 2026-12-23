@@ -2143,3 +2143,218 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+.staff-board {
+  display: grid;
+  grid-template-columns: minmax(290px, 1fr) minmax(320px, 1fr);
+  gap: clamp(12px, 2vw, 28px);
+  max-width: 1080px;
+  margin: 10px auto 18px;
+  padding: clamp(10px, 1.5vw, 22px);
+  border: 1px solid #3c5968;
+  border-radius: 14px;
+  background: linear-gradient(125deg, #142f3d, #0b1d2b);
+}
+.staff-title,
+.staff-key,
+.staff-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+.staff-title strong {
+  font: 600 1.35em Georgia;
+  color: #ffdc95;
+}
+.staff-map {
+  position: relative;
+  aspect-ratio: 1;
+  max-width: min(100%, 49vh);
+  margin: 6px auto;
+  background: radial-gradient(ellipse, #2c4b50, transparent 70%);
+}
+.empires button.staff-hex,
+.staff-hex > span {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+  padding: 0;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  min-height: 0;
+  min-width: 0;
+}
+.empires button.staff-hex {
+  transform: translate(-50%, -50%) scale(0.97);
+  cursor: pointer;
+}
+.staff-hex > span {
+  inset: 2px;
+  background-image: linear-gradient(145deg, #fff2, #0003);
+}
+.staff-hex[aria-pressed="true"] > span {
+  inset: 4px;
+}
+.staff-hex:hover,
+.staff-hex:focus-visible {
+  filter: brightness(1.36);
+}
+.empires .staff-hex img,
+.staff-hex svg {
+  position: absolute;
+  width: 87%;
+  height: 83%;
+  object-fit: contain;
+}
+.staff-hex svg {
+  width: 68%;
+  opacity: 0.78;
+}
+.staff-hex b {
+  position: absolute;
+  bottom: 10%;
+  padding: 0 5px;
+  border-radius: 10px;
+  background: #0b2031;
+  color: #ffe19e;
+}
+.staff-key {
+  justify-content: center;
+  gap: 20px;
+  font-size: 0.91em;
+  color: #b2d7c9;
+}
+.staff-info {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 10px;
+  min-width: 0;
+}
+.staff-info small {
+  margin: 0;
+  color: #bad0d7;
+}
+.staff-controls {
+  background: #071b27;
+  border-radius: 10px;
+  padding: 10px;
+  justify-content: flex-start;
+}
+.staff-controls b {
+  margin-left: auto;
+  color: #98dfab;
+}
+.empires .staff-controls button {
+  width: 42px;
+  font-size: 1.3em;
+  color: #ffde97;
+}
+.staff-jobs {
+  display: grid;
+  gap: 4px;
+  max-height: 176px;
+  overflow: auto;
+}
+.empires .staff-jobs button {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  text-align: left;
+  padding: 6px 10px;
+  gap: 6px;
+}
+.staff-jobs span + span {
+  color: #f6d293;
+  font-size: 0.93em;
+}
+.staff-rates {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 5px;
+}
+.staff-rates span {
+  background: #223b4b;
+  padding: 6px 8px;
+  border-radius: 5px;
+  font-size: 0.9em;
+}
+.staff-rates b {
+  float: right;
+  color: #ffe19e;
+}
+@media (max-width: 760px) {
+  .staff-board {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .staff-map {
+    max-width: min(100%, 340px);
+  }
+  .staff-title {
+    gap: 5px;
+  }
+  .staff-rates {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.damage-box {
+  display: block;
+  background: linear-gradient(120deg, #152f3e, #10222e);
+  border: 1px solid #44616f;
+  border-radius: 11px;
+  padding: 12px;
+  margin: 12px 0;
+  white-space: normal;
+}
+.damage-box summary {
+  cursor: pointer;
+  color: #ffd996;
+  font-weight: 700;
+}
+.damage-summary,
+.repair-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 225px), 1fr));
+  gap: 12px;
+}
+.damage-summary > div,
+.damage-line {
+  border-radius: 8px;
+  background: #091d29;
+  padding: 12px;
+  display: grid;
+  gap: 6px;
+  align-content: start;
+  min-width: 0;
+}
+.damage-summary b,
+.damage-line strong {
+  color: #ffcc87;
+}
+.damage-box progress {
+  width: 100%;
+  accent-color: #67d0ac;
+}
+.damage-line small,
+.damage-summary small {
+  white-space: normal;
+  color: #bdced4;
+}
+.damage-box .warn {
+  color: #ffb099;
+}
+.damage-box .damage-line button {
+  padding: 6px;
+  white-space: normal;
+}
+.damage-box .damage-line + .damage-line {
+  margin-top: 5px;
+}
+.repair-grid .damage-line + .damage-line {
+  margin: 0;
+}

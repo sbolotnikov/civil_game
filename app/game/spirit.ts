@@ -1,3 +1,4 @@
+import { online, broken } from "./condition";
 import D from "../../public/rules/religions.json";
 import { town, doctrine, type Doctrine } from "../engine/religion";
 import {
@@ -389,7 +390,7 @@ export function spiritIncome(
     f = s.faiths[m],
     a = s.cities[c.at],
     policy = s.policies[i] || "Tolerance";
-  const district = c.sites.D5;
+  const district = online(g, b, c, "D5") ? c.sites.D5 : undefined;
   if (district !== undefined)
     add(
       "Sacred surroundings",
@@ -433,7 +434,10 @@ export function spiritIncome(
   if (f.enhancement === "Open sanctuaries") add(f.enhancement, "Tourism", 3);
   if (f.enhancement === "Devotional service") add(f.enhancement, "Faith", 3);
   if (
-    c.built.some((id) => b.by[id]?.district === "Religious District") &&
+    c.built.some(
+      (id) =>
+        online(g, b, c, id) && b.by[id]?.district === "Religious District",
+    ) &&
     (!a || a.shrine === undefined || a.shrine === m)
   ) {
     const key = D.worship[f.worship as keyof typeof D.worship].split(" ")[1];
@@ -482,7 +486,7 @@ export function retention(g: Game, c: City, i: number) {
     (a?.ward >= g.turn ? 10 : 0) +
     (s.faiths[m]?.enhancement === "Living tradition" ? 4 : 0) +
     (s.policies[i] === "Secular" ? 3 : 0) +
-    Number(c.built.includes("D5")) * 2 +
+    Number(c.built.includes("D5") && !broken(g, c.sites.D5, "D5")) * 2 +
     Number(g.nations[i].cards.includes("P13")) * 4 +
     local(g, c)
   );
@@ -523,7 +527,9 @@ export function resolveReligion(w: World, g: Game, b: Book, pilot = false) {
     a.local = local(g, c);
     if (
       a.shrine === undefined &&
-      c.built.some((k) => b.by[k]?.district === "Religious District")
+      c.built.some(
+        (k) => online(g, b, c, k) && b.by[k]?.district === "Religious District",
+      )
     )
       a.shrine = alignment(g, g.nations[i], c);
     const add = (k: number, v: number) => {
@@ -542,7 +548,7 @@ export function resolveReligion(w: World, g: Game, b: Book, pilot = false) {
     if (!f) continue;
     const power =
       (f.holy === c.at ? 3 : 1) +
-      Number(c.built.includes("D5")) +
+      Number(c.built.includes("D5") && !broken(g, c.sites.D5, "D5")) +
       Number(a.shrine === m) +
       Number(g.nations[i].known.includes("R7")) +
       Number(g.nations[i].known.includes("R10")) +

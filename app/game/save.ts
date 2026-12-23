@@ -1,3 +1,5 @@
+import { walls } from "./condition";
+import { job } from "./staff";
 import { snapshots } from "../engine/architecture";
 import { validateSpirit } from "./spirit";
 import { religion } from "../engine/religion";
@@ -41,9 +43,13 @@ export function readGame(raw: unknown, w: World, b: Book): Game {
       focus: str,
       manual: place.array(),
       specialists: natural,
+      staff: z.record(ref, natural.positive().max(3)).default({}),
       queue: ids,
       built: ids,
       rewarded: natural.array().default([]),
+      repair: str.default(""),
+      occupation: natural.default(0),
+      hitTurn: z.number().int().default(-1),
       unrest: natural.max(100).default(0),
       plans: z.record(ref, place).default({}),
       sites: z.record(ref, place),
@@ -54,6 +60,10 @@ export function readGame(raw: unknown, w: World, b: Book): Game {
     .refine(
       (c) =>
         c.specialists <= c.pop &&
+        Object.values(c.staff).reduce((a, v) => a + v, 0) <= c.specialists &&
+        Object.entries(c.staff).every(
+          ([id, count]) => count <= (job(c, b, id)?.limit ?? 0),
+        ) &&
         Object.values(c.followers).reduce((s, x) => s + x, 0) <= c.pop,
     );
   const unit = z
@@ -131,6 +141,15 @@ export function readGame(raw: unknown, w: World, b: Book): Game {
         tiles: z.record(str, ref),
         roads: z.record(str, ref),
         log: str.array(),
+        damage: z
+          .record(
+            z.string().regex(/^\d+:[BDIA]\d+$/),
+            z.object({
+              hp: z.number().min(0).lt(100),
+              mode: z.enum(["damaged", "pillaged", "repairing"]),
+            }),
+          )
+          .default({}),
         observed: snapshots.default({}),
         spirit: religion.default(() => religion.parse({})),
         heritage: heritage.default(() => heritage.parse({})),
@@ -200,6 +219,11 @@ export function readGame(raw: unknown, w: World, b: Book): Game {
         : initial;
     }
   });
+  for (const key of Object.keys(parsed.damage)) {
+    const [j, id] = key.split(":");
+    if (!w.tiles[+j] || !b.by[id] || walls.includes(id))
+      throw Error("Invalid infrastructure damage");
+  }
   configure(parsed, w.seed);
   // Older queues predate selected wonder sites. Keep completed legacy wonders at the center.
   for (const n of parsed.nations)
@@ -256,6 +280,7 @@ const legacy: Record<string, string> = {
     "Ecological",
 };
 export function upgradeGame(g: Game) {
+  g.damage ??= {};
   const convert = (s: string) =>
     s.replace(/[\u0400-\u04ff]+(?: [\u0400-\u04ff]+)*/g, (v) => legacy[v] ?? v);
   for (const n of g.nations) {
@@ -267,9 +292,13 @@ export function upgradeGame(g: Game) {
     }
     n.religion = convert(n.religion);
     for (const c of n.cities) {
+      c.staff ??= {};
       c.plans ??= {};
       c.unrest ??= 0;
       c.rewarded ??= [];
+      c.repair ??= "";
+      c.hitTurn ??= -1;
+      c.occupation ??= 0;
       c.hp ??= 100;
       c.name = convert(c.name);
       c.history = c.history.map(convert);

@@ -1,3 +1,5 @@
+import { roadAt, online } from "./condition";
+import { assigned } from "./staff";
 import { opportunity, prophet } from "./spirit";
 import config from "../../public/rules/heritage.json";
 import { pool } from "../engine/heritage";
@@ -475,6 +477,7 @@ export function heritageIncome(
     i = g.nations.indexOf(n),
     p = h.pools[i];
   for (const v of venues(n, c)) {
+    if (!online(g, b, c, v.id)) continue;
     const works = collection(g, c, v.id),
       label = theme(works, v.capacity);
     for (const x of works) {
@@ -502,7 +505,8 @@ export function heritageIncome(
     add("Preservation", "Culture", 2);
     add("Preservation", "Tourism", 3);
   }
-  if (c.built.includes("D6")) add("Cultural district", "Tourism", 2);
+  if (c.built.includes("D6") && online(g, b, c, "D6"))
+    add("Cultural district", "Tourism", 2);
   if (n.minor?.school === "Cultural") add("Local heritage", "Culture", 2);
   if (p?.festival >= g.turn) {
     add("Festival", "Tourism", 6);
@@ -512,14 +516,16 @@ export function heritageIncome(
     add("Education", "Culture", 3);
   if (!i && h.policy === "Travel") add("Travel", "Tourism", 2);
 }
-export function connection(g: Game, land: number[], c: City) {
+export function connection(g: Game, land: number[], c: City, b?: Book) {
   if (g.heritage.rules.tourism === "Simplified") return 1;
   return Math.min(
     1.6,
     (g.heritage.rules.tourism === "Advanced" ? 0.45 : 0.7) +
-      Number(land.some((j) => g.roads[j])) * 0.25 +
-      c.built.filter((id) =>
-        ["D8", "D14", "D17", "B24", "B85", "B70"].includes(id),
+      Number(land.some((j) => roadAt(g, j))) * 0.25 +
+      c.built.filter(
+        (id) =>
+          ["D8", "D14", "D17", "B24", "B85", "B70"].includes(id) &&
+          (!b || online(g, b, c, id)),
       ).length *
         0.25,
   );
@@ -537,7 +543,9 @@ export function earn(
     p = track(g, i);
   p.domestic += Math.max(0, y.Culture);
   const visitors =
-    Math.max(0, y.Tourism) * connection(g, land, c) * (0.5 + era(b, n) * 0.12);
+    Math.max(0, y.Tourism) *
+    connection(g, land, c, b) *
+    (0.5 + era(b, n) * 0.12);
   p.visitors += visitors;
   n.tourism += visitors;
   if (n.minor) return;
@@ -574,10 +582,11 @@ export function earn(
     y.Production / 16,
     y.Gold / 13,
     y.Faith / 9 +
-      Number(c.built.includes("B2")) +
-      Number(c.built.includes("B3")) +
+      Number(c.built.includes("B2") && online(g, b, c, "B2")) +
+      Number(c.built.includes("B3") && online(g, b, c, "B3")) +
       Number(g.spirit.cities[c.at]?.festival >= g.turn) +
-      Number(c.built.includes("D5")) * c.specialists,
+      Number(c.built.includes("D5") && online(g, b, c, "D5")) *
+        (c.specialists - assigned(c) + (c.staff.D5 || 0)),
     y.Culture / 10,
     y.Culture / 12,
     y.Culture / 14,
@@ -589,7 +598,10 @@ export function earn(
       role === "Prophet" && g.spirit.rules.mode === "Disabled"
         ? 0
         : (Math.min(6, Math.max(0, base[k])) +
-            Number(c.built.includes(buildings[k])) * 2 +
+            Number(
+              c.built.includes(buildings[k]) && online(g, b, c, buildings[k]),
+            ) *
+              2 +
             0.1) *
           (n.profile.primary === traits[k]
             ? 1.5

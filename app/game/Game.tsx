@@ -1,3 +1,7 @@
+import { RecoveryPanel, UnitDamage } from "./RecoveryPanel";
+import damageText from "../../public/locales/en/damage.json";
+import { StaffMap } from "./StaffMap";
+import { toggleWorker } from "./staff";
 import { GameIcon } from "./GameIcon";
 import { ArchitectureGallery } from "./ArchitectureGallery";
 import { SpiritualLife } from "./ReligionPanel";
@@ -581,7 +585,7 @@ function Match({
     (x) => x.mp > 0 && x.stance === "ready" && !skipped.includes(x),
   );
   const cities = n.cities.filter(
-    (x) => !x.queue.length && !skipped.includes(x),
+    (x) => !x.queue.length && !x.repair && !skipped.includes(x),
   );
   const tasks: Task[] = [...units, ...cities];
   const previous = useRef({ turn: g.turn, count: tasks.length });
@@ -1375,6 +1379,7 @@ function Match({
                       {special.label}
                     </button>
                   )}
+                  <UnitDamage w={w} g={g} b={b} u={u} play={play} />
                   {heretic && (
                     <button
                       title={R.condemnHint}
@@ -1587,6 +1592,9 @@ function Match({
               {labelText("Growth")} {fmt(c.food)} / {growth(b, c.pop)}{" "}
               {labelText("· Housing")} {y.Housing}
             </div>
+            <small>
+              {damageText.hp} {Math.floor(c.hp)}/100
+            </small>
             {c.unrest > 0 && (
               <div className="unit-guide">
                 <strong>
@@ -1694,14 +1702,10 @@ function Match({
                 )}
                 {land.includes(target) && target !== c.at && (
                   <button
-                    onClick={() =>
-                      act(
-                        (a, s) =>
-                          (s.manual = s.manual.includes(target)
-                            ? s.manual.filter((i) => i !== target)
-                            : [target, ...s.manual].slice(0, s.pop)),
-                      )
+                    disabled={
+                      !c.manual.includes(target) && c.specialists >= c.pop
                     }
+                    onClick={() => act((a, s) => toggleWorker(s, target))}
                   >
                     {c.manual.includes(target)
                       ? labelText("Remove priority")
@@ -1729,6 +1733,8 @@ function Match({
           {tab === "Architecture" && <ArchitectureGallery w={w} g={g} b={b} />}
           {tab === "Cities" && (
             <Cities
+              play={play}
+              initialCity={ci}
               g={g}
               w={w}
               b={b}
@@ -2003,36 +2009,16 @@ function Match({
           )}
           {tab === "Income" && (
             <>
-              <h3>
-                {c.name} {labelText("· focus")}
-              </h3>
-              <div className="lineup">
-                <select
-                  value={c.focus}
-                  onChange={(e) => act((n, c) => (c.focus = e.target.value))}
-                >
-                  <option value="">{labelText("Balance")}</option>
-                  {stats.slice(0, 6).map((k, i) => (
-                    <option key={k} value={k}>
-                      {labels[i]}
-                    </option>
-                  ))}
-                </select>
-                {labelText("Specialists")}{" "}
-                <input
-                  type="range"
-                  min={0}
-                  max={c.pop}
-                  value={c.specialists}
-                  onChange={(e) =>
-                    act((n, c) => (c.specialists = +e.target.value))
-                  }
-                />
-                {c.specialists}
-                <button onClick={() => act((n, c) => (c.manual = []))}>
-                  {labelText("Auto assign")}
-                </button>
-              </div>
+              <RecoveryPanel w={w} g={g} b={b} c={c} play={play} y={y} />
+              <StaffMap
+                key={c.at}
+                w={w}
+                b={b}
+                g={g}
+                c={c}
+                account={accounts[ci] || accounts[0]}
+                edit={(fn) => act((a, s) => fn(s))}
+              />
               <div className="cards">
                 {stats.map((k, i) => (
                   <button

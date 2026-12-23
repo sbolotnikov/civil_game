@@ -1,0 +1,80 @@
+{
+  "recovery": 8,
+  "occupationTurns": 5,
+  "fireBelow": 40,
+  "smokeBelow": 75,
+  "collateralBelow": 50,
+  "collateralIntegrity": 55,
+  "minimumMovement": 0.01,
+  "spendAll": true,
+  "healing": 25,
+  "base": {
+    "Improvement": 12,
+    "Building": 14,
+    "District": 20,
+    "Road": 2,
+    "rail": 5
+  },
+  "reward": {
+    "I1": "Heal",
+    "I2": "Heal",
+    "I11": "Heal",
+    "I16": "Heal",
+    "I3": "Resource",
+    "I22": "Science",
+    "D4": "Science",
+    "D5": "Faith",
+    "D6": "Culture",
+    "D20": "Science"
+  },
+  "eraScale": 0.07,
+  "levelScale": 0.12,
+  "valueScale": 0.02,
+  "maxReward": 50,
+  "resourceUnits": 2,
+  "repair": {
+    "base": {
+      "Center": 40,
+      "Improvement": 12,
+      "Road": 5,
+      "rail": 16,
+      "District": 22,
+      "Building": 14
+    },
+    "costShare": 0.12,
+    "emergency": 1.6,
+    "crewGold": 0.25,
+    "worker": 8,
+    "engineer": 18,
+    "advancedTech": "T61",
+    "techBonus": 0.25,
+    "advancedRoads": ["A5", "A6", "A7", "A8", "A9"],
+    "advancedImprovements": [
+      "I14",
+      "I15",
+      "I16",
+      "I17",
+      "I18",
+      "I19",
+      "I20",
+      "I21",
+      "I22",
+      "I23",
+      "I24",
+      "I25"
+    ],
+    "maxCostShare": 0.6
+  },
+  "ai": {
+    "food": 100,
+    "strategic": 85,
+    "road": 70,
+    "industry": 55,
+    "other": 30,
+    "critical": 120,
+    "healBelow": 75,
+    "preserveBelow": 35,
+    "unsafeBelow": 55,
+    "minimumValue": 10
+  }
+}

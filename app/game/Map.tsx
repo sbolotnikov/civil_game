@@ -1,3 +1,4 @@
+import { damagedTile } from "./damage";
 import { useMemo } from "react";
 import { sight, views } from "./architecture";
 import { skyline, clearUnused } from "./skyline";
@@ -301,6 +302,8 @@ export function Board({
             drawRoutes(ctx, w, g, j, x, y, seen);
           if (layers.improvements && g.tiles[j])
             paint(icon(b.by[g.tiles[j]]), x - 0.4, y + 0.27, 0.75);
+          if (layers.damage && visible.has(j) && damagedTile(g, j))
+            paint("/game/broken.svg", x - 0.34, y + 0.27, 0.64);
           if (active) {
             const challenge = debate(w, g, b, g.nations[0], active, j);
             const attack =

@@ -1,3 +1,4 @@
+import { broken } from "./condition";
 import { commodity, canonical } from "../engine/commodities";
 import { useState } from "react";
 import type { Game } from "./engine";
@@ -102,6 +103,7 @@ export function output(t: Tile, g: Game, b: Book) {
   const n = g.nations[0],
     base = getTileYields(t),
     values = { production: base.production, food: base.food, gold: 0 };
+  if (broken(g, t.id, g.tiles[t.id])) return values;
   const supply = t.resource
     ? b.items.find(
         (d) => d.kind === "Supply" && d.name === canonical(t.resource),

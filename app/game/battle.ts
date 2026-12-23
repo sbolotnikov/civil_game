@@ -1,3 +1,5 @@
+import { siegeDamage } from "./condition";
+import damageRules from "../../public/rules/damage.json";
 import F from "../../public/locales/en/faithUnits.json";
 import { territory } from "./engine";
 import { agreements, relation, interaction, deactivate } from "./diplomacy";
@@ -351,7 +353,10 @@ export function fight(
     }
   } else if (city) {
     city.hp = hp - damage;
+    if (!occupy) siegeDamage(g, b, city, hp);
     if (occupy || city.hp <= 0) {
+      city.repair = "";
+      city.occupation = damageRules.occupationTurns;
       city.plans = {};
       city.unrest = occupy ? cfg.occupation : cfg.siege;
       city.hp = config.occupation;

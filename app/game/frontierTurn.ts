@@ -1,3 +1,4 @@
+import { aiAction } from "./damage";
 import type { World } from "../engine/model";
 import { getNeighbors } from "../engine/hex";
 import {
@@ -124,7 +125,7 @@ function army(w: World, g: Game, b: Book, n: Nation) {
     targets = foes.flatMap((o) => o.units.filter((u) => seen.has(u.at)));
   const guards = n.units.filter((u) => military(b.by[u.id]));
   for (const [index, u] of guards.entries()) {
-    if (u.mp <= 0 || condemn(g, b, n, u)) continue;
+    if (u.mp <= 0 || aiAction(w, g, b, n, u) || condemn(g, b, n, u)) continue;
     const retreat = u.hp < 45 || m.raid > g.turn;
     if (retreat && u.at === m.home) {
       if (!posture(w, g, b, u, "resting")) posture(w, g, b, u, "fortified");
@@ -179,7 +180,7 @@ function projects(w: World, g: Game, b: Book, n: Nation) {
     f = factionOf(g, n),
     land = territory(w, g, c);
   const worker = n.units.find((u) => u.id === "U2");
-  if (worker) {
+  if (worker && !aiAction(w, g, b, n, worker)) {
     const sites = land
       .filter((j) => !g.tiles[j])
       .map((j) => {

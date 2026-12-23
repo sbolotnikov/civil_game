@@ -1,3 +1,4 @@
+import { online } from "./condition";
 import { water, peak, type World } from "../engine/model";
 import { getNeighbors, findPath } from "../engine/hex";
 import type { Lane } from "../engine/commerce";
@@ -28,11 +29,13 @@ export function authorized(g: Game, a: number, b: number) {
     !agreements(g, r.a, r.b).some((t) => t.kind === "embargo")
   );
 }
-export function facilities(n: Nation) {
+export function facilities(n: Nation, g: Game, b: Book) {
   return (
     n.units.filter((u) => ["U5", "U6"].includes(u.id)).length +
     n.cities.filter((c) =>
-      c.built.some((k) => ["D3", "D8", "B86", "W6"].includes(k)),
+      c.built.some(
+        (k) => ["D3", "D8", "B86", "W6"].includes(k) && online(g, b, c, k),
+      ),
     ).length +
     Number(
       (n.profile.primary === "commerce" && !n.minor) ||
@@ -67,6 +70,7 @@ export function makeLane(
   start: number,
   end: number,
   old?: Lane,
+  force = false,
 ): Lane {
   const n = g.nations[a],
     o = g.nations[c],
@@ -102,10 +106,11 @@ export function makeLane(
   const sail = [n, o].some(
     (m) =>
       m.known.includes("T13") ||
-      m.cities.some((t) => t.built.includes("D8")) ||
+      m.cities.some((t) => t.built.includes("D8") && online(g, b, t, "D8")) ||
       m.minor?.school === "Maritime",
   );
   const refresh =
+    force ||
     !old ||
     old.start !== start ||
     old.end !== end ||
@@ -136,7 +141,7 @@ export function makeLane(
     else if (speed <= 0.3) rail++;
     effort += freightCost(w, g, b, path[i - 1], j);
   }
-  const infra = facilities(n) + (n === o ? 0 : facilities(o));
+  const infra = facilities(n, g, b) + (n === o ? 0 : facilities(o, g, b));
   const mode = sea
     ? sea >= path.length - 2
       ? "Sea"
@@ -207,7 +212,7 @@ export function assignLane(
   else g.commerce.routes.push(lane);
   return true;
 }
-export function refreshLanes(w: World, g: Game, b: Book) {
+export function refreshLanes(w: World, g: Game, b: Book, force = false) {
   const routes: Lane[] = [];
   for (const [a, n] of g.nations.entries())
     for (const c of [
@@ -233,7 +238,7 @@ export function refreshLanes(w: World, g: Game, b: Book) {
           o.cities.find((t) => t.at === old?.end && t !== start) ??
           o.cities.find((t) => t !== start)!;
       if (!end) continue;
-      routes.push(makeLane(w, g, b, a, c, start.at, end.at, old));
+      routes.push(makeLane(w, g, b, a, c, start.at, end.at, old, force));
     }
   g.commerce.routes = routes;
 }

@@ -167,6 +167,14 @@ export function skyline(
     ctx.fillStyle = "#fff5ba";
     ctx.fillText(v.faith, -0.44, -0.34, 0.35);
   }
+  if (l.damage && v.unrest > 0) {
+    ctx.fillStyle = "#471e32";
+    ctx.fillRect(-0.68, 0.1, 0.32, 0.36);
+    ctx.fillStyle = "#ffcb84";
+    ctx.font = "bold .34px sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("!", -0.52, 0.41);
+  }
   if (l.construction && v.building && !low) {
     ctx.fillStyle = "#202232";
     ctx.fillRect(-0.39, 0.57, 0.78, 0.1);

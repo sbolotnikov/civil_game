@@ -1,3 +1,4 @@
+import { aiAction, aiRecovery, recover } from "./damage";
 import WS from "../../public/locales/en/wonderSites.json";
 import {
   alignment,
@@ -157,6 +158,7 @@ function auto(w: World, g: Game, b: Book, n: Nation) {
       !visited.has(u.at)
     ) {
       visited.add(u.at);
+      if (aiAction(w, g, b, n, u)) break;
       if (n.war.length && condemn(g, b, n, u)) break;
       if (b.by[u.id].domain === "Faith") {
         if (!enabled(g)) break;
@@ -346,7 +348,9 @@ export function turn(w: World, g: Game, b: Book, pilot = false) {
       const d = b.by[c.queue[0]],
         waiting =
           d && (missing(n, d).length > 0 || (d.id === "U4" && c.pop < 2));
-      if (!waiting && (!n.minor || d)) c.work += constructionRate(y);
+      if (i || pilot) aiRecovery(w, g, b, n, c);
+      const remaining = recover(w, g, b, n, c, constructionRate(y));
+      if (!waiting && (!n.minor || d)) c.work += remaining;
       if (d && !waiting) {
         const cost = price(w, g, b, n, d);
         if (reason(w, g, b, n, c, d)) {

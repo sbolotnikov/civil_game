@@ -13,7 +13,7 @@ The existing hex canvas already handles camera transforms, terrain, resources, r
 | Active district plan | Foundation. Only the front of the queue gets construction art. |
 | Completed district with 0-1, 2-3, 4+ matching buildings | Small, medium, large. District size is independent of city size. |
 | Independent faction stage 0-4 | Five settlement silhouettes, faction pennant and specialization emblem. |
-| City HP below 75 | Damage across its architecture. Recovery above the threshold clears damage. |
+| City health | Fire on a fresh hit or below 40 HP, smoke below 75 HP. Unrest has its own marker. |
 | B18, B19 or B20 | Walls at the center. |
 | Holy city, religious district | Holy symbol at the center, shrine or majority symbol in the district. |
 
@@ -54,7 +54,7 @@ If a variant fails, the renderer tries the same subject's small design, ancient 
 
 ## Limits and next art priorities
 
-City health is the only live damage signal here. There is no independent per-building health or repair timer. Pillage and ruin designs are available for authored appearances. Terrain accents and coastal mirroring supply local variation. Dedicated regional libraries and animation remain optional. Prioritize distinctive silhouettes for shared building shapes first, then expand the smaller district building chains and add site-specific damage if gameplay begins tracking it.
+Live play derives city effects from physical health and the current combat turn. Individual sites reflect local damage. Gallery previews remain editable. See [Damage and recovery](DAMAGE.md).
 
 ## Verification and measurements
 

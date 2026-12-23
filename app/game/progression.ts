@@ -1,3 +1,4 @@
+import { trimStaff } from "./staff";
 import { commodity } from "../engine/commodities";
 import type { Book, Def } from "./rules";
 import type { Game, Nation, Unit, City } from "./engine";
@@ -66,7 +67,7 @@ export function loseCitizen(c: City) {
   if (c.pop <= 1) return false;
   c.pop--;
   c.specialists = Math.min(c.specialists, c.pop);
-  c.manual = c.manual.slice(0, c.pop - c.specialists);
+  trimStaff(c);
   if (Object.values(c.followers).reduce((a, v) => a + v, 0) > c.pop) {
     const key = Object.keys(c.followers).sort(
       (a, b) => c.followers[b] - c.followers[a],

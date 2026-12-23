@@ -1,3 +1,5 @@
+import { TileDamage } from "./RecoveryPanel";
+import { broken } from "./condition";
 import WS from "../../public/locales/en/wonderSites.json";
 import { GameIcon } from "./GameIcon";
 import { CommunityCard } from "./Frontier";
@@ -491,7 +493,8 @@ export function TileInfo({
           {tr("riverEdges")} / {rivers.join(" / ")}
         </small>
       )}
-      {g.roads[j] && (
+      <TileDamage w={w} g={g} b={b} j={j} />
+      {g.roads[j] && !broken(g, j, g.roads[j]) && (
         <small>
           {tr("routeCost")} {b.by[g.roads[j]].move} /{" "}
           {getNeighbors(w, w.tiles[j]).some(

@@ -1,3 +1,4 @@
+import { cityEffect, broken, location } from "./condition";
 import { periods, scales, type View } from "../engine/architecture";
 import { water, type World } from "../engine/model";
 import { getNeighbors, getTilesInRadius, pixel } from "../engine/hex";
@@ -89,7 +90,9 @@ export function resolveView(
       : pending
         ? "empty"
         : development(Math.max(1, done.length)),
-    hp: c.hp,
+    hp: city ? c.hp : (g.damage[j + ":" + type]?.hp ?? 100),
+    unrest: city ? c.unrest : 0,
+    combat: city && c.hitTurn === g.turn && c.hp < 100,
     flag: /^#[a-f\d]{6}$/i.test(f?.color || "") ? f.color : "#ebc377",
     capital,
     walls: city && c.built.some((id) => ["B18", "B19", "B20"].includes(id)),
@@ -117,7 +120,9 @@ export function resolveView(
       coast.some((k) => pixel(w.tiles[k]).x < pixel(tile).x),
     school: n.minor ? frontier.icons[n.minor.school] : "",
     followers: city ? { ...c.followers } : {},
-    pillaged: false,
+    pillaged:
+      !type.startsWith("W") &&
+      c.built.some((k) => broken(g, j, k) && location(b, c, k) === j),
   };
   if (type.startsWith("W")) return result;
   const override = w.architecture?.[j];
@@ -125,6 +130,10 @@ export function resolveView(
   return {
     ...result,
     ...override,
+    hp: result.hp,
+    pillaged: result.pillaged,
+    combat: result.combat,
+    unrest: result.unrest,
     style:
       override.style === "Local"
         ? result.style
@@ -242,7 +251,7 @@ export function artStack(v: View, l: Layers, z: number) {
   function push(urls: string[], x = 0, y = 0, size = 1.76, flip = false) {
     stack.push({ urls, x, y, size, flip });
   }
-  const damaged = l.damage && (v.hp < 75 || v.pillaged);
+  const effect = cityEffect(v.hp, v.combat);
   push(
     sources(v, l),
     0,
@@ -276,7 +285,15 @@ export function artStack(v: View, l: Layers, z: number) {
     push([entries.crown], 0, -0.51, 0.39);
   if (l.construction && v.building)
     push([entries.construction], 0.39, 0.04, 0.9);
-  if (damaged)
-    push([entries.damage], -0.34, -0.07, v.hp < 40 || v.pillaged ? 0.94 : 0.59);
+  if (l.damage) {
+    if (effect === "fire" && (v.type === "city" || v.type === "settlement"))
+      push([entries.damage], -0.34, -0.07, 0.94);
+    else if (
+      effect === "smoke" &&
+      (v.type === "city" || v.type === "settlement")
+    )
+      push(["/game/smoke.svg"], -0.3, -0.22, 0.9);
+    if (v.pillaged) push(["/game/broken.svg"], 0.31, 0.27, 0.68);
+  }
   return stack;
 }

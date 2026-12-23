@@ -1,3 +1,5 @@
+import { inventory } from "./damage";
+import damageText from "../../public/locales/en/damage.json";
 import {
   constructionRate,
   growth,
@@ -29,7 +31,19 @@ export function cityReport(
       cost = d ? price(w, g, b, n, d) : 0,
       lock = d ? reason(w, g, b, n, c, d) : "",
       production = constructionRate(y),
-      turns = d && !lock ? estimate(cost - c.work, production) : Infinity,
+      repairs =
+        c.repair || Object.keys(g.damage).length
+          ? inventory(w, g, b, c).filter((t) => t.hp < 100)
+          : [],
+      turns =
+        d && !lock
+          ? estimate(
+              cost -
+                c.work +
+                (repairs.find((t) => t.key === c.repair)?.remaining || 0),
+              production,
+            )
+          : Infinity,
       threshold = growth(b, c.pop),
       growthTurns =
         c.pop >= y.Housing || y.Food < 0
@@ -42,6 +56,7 @@ export function cityReport(
       y.Food < 0 && L.shrink,
       c.pop >= y.Housing && L.full,
       y.Happiness < 0 && L.unhappy,
+      (c.hp < 100 || repairs.length > 0) && damageText.damage,
       c.unrest > 0 && L.Unrest,
       y.Stability < 30 && L.unstable,
       y.Energy < 0 && L.lowPower,

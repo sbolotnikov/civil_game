@@ -1,3 +1,11 @@
+import {
+  broken,
+  online,
+  improvementAt,
+  roadAt,
+  type Damage,
+} from "./condition";
+import { job, assigned } from "./staff";
 import { wonderRequirement, wonderFits } from "./wonderSites";
 import WS from "../../public/locales/en/wonderSites.json";
 import type { View } from "../engine/architecture";
@@ -65,8 +73,12 @@ export function city(at: number, name: string, capital = false) {
     focus: "",
     manual: [] as number[],
     specialists: 0,
+    staff: {} as Values,
     queue: [] as string[],
     built: capital ? ["B13"] : ([] as string[]),
+    repair: "",
+    hitTurn: -1,
+    occupation: 0,
     unrest: 0,
     rewarded: [] as number[],
     plans: {} as Values,
@@ -188,6 +200,7 @@ function seedGame(w: World, b: Book, speed: string, at: number, count = 4) {
     diplomacy: emptyDiplomacy(),
     nations,
     economy: settings.parse({}),
+    damage: {} as Record<string, Damage>,
     observed: {} as Record<string, View>,
     spirit: religion.parse({ rules: w.religionSetup?.rules }),
     heritage: heritage.parse(
@@ -377,8 +390,10 @@ export function workedTiles(w: World, g: Game, b: Book, n: Nation, c: City) {
           10 +
         y.food * 2 +
         y.production +
-        (discovered(b, n, w.tiles[j].resource) ? y.gold : 0) +
-        (g.tiles[j] ? 4 : 0)
+        (!broken(g, j, g.tiles[j]) && discovered(b, n, w.tiles[j].resource)
+          ? y.gold
+          : 0) +
+        (improvementAt(g, j) ? 4 : 0)
       );
     };
   const worked = [
@@ -393,14 +408,17 @@ export function workedTiles(w: World, g: Game, b: Book, n: Nation, c: City) {
 export function income(w: World, g: Game, b: Book, n: Nation, c: City) {
   const r = b.balance,
     { land, worked } = workedTiles(w, g, b, n, c);
+  const operational = c.built.filter((id) => online(g, b, c, id));
   const tags = [
     ...worked.flatMap((j) => [
       w.tiles[j].terrain,
       w.tiles[j].relief,
-      discovered(b, n, w.tiles[j].resource) ? w.tiles[j].resource : "",
-      g.tiles[j],
+      !broken(g, j, g.tiles[j]) && discovered(b, n, w.tiles[j].resource)
+        ? w.tiles[j].resource
+        : "",
+      improvementAt(g, j),
     ]),
-    ...c.built,
+    ...operational,
     ...n.known,
     ...n.cards,
     ...getNeighbors(w, w.tiles[c.at]).map((j) => "near:" + w.tiles[j].terrain),
@@ -413,11 +431,15 @@ export function income(w: World, g: Game, b: Book, n: Nation, c: City) {
     tags.push("mountain");
     if (tags.includes("B2")) tags.push("mountainShrine");
   }
-  if (worked.some((j) => fresh(w, w.tiles[j]) && g.tiles[j] === "I1"))
+  if (worked.some((j) => fresh(w, w.tiles[j]) && improvementAt(g, j) === "I1"))
     tags.push("riverFarm");
-  if (worked.some((j) => g.tiles[j] && w.tiles[j].terrain === "Grassland"))
+  if (
+    worked.some(
+      (j) => improvementAt(g, j) && w.tiles[j].terrain === "Grassland",
+    )
+  )
     tags.push("improvedGrass");
-  if (worked.some((j) => g.tiles[j] && forest(w.tiles[j])))
+  if (worked.some((j) => improvementAt(g, j) && forest(w.tiles[j])))
     tags.push("woodland");
   if (near.some((t) => t.wonder)) tags.push("wonder");
   if (
@@ -429,7 +451,8 @@ export function income(w: World, g: Game, b: Book, n: Nation, c: City) {
   )
     tags.push("border");
   if (tags.includes("trade") && near.some(water)) tags.push("seaTrade");
-  if (worked.filter((j) => g.tiles[j] === "I1").length >= 2) tags.push("farms");
+  if (worked.filter((j) => improvementAt(g, j) === "I1").length >= 2)
+    tags.push("farms");
   if (majority(c) >= 0) tags.push("majority");
   if (["U65", "U66", "U67"].includes(c.queue[0])) tags.push("space");
   const sources: { name: string; m: Mod }[] = [];
@@ -481,15 +504,20 @@ export function income(w: World, g: Game, b: Book, n: Nation, c: City) {
       : []),
     ...n.known,
     ...n.heroes,
-    ...c.built,
+    ...operational,
   ])
     use(id);
-  for (const o of n.cities) if (o !== c) o.built.forEach((id) => use(id, true));
+  for (const o of n.cities)
+    if (o !== c)
+      o.built
+        .filter((id) => online(g, b, o, id))
+        .forEach((id) => use(id, true));
   for (const j of worked) {
     const t = w.tiles[j];
     for (const [key, v] of Object.entries(getTileYields(t)))
       if (key !== "gold")
         add(t.terrain, key[0].toUpperCase() + key.slice(1), v);
+    if (broken(g, j, g.tiles[j])) continue;
     if (t.resource) {
       const s = b.items.find(
         (d) => d.kind === "Supply" && d.name === canonical(t.resource),
@@ -542,7 +570,22 @@ export function income(w: World, g: Game, b: Book, n: Nation, c: City) {
       );
   }
   add(labelText("Population"), "Food", -c.pop * r.consumption);
-  add(labelText("Specialists"), c.focus || "Science", 3 * c.specialists);
+  if (c.specialists) {
+    add(
+      labelText("Specialists"),
+      c.focus || "Science",
+      3 * (c.specialists - assigned(c)),
+    );
+    for (const id of Object.keys(c.staff)) {
+      const slot = job(c, b, id);
+      if (slot && online(g, b, c, id))
+        add(
+          b.by[id].name + " / " + labelText("Specialists"),
+          slot.key,
+          3 * slot.count,
+        );
+    }
+  }
   add(labelText("Citizens"), "Science", c.pop);
   add(labelText("Citizens"), "Culture", c.pop / 2);
   add(
@@ -669,7 +712,7 @@ export function income(w: World, g: Game, b: Book, n: Nation, c: City) {
     }
   if (
     n.known.includes("T98") &&
-    c.built.some((id) => ["B99", "B100", "B101"].includes(id)) &&
+    operational.some((id) => ["B99", "B100", "B101"].includes(id)) &&
     n.ledger.chains[c.at + ".Batteries"]
   )
     add(labelText("Grid storage"), "Energy", 2);
@@ -860,7 +903,8 @@ export function issue(
   if (t.wonder || g.heritage.parks.includes(j)) return L.protected;
   if (d.terrain && t.terrain !== d.terrain) return d.terrain;
   if (d.kind === "Road")
-    return water(t) ||
+    return broken(g, j, g.roads[j]) ||
+      water(t) ||
       peak(t) ||
       g.nations.some((n) => n.cities.some((o) => o.at === j)) ||
       g.roads[j] === id
@@ -957,7 +1001,7 @@ export function choices(w: World, g: Game, c: City, d: Def, b?: Book) {
     .map((j) => {
       const t = w.tiles[j];
       const score =
-        Number(!!g.roads[j]) * 2 +
+        Number(!!roadAt(g, j)) * 2 +
         Number(d.id === "D1" && fresh(w, t)) * 4 +
         getNeighbors(w, t).reduce(
           (s, i) =>
