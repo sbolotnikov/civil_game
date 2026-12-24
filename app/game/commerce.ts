@@ -1,3 +1,4 @@
+import { cargoLimit } from "./freight";
 import { getNeighbors } from "../engine/hex";
 import {
   order,
@@ -234,7 +235,26 @@ export function respondTrade(
   const existing = g.commerce.routes.find((t) => t.id === l.id);
   if (existing) Object.assign(existing, l);
   else g.commerce.routes.push(l);
-  dispatch(g, d, l);
+  // AI carriers can collect accepted purchases on their next visit.
+  if (
+    !x.swap &&
+    !carrier(g, d.id) &&
+    g.diplomacy.factions[g.nations[x.to].factionId].controller === "ai"
+  ) {
+    const r = g.commerce.journeys.find(
+      (t) =>
+        t.owner === x.to &&
+        t.partner === x.from &&
+        !t.contract &&
+        !t.recall &&
+        ["Assigned", "Outbound"].includes(t.status) &&
+        g.nations[x.to].units.some(
+          (u) => u.caravan === t.id && x.qty <= cargoLimit(u),
+        ),
+    );
+    if (r) r.contract = d.id;
+  }
+  if (!carrier(g, d.id)) dispatch(g, d, l);
   return true;
 }
 // A one-unit posted quote follows the same dispatch and settlement path.
@@ -276,7 +296,13 @@ export function takeQuote(g: Game, b: Book, l: Lane, x: Order) {
   dispatch(g, d, l);
   return true;
 }
-function dispatch(g: Game, d: Contract, l: Lane) {
+export const carrier = (g: Game, id: number) =>
+  g.commerce.journeys.find(
+    (r) =>
+      r.contract === id &&
+      !["Cancelled", "Completed", "Intercepted"].includes(r.status),
+  );
+export function dispatch(g: Game, d: Contract, l: Lane, physical = false) {
   const x = d.terms,
     n = g.nations[x.from],
     o = g.nations[x.to],
@@ -301,9 +327,10 @@ function dispatch(g: Game, d: Contract, l: Lane) {
   d.failures = 0;
   d.reason = "";
   d.state = "Active";
-  if (!l.delay) settle(g, d, s, true);
+  if (!physical && !l.delay) settle(g, d, s, true);
+  return s;
 }
-function settle(g: Game, d: Contract, s: Shipment, deliver: boolean) {
+export function settle(g: Game, d: Contract, s: Shipment, deliver: boolean) {
   if (s.state !== "Moving") return;
   const x = d.terms,
     n = g.nations[x.from],
@@ -390,8 +417,11 @@ export function dispatchTurn(w: World, g: Game, b: Book) {
       l = state.routes.find((r) => r.id === corridor(x.from, x.to)),
       s = state.cargo.find((t) => t.contract === d.id && t.state === "Moving");
     if (!l || !authorized(g, x.from, x.to)) {
-      if (s) settle(g, d, s, false);
-      else {
+      if (s) {
+        settle(g, d, s, false);
+        const r = carrier(g, d.id);
+        if (r) r.shipment = 0;
+      } else {
         d.state = "Cancelled";
         note(g, d, "Route closed");
       }
@@ -401,6 +431,7 @@ export function dispatchTurn(w: World, g: Game, b: Book) {
       if (d.deadline <= g.turn) d.state = "Expired";
       continue;
     }
+    if (carrier(g, d.id)) continue;
     if (s) {
       if (s.eta > g.turn) continue;
       if (
@@ -620,6 +651,12 @@ function traders(w: World, g: Game, b: Book) {
         (need[k] ?? 0) +
         (m.rules.reserves ? (m.reserves[i]?.[k] ?? 0) : 0) +
         (n.ledger.short[k] ? 6 : 0) +
+        Number(commodity(k)?.category === "Luxury" && !n.stock[k]) * 2 +
+        Number(
+          commodity(k)?.category === "Strategic" &&
+            n.profile.primary === "industry",
+        ) *
+          2 +
         (n.ledger.last[k]?.consumption ?? 0) +
         (n.profile.primary === "commerce" || n.minor?.type === "Merchant"
           ? 3
@@ -670,6 +707,65 @@ export function validateCommerce(w: World, g: Game) {
     ids.add(id);
   }
   if (m.processed > g.turn) throw Error("Invalid commerce turn");
+  const bound = new Set<number>();
+  for (const r of m.journeys) {
+    unique(r.id);
+    const n = g.nations[r.owner],
+      o = g.nations[r.partner],
+      d = m.deals.find((x) => x.id === r.contract);
+    if (
+      !n ||
+      !o ||
+      !w.tiles[r.origin] ||
+      !w.tiles[r.end] ||
+      (r.origin === r.end && !r.recall) ||
+      r.path.some((j) => !w.tiles[j]) ||
+      r.processed > g.turn ||
+      r.last > g.turn
+    )
+      throw Error("Invalid caravan path");
+    if (["Completed", "Cancelled", "Intercepted"].includes(r.status)) continue;
+    const crew = n.units.filter((u) => u.caravan === r.id);
+    if (
+      crew.length !== 1 ||
+      !["U5", "U6"].includes(crew[0].id) ||
+      (r.contract &&
+        (!d ||
+          !!d.terms.swap ||
+          d.terms.qty > cargoLimit(crew[0]) ||
+          bound.has(r.contract) ||
+          corridor(d.terms.from, d.terms.to) !==
+            corridor(r.owner, r.partner))) ||
+      (r.contract &&
+        m.cargo.some(
+          (s) =>
+            s.state === "Moving" &&
+            s.contract === r.contract &&
+            s.id !== r.shipment,
+        )) ||
+      (r.shipment &&
+        !m.cargo.some(
+          (s) =>
+            s.id === r.shipment &&
+            s.contract === r.contract &&
+            s.state === "Moving",
+        ))
+    )
+      throw Error("Invalid carrier");
+    bound.add(r.contract);
+  }
+  for (const [i, n] of g.nations.entries())
+    for (const u of n.units)
+      if (
+        u.caravan &&
+        !m.journeys.some(
+          (r) =>
+            r.owner === i &&
+            u.caravan === r.id &&
+            !["Completed", "Cancelled", "Intercepted"].includes(r.status),
+        )
+      )
+        throw Error("Orphan carrier");
   for (const d of m.deals) {
     unique(d.id);
     if (

@@ -1,3 +1,6 @@
+import workforceRules from "../../public/rules/workforce.json";
+import caravanRules from "../../public/rules/caravans.json";
+import { earning } from "./freight";
 import {
   broken,
   online,
@@ -5,7 +8,7 @@ import {
   roadAt,
   type Damage,
 } from "./condition";
-import { job, assigned } from "./staff";
+import { workforce } from "./staff";
 import { wonderRequirement, wonderFits } from "./wonderSites";
 import WS from "../../public/locales/en/wonderSites.json";
 import type { View } from "../engine/architecture";
@@ -71,6 +74,10 @@ export function city(at: number, name: string, capital = false) {
     food: 0,
     work: 0,
     focus: "",
+    management: "Tiles" as "Tiles" | "Manual" | "Automatic",
+    minimumFood: 0,
+    locks: {} as Values,
+    pins: [] as number[],
     manual: [] as number[],
     specialists: 0,
     staff: {} as Values,
@@ -94,6 +101,9 @@ export function unit(id: string, at: number, b: Book) {
   return {
     id,
     at,
+    caravan: 0,
+    priority:
+      "Manual" as (typeof import("../engine/commerce").priorities)[number],
     assignment: undefined as
       | {
           role: string;
@@ -372,21 +382,32 @@ export function price(w: World, g: Game, b: Book, n: Nation, d: Def) {
   );
 }
 export const constructionRate = (y: Values) =>
-  Math.max(0, y.Production) * (y.Stability < 30 ? 0.5 : 1);
+  Math.max(0, y.Production) *
+  (y.Stability < workforceRules.stabilityThreshold
+    ? workforceRules.unstable
+    : 1);
 export function growth(b: Book, p: number) {
   const [a, x, y] = b.balance.growth;
   return Math.ceil(a + x * p + y * p * p);
 }
 export function workedTiles(w: World, g: Game, b: Book, n: Nation, c: City) {
+  const staff = workforce(c, b, g);
+  const focus =
+    (
+      { Growth: "Food", Recovery: "Food", Military: "Production" } as Record<
+        string,
+        string
+      >
+    )[c.focus] || c.focus;
   const land = territory(w, g, c),
     rank = (j: number) => {
       const y: Values = getTileYields(w.tiles[j]);
       return (
-        (c.manual.includes(j) ? 1000 : 0) +
-        (c.focus.toLowerCase() === "gold" &&
+        (c.pins.includes(j) ? 2000 : c.manual.includes(j) ? 1000 : 0) +
+        (focus.toLowerCase() === "gold" &&
         !discovered(b, n, w.tiles[j].resource)
           ? 0
-          : y[c.focus.toLowerCase()] || 0) *
+          : y[focus.toLowerCase()] || 0) *
           10 +
         y.food * 2 +
         y.production +
@@ -399,15 +420,20 @@ export function workedTiles(w: World, g: Game, b: Book, n: Nation, c: City) {
   const worked = [
     c.at,
     ...land
-      .filter((j) => j !== c.at)
-      .sort((a, b) => rank(b) - rank(a))
-      .slice(0, c.pop - c.specialists),
+      .filter(
+        (j) =>
+          j !== c.at && (c.management !== "Manual" || c.manual.includes(j)),
+      )
+      .map((j) => ({ j, score: rank(j) }))
+      .sort((a, b) => b.score - a.score || a.j - b.j)
+      .slice(0, Math.max(0, c.pop - staff.count))
+      .map((x) => x.j),
   ];
-  return { land, worked };
+  return { land, worked, staff };
 }
 export function income(w: World, g: Game, b: Book, n: Nation, c: City) {
   const r = b.balance,
-    { land, worked } = workedTiles(w, g, b, n, c);
+    { land, worked, staff } = workedTiles(w, g, b, n, c);
   const operational = c.built.filter((id) => online(g, b, c, id));
   const tags = [
     ...worked.flatMap((j) => [
@@ -512,6 +538,7 @@ export function income(w: World, g: Game, b: Book, n: Nation, c: City) {
       o.built
         .filter((id) => online(g, b, o, id))
         .forEach((id) => use(id, true));
+  const localLuxury = new Set<string>();
   for (const j of worked) {
     const t = w.tiles[j];
     for (const [key, v] of Object.entries(getTileYields(t)))
@@ -534,7 +561,10 @@ export function income(w: World, g: Game, b: Book, n: Nation, c: City) {
           use(s.id);
           if (good?.category === "Bonus")
             add(s.name, t.resource === "Cotton" ? "Production" : "Food", 1);
-          if (good?.category === "Luxury") add(s.name, "Happiness", 1);
+          if (good?.category === "Luxury" && !localLuxury.has(s.name)) {
+            localLuxury.add(s.name);
+            add(s.name, "Happiness", workforceRules.luxury);
+          }
         }
       }
     }
@@ -542,7 +572,7 @@ export function income(w: World, g: Game, b: Book, n: Nation, c: City) {
   }
   const slot = g.nations.indexOf(n),
     links = g.commerce.routes.filter((t) => t.a === slot || t.b === slot);
-  const trade = n.routes.reduce((sum, i) => {
+  let trade = n.routes.reduce((sum, i) => {
     if (!g.commerce.rules.international) return sum;
     const lane = links.find((l) => l.a !== l.b && (l.a === i || l.b === i));
     if (!lane) return sum + (c === n.cities[0] ? r.trade : 0);
@@ -556,11 +586,62 @@ export function income(w: World, g: Game, b: Book, n: Nation, c: City) {
       )
     );
   }, 0);
-  if (links.some((t) => t.a === t.b && !t.blocked && t.end === c.at)) {
-    add("Domestic freight", "Production", 1);
-    add("Domestic freight", "Food", 1);
-  }
   add(labelText("Trade"), "Gold", trade);
+  for (const j of g.commerce.journeys) {
+    const a = g.nations[j.owner],
+      o = g.nations[j.partner];
+    const home = c.at === j.origin && a === n,
+      away = c.at === j.end && o === n;
+    if ((!home && !away) || !earning(g, b, j)) continue;
+    const name = "Caravan #" + j.id;
+    const gold = home ? j.gold : j.partnerGold;
+    add(name, "Gold", gold);
+    trade += gold;
+    if (a === o ? away : home) {
+      add(name, "Food", j.food);
+      add(name, "Production", j.production);
+      if (o.minor?.school === "Cultural") add(name, "Culture", 1);
+      if (o.minor?.school === "Religious") add(name, "Faith", 1);
+      if (o.minor?.school === "Scientific") add(name, "Science", 1);
+    }
+  }
+  // Stock is national. Reserve the capital's access and serve larger cities first.
+  const stored = Object.keys(n.stock)
+    .filter(
+      (name) =>
+        n.stock[name] > 0 &&
+        commodity(name)?.category === "Luxury" &&
+        discovered(b, n, name) &&
+        !localLuxury.has(name),
+    )
+    .sort();
+  if (stored.length) {
+    const served = [
+      n.cities[0],
+      ...n.cities
+        .slice(1)
+        .sort(
+          (x, y) =>
+            Number(y.focus === "Happiness") - Number(x.focus === "Happiness") ||
+            y.pop - x.pop ||
+            x.at - y.at,
+        ),
+    ].slice(0, workforceRules.luxuryCities);
+    if (served.includes(c))
+      for (const key of stored.slice(0, caravanRules.distinctLuxuries)) {
+        const imported = g.commerce.deals.some(
+          (d) =>
+            d.delivered &&
+            ((d.terms.to === slot && d.terms.key === key) ||
+              (d.terms.from === slot && d.terms.swap === key)),
+        );
+        add(
+          (imported ? "Import / " : "Stock / ") + key,
+          "Happiness",
+          workforceRules.luxury,
+        );
+      }
+  }
   if (c === n.cities[0]) {
     for (const u of n.units)
       add(
@@ -569,23 +650,16 @@ export function income(w: World, g: Game, b: Book, n: Nation, c: City) {
         (b.by[u.id].maintenance || 0) * (n.cards.includes("P15") ? 0.85 : 1),
       );
   }
-  add(labelText("Population"), "Food", -c.pop * r.consumption);
-  if (c.specialists) {
-    add(
-      labelText("Specialists"),
-      c.focus || "Science",
-      3 * (c.specialists - assigned(c)),
-    );
-    for (const id of Object.keys(c.staff)) {
-      const slot = job(c, b, id);
-      if (slot && online(g, b, c, id))
-        add(
-          b.by[id].name + " / " + labelText("Specialists"),
-          slot.key,
-          3 * slot.count,
-        );
-    }
-  }
+  for (const slot of staff.jobs)
+    if (slot.count)
+      add(
+        (slot.id === "city" ? "" : b.by[slot.id].name + " / ") +
+          labelText("Specialists") +
+          " / " +
+          slot.role,
+        slot.key,
+        slot.amount * slot.count,
+      );
   add(labelText("Citizens"), "Science", c.pop);
   add(labelText("Citizens"), "Culture", c.pop / 2);
   add(
@@ -693,18 +767,47 @@ export function income(w: World, g: Game, b: Book, n: Nation, c: City) {
   heritageIncome(w, g, b, n, c, land, add);
   const maintenance = calc("Maintenance");
   add(labelText("Maintenance"), "Gold", -maintenance);
-  add(labelText("Pollution"), "Health", -Math.floor(n.pollution / 50));
-  add(labelText("Health"), "Happiness", Math.min(0, calc("Health")));
+  const cfg = workforceRules;
+  const gross = calc("Food"),
+    consumption = c.pop * r.consumption,
+    net = gross - consumption;
+  add(labelText("Population"), "Food", -consumption);
+  const space = calc("Housing") - c.pop;
+  add(
+    labelText("Pollution"),
+    "Health",
+    -Math.floor(n.pollution / cfg.pollutionStep),
+  );
+  add(
+    labelText("Overcrowding"),
+    "Health",
+    Math.min(0, space) * cfg.healthCrowding,
+  );
+  const health = calc("Health");
+  add(
+    labelText("Health"),
+    "Happiness",
+    Math.max(-cfg.illnessCap, Math.min(0, health)),
+  );
   add(
     labelText("Overcrowding"),
     "Happiness",
-    Math.min(0, calc("Housing") - c.pop),
+    Math.min(0, space) * cfg.overcrowding,
   );
+  add(
+    "Amenity demand",
+    "Happiness",
+    -Math.min(cfg.demandCap, Math.floor((c.pop - 1) / cfg.populationStep)),
+  );
+  if (net < 0) add("Food shortage", "Happiness", -cfg.shortage);
   const h = calc("Happiness"),
     row = r.happiness.find((a) => h >= a[0]);
-  add(labelText("Morale"), "Production", row?.[1] || 0, "%");
-  add(labelText("Morale"), "Food", row?.[2] || 0, "%");
-  add(labelText("Morale"), "Stability", h * 2);
+  add(
+    labelText("Morale"),
+    "Stability",
+    Math.max(-cfg.moodLimit, Math.min(cfg.moodLimit, h)) *
+      cfg.stabilityFromMood,
+  );
   for (const [key, value] of Object.entries(n.ledger.chains))
     if (key.startsWith(c.at + ".")) {
       const name = key.split(".")[1];
@@ -725,13 +828,61 @@ export function income(w: World, g: Game, b: Book, n: Nation, c: City) {
     add(labelText("Advanced manufacturing"), "Energy", -6);
   if (calc("Energy") < 0)
     add(labelText("Power shortage"), "Production", -g.economy.penalty, "%");
-  if (c.unrest) {
-    add(L.unrest, "Stability", -c.unrest);
-    add(L.unrest, "Production", -Math.ceil(c.unrest / 2), "%");
-  }
+  if (c.unrest) add(L.unrest, "Stability", -c.unrest);
   const y: Values = Object.fromEntries(stats.map((k) => [k, calc(k)]));
   y.Stability = Math.max(0, Math.min(100, y.Stability));
-  return { y, sources, worked, land, tags, trade, maintenance };
+  const baseProduction = Math.max(0, y.Production),
+    stability = y.Stability < cfg.stabilityThreshold ? cfg.unstable : 1,
+    unrest = 1 - Math.ceil(c.unrest * cfg.unrestRate) / 100,
+    morale = 1 + (row?.[1] || 0) / 100;
+  const efficiency = Math.min(
+    cfg.maxEfficiency,
+    Math.max(cfg.minEfficiency, morale * unrest * stability),
+  );
+  y.Production = (baseProduction * efficiency) / stability;
+  y.Food = net;
+  const housing =
+    space <= 0 ? cfg.housingFull : space < 2 ? cfg.housingNear : 1;
+  const vitality = Math.max(
+    cfg.healthMin,
+    Math.min(cfg.healthMax, 1 + health * cfg.healthRate),
+  );
+  const moodGrowth = 1 + (row?.[2] || 0) / 100;
+  const growthRate =
+    housing *
+    Math.max(
+      cfg.minEfficiency,
+      Math.min(cfg.maxEfficiency, vitality * moodGrowth),
+    );
+  const growthFood = net <= 0 ? net : net * growthRate;
+  const economy = {
+    baseProduction,
+    efficiency,
+    stability,
+    unrest,
+    morale,
+    gross,
+    consumption,
+    net,
+    housing,
+    vitality,
+    moodGrowth,
+    growthRate,
+    growthFood,
+    production: constructionRate(y),
+  };
+  return {
+    y,
+    sources,
+    worked,
+    land,
+    tags,
+    trade,
+    maintenance,
+    economy,
+    staff,
+    unassigned: Math.max(0, c.pop - staff.count - worked.length + 1),
+  };
 }
 import { allowance } from "./tactics";
 import { fabrication, missing, consume } from "./market";
@@ -1076,6 +1227,7 @@ export function move(
   u: Unit,
   j: number,
 ) {
+  if (u.caravan) return false;
   if (fight(w, g, b, n, u, j)) return true;
   if (g.winner || !openStep(w, g, b, n, u, j)) return false;
   const { cost } = movement(w, g, b, u, j);

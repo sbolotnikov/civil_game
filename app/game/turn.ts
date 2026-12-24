@@ -1,3 +1,5 @@
+import { prepareWorkers } from "./citizens";
+import { caravans, merchant } from "./tradeJourneys";
 import { aiAction, aiRecovery, recover } from "./damage";
 import WS from "../../public/locales/en/wonderSites.json";
 import {
@@ -127,6 +129,7 @@ function auto(w: World, g: Game, b: Book, n: Nation) {
     }
   }
   for (const u of [...n.units]) {
+    if (merchant(u)) continue;
     const visited = new Set<number>(),
       start = u.at;
     const task =
@@ -293,6 +296,7 @@ export function turn(w: World, g: Game, b: Book, pilot = false) {
   refreshLanes(w, g, b);
   g.recap = { start: g.log.length, end: g.log.length, completed: {} };
   discover(w, g, b);
+  caravans(w, g, b, pilot);
   const rates = ["Science", "Culture", "Faith"];
   for (const [i, n] of g.nations.entries()) {
     if (!n.cities.length) continue;
@@ -306,10 +310,13 @@ export function turn(w: World, g: Game, b: Book, pilot = false) {
       u.mp = allowance(b.by[u.id], n);
       replenish(u);
     }
+    for (const c of n.cities) prepareWorkers(w, g, b, n, c, !!i || pilot);
     operate(w, g, b, n);
     const snapshots = n.cities.map((c) => ({ c, ...income(w, g, b, n, c) }));
-    for (const { c, y, land } of snapshots) {
-      c.food += y.Food;
+    for (const { c, y, land, economy } of snapshots) {
+      const lockedBefore =
+        c.pins.length + Object.values(c.locks).reduce((sum, v) => sum + v, 0);
+      c.food += economy.growthFood;
       const population = c.pop;
       const before = capacity(c);
       c.border += y.Culture;
@@ -377,6 +384,13 @@ export function turn(w: World, g: Game, b: Book, pilot = false) {
           c.work -= cost;
           c.queue.shift();
         }
+      }
+      if (c.pop !== population) {
+        if (!i && lockedBefore > c.pop)
+          g.log.push(
+            c.name + " / Population loss released a locked assignment",
+          );
+        prepareWorkers(w, g, b, n, c, !!i || pilot);
       }
       for (const k of rates)
         n.points[k] = (n.points[k] || 0) + Math.max(0, y[k]);

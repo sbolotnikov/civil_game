@@ -1,3 +1,4 @@
+import { intercept } from "./tradeJourneys";
 import { siegeDamage } from "./condition";
 import damageRules from "../../public/rules/damage.json";
 import F from "../../public/locales/en/faithUnits.json";
@@ -62,6 +63,7 @@ export function openStep(
 ) {
   const faith = b.by[u.id].domain === "Faith";
   return (
+    !u.caravan &&
     u.mp > 0 &&
     getHexDistance(w, w.tiles[u.at], w.tiles[j]) === 1 &&
     passable(w, n, b.by[u.id], j) &&
@@ -348,6 +350,7 @@ export function fight(
   if (defender) {
     defender.hp -= damage;
     if (defender.hp <= 0) {
+      if (defender.caravan) intercept(g, defender, g.nations.indexOf(n));
       enemy.units.splice(enemy.units.indexOf(defender), 1);
       outcome = say("defeated", { name: p.name });
     }
@@ -355,6 +358,14 @@ export function fight(
     city.hp = hp - damage;
     if (!occupy) siegeDamage(g, b, city, hp);
     if (occupy || city.hp <= 0) {
+      city.manual = [];
+      city.pins = [];
+      city.locks = {};
+      city.staff = {};
+      city.specialists = 0;
+      city.management = "Tiles";
+      city.minimumFood = 0;
+      city.focus = "";
       city.repair = "";
       city.occupation = damageRules.occupationTurns;
       city.plans = {};
@@ -365,6 +376,9 @@ export function fight(
       enemy.cities.splice(enemy.cities.indexOf(city), 1);
       n.cities.push(city);
       u.at = j;
+      for (const x of enemy.units)
+        if (x.caravan && (x.at === j || !enemy.cities.length))
+          intercept(g, x, x.at === j ? g.nations.indexOf(n) : undefined);
       enemy.units = enemy.units.filter(
         (x) => x.at !== j && enemy.cities.length,
       );

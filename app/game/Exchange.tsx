@@ -1,3 +1,10 @@
+import {
+  merchant,
+  cargoLimit,
+  establish,
+  offer,
+  reasonFor,
+} from "./tradeJourneys";
 import { useMemo, useState } from "react";
 import type { Game } from "./engine";
 import type { Book } from "./rules";
@@ -305,6 +312,7 @@ export function Exchange(props: Props) {
     k = keys.includes(key) ? key : keys[0];
   const source = buy ? o : n,
     quote = k ? value(g, b, n, k) : 0;
+  const [carrierIndex, selectCarrier] = useState(-1);
   const x: Order = {
     from: buy ? i : 0,
     to: buy ? 0 : i,
@@ -324,7 +332,25 @@ export function Exchange(props: Props) {
     interval,
   };
   const cost = lane && termsCost(g, x, lane),
-    why = !k ? "Discover a commodity first" : check(g, b, x, lane);
+    selectedCarrier = n.units[carrierIndex],
+    portCity =
+      o?.cities.find(
+        (c) => c.at === (lane?.a === i ? lane.start : lane?.end),
+      ) || o?.cities[0],
+    carrierReason =
+      carrierIndex < 0
+        ? ""
+        : !selectedCarrier || !portCity
+          ? "Choose a carrier"
+          : x.swap
+            ? "Barter requires regular freight"
+            : x.qty > cargoLimit(selectedCarrier)
+              ? "Exceeds caravan capacity"
+              : reasonFor(g, b, 0, selectedCarrier, i, portCity) ||
+                offer(w, g, b, 0, selectedCarrier, i, portCity).reason,
+    why = !k
+      ? "Discover a commodity first"
+      : carrierReason || check(g, b, x, lane);
   const deals = m.deals.filter((d) => !d.terms.from || !d.terms.to).reverse(),
     live = deals.filter((d) =>
       ["Offered", "Active", "Delayed"].includes(d.state),
@@ -541,12 +567,50 @@ export function Exchange(props: Props) {
                       cost.tariff +
                       " import duty."}
                 </p>
+                <label>
+                  Delivery
+                  <select
+                    value={carrierIndex}
+                    onChange={(e) => selectCarrier(+e.target.value)}
+                  >
+                    <option value={-1}>Regular freight</option>
+                    {n.units.map((u, j) =>
+                      merchant(u) && !u.caravan ? (
+                        <option key={j} value={j}>
+                          {b.by[u.id].name} {j + 1} /{" "}
+                          {n.cities.find((c) => c.at === u.at)?.name ||
+                            "Outside city"}{" "}
+                          to {portCity?.name} / {cargoLimit(u)} units
+                        </option>
+                      ) : null,
+                    )}
+                  </select>
+                </label>
                 <button
                   className="primary"
                   disabled={!!why}
                   onClick={() =>
                     play((v) => {
                       const d = proposeTrade(w, v, b, 0, x);
+                      if (d && carrierIndex >= 0) {
+                        if (
+                          !establish(
+                            w,
+                            v,
+                            b,
+                            0,
+                            v.nations[0].units[carrierIndex],
+                            i,
+                            portCity.at,
+                            d.id,
+                          )
+                        ) {
+                          d.state = "Cancelled";
+                          notice("Carrier unavailable");
+                          return;
+                        }
+                        selectCarrier(-1);
+                      }
                       if (d) assessOffer(w, v, b, d);
                       notice(
                         d

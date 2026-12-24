@@ -1,7 +1,9 @@
+import { Caravans } from "./TradePanel";
+import { merchant } from "./tradeJourneys";
 import { RecoveryPanel, UnitDamage } from "./RecoveryPanel";
 import damageText from "../../public/locales/en/damage.json";
 import { StaffMap } from "./StaffMap";
-import { toggleWorker } from "./staff";
+import { setWorker } from "./citizens";
 import { GameIcon } from "./GameIcon";
 import { ArchitectureGallery } from "./ArchitectureGallery";
 import { SpiritualLife } from "./ReligionPanel";
@@ -339,6 +341,7 @@ const tabs = [
   "Heritage",
   "Empire",
   "World",
+  "Trade",
   "Resources",
   "Architecture",
   "Atlas",
@@ -356,6 +359,7 @@ const titles = [
   "Heritage",
   labelText("Empire"),
   labelText("World"),
+  "Trade",
   labelText("Resources"),
   "Architecture",
   labelText("Atlas"),
@@ -577,12 +581,13 @@ function Match({
     showTile(false);
   }
   const tiles = useMemo(
-    () => reachable(w, g, b, tab === "Map" ? u : undefined),
+    () => reachable(w, g, b, tab === "Map" && !u?.caravan ? u : undefined),
     [w, g, b, u, tab],
   );
   const movePath = useMemo(() => itinerary(tiles, target), [tiles, target]);
   const units = n.units.filter(
-    (x) => x.mp > 0 && x.stance === "ready" && !skipped.includes(x),
+    (x) =>
+      !x.caravan && x.mp > 0 && x.stance === "ready" && !skipped.includes(x),
   );
   const cities = n.cities.filter(
     (x) => !x.queue.length && !x.repair && !skipped.includes(x),
@@ -697,6 +702,10 @@ function Match({
     aim(j);
     go("Map");
   }
+  const accounts = useMemo(
+    () => n.cities.map((o) => income(w, g, b, n, o)),
+    [w, g, b, n],
+  );
   if (!c)
     return (
       <div>
@@ -707,8 +716,7 @@ function Match({
         <button onClick={close}>{labelText("Editor")}</button>
       </div>
     );
-  const accounts = n.cities.map((o) => income(w, g, b, n, o)),
-    { y, worked, land, sources, tags } = accounts[ci] || accounts[0],
+  const { y, worked, land, sources, tags } = accounts[ci] || accounts[0],
     all = accounts.map((a) => a.y),
     total = (k: string) => all.reduce((v, a) => v + a[k], 0);
   function act(
@@ -1274,7 +1282,11 @@ function Match({
                     </small>
                   )}
                   <p>
-                    {u.mp ? tr("move") : tr("empty")}{" "}
+                    {u.caravan
+                      ? "Automatic journey"
+                      : u.mp
+                        ? tr("move")
+                        : tr("empty")}{" "}
                     {tr(
                       b.by[u.id].domain === "Sea"
                         ? "sea"
@@ -1340,7 +1352,9 @@ function Match({
                           </>
                         )}
                       <button
-                        disabled={!u.mp || u.hp >= 100 || !!g.winner}
+                        disabled={
+                          !!u.caravan || !u.mp || u.hp >= 100 || !!g.winner
+                        }
                         onClick={() =>
                           act((a, c, v) =>
                             posture(w, v, b, a.units[ui], "resting"),
@@ -1377,6 +1391,13 @@ function Match({
                       }
                     >
                       {special.label}
+                    </button>
+                  )}
+                  {merchant(u) && (
+                    <button className="project" onClick={() => go("Trade")}>
+                      {u.caravan
+                        ? "Inspect route #" + u.caravan
+                        : "Establish Trade Route"}
                     </button>
                   )}
                   <UnitDamage w={w} g={g} b={b} u={u} play={play} />
@@ -1519,6 +1540,7 @@ function Match({
                     return (
                       <button
                         disabled={
+                          !!u.caravan ||
                           !!reason(w, g, b, n, c, d, true) ||
                           restricted(d, w.tiles[u.at]) ||
                           n.gold < gold
@@ -1541,11 +1563,14 @@ function Match({
                     );
                   })()}
                 <div className="lineup">
-                  <button disabled={!!g.winner} onClick={() => dismiss(false)}>
+                  <button
+                    disabled={!!g.winner || !!u.caravan}
+                    onClick={() => dismiss(false)}
+                  >
                     {P.disband}
                   </button>
                   <button
-                    disabled={!!g.winner || !canJoin}
+                    disabled={!!g.winner || !!u.caravan || !canJoin}
                     onClick={() => dismiss(true)}
                   >
                     {P.join} {nearest?.name} / {P.citizen}
@@ -1703,9 +1728,10 @@ function Match({
                 {land.includes(target) && target !== c.at && (
                   <button
                     disabled={
-                      !c.manual.includes(target) && c.specialists >= c.pop
+                      !c.manual.includes(target) &&
+                      c.specialists + c.pins.length >= c.pop
                     }
-                    onClick={() => act((a, s) => toggleWorker(s, target))}
+                    onClick={() => act((a, s) => setWorker(s, target))}
                   >
                     {c.manual.includes(target)
                       ? labelText("Remove priority")
@@ -2026,7 +2052,12 @@ function Match({
                     className={metric === k ? "sel" : ""}
                     onClick={() => inspect(k)}
                   >
-                    {labels[i]} · {fmt(y[k])}
+                    {labels[i]} &middot;{" "}
+                    {fmt(
+                      k === "Production"
+                        ? (accounts[ci] || accounts[0]).economy.production
+                        : y[k],
+                    )}
                   </button>
                 ))}
               </div>
@@ -2048,7 +2079,21 @@ function Match({
                           : ""}
                       </p>
                     ))}
-                  {labelText("Total")} {fmt(y[metric])}
+                  {metric === "Production" && (
+                    <p>
+                      Efficiency /{" "}
+                      {fmt(
+                        (accounts[ci] || accounts[0]).economy.efficiency * 100,
+                      )}
+                      %
+                    </p>
+                  )}
+                  {labelText("Total")}{" "}
+                  {fmt(
+                    metric === "Production"
+                      ? (accounts[ci] || accounts[0]).economy.production
+                      : y[metric],
+                  )}
                 </article>
               )}
               <h3>{labelText("Citizens and faith")}</h3>
@@ -2171,6 +2216,20 @@ function Match({
           )}
           {tab === "Resources" && (
             <Resources g={g} w={w} b={b} play={play} jump={jump} />
+          )}
+          {tab === "Trade" && (
+            <Caravans
+              w={w}
+              g={g}
+              b={b}
+              play={play}
+              selected={ui}
+              go={go}
+              focus={(j) => {
+                update({ ...layers, freight: true });
+                jump(j);
+              }}
+            />
           )}
           {tab === "World" && (
             <>

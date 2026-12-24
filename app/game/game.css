@@ -2358,3 +2358,165 @@
 .repair-grid .damage-line + .damage-line {
   margin: 0;
 }
+
+.empires .convoy {
+  padding: 12px;
+  border: 1px solid #446374;
+  background: linear-gradient(130deg, #183444, #0b1d29);
+  border-radius: 12px;
+  line-height: 1.45;
+  margin-block: 10px;
+  color: #dbe9ec;
+}
+.convoy article,
+.fleet-stats > div {
+  background: #091c27bd;
+  border: 1px solid #385562;
+  border-radius: 9px;
+  padding: 12px;
+  margin-block: 10px;
+}
+.convoy h3,
+.convoy summary,
+.fleet-stats strong {
+  color: #ffd18b;
+}
+.convoy summary {
+  cursor: pointer;
+}
+.convoy label {
+  display: inline-grid;
+  gap: 4px;
+  margin: 5px;
+  max-width: 95%;
+}
+.convoy label:has(input) {
+  display: inline-flex;
+}
+.convoy select {
+  min-width: 0;
+  width: 100%;
+  padding: 7px;
+}
+.fleet-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(102px, 1fr));
+  gap: 5px;
+}
+.fleet-stats strong {
+  display: block;
+  font-size: 1.25rem;
+}
+
+.voyage-track {
+  height: 6px;
+  background: #324e5b;
+  border-radius: 6px;
+}
+.voyage-track span {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, #70dbaa, #ffd264);
+  border-radius: inherit;
+}
+
+.city-math,
+.workforce-settings {
+  grid-column: 1/-1;
+  min-width: 0;
+}
+.workforce-settings {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 10px;
+  padding: 12px;
+  background: #0b2130;
+  border-radius: 10px;
+}
+.workforce-settings label {
+  display: grid;
+  gap: 5px;
+  max-width: 100%;
+  color: #b9d2db;
+}
+.workforce-settings select {
+  max-width: 100%;
+  min-width: 0;
+  padding: 7px;
+}
+.workforce-settings small {
+  flex-basis: 100%;
+}
+.welfare {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(110px, 100%), 1fr));
+  gap: 6px;
+}
+.welfare > div,
+.job-preview {
+  padding: 9px;
+  background: #0b1f2d;
+  border-radius: 8px;
+  border: 1px solid #345365;
+}
+.welfare b,
+.job-preview small {
+  display: block;
+  margin-top: 5px;
+}
+.welfare b,
+.city-math summary {
+  color: #ffcf87;
+}
+.job-preview {
+  margin: 4px 0;
+  font-size: 0.94em;
+}
+.city-math summary {
+  cursor: pointer;
+  padding: 9px 0;
+}
+.city-math details details {
+  border-top: 1px solid #375464;
+}
+.welfare-lines {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 5px 12px;
+  padding: 8px 12px;
+}
+.welfare-lines > div {
+  display: contents;
+}
+.staff-info,
+.workforce-settings,
+.city-math {
+  overflow-wrap: anywhere;
+}
+.empires .staff-jobs button {
+  min-width: 0;
+  white-space: normal;
+}
+
+.growth-strip {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 12px 0;
+}
+.growth-strip progress {
+  flex: 1;
+  min-width: 60px;
+  max-width: 100%;
+  accent-color: #8ddaa2;
+}
+.empires .job-preview strong {
+  font: 600 1em system-ui;
+  color: #f4cc8c;
+}
+.empires .staff-info > strong {
+  font: 600 1.1em system-ui;
+  color: #f4cc8c;
+}

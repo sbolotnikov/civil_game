@@ -66,7 +66,6 @@ export function spendCharge(n: Nation, u: Unit) {
 export function loseCitizen(c: City) {
   if (c.pop <= 1) return false;
   c.pop--;
-  c.specialists = Math.min(c.specialists, c.pop);
   trimStaff(c);
   if (Object.values(c.followers).reduce((a, v) => a + v, 0) > c.pop) {
     const key = Object.keys(c.followers).sort(

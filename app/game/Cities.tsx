@@ -1,3 +1,4 @@
+import { CityCommerce } from "./TradePanel";
 import { RecoveryPanel } from "./RecoveryPanel";
 import damageText from "../../public/locales/en/damage.json";
 import { StaffMap } from "./StaffMap";
@@ -326,6 +327,7 @@ export function Cities({
           </>
         )}
       </div>
+      <CityCommerce g={g} b={b} c={n.cities[chosen] || n.cities[0]} />{" "}
       {showDamage ? (
         <RecoveryPanel
           w={w}

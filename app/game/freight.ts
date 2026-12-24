@@ -1,3 +1,4 @@
+import type { Journey } from "../engine/commerce";
 import { online } from "./condition";
 import { water, peak, type World } from "../engine/model";
 import { getNeighbors, findPath } from "../engine/hex";
@@ -29,19 +30,27 @@ export function authorized(g: Game, a: number, b: number) {
     !agreements(g, r.a, r.b).some((t) => t.kind === "embargo")
   );
 }
+import cfg from "../../public/rules/caravans.json";
+export function sources(n: Nation, g: Game, b: Book) {
+  const entries = [{ name: "Base", at: -1, count: cfg.baseSlots }];
+  if (
+    (n.profile.primary === "commerce" && !n.minor) ||
+    n.minor?.school === "Commercial"
+  )
+    entries.push({ name: "Commerce", at: -1, count: cfg.specialist });
+  if (n.gov === "G8")
+    entries.push({ name: b.by.G8.name, at: -1, count: cfg.government });
+  for (const c of n.cities)
+    for (const [id, count] of Object.entries(cfg.slots))
+      if (c.built.includes(id) && online(g, b, c, id))
+        entries.push({ name: b.by[id].name, at: c.at, count });
+  return entries;
+}
 export function facilities(n: Nation, g: Game, b: Book) {
-  return (
-    n.units.filter((u) => ["U5", "U6"].includes(u.id)).length +
-    n.cities.filter((c) =>
-      c.built.some(
-        (k) => ["D3", "D8", "B86", "W6"].includes(k) && online(g, b, c, k),
-      ),
-    ).length +
-    Number(
-      (n.profile.primary === "commerce" && !n.minor) ||
-        n.minor?.school === "Commercial",
-    )
-  );
+  return sources(n, g, b).reduce((s, x) => s + x.count, 0) - cfg.baseSlots;
+}
+export function slotsFor(n: Nation, g: Game, b: Book) {
+  return facilities(n, g, b) + cfg.baseSlots;
 }
 import { riverRoute } from "./tactics";
 function freightCost(w: World, g: Game, b: Book, from: number, to: number) {
@@ -242,3 +251,35 @@ export function refreshLanes(w: World, g: Game, b: Book, force = false) {
     }
   g.commerce.routes = routes;
 }
+
+export function earning(g: Game, b: Book, j: Journey) {
+  if (
+    !j.processed ||
+    j.recall ||
+    j.reason ||
+    !["Assigned", "Outbound", "Returning"].includes(j.status) ||
+    !authorized(g, j.owner, j.partner)
+  )
+    return false;
+  const n = g.nations[j.owner],
+    o = g.nations[j.partner];
+  if (
+    n.war.includes(j.partner) ||
+    !n.cities.some((x) => x.at === j.origin) ||
+    !o.cities.some((x) => x.at === j.end)
+  )
+    return false;
+  let remaining = slotsFor(n, g, b);
+  for (const trip of g.commerce.journeys) {
+    if (trip === j) return remaining > 0;
+    if (
+      trip.owner === j.owner &&
+      !["Cancelled", "Completed", "Intercepted"].includes(trip.status)
+    )
+      remaining--;
+  }
+  return false;
+}
+
+export const cargoLimit = (u: { id: string }) =>
+  cfg.cargo + (u.id === "U6" ? cfg.extraCargo : 0);

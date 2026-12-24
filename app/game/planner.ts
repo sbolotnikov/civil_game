@@ -1,3 +1,4 @@
+import { slotsFor } from "./freight";
 import { field, fieldTargets } from "./heritage";
 import { agreements as commitments } from "./diplomacy";
 import { type World, water, peak, fresh, getTileYields } from "../engine/model";
@@ -402,6 +403,16 @@ function production(w: World, g: Game, b: Book, n: Nation, a: Assessment) {
           )
             continue;
           v = projects[0].value > 5 ? 78 : 39;
+        } else if (["U5", "U6"].includes(d.id)) {
+          if (
+            p.emergency ||
+            n.cities.length + n.routes.length < 2 ||
+            n.units.filter((u) => ["U5", "U6"].includes(u.id)).length +
+              towns.filter((x) => ["U5", "U6"].includes(x.c.queue[0])).length >=
+              Math.min(slotsFor(n, g, b), n.routes.length + n.cities.length - 1)
+          )
+            continue;
+          v = n.profile.primary === "commerce" ? 95 : 62;
         } else if (d.id === "U67") {
           if (have(d.id)) continue;
           v = 150;
@@ -432,6 +443,29 @@ function production(w: World, g: Game, b: Book, n: Nation, a: Assessment) {
         }
         if (d.id === "D18" && !have("U67")) v += 120;
         if (d.kind === "District") v += 12;
+        if (
+          y.Happiness < 0 &&
+          (d.id === "D11" ||
+            d.mods.some((m) => m.key === "Happiness" && m.value > 0))
+        )
+          v += 70;
+        if (
+          y.Health < 0 &&
+          (d.id === "D13" ||
+            d.mods.some((m) => m.key === "Health" && m.value > 0))
+        )
+          v += 60;
+        if (
+          y.Stability < 30 &&
+          (d.id === "D9" ||
+            d.mods.some((m) => m.key === "Stability" && m.value > 0))
+        )
+          v += 75;
+        if (
+          ["D3", "D8", "B43", "B86"].includes(d.id) &&
+          n.routes.length + n.cities.length > slotsFor(n, g, b)
+        )
+          v += 35;
         if (
           role === "housing" &&
           (d.id === "D2" || d.mods.some((m) => m.key === "Housing"))
@@ -726,6 +760,31 @@ export function assign(
   if (role === "Improve") {
     job.target = a.projects.find((x) => !g.tiles[x.j])?.j;
     return job;
+  }
+  if (
+    (role === "Patrol" || role === "Intercept") &&
+    !a.danger.length &&
+    a.army > n.cities.length
+  ) {
+    const convoy = g.commerce.journeys.find(
+      (j) =>
+        j.owner === g.nations.indexOf(n) &&
+        (j.shipment || j.risk) &&
+        ["Outbound", "Returning"].includes(j.status),
+    );
+    const trader = convoy && n.units.find((x) => x.caravan === convoy.id);
+    if (
+      trader &&
+      !n.units.some(
+        (x) =>
+          x !== u &&
+          military(b.by[x.id]) &&
+          (x.at === trader.at || x.assignment?.target === trader.at),
+      )
+    ) {
+      job.target = trader.at;
+      return job;
+    }
   }
   if (role === "Intercept") {
     job.target = a.danger[0]?.at ?? a.enemies[0]?.at;

@@ -48,7 +48,7 @@ export function cityReport(
       growthTurns =
         c.pop >= y.Housing || y.Food < 0
           ? Infinity
-          : estimate(threshold - c.food, y.Food);
+          : estimate(threshold - c.food, accounts[i].economy.growthFood);
     const issues = [
       !d && L.choose,
       lock && L.blocked,
@@ -56,6 +56,14 @@ export function cityReport(
       y.Food < 0 && L.shrink,
       c.pop >= y.Housing && L.full,
       y.Happiness < 0 && L.unhappy,
+      y.Health < 0 && "Poor health",
+      accounts[i].unassigned > 0 && "Unassigned citizens",
+      accounts[i].staff.count < c.specialists && "Specialist positions closed",
+      g.commerce.journeys.some(
+        (j) =>
+          (j.origin === c.at || j.end === c.at) &&
+          ["Blocked", "Delayed", "Suspended"].includes(j.status),
+      ) && "Interrupted trade",
       (c.hp < 100 || repairs.length > 0) && damageText.damage,
       c.unrest > 0 && L.Unrest,
       y.Stability < 30 && L.unstable,

@@ -1,5 +1,5 @@
 import { roadAt, online } from "./condition";
-import { assigned } from "./staff";
+import { workforce } from "./staff";
 import { opportunity, prophet } from "./spirit";
 import config from "../../public/rules/heritage.json";
 import { pool } from "../engine/heritage";
@@ -584,20 +584,22 @@ export function earn(
     y.Faith / 9 +
       Number(c.built.includes("B2") && online(g, b, c, "B2")) +
       Number(c.built.includes("B3") && online(g, b, c, "B3")) +
-      Number(g.spirit.cities[c.at]?.festival >= g.turn) +
-      Number(c.built.includes("D5") && online(g, b, c, "D5")) *
-        (c.specialists - assigned(c) + (c.staff.D5 || 0)),
+      Number(g.spirit.cities[c.at]?.festival >= g.turn),
     y.Culture / 10,
     y.Culture / 12,
     y.Culture / 14,
     0.25,
     y.Influence / 5,
   ];
+  const specialists = workforce(c, b, g).jobs;
   roles.forEach((role, k) => {
     const rate =
       role === "Prophet" && g.spirit.rules.mode === "Disabled"
         ? 0
         : (Math.min(6, Math.max(0, base[k])) +
+            specialists
+              .filter((x) => x.person === role)
+              .reduce((s, x) => s + x.points * x.count, 0) +
             Number(
               c.built.includes(buildings[k]) && online(g, b, c, buildings[k]),
             ) *

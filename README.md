@@ -103,3 +103,11 @@ Replace the matching SVG in `public/game/Wonder/wonder_pack/` for natural or con
 Run `yarn wonders` to fill missing files from the original artwork. Development and production builds run this automatically. Rebuild for installed offline copies.
 
 Share app uses `public/share.png` (1200 × 630). Set `NEXT_PUBLIC_SITE_URL` to the public HTTPS origin before building so social crawlers can retrieve the preview. Share full map exports the current map as a PNG.
+
+## Trade routes
+
+See [Traders, caravans and trade routes](CARAVANS.md) for controls, cargo, rules, save compatibility and implementation notes.
+
+## City management
+
+See [Citizens and city efficiency](WORKFORCE.md) for workforce controls, balance formulas and migration details.

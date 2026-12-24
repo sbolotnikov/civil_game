@@ -1,3 +1,6 @@
+import { activeTrip } from "./tradeJourneys";
+import { postKey } from "./transport";
+import caravanRules from "../../public/rules/caravans.json";
 import { damagedTile } from "./damage";
 import { useMemo } from "react";
 import { sight, views } from "./architecture";
@@ -165,7 +168,14 @@ export function Board({
       }[] = [];
       const commercial = new Map<
         number,
-        { next: number; blocked: boolean; sea: boolean }[]
+        {
+          next: number;
+          blocked: boolean;
+          sea: boolean;
+          arrow?: boolean;
+          domestic?: boolean;
+          physical?: boolean;
+        }[]
       >();
       if (layers.freight)
         for (const route of g.commerce.routes) {
@@ -179,6 +189,33 @@ export function Board({
                   next,
                   blocked: !!route.blocked,
                   sea: route.mode === "Sea" || route.mode === "Mixed",
+                });
+                commercial.set(j, items);
+              }
+          }
+        }
+      if (layers.freight)
+        for (const trip of g.commerce.journeys) {
+          if (trip.owner || !activeTrip(trip)) continue;
+          const path =
+            trip.path[0] === (trip.back ? trip.origin : trip.end)
+              ? [...trip.path].reverse()
+              : trip.path;
+          for (const [z, j] of path.entries()) {
+            if (!seen.has(j)) continue;
+            for (const next of [path[z - 1], path[z + 1]])
+              if (seen.has(next)) {
+                const items = commercial.get(j) || [];
+                items.push({
+                  next,
+                  physical: true,
+                  arrow: next === path[z + 1],
+                  domestic: !trip.partner,
+                  blocked:
+                    !!trip.reason ||
+                    trip.status === "Suspended" ||
+                    damagedTile(g, j),
+                  sea: !!trip.sea,
                 });
                 commercial.set(j, items);
               }
@@ -470,10 +507,37 @@ export function Board({
               ? "#ff6652"
               : edge.sea
                 ? "#70faff"
-                : "#ffd264";
+                : edge.domestic
+                  ? "#77ecac"
+                  : "#ffd264";
+            if (!edge.physical) ctx.globalAlpha = 0.45;
             ctx.setLineDash([0.19, 0.09]);
             ctx.stroke();
+            if (edge.arrow) {
+              ctx.translate(x + delta.x * 0.43, y + delta.y * 0.43);
+              ctx.rotate(Math.atan2(delta.y, delta.x));
+              ctx.beginPath();
+              ctx.moveTo(-0.15, -0.12);
+              ctx.lineTo(0, 0);
+              ctx.lineTo(-0.15, 0.12);
+              ctx.setLineDash([]);
+              ctx.stroke();
+            }
             ctx.restore();
+          }
+          if (layers.freight && seen.has(j)) {
+            const post =
+              (g.commerce.posts[postKey(0, j)] || 0) >= caravanRules.postsAfter;
+            const here = stacks.get(j)?.some((x) => !x.k && x.u.caravan);
+            if (post || here) {
+              ctx.save();
+              ctx.beginPath();
+              ctx.arc(x, y, 0.76, 0, Math.PI * 2);
+              ctx.lineWidth = 0.065;
+              ctx.strokeStyle = here ? "#fff4a1" : "#70faff";
+              ctx.stroke();
+              ctx.restore();
+            }
           }
           if (trail.has(j) && tiles) {
             const from = tiles.get(j)!.from;

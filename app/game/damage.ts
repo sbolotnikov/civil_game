@@ -380,6 +380,17 @@ export function priority(w: World, t: Target) {
 export function aiRecovery(w: World, g: Game, b: Book, n: Nation, c: City) {
   if (c.repair || (!Object.keys(g.damage).length && c.hp >= cfg.fireBelow))
     return;
+  const busy = (t: Target) =>
+    priority(w, t) +
+    (t.road &&
+    g.commerce.journeys.some(
+      (r) =>
+        r.owner === g.nations.indexOf(n) &&
+        !["Completed", "Cancelled", "Intercepted"].includes(r.status) &&
+        r.path.includes(t.at),
+    )
+      ? 10
+      : 0);
   const target = inventory(w, g, b, c)
     .filter(
       (t) =>
@@ -387,7 +398,7 @@ export function aiRecovery(w: World, g: Game, b: Book, n: Nation, c: City) {
         (!t.center || t.hp < cfg.fireBelow) &&
         !occupied(g, b, n, t.at),
     )
-    .sort((a, b) => priority(w, b) - priority(w, a))[0];
+    .sort((a, b) => busy(b) - busy(a))[0];
   if (target) cityOrder(w, g, b, n, c, target.key);
 }
 export function aiAction(w: World, g: Game, b: Book, n: Nation, u: Unit) {

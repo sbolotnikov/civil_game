@@ -4,6 +4,7 @@ import { getNeighbors } from "../app/engine/hex";
 test("assign specialists on the city mini-map and recover the assignments", async ({
   page,
 }, info) => {
+  await page.setViewportSize({ width: 1280, height: 1500 });
   await page.goto("/");
   await page.locator(".game-start").click();
   const game = page.locator(".empires"),
@@ -41,6 +42,7 @@ test("assign specialists on the city mini-map and recover the assignments", asyn
     .locator(".staff-map")
     .getByRole("button", { name: /Research District/ })
     .click();
+  await expect(map.locator(".job-preview").first()).toContainText("Science");
   await add.click();
   await add.click();
   await expect(add).toBeDisabled();
@@ -51,6 +53,12 @@ test("assign specialists on the city mini-map and recover the assignments", asyn
     .click();
   await add.click();
   await expect(map.locator(".staff-controls")).toContainText("+3 Gold");
+  await map.getByRole("button", { name: "Lock one", exact: true }).click();
+  await expect(
+    map.getByRole("button", { name: "Release specialist" }),
+  ).toBeDisabled();
+  await map.getByRole("button", { name: "Unlock one", exact: true }).click();
+  await expect(map.locator(".welfare")).toContainText("Happiness");
   await map.screenshot({ path: info.outputPath("staff.png") });
   await page.setViewportSize({ width: 390, height: 844 });
   await expect(map).toBeVisible();

@@ -563,7 +563,12 @@ export function canRoute(g: Game, a: string, b: string) {
                 (c) => c.built.includes("W6") || c.built.includes("B86"),
               ),
             ) +
-          n.units.filter((x) => ["U5", "U6"].includes(x.id)).length)
+          n.cities.filter(
+            (c) =>
+              c.built.includes("B43") ||
+              c.built.includes("D3") ||
+              c.built.includes("D8"),
+          ).length)
   );
 }
 export function setRoute(g: Game, a: string, b: string, on: boolean) {

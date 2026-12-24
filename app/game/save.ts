@@ -1,3 +1,6 @@
+import { reconcileWorkers } from "./staff";
+import { territory } from "./engine";
+import { priorities } from "../engine/commerce";
 import { walls } from "./condition";
 import { job } from "./staff";
 import { snapshots } from "../engine/architecture";
@@ -40,10 +43,14 @@ export function readGame(raw: unknown, w: World, b: Book): Game {
       hp: num.default(100),
       food: num,
       work: num,
-      focus: str,
-      manual: place.array(),
-      specialists: natural,
-      staff: z.record(ref, natural.positive().max(3)).default({}),
+      focus: str.default(""),
+      management: z.enum(["Tiles", "Manual", "Automatic"]).default("Tiles"),
+      minimumFood: natural.max(10).default(0),
+      locks: z.record(str, natural).default({}),
+      pins: place.array().default([]),
+      manual: place.array().default([]),
+      specialists: natural.default(0),
+      staff: z.record(ref, natural.positive().max(100)).default({}),
       queue: ids,
       built: ids,
       rewarded: natural.array().default([]),
@@ -70,6 +77,8 @@ export function readGame(raw: unknown, w: World, b: Book): Game {
     .object({
       id: ref,
       at: place,
+      caravan: natural.default(0),
+      priority: z.enum(priorities).default("Manual"),
       assignment: z
         .object({
           role: str,
@@ -244,6 +253,9 @@ export function readGame(raw: unknown, w: World, b: Book): Game {
     b,
     !!raw && typeof raw === "object" && !("spirit" in raw),
   );
+  for (const n of parsed.nations)
+    for (const c of n.cities)
+      reconcileWorkers(c, b, parsed, territory(w, parsed, c));
   return parsed;
 }
 
@@ -287,12 +299,18 @@ export function upgradeGame(g: Game) {
     n.name = convert(n.name);
     for (const u of n.units) {
       u.resolve ??= 100;
+      u.caravan ??= 0;
+      u.priority ??= "Manual";
       u.stance ??= "ready";
       u.promotions ??= [];
     }
     n.religion = convert(n.religion);
     for (const c of n.cities) {
       c.staff ??= {};
+      c.management ??= "Tiles";
+      c.locks ??= {};
+      c.pins ??= [];
+      c.minimumFood ??= 0;
       c.plans ??= {};
       c.unrest ??= 0;
       c.rewarded ??= [];

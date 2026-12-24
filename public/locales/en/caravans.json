@@ -1,0 +1,18 @@
+{
+  "title": "Trade routes",
+  "assigned": "Assigned",
+  "free": "Free slots",
+  "idle": "Idle Traders",
+  "domestic": "Domestic gold",
+  "foreign": "Foreign gold",
+  "interrupted": "Interrupted",
+  "sources": "Capacity sources",
+  "establish": "Establish Trade Route",
+  "none": "Train a Trader or Caravan in a city to begin.",
+  "home": "Move the Trader to a friendly city first.",
+  "explore": "Found another city or explore a trading partner's territory.",
+  "goods": "Commercial goods",
+  "confirm": "Confirm route",
+  "noLocal": "No local route slots",
+  "contract": "Reserve an offered contract before acceptance or select an active contract between shipments. Barter uses regular freight."
+}
