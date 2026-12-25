@@ -4,7 +4,7 @@ import { income, type Game } from "./engine";
 import type { Book } from "./rules";
 import type { World } from "../engine/model";
 import D from "../../public/rules/religions.json";
-import { candidate, recruit } from "./heritage";
+import { destinations, candidate, recruit } from "./heritage";
 import {
   enabled,
   adopt,
@@ -192,10 +192,15 @@ export function SpiritualLife({
     x = prophet(g, 0),
     r = candidate(g, b, 0, "Prophet"),
     goal = religiousGoal(g, b, 0);
-  const [at, host] = useState(n.cities[0]?.at),
+  const site =
+    x &&
+    destinations(g, b, 0, x.id).find((t) =>
+      n.units.some((u) => u.person === x.id && u.at === t.j),
+    );
+  const [at, host] = useState(site?.c.at ?? n.cities[0]?.at),
     [d, set] = useState(() => faith ?? suggested(g, b, 0)),
     [message, report] = useState(""),
-    [tab, open] = useState("Tradition");
+    [tab, open] = useState(site ? "Founding" : "Tradition");
   if (!enabled(g))
     return <p>Organized religion is disabled for this campaign.</p>;
   const act = (fn: (v: Game) => boolean) =>
@@ -324,9 +329,9 @@ export function SpiritualLife({
             <>
               <h3>{x?.name || r.person?.name || "No remaining prophets"}</h3>
               <p>
-                Prophet points {Math.floor(r.points)} / {r.cost} / +
-                {(g.heritage.pools[0]?.rates.Prophet || 0).toFixed(1)} per turn.
-                Build religious districts, shrines and temples.
+                Faith {Math.floor(r.points)} / {r.cost}. Move the Prophet to an
+                operational Religious District or sacred wonder in the chosen
+                city.
               </p>
               {!opportunity(g, 0) && (
                 <p>
@@ -418,7 +423,7 @@ export function SpiritualLife({
             </button>
           ) : (
             <button
-              disabled={!x || !opportunity(g, 0)}
+              disabled={!site || site.c.at !== at || !opportunity(g, 0)}
               onClick={() => act((v) => foundFaith(w, v, b, 0, at, d))}
             >
               Found religion

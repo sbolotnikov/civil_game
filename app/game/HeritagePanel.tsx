@@ -8,6 +8,15 @@ import {
   people,
   candidate,
   activate,
+  capacity,
+  accepts,
+  returnsFor,
+  genre,
+  destinations,
+  travel,
+  nextPiece,
+  institutionsFor,
+  operational,
   profile,
   progress,
   curate,
@@ -32,43 +41,45 @@ export function CultureSettings({
   return (
     <details>
       <summary>Culture and Great People</summary>
-      {(Object.keys(rules) as (keyof typeof rules)[]).map((k) => {
-        const v = rules[k],
-          schema = options.shape[k].unwrap();
-        const update = (value: unknown) =>
-          set(options.parse({ ...rules, [k]: value }));
-        return (
-          <label key={k}>
-            {k}{" "}
-            {"options" in schema ? (
-              <select
-                value={String(v)}
-                onChange={(e) => update(e.target.value)}
-              >
-                {schema.options.map((s) => (
-                  <option key={s}>{s}</option>
-                ))}
-              </select>
-            ) : typeof v === "boolean" ? (
-              <input
-                type="checkbox"
-                checked={v}
-                onChange={(e) => update(e.target.checked)}
-              />
-            ) : (
-              <input
-                type="number"
-                min={1}
-                max={30}
-                value={v}
-                onChange={(e) =>
-                  update(Math.max(1, Math.min(30, +e.target.value)))
-                }
-              />
-            )}
-          </label>
-        );
-      })}
+      {(Object.keys(rules) as (keyof typeof rules)[])
+        .filter((k) => k !== "patronage")
+        .map((k) => {
+          const v = rules[k],
+            schema = options.shape[k].unwrap();
+          const update = (value: unknown) =>
+            set(options.parse({ ...rules, [k]: value }));
+          return (
+            <label key={k}>
+              {k}{" "}
+              {"options" in schema ? (
+                <select
+                  value={String(v)}
+                  onChange={(e) => update(e.target.value)}
+                >
+                  {schema.options.map((s) => (
+                    <option key={s}>{s}</option>
+                  ))}
+                </select>
+              ) : typeof v === "boolean" ? (
+                <input
+                  type="checkbox"
+                  checked={v}
+                  onChange={(e) => update(e.target.checked)}
+                />
+              ) : (
+                <input
+                  type="number"
+                  min={1}
+                  max={30}
+                  value={v}
+                  onChange={(e) =>
+                    update(Math.max(1, Math.min(30, +e.target.value)))
+                  }
+                />
+              )}
+            </label>
+          );
+        })}
     </details>
   );
 }
@@ -163,19 +174,20 @@ export function Heritage({
   b,
   play,
   jump,
+  focus,
 }: {
   w: World;
   g: Game;
   b: Book;
   play: (fn: (v: Game) => void) => void;
   jump: (j: number) => void;
+  focus: (index: number) => void;
 }) {
   const n = g.nations[0],
     h = g.heritage,
     p = profile(g, 0),
     goal = progress(g, b, 0);
   const [tab, open] = useState("Great People"),
-    [city, select] = useState(n.cities[0]?.at),
     [partner, visit] = useState(-1),
     [msg, say] = useState("");
   const mine = Object.entries(h.works).filter(
@@ -257,7 +269,7 @@ export function Heritage({
             <>
               {" "}
               Automatic orders{" "}
-              {["Recruit", "Activate", "Curate"].map((k) => (
+              {["Activate", "Curate"].map((k) => (
                 <label key={k}>
                   <input
                     type="checkbox"
@@ -277,9 +289,15 @@ export function Heritage({
             </>
           )}
           <p>
-            Recruit here, then use charges in the Hall of Fame. Passing
-            permanently skips this candidate for you. Patronage covers a
-            shortfall after halfway.
+            Recruit now or receive your unit automatically at turn resolution.
+            Highest progress wins ties, then rotating turn order. Move to a gold
+            hex to activate.
+          </p>
+          <p>
+            Religions / {capacity(g).founded} founded / {capacity(g).reserved}{" "}
+            reserved / {capacity(g).remaining} free.{" "}
+            {!capacity(g).remaining &&
+              "All founding slots are taken or reserved."}
           </p>
           <section>
             {roles.map((role) => {
@@ -290,21 +308,41 @@ export function Heritage({
                 <article key={role}>
                   <Icon role={role} />
                   <small>
-                    {role} / +{fmt(rate)} per turn
+                    {role}{" "}
+                    {role === "General"
+                      ? "/ Battle victories"
+                      : role === "Prophet"
+                        ? "/ Faith treasury"
+                        : "/ +" + fmt(rate) + " per turn"}
                   </small>
                   <h3>{x?.name || "Pool complete"}</h3>
                   {x && (
                     <>
                       <small>
                         {x.origin} / {b.balance.eras[x.era]}{" "}
-                        {!r.eligible && " / Locked"}
+                        {!r.eligible &&
+                          (role === "Prophet"
+                            ? " / Founding unavailable"
+                            : " / Requires " + b.balance.eras[x.era])}
                       </small>
                       <p>
-                        {x.effect} / {x.works.length || 1} charges
+                        {x.effect}{" "}
+                        {x.works.length > 0 && " / " + x.works.join(" / ")}
+                        <br />
+                        {role === "General"
+                          ? "Leadership / join nearby land troops"
+                          : institutionsFor(role)
+                              .map((k) => b.by[k]?.name)
+                              .join(", ")}
                       </p>
-                      <progress value={r.points + n.renown} max={r.cost} />
+                      <progress value={r.points} max={r.cost} />
                       <p>
                         {fmt(r.points)} / {r.cost}{" "}
+                        {role === "Prophet"
+                          ? "Faith"
+                          : role === "General"
+                            ? "Leadership"
+                            : "points"}{" "}
                         {rate > 0 && r.missing > 0
                           ? " / " + Math.ceil(r.missing / rate) + " turns"
                           : ""}
@@ -315,42 +353,19 @@ export function Heritage({
                             (j) =>
                               g.nations[j].name +
                               " " +
-                              fmt(profile(g, j).points[role] || 0),
+                              fmt(candidate(g, b, j, role).points),
                           )
                           .join(" / ")}
                       </small>
-                      <button
-                        disabled={!r.eligible || !!r.missing}
-                        onClick={() => act((v) => recruit(v, b, 0, x.id))}
-                      >
-                        Recruit
-                      </button>
-                      {r.patron &&
-                        r.missing > 0 &&
-                        ["gold", "faith"].map((k) => (
-                          <button
-                            key={k}
-                            disabled={
-                              !r.eligible ||
-                              (k === "gold" ? n.gold : n.points.Faith || 0) <
-                                r.price
-                            }
-                            onClick={() =>
-                              act((v) => recruit(v, b, 0, x.id, k))
-                            }
-                          >
-                            {r.price} {k}
-                          </button>
-                        ))}
-                      <button
-                        disabled={!r.eligible}
-                        onClick={() => {
-                          if (confirm("Skip " + x.name + " permanently?"))
-                            act((v) => recruit(v, b, 0, x.id, "pass"));
-                        }}
-                      >
-                        Pass
-                      </button>
+                      {(role === "Prophet" ? r.available : [x]).map((y) => (
+                        <button
+                          key={y.id}
+                          disabled={!r.eligible || !!r.missing}
+                          onClick={() => act((v) => recruit(v, b, 0, y.id))}
+                        >
+                          Recruit {y.name}
+                        </button>
+                      ))}
                     </>
                   )}
                 </article>
@@ -361,20 +376,7 @@ export function Heritage({
       )}
       {tab === "Hall of Fame" && (
         <>
-          <label>
-            Host city{" "}
-            <select value={city} onChange={(e) => select(+e.target.value)}>
-              {n.cities.map((c) => (
-                <option key={c.at} value={c.at}>
-                  {c.name}
-                </option>
-              ))}
-            </select>
-          </label>
-          <p>
-            Recruit to fill this hall. Generals and admirals require eligible
-            troops. Finished works go to Gallery storage.
-          </p>
+          <p>Select a living Great Person to issue orders on the map.</p>
           <section>
             {Object.entries(h.hall).map(([id, a]) => {
               const x = people.find((x) => x.id === id)!;
@@ -393,11 +395,13 @@ export function Heritage({
                     {x.origin} / {b.balance.eras[x.era]}
                   </small>
                   <p>{x.effect}</p>
-                  {!a.owner && !!a.left && x.role !== "Prophet" && (
+                  {!a.owner && !!a.left && (
                     <button
-                      onClick={() => act((v) => activate(w, v, b, 0, id, city))}
+                      onClick={() =>
+                        focus(n.units.findIndex((u) => u.person === id))
+                      }
                     >
-                      Activate / {a.left} left
+                      Locate / {a.left} left
                     </button>
                   )}
                   {!a.left && "Retired"}
@@ -411,7 +415,7 @@ export function Heritage({
       )}
       {tab === "Museums" && (
         <>
-          <button onClick={() => play((v) => curate(v, 0))}>
+          <button onClick={() => play((v) => curate(v, 0, b))}>
             Arrange all collections
           </button>
           <p>
@@ -423,14 +427,19 @@ export function Heritage({
               <article key={c.at}>
                 <Icon role="Museum" />
                 <h3>{c.name}</h3>
-                {venues(n, c).map((s) => {
+                {venues(n, c, true).map((s) => {
                   const items = collection(g, c, s.id);
                   return (
                     <div key={s.id}>
                       <strong>
                         {b.by[s.id].name} / {s.type} {items.length}/{s.capacity}
                       </strong>
-                      <small>{theme(items, s.capacity)}</small>
+                      <small>
+                        {!operational(g, b, n, c, s.id)
+                          ? "Offline"
+                          : theme(items, s.capacity) ||
+                            "Fill with one creator, era or nation, or all different nations"}
+                      </small>
                       {items.map((x) => (
                         <p key={x.title}>{x.title}</p>
                       ))}
@@ -491,6 +500,10 @@ export function Heritage({
                 </small>
                 <h3>{x.title}</h3>
                 <small>
+                  {genre(x)} / {returnsFor(x)[0]} Culture / {returnsFor(x)[1]}{" "}
+                  Tourism / {returnsFor(x)[2] || 0} Faith per turn on display
+                </small>
+                <small>
                   {g.nations[x.origin].name} / Turn {x.turn}{" "}
                   {x.guest !== undefined && " / Borrowed until " + x.until}
                 </small>
@@ -499,13 +512,16 @@ export function Heritage({
                   value={x.city === undefined ? "" : x.city + " " + x.building}
                   onChange={(e) => {
                     const [at, id] = e.target.value.split(" ");
-                    act((v) => place(v, 0, key, at ? +at : undefined, id));
+                    act((v) => place(v, 0, key, at ? +at : undefined, id, b));
                   }}
                 >
                   <option value="">Storage</option>
                   {n.cities.flatMap((c) =>
                     venues(n, c)
-                      .filter((s) => s.type === "Any" || s.type === x.role)
+                      .filter(
+                        (s) =>
+                          accepts(s.type, x) && operational(g, b, n, c, s.id),
+                      )
                       .map((s) => (
                         <option key={c.at + s.id} value={c.at + " " + s.id}>
                           {c.name} / {b.by[s.id].name}{" "}
@@ -692,5 +708,104 @@ export function Heritage({
         </>
       )}
     </div>
+  );
+}
+
+export function PersonOrders({
+  g,
+  b,
+  w,
+  ui,
+  play,
+  found,
+  center,
+}: {
+  g: Game;
+  b: Book;
+  w: World;
+  ui: number;
+  play: (fn: (v: Game) => void) => void;
+  found: () => void;
+  center: (at: number) => void;
+}) {
+  const u = g.nations[0].units[ui],
+    x = people.find((x) => x.id === u.person),
+    [message, say] = useState("");
+  if (!x) return null;
+  const sites = destinations(g, b, 0, x.id, w),
+    piece = nextPiece(x, u.charges);
+  return (
+    <section
+      style={{
+        borderLeft: "3px solid #ecc374",
+        padding: "0.6rem",
+        background: "#172d35",
+      }}
+    >
+      <strong style={{ color: "#ffe39e" }}>&#9733; {x.name}</strong>
+      <p>
+        Great {x.role} / {b.balance.eras[x.era]} /{" "}
+        {x.role === "General" ? "Active command" : u.charges + " left"}
+      </p>
+      <p>
+        {x.effect} {piece.title && " / " + piece.title}
+      </p>
+      {piece.title && x.role !== "Scientist" && (
+        <small>
+          {genre(piece)} / {returnsFor(piece)[0]} Culture /{" "}
+          {returnsFor(piece)[1]} Tourism / {returnsFor(piece)[2] || 0} Faith
+        </small>
+      )}
+      {x.role === "General" ? (
+        <p>Join adjacent land troops through Military leadership.</p>
+      ) : !sites.length ? (
+        <p>
+          {x.role === "Engineer"
+            ? "Queue a building, district or wonder. "
+            : x.role === "Admiral"
+              ? "Deploy naval forces. "
+              : piece.title
+                ? "Free a compatible slot. "
+                : ""}
+          Build or repair{" "}
+          {institutionsFor(x.role)
+            .map((k) => b.by[k]?.name)
+            .join(", ")}
+          .
+        </p>
+      ) : (
+        sites.map(({ c, k, j }) => (
+          <button
+            className="project"
+            key={c.at + k}
+            disabled={u.at !== j && !u.mp}
+            onClick={() => {
+              say("");
+              if (j === u.at && x.role === "Prophet") return found();
+              play((v) => {
+                const actor = v.nations[0].units[ui];
+                if (j === u.at) {
+                  if (!activate(w, v, b, 0, x.id, c.at, k))
+                    say("Check project eligibility or naval readiness.");
+                } else if (travel(w, v, b, 0, actor, [j])) center(actor.at);
+                else say("No open route to this destination.");
+              });
+            }}
+          >
+            {u.at !== j
+              ? "Move toward"
+              : x.role === "Prophet"
+                ? "Found religion"
+                : x.role === "Musician"
+                  ? "Compose"
+                  : piece.title && x.role !== "Scientist"
+                    ? "Create work"
+                    : "Activate"}{" "}
+            / {c.name} / {b.by[k].name} #{j}
+          </button>
+        ))
+      )}
+      <small role="status">{message}</small>
+    </section>
   );
 }

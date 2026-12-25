@@ -158,6 +158,7 @@ export const standard = registry({
 });
 export function restoreRoster(input: Rules) {
   const book = registry(input);
+  if (book.by.U22) book.by.U22.cost = 0;
   const legacyMounted = !book.by.U83 && book.by.U29?.name === "Horseman";
   for (const id of [
     "P19",
@@ -177,6 +178,14 @@ export function restoreRoster(input: Rules) {
     "U89",
     "U90",
     "U91",
+    "U92",
+    "U93",
+    "U94",
+    "U95",
+    "U96",
+    "U97",
+    "U98",
+    "U99",
     "B104",
   ]) {
     const d = standard.by[id];

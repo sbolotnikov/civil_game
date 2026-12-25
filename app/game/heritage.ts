@@ -1,7 +1,13 @@
+import { standard } from "./rules";
 import { ministry } from "./worship";
 import { roadAt, online } from "./condition";
 import { workforce } from "./staff";
-import { opportunity, prophet } from "./spirit";
+import { threshold, organize } from "./formations";
+import { location } from "./condition";
+import { openStep } from "./battle";
+import { getNeighbors } from "../engine/hex";
+import { unit, move, price, reason, type Unit } from "./engine";
+import { enabled, limit, prophet, foundFaith, suggested } from "./spirit";
 import config from "../../public/rules/heritage.json";
 import { pool } from "../engine/heritage";
 import { forest, water, peak, type World } from "../engine/model";
@@ -18,6 +24,16 @@ import type { Book } from "./rules";
 import { sharedAccess } from "./contacts";
 import { agreements, known, record } from "./diplomacy";
 export const { roles, people } = config;
+export const personName = (b: Book, u: Unit) =>
+  u.person
+    ? (people.find((x) => x.id === u.person)?.name ?? "") +
+      " / " +
+      b.by[u.id].name
+    : b.by[u.id].name;
+export const assembly = (w: World, g: Game, b: Book, u: Unit) =>
+  g.nations[0].units.filter((v) =>
+    organize(w, g, b, g.nations[0], u, v, false),
+  );
 type H = Game["heritage"];
 type Work = H["works"][string];
 type Person = (typeof people)[number];
@@ -32,55 +48,95 @@ const speed = (g: Game, b: Book) => b.balance.speeds[g.speed][0];
 function notify(g: Game, i: number, msg: string) {
   if (!i) g.log.push(g.turn + " / " + msg);
 }
+export function capacity(g: Game) {
+  const founded = Object.keys(g.spirit.faiths).length,
+    reserved = g.nations.filter(
+      (n, i) => !g.spirit.faiths[i] && prophet(g, i),
+    ).length;
+  return {
+    founded,
+    reserved,
+    remaining: Math.max(0, limit(g) - founded - reserved),
+  };
+}
+const unitId = (x: Person) => config.units[x.role as keyof typeof config.units];
 export function candidate(g: Game, b: Book, i: number, role: string) {
   const h = g.heritage,
     p = profile(g, i),
     n = g.nations[i],
-    age = era(b, n);
+    faith = role === "Prophet",
+    general = role === "General";
   const available = people
     .filter(
       (x) =>
         x.role === role &&
         !h.hall[x.id] &&
         !h.exclude.includes(x.id) &&
-        x.era <= (h.rules.pool === "Future" ? 9 : 8) &&
-        !(h.rules.pool === "Limited" && x.id.endsWith("2")) &&
-        !p.passed.includes(x.id),
+        (h.rules.pool === "Future" || x.era <= 8) &&
+        (faith || h.rules.pool !== "Limited" || !x.id.endsWith("2")),
     )
-    .sort((x, y) => x.era - y.era);
+    .sort((a, z) => a.era - z.era);
   const person = available[0],
     count = people.filter((x) => x.role === role && h.hall[x.id]).length;
-  const cost = Math.ceil(
-    (config.base + config.step * count + (person?.era || 0) * config.eraCost) *
-      speed(g, b) *
-      { Relaxed: 0.75, Standard: 1, Competitive: 1.25 }[h.rules.competition],
-  );
-  const points = p.points[role] || 0,
-    missing = Math.max(0, cost - points - n.renown);
+  const cost = general
+    ? threshold(n)
+    : Math.ceil(
+        speed(g, b) *
+          (faith
+            ? config.faithCost
+            : (config.base +
+                config.step * count +
+                (person?.era || 0) * config.eraCost) *
+              { Relaxed: 0.75, Standard: 1, Competitive: 1.25 }[
+                h.rules.competition
+              ]),
+      );
+  const points =
+    (faith
+      ? n.points.Faith
+      : general
+        ? n.points.Leadership
+        : (p.points[role] || 0) +
+          (role === "Admiral" ? n.points.Naval || 0 : 0)) || 0;
+  const eligible =
+    !!person &&
+    roles.includes(role) &&
+    !!n.cities.length &&
+    !n.minor &&
+    !!b.by[unitId(person)] &&
+    !b.by[unitId(person)].disabled &&
+    (faith
+      ? enabled(g) &&
+        g.spirit.rules.identities !== "Scenario" &&
+        !g.spirit.faiths[i] &&
+        !prophet(g, i) &&
+        capacity(g).remaining > 0
+      : general ||
+        person.era <=
+          era(b, n) + Number(h.rules.pool === "Extended" && person.era > 1));
   return {
+    available,
     person,
-    cost,
     points,
-    missing,
-    eligible:
-      !!person &&
-      (role !== "Prophet" || (opportunity(g, i) && !prophet(g, i))) &&
-      person.era <=
-        age + Number(h.rules.pool === "Extended" && person.era > 1) &&
-      !!n.cities.length &&
-      !n.minor,
-    price: Math.ceil(missing * 4),
-    patron: h.rules.patronage && points + n.renown >= cost / 2,
+    cost,
+    eligible,
+    missing: Math.max(0, cost - points),
   };
 }
-function commission(g: Game, i: number, x: Person) {
-  const h = g.heritage;
-  h.hall[x.id] = {
+function spawn(g: Game, b: Book, i: number, x: Person, at: number) {
+  const u = unit(unitId(x), at, b);
+  u.person = x.id;
+  u.charges = g.heritage.hall[x.id].left;
+  g.nations[i].units.push(u);
+}
+function commission(g: Game, b: Book, i: number, x: Person, at: number) {
+  g.heritage.hall[x.id] = {
     owner: i,
     turn: g.turn,
     left: x.works.length || 1,
     history: [],
   };
+  spawn(g, b, i, x, at);
   notify(g, i, x.name + " joined your civilization");
 }
 export function recruit(
@@ -89,33 +145,149 @@ export function recruit(
   i: number,
   id: string,
   method = "points",
+  at = g.nations[i].cities[0]?.at,
 ) {
-  const x = people.find((x) => x.id === id);
-  if (!x || g.winner) return false;
-  const { person, cost, points, missing, eligible, price, patron } = candidate(
-    g,
-    b,
-    i,
-    x.role,
-  );
-  if (!eligible || person !== x) return false;
-  const p = track(g, i),
+  const x = people.find((x) => x.id === id),
     n = g.nations[i];
-  if (method === "pass") {
-    p.passed.push(id);
-    return true;
+  if (
+    !x ||
+    g.winner ||
+    method !== "points" ||
+    !n.cities.some((c) => c.at === at)
+  )
+    return false;
+  const r = candidate(g, b, i, x.role);
+  if (
+    !r.eligible ||
+    r.missing ||
+    !(x.role === "Prophet" ? r.available.includes(x) : r.person === x)
+  )
+    return false;
+  if (x.role === "Prophet") n.points.Faith -= r.cost;
+  else if (x.role === "General") {
+    n.points.Leadership -= r.cost;
+    n.points.Commands = (n.points.Commands || 0) + 1;
+  } else {
+    track(g, i).points[x.role] = r.points - r.cost;
+    if (x.role === "Admiral") n.points.Naval = 0;
   }
-  if (missing) {
-    if (!patron) return false;
-    if (method === "gold" && n.gold >= price) n.gold -= price;
-    else if (method === "faith" && n.points.Faith >= price)
-      n.points.Faith -= price;
-    else return false;
-  }
-  n.renown = Math.max(0, n.renown - Math.max(0, cost - points));
-  p.points[x.role] = Math.max(0, points - cost);
-  commission(g, i, x);
+  commission(g, b, i, x, at);
   return true;
+}
+
+type Piece = Pick<Work, "title" | "role">;
+export function genre(x: Piece) {
+  return (
+    (config.types as Record<string, string>)[x.title] ||
+    (
+      {
+        Writer: "Literature",
+        Artist: "Painting",
+        Musician: "Music",
+        Prophet: "Relic",
+      } as Record<string, string>
+    )[x.role] ||
+    x.role
+  );
+}
+const sacred = (x: Piece) =>
+  ["Sacred Music", "Religious Art"].includes(genre(x));
+export function accepts(type: string, x: Piece) {
+  return (
+    type === "Any" ||
+    type === x.role ||
+    (type === "Sacred" && (sacred(x) || x.role === "Prophet")) ||
+    (type === "Stage" && ["Writer", "Musician"].includes(x.role)) ||
+    (type === "Library" && ["Writer", "Scientist"].includes(x.role))
+  );
+}
+export function returnsFor(x: Piece) {
+  return config.yields[
+    sacred(x) ? "Sacred" : (x.role as keyof typeof config.yields)
+  ];
+}
+export function nextPiece(x: Person, left: number) {
+  return { role: x.role, title: x.works[x.works.length - left] || "" };
+}
+export function institutionsFor(role: string) {
+  return (
+    (config.sites as Record<string, string[]>)[role] ||
+    Object.entries(config.slots)
+      .filter(
+        ([, v]) =>
+          accepts(String(v[0]), { role, title: "" }) ||
+          (v[0] === "Sacred" && ["Artist", "Musician"].includes(role)),
+      )
+      .map(([id]) => id)
+  );
+}
+export function operational(g: Game, b: Book, n: Nation, c: City, id: string) {
+  return (
+    b.by[id] &&
+    !b.by[id].disabled &&
+    !n.ledger.off[c.at]?.includes(id) &&
+    ministry(g, b, n, c).full(id)
+  );
+}
+export function destinations(
+  g: Game,
+  b: Book,
+  i: number,
+  id: string,
+  w?: World,
+) {
+  const n = g.nations[i],
+    a = g.heritage.hall[id],
+    x = people.find((x) => x.id === id),
+    u = n.units.find((u) => u.person === id);
+  if (
+    !x ||
+    !a?.left ||
+    a.owner !== i ||
+    !u ||
+    u.id !== unitId(x) ||
+    u.charges !== a.left ||
+    g.heritage.works[id + "-" + a.left]
+  )
+    return [];
+  if (
+    x.role === "Admiral" &&
+    !n.units.some((v) => b.by[v.id].domain === "Sea" && v.xp < 100)
+  )
+    return [];
+  const piece = nextPiece(x, a.left),
+    sites = (config.sites as Record<string, string[]>)[x.role];
+  return n.cities.flatMap((c) => {
+    if (
+      x.role === "Prophet" &&
+      Object.values(g.spirit.faiths).some((f) => f.holy === c.at)
+    )
+      return [];
+    const d = b.by[c.queue[0]];
+    if (
+      x.role === "Engineer" &&
+      (!d ||
+        !["Building", "District", "Wonder"].includes(d.kind) ||
+        (!!w && (!!reason(w, g, b, n, c, d) || c.work >= price(w, g, b, n, d))))
+    )
+      return [];
+    return c.built.flatMap((k) => {
+      if (
+        sites
+          ? !sites.includes(k)
+          : !piece.title ||
+            !venues(n, c).some(
+              (v) =>
+                v.id === k &&
+                accepts(v.type, piece) &&
+                collection(g, c, k).length < v.capacity,
+            )
+      )
+        return [];
+      if (!operational(g, b, n, c, k)) return [];
+      return [{ c, k, j: location(b, c, k) }];
+    });
+  });
 }
 export function activate(
   w: World,
@@ -124,6 +296,7 @@ export function activate(
   i: number,
   id: string,
   at: number,
+  building?: string,
 ) {
   const h = g.heritage,
     a = h.hall[id],
@@ -131,27 +304,34 @@ export function activate(
     n = g.nations[i],
     c = n.cities.find((c) => c.at === at);
   if (g.winner || !x || !a?.left || a.owner !== i || !c) return false;
+  const u = n.units.find((u) => u.person === id),
+    target = destinations(g, b, i, id, w).find(
+      (t) => t.c === c && t.j === u?.at && (!building || building === t.k),
+    );
+  if (!target || !u) return false;
   const key = id + "-" + a.left,
     role = x.role;
   if (h.works[key] || role === "Prophet") return false;
   switch (role) {
     case "General":
+      return false;
     case "Admiral": {
       const forces = n.units.filter(
-        (u) =>
-          b.by[u.id].domain === (role === "General" ? "Land" : "Sea") &&
-          u.xp < 100,
+        (u) => b.by[u.id].domain === "Sea" && u.xp < 100,
       );
       if (!forces.length) return false;
-      for (const u of forces)
-        u.xp = Math.min(100, u.xp + (role === "General" ? 15 : 20));
+      for (const u of forces) u.xp = Math.min(100, u.xp + 20);
       for (const f of Object.values(n.armies))
-        if (f.sea === (role === "Admiral") && !f.lost)
-          f.morale = Math.min(100, f.morale + 5);
+        if (f.sea && !f.lost) f.morale = Math.min(100, f.morale + 5);
       break;
     }
     case "Engineer":
-      c.work += 100;
+      {
+        const d = b.by[c.queue[0]],
+          cap = price(w, g, b, n, d);
+        if (reason(w, g, b, n, c, d) || c.work >= cap) return false;
+        c.work = Math.min(cap, c.work + 100);
+      }
       break;
     case "Merchant":
       n.gold += 200;
@@ -182,13 +362,16 @@ export function activate(
           });
       break;
     default: {
-      if (role === "Scientist")
+      if (role === "Scientist") {
         n.points.Science = (n.points.Science || 0) + 120;
+        break;
+      }
 
-      const title =
-        x.works[x.works.length - a.left] || x.name + " / " + "Research archive";
+      const title = x.works[x.works.length - a.left] || x.name;
       h.works[key] = {
         title,
+        city: c.at,
+        building: target.k,
         role,
         origin: i,
         owner: i,
@@ -197,20 +380,30 @@ export function activate(
         turn: g.turn,
         history: [c.name + " / " + g.turn],
       };
-      notify(g, i, title + " entered storage");
+      notify(g, i, title + " / " + b.by[target.k].name);
     }
   }
   a.left--;
-  a.history.push(g.turn + " / " + c.name + " / " + x.effect);
+  u.charges = a.left;
+  if (!a.left) n.units.splice(n.units.indexOf(u), 1);
+  a.history.push(
+    [
+      g.turn,
+      c.name,
+      b.by[target.k].name,
+      x.effect,
+      x.works[x.works.length - a.left - 1],
+    ]
+      .filter(Boolean)
+      .join(" / "),
+  );
   metric(h, "activated");
   return true;
 }
-export function venues(n: Nation, c: City) {
+export function venues(n: Nation, c: City, includeOffline = false) {
   return c.built.flatMap((id) => {
-    const slot =
-      config.slots[id as keyof typeof config.slots] ??
-      (id.startsWith("W") ? ["Any", 1] : undefined);
-    return slot && !n.ledger.off[c.at]?.includes(id)
+    const slot = config.slots[id as keyof typeof config.slots] ?? undefined;
+    return slot && (includeOffline || !n.ledger.off[c.at]?.includes(id))
       ? [{ id, type: String(slot[0]), capacity: Number(slot[1]) }]
       : [];
   });
@@ -245,6 +438,7 @@ export function place(
   key: string,
   at?: number,
   id?: string,
+  b: Book = standard,
 ) {
   const x = g.heritage.works[key];
   if (!x || (x.guest ?? x.owner) !== i || g.winner) return false;
@@ -258,7 +452,8 @@ export function place(
   if (
     !c ||
     !v ||
-    (v.type !== "Any" && v.type !== x.role) ||
+    !operational(g, b, n, c, v.id) ||
+    !accepts(v.type, x) ||
     collection(g, c, v.id).length >= v.capacity
   )
     return false;
@@ -266,27 +461,31 @@ export function place(
   x.building = v.id;
   return true;
 }
-export function curate(g: Game, i: number) {
+export function curate(g: Game, i: number, b: Book = standard) {
   const n = g.nations[i],
     list = n.cities
-      .flatMap((c) => venues(n, c).map((v) => ({ ...v, c })))
+      .flatMap((c) =>
+        venues(n, c)
+          .filter((v) => operational(g, b, n, c, v.id))
+          .map((v) => ({ ...v, c })),
+      )
       .sort(
         (a, b) =>
           Number(a.type === "Any") - Number(b.type === "Any") ||
           b.capacity - a.capacity,
       );
   const works = Object.entries(g.heritage.works).filter(
-    ([, x]) => (x.guest ?? x.owner) === i,
+    ([, x]) =>
+      (x.guest ?? x.owner) === i &&
+      (x.city === undefined ||
+        list.some((v) => v.c.at === x.city && v.id === x.building)),
   );
   for (const [, x] of works) store(x);
   for (const v of list) {
     let first: Work | undefined;
     for (let k = 0; k < v.capacity; k++) {
       const row = works
-        .filter(
-          ([, x]) =>
-            x.city === undefined && (v.type === "Any" || v.type === x.role),
-        )
+        .filter(([, x]) => x.city === undefined && accepts(v.type, x))
         .sort(
           ([, x], [, y]) =>
             Number(y.creator === first?.creator) -
@@ -295,7 +494,7 @@ export function curate(g: Game, i: number) {
         )[0];
       if (!row) break;
       first ??= row[1];
-      place(g, i, row[0], v.c.at, v.id);
+      place(g, i, row[0], v.c.at, v.id, b);
     }
   }
 }
@@ -336,8 +535,7 @@ export function exchange(
       !g.nations[j].cities.some((c) =>
         venues(g.nations[j], c).some(
           (v) =>
-            (v.type === "Any" || v.type === x.role) &&
-            collection(g, c, v.id).length < v.capacity,
+            accepts(v.type, x) && collection(g, c, v.id).length < v.capacity,
         ),
       )
     )
@@ -434,11 +632,25 @@ export function field(
     const a = access(g, i, owner);
     if (!a?.openBorders || !a.culturalExchange) return false;
   }
+  const home = park
+    ? undefined
+    : n.cities.flatMap((c) =>
+        venues(n, c)
+          .filter(
+            (v) =>
+              operational(g, standard, n, c, v.id) &&
+              accepts(v.type, { role: "Artifact", title: "" }) &&
+              collection(g, c, v.id).length < v.capacity,
+          )
+          .map((v) => ({ city: c.at, building: v.id })),
+      )[0];
+  if (!park && !home) return false;
   if (!commit) return true;
   if (park) h.parks.push(j);
   else {
     site.dug = true;
     h.works["site" + j] = {
+      ...home,
       role: "Artifact",
       title: (t.resource || t.terrain) + " relic #" + j,
       origin: site.origin ?? (owner < 0 ? i : owner),
@@ -481,22 +693,22 @@ export function heritageIncome(
     i = g.nations.indexOf(n),
     p = h.pools[i];
   for (const v of venues(n, c)) {
-    if (!online(g, b, c, v.id)) continue;
+    if (!operational(g, b, n, c, v.id)) continue;
     const works = collection(g, c, v.id),
       label = theme(works, v.capacity);
     for (const x of works) {
-      const [culture, tourism] =
-        config.yields[x.role as keyof typeof config.yields];
+      const [culture, tourism, faith] = returnsFor(x);
+      if (faith) add(x.title, "Faith", faith);
       add(x.title, "Culture", culture);
       add(x.title, "Tourism", tourism + (x.guest !== undefined ? 4 : 0));
     }
     if (label) {
-      add(label, "Culture", 4);
-      add(label, "Tourism", 6);
+      add(label, "Culture", config.collection[0]);
+      add(label, "Tourism", config.collection[1]);
     }
   }
   for (const id of c.built)
-    if (b.by[id]?.kind === "Wonder")
+    if (b.by[id]?.kind === "Wonder" && online(g, b, c, id))
       add(b.by[id].name, "Tourism", 4 + Math.max(0, era(b, n) - b.by[id].era));
   for (const j of land) {
     if (w.tiles[j].wonder) add("Natural wonder", "Tourism", 5);
@@ -580,15 +792,12 @@ export function earn(
     "D12",
   ];
   const base = [
-    n.units.filter((u) => b.by[u.id].domain === "Land").length * 0.22,
-    n.units.filter((u) => b.by[u.id].domain === "Sea").length * 0.5,
+    0,
+    0,
     y.Science / 9,
     y.Production / 16,
     y.Gold / 13,
-    y.Faith / 9 +
-      Number(ministry(g, b, n, c).shrine) +
-      Number(ministry(g, b, n, c).temple) +
-      Number(g.spirit.cities[c.at]?.festival >= g.turn),
+    0,
     y.Culture / 10,
     y.Culture / 12,
     y.Culture / 14,
@@ -598,7 +807,7 @@ export function earn(
   const specialists = workforce(c, b, g).jobs;
   roles.forEach((role, k) => {
     const rate =
-      role === "Prophet" && g.spirit.rules.mode === "Disabled"
+      role === "General" || role === "Prophet"
         ? 0
         : (Math.min(6, Math.max(0, base[k])) +
             specialists
@@ -618,6 +827,11 @@ export function earn(
               ? 1.25
               : 1) *
           (!i && h.policy === "Patronage" ? 1.1 : 1);
+    if (
+      role === "Admiral" &&
+      (!c.built.includes("D8") || !operational(g, b, n, c, "D8"))
+    )
+      return;
     p.rates[role] = (p.rates[role] || 0) + rate;
     p.points[role] = (p.points[role] || 0) + rate;
     metric(h, "generated", rate);
@@ -685,6 +899,16 @@ export function prepareCulture(g: Game) {
   }
 }
 export function reconcile(g: Game) {
+  if (g.heritage.mapped)
+    for (const [id, a] of Object.entries(g.heritage.hall)) {
+      if (a.left && !g.nations[a.owner]?.units.some((u) => u.person === id)) {
+        if (a.left > 3) throw Error("Invalid charges");
+        while (a.left) {
+          a.left--;
+          a.history.push(g.turn + " / Lost");
+        }
+      }
+    }
   for (const x of Object.values(g.heritage.works)) {
     if (
       x.guest !== undefined &&
@@ -706,6 +930,7 @@ export function reconcile(g: Game) {
       if (successor >= 0 && x.guest === undefined) {
         x.owner = successor;
         x.history.push(g.turn + " / " + g.nations[successor].name);
+        continue;
       }
       store(x);
     }
@@ -770,46 +995,27 @@ export function cultureTurn(w: World, g: Game, b: Book, pilot = false) {
   for (const role of roles) {
     const contenders = g.nations
       .map((n, i) => ({ i, n, ...candidate(g, b, i, role) }))
-      .filter((r) => r.eligible)
-      .sort((a, b) => b.points - a.points || a.i - b.i);
-    const taken = new Set<string>();
+      .filter((r) => r.eligible && !r.missing)
+      .sort(
+        (a, z) =>
+          z.points - a.points ||
+          ((a.i + g.turn) % g.nations.length) -
+            ((z.i + g.turn) % g.nations.length),
+      );
     for (const r of contenders) {
-      const id = r.person.id;
-      if (taken.has(id)) continue;
-      if (
-        !r.i &&
-        !pilot &&
-        !(h.rules.automation && h.auto.includes("Recruit"))
-      ) {
-        if (
-          !r.missing &&
-          r.points - (profile(g, r.i).rates[role] || 0) + r.n.renown < r.cost
-        )
-          notify(g, 0, "Ready to recruit " + r.person.name);
-        continue;
-      }
-      if (
-        !r.missing ||
-        (r.i && r.n.gold > 500 + r.price && r.missing < r.cost * 0.15)
-      )
-        if (recruit(g, b, r.i, id, "gold")) taken.add(id);
+      const x =
+        role === "Prophet" ? candidate(g, b, r.i, role).person : r.person;
+      if (x) recruit(g, b, r.i, x.id);
     }
   }
   for (const [i, n] of g.nations.entries()) {
     if (n.minor || !n.cities.length) continue;
     const ai = i || pilot;
     if (ai || (h.rules.automation && h.auto.includes("Activate")))
-      for (const [id, a] of Object.entries(h.hall))
-        if (a.owner === i && a.left)
-          activate(
-            w,
-            g,
-            b,
-            i,
-            id,
-            (n.cities.find((c) => c.queue.length) || n.cities[0]).at,
-          );
-    if (ai || (h.rules.automation && h.auto.includes("Curate"))) curate(g, i);
+      for (const u of [...n.units])
+        if (u.person && !u.group) guide(w, g, b, i, u, !!ai);
+    if (ai || (h.rules.automation && h.auto.includes("Curate")))
+      curate(g, i, b);
     if (ai && g.turn % 12 === i) {
       const spare = Object.entries(h.works).find(
         ([, x]) =>
@@ -833,7 +1039,7 @@ export function cultureTurn(w: World, g: Game, b: Book, pilot = false) {
               ),
           );
           if (exchange(g, i, j, spare[0], swap?.[0] || "loan")) {
-            curate(g, i);
+            curate(g, i, b);
             break;
           }
         }
@@ -843,6 +1049,7 @@ export function cultureTurn(w: World, g: Game, b: Book, pilot = false) {
 export function seedCulture(w: World, g: Game, b: Book) {
   const h = g.heritage,
     s = w.heritageSetup;
+  h.mapped = true;
   for (const t of w.tiles)
     if (
       /Site|Ruins|Shipwreck|Fossil|Settlement/.test(t.resource) ||
@@ -881,19 +1088,51 @@ export function seedCulture(w: World, g: Game, b: Book) {
       const x = people.find((x) => x.id === id);
       if (!x || h.hall[id] || h.exclude.includes(id))
         throw Error("Invalid person " + id);
-      commission(g, i, x);
-      if (x.role in config.yields && x.role !== "Prophet")
-        for (let charge = 0; charge < (x.works.length || 1); charge++)
-          activate(w, g, b, i, id, c.at);
+      commission(g, b, i, x, c.at);
+      if (
+        x.role === "Prophet" &&
+        (!capacity(g).reserved ||
+          capacity(g).reserved > limit(g) ||
+          n.units.filter((u) => u.id === "U96").length > 1)
+      )
+        throw Error("Invalid reservation");
     }
-    for (const [key, id] of Object.entries(row.display))
-      if (!place(g, i, key, c.at, id)) throw Error("Invalid display " + key);
+    for (const [key, id] of Object.entries(row.display)) {
+      const [person] = key.split("-");
+      const u = n.units.find((u) => u.person === person);
+      if (
+        !u ||
+        !person.match(/^(Artist|Writer|Musician)/) ||
+        key !== person + "-" + u.charges
+      )
+        throw Error("Invalid display " + key);
+      u.at = location(b, c, id);
+      if (!activate(w, g, b, i, person, c.at, id))
+        throw Error("Invalid display " + key);
+    }
   }
   for (const j of s.parks)
     if (!g.nations.some((n) => field(w, g, n, j, true, true)))
       throw Error("Invalid park");
 }
-export function validateCulture(w: World, g: Game) {
+export function validateCulture(w: World, g: Game, b: Book) {
+  const seen = new Set<string>();
+  for (const [i, n] of g.nations.entries())
+    for (const u of n.units)
+      if (u.person) {
+        const a = g.heritage.hall[u.person],
+          x = people.find((x) => x.id === u.person);
+        if (
+          !x ||
+          !a?.left ||
+          a.owner !== i ||
+          seen.has(u.person) ||
+          unitId(x) !== u.id ||
+          u.charges !== a.left
+        )
+          throw Error("Invalid historical unit");
+        seen.add(u.person);
+      }
   const h = g.heritage;
   for (const [key, a] of Object.entries(h.hall)) {
     const x = people.find((x) => x.id === key);
@@ -903,11 +1142,23 @@ export function validateCulture(w: World, g: Game) {
       a.left + a.history.length !== (x.works.length || 1)
     )
       throw Error("Invalid recruitment");
+    if (!h.mapped && a.left && !seen.has(key)) {
+      const c = g.nations[a.owner].cities[0];
+      if (c) spawn(g, b, a.owner, x, c.at);
+      else
+        while (a.left) {
+          a.left--;
+          a.history.push("Lost before migration");
+        }
+    }
   }
+  const legacy = !h.mapped;
+  h.mapped = true;
   for (const [key, x] of Object.entries(h.works)) {
     const n = g.nations[x.guest ?? x.owner],
       c = n?.cities.find((c) => c.at === x.city);
-    const v = c && venues(n, c).find((v) => v.id === x.building);
+    const v = c && venues(n, c, true).find((v) => v.id === x.building);
+    if (legacy && c && (!v || !accepts(v.type, x))) store(x);
     const creator = people.find((a) => a.id === x.creator),
       charges = creator?.works.length || 1;
     if (
@@ -931,7 +1182,7 @@ export function validateCulture(w: World, g: Game) {
       (x.city !== undefined &&
         (!c ||
           !v ||
-          (v.type !== "Any" && v.type !== x.role) ||
+          !accepts(v.type, x) ||
           collection(g, c, v.id).length > v.capacity))
     )
       throw Error("Invalid collection");
@@ -943,4 +1194,78 @@ export function validateCulture(w: World, g: Game) {
     h.processed > g.turn
   )
     throw Error("Invalid heritage map");
+}
+
+export function travel(
+  w: World,
+  g: Game,
+  b: Book,
+  i: number,
+  u: Unit,
+  targets: number[],
+) {
+  const n = g.nations[i];
+  if (
+    !n.units.includes(u) ||
+    !u.mp ||
+    !targets.length ||
+    targets.includes(u.at) ||
+    u.group
+  )
+    return false;
+  const previous = new Map([[u.at, -1]]),
+    queue = [u.at],
+    seen = new Set(n.seen);
+  for (const at of queue) {
+    for (const j of getNeighbors(w, w.tiles[at])) {
+      if (
+        previous.has(j) ||
+        !seen.has(j) ||
+        !openStep(w, g, b, n, { ...u, at }, j)
+      )
+        continue;
+      previous.set(j, at);
+      if (targets.includes(j)) {
+        const path: number[] = [];
+        for (let k = j; k !== u.at; k = previous.get(k)!) path.push(k);
+        for (const step of path.reverse())
+          if (!u.mp || !move(w, g, b, n, u, step)) break;
+        return u.at !== queue[0];
+      }
+      queue.push(j);
+    }
+  }
+  return false;
+}
+function guide(w: World, g: Game, b: Book, i: number, u: Unit, ai: boolean) {
+  const n = g.nations[i];
+  if (u.id === "U91") {
+    const army = n.units.filter(
+      (v) => !v.group && b.by[v.id].domain === "Land" && v.hp >= 40,
+    );
+    if (!army.some((v) => getHexDistance(w, w.tiles[v.at], w.tiles[u.at]) <= 1))
+      travel(
+        w,
+        g,
+        b,
+        i,
+        u,
+        army.flatMap((v) => getNeighbors(w, w.tiles[v.at])),
+      );
+    return;
+  }
+  const sites = destinations(g, b, i, u.person, w);
+  travel(
+    w,
+    g,
+    b,
+    i,
+    u,
+    sites.map((t) => t.j),
+  );
+  const target = sites.find((t) => t.j === u.at);
+  if (!target) return;
+  if (u.id === "U96") {
+    if (ai) foundFaith(w, g, b, i, target.c.at, suggested(g, b, i));
+  } else activate(w, g, b, i, u.person, target.c.at, target.k);
 }

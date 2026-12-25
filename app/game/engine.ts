@@ -130,6 +130,7 @@ export function unit(id: string, at: number, b: Book) {
     mp: allowance(d),
     hp: 100,
     xp: 0,
+    person: "",
     charges: d.charges ?? 0,
   };
 }
@@ -926,7 +927,8 @@ export function reason(
     (!enabled(g) || (d.id !== "U15" && alignment(g, n, c) === undefined))
   )
     return "Found or adopt an organized religion";
-  if (d.disabled || !d.cost) return labelText("Unavailable");
+  if (d.disabled || !d.cost || /^U(22|9[1-9])$/.test(d.id))
+    return labelText("Unavailable");
   const lock = worshipLock(g, b, n, c, d.id);
   if (lock && !c.built.includes(d.id)) return lock;
   if (d.id === "U4" && c.pop < 2) return P.settler;

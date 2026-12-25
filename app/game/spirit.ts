@@ -19,7 +19,7 @@ import { sharedAccess } from "./contacts";
 import { known } from "./diplomacy";
 import { spendCharge } from "./progression";
 import { convert } from "./faith";
-import { people } from "./heritage";
+import { people, destinations, capacity } from "./heritage";
 type S = Game["spirit"];
 export const enabled = (g: Game) => g.spirit.rules.mode !== "Disabled";
 export const majority = dominant;
@@ -78,7 +78,8 @@ export function prophet(g: Game, i: number) {
     (x) =>
       x.role === "Prophet" &&
       g.heritage.hall[x.id]?.owner === i &&
-      g.heritage.hall[x.id].left,
+      g.heritage.hall[x.id].left &&
+      g.nations[i].units.some((u) => u.person === x.id),
   );
 }
 export function opportunity(g: Game, i: number) {
@@ -91,7 +92,8 @@ export function opportunity(g: Game, i: number) {
     n.known.includes("R3") &&
     (!s.rules.pantheons || !!pantheon(n)) &&
     !s.faiths[i] &&
-    Object.keys(s.faiths).length < limit(g)
+    Object.keys(s.faiths).length < limit(g) &&
+    (!!prophet(g, i) || capacity(g).remaining > 0)
   );
 }
 export function suggested(g: Game, b: Book, i: number): Doctrine {
@@ -195,7 +197,17 @@ export function foundFaith(
     s = g.spirit,
     x = prophet(g, i),
     c = n.cities.find((c) => c.at === at);
-  if (!x || !c || !opportunity(g, i) || !valid(g, b, i, d) || g.winner)
+  if (
+    !x ||
+    !c ||
+    !destinations(g, b, i, x.id).some(
+      (t) =>
+        t.c === c && n.units.some((u) => u.person === x.id && u.at === t.j),
+    ) ||
+    !opportunity(g, i) ||
+    !valid(g, b, i, d) ||
+    g.winner
+  )
     return false;
   d = doctrine.parse(d);
   const history = D.identities.some(
@@ -211,6 +223,10 @@ export function foundFaith(
     return false;
   if (!w.tiles[at] || g.heritage.works[x.id + "-1"]) return false;
   const a = g.heritage.hall[x.id];
+  n.units.splice(
+    n.units.findIndex((u) => u.person === x.id),
+    1,
+  );
   a.left--;
   a.history.push(g.turn + " / " + c.name + " / " + d.name);
   metric(g.heritage, "activated");
@@ -724,13 +740,10 @@ export function spiritualPlan(
     if (id) dedicate(g, b, i, id.id);
   }
   if (auto("Found") && prophet(g, i) && opportunity(g, i)) {
-    const c = n.cities
-      .filter((c) => !Object.values(s.faiths).some((f) => f.holy === c.at))
-      .sort(
-        (a, b) =>
-          Number(b.built.includes("D5")) - Number(a.built.includes("D5")) ||
-          b.pop - a.pop,
-      )[0];
+    const x = prophet(g, i)!;
+    const c = destinations(g, b, i, x.id).find((t) =>
+      n.units.some((u) => u.person === x.id && u.at === t.j),
+    )?.c;
     if (c) foundFaith(w, g, b, i, c.at, suggested(g, b, i));
   }
   if (!i && !pilot) return;

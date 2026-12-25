@@ -1,9 +1,10 @@
+import { candidate, recruit } from "./heritage";
 import { z } from "zod";
 import type { World } from "../engine/model";
 import { forest, water, peak } from "../engine/model";
 import { getNeighbors, getHexDistance } from "../engine/hex";
 import type { Book } from "./rules";
-import { unit, territory, type Game, type Nation, type Unit } from "./engine";
+import { territory, type Game, type Nation, type Unit } from "./engine";
 import { openStep, military } from "./battle";
 import { movement, level, allowance, replenish } from "./tactics";
 import { travelCost } from "./routes";
@@ -56,10 +57,9 @@ export function commissionGeneral(g: Game, b: Book, n: Nation, at: number) {
     b.by.U91.disabled
   )
     return false;
-  n.points.Leadership -= threshold(n);
-  n.points.Commands = (n.points.Commands || 0) + 1;
-  n.units.push(unit("U91", at, b));
-  return true;
+  const i = g.nations.indexOf(n),
+    x = candidate(g, b, i, "General").person;
+  return !!x && recruit(g, b, i, x.id, "points", at);
 }
 export function leadership(
   n: Nation,
@@ -79,7 +79,10 @@ export function leadership(
       ? Math.round(cfg.victory * Math.min(1.5, ratio)) +
         Math.min(4, level(victim!))
       : 0;
-  if (gain) n.points.Leadership = (n.points.Leadership || 0) + gain;
+  if (gain) {
+    const key = b.by[u.id].domain === "Sea" ? "Naval" : "Leadership";
+    n.points[key] = (n.points[key] || 0) + gain;
+  }
 }
 export function train(n: Nation, u: Unit, choice: string, b: Book) {
   if (!n.units.includes(u) || u.training || u.promotions.length >= level(u))
@@ -382,11 +385,7 @@ export function refreshArmies(w: World, g: Game, b: Book, n: Nation) {
 }
 export function manageForces(w: World, g: Game, b: Book, n: Nation) {
   if (n.minor || !n.cities.length) return;
-  const home =
-    n.cities.find((c) =>
-      n.units.some((x) => x.at === c.at && combatant(b, x, false) && !x.group),
-    ) || n.cities[0];
-  commissionGeneral(g, b, n, home.at);
+
   for (const x of n.units) {
     if (x.id === "U91")
       train(

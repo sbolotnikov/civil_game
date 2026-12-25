@@ -49,8 +49,7 @@
   "U20": {
     "requires": "R6",
     "next": [
-      "U21",
-      "U22"
+      "U21"
     ],
     "xp": 24,
     "debate": true,

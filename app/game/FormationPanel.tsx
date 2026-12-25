@@ -1,3 +1,4 @@
+import { candidate } from "./heritage";
 import type { Game } from "./engine";
 import type { World } from "../engine/model";
 import type { Book } from "./rules";
@@ -65,18 +66,21 @@ export function Headquarters({
         </span>
         <progress value={points} max={goal} />
       </div>
-      {points >= goal && (
-        <button
-          disabled={!!g.winner}
-          onClick={() =>
-            play((v) => {
-              commissionGeneral(v, b, v.nations[0], at);
-            })
-          }
-        >
-          Commission Great General in {n.cities.find((c) => c.at === at)?.name}
-        </button>
-      )}
+      {points >= goal &&
+        candidate(g, b, 0, "General").eligible &&
+        n.cities.some((c) => c.at === at) && (
+          <button
+            disabled={!!g.winner}
+            onClick={() =>
+              play((v) => {
+                commissionGeneral(v, b, v.nations[0], at);
+              })
+            }
+          >
+            Commission Great General in{" "}
+            {n.cities.find((c) => c.at === at)?.name}
+          </button>
+        )}
       {eligible && (
         <>
           {f ? (

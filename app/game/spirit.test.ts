@@ -50,6 +50,7 @@ function founded() {
   const f = fixture(),
     { g, c } = f;
   expect(dedicate(g, b, 0, "N14")).toBe(true);
+  c.built.push("W1");
   expect(recruit(g, b, 0, "Prophet0")).toBe(true);
   expect(foundFaith(w, g, b, 0, c.at, suggested(g, b, 0))).toBe(true);
   return f;
@@ -75,10 +76,11 @@ it("validates pantheons and preserves the unique prophet until atomic founding",
   const { g, c, d, s } = fixture();
   s.rules.limit = 1;
   s.rules.exclusivity = "Exclusive";
-  expect(candidate(g, b, 0, "Prophet").eligible).toBe(false);
+  expect(candidate(g, b, 0, "Prophet").eligible).toBe(true);
   expect(dedicate(g, b, 0, "N14")).toBe(true);
   expect(dedicate(g, b, 1, "N14")).toBe(false);
   expect(dedicate(g, b, 0, "N13")).toBe(false);
+  c.built.push("W1");
   expect(recruit(g, b, 0, "Prophet0")).toBe(true);
   const def = suggested(g, b, 0);
   expect(activate(w, g, b, 0, "Prophet0", c.at)).toBe(false);
@@ -341,7 +343,8 @@ it("uses the same religious AI planning, repair and Prophet ledger as a player",
     const prior = profile(g, 0).points.Prophet || 0;
     const { land, y } = income(w, g, b, n, c);
     earn(g, b, 0, c, y, land);
-    return profile(g, 0).points.Prophet - prior;
+    expect(profile(g, 0).points.Prophet || 0).toBe(prior);
+    return y.Faith;
   };
   const full = points();
   g.damage[at + ":B2"] = { hp: 22, mode: "damaged" };

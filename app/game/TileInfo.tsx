@@ -1,3 +1,4 @@
+import { personName } from "./heritage";
 import { WorshipPanel } from "./WorshipPanel";
 import { TileDamage } from "./RecoveryPanel";
 import { broken } from "./condition";
@@ -318,7 +319,7 @@ export function TileInfo({
                   alt=""
                 />
                 <span>
-                  {d.name} &middot; {o.name}
+                  {personName(b, u)} &middot; {o.name}
                   <small>
                     {o === n
                       ? tr("friendly")
@@ -332,7 +333,7 @@ export function TileInfo({
                     HP {u.hp}/100 &middot; {tr("movement")} {u.mp}/
                     {allowance(d, o)} {armed && " / XP " + u.xp}
                   </small>
-                  {!!d.charges && (
+                  {(!!d.charges || !!u.person) && (
                     <small>
                       {tr("charges")} {u.charges}
                     </small>

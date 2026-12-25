@@ -1,3 +1,5 @@
+import { personName } from "./heritage";
+import { PersonOrders } from "./HeritagePanel";
 import { Headquarters } from "./FormationPanel";
 import { primary, updateConnections } from "./formations";
 import { branch, difficult } from "./cavalry";
@@ -554,7 +556,7 @@ function Match({
       [w, b, n.known.join(",")],
     ),
     t = visibleWorld.tiles[target],
-    nearest = u && closest(w, n, u),
+    nearest = u && !u.person ? closest(w, n, u) : undefined,
     canJoin = nearest && income(w, g, b, n, nearest).y.Housing > nearest.pop;
   const futureSwitch = (
     <label>
@@ -812,6 +814,7 @@ function Match({
     );
   const available = (d: Def) => d.requires.every((i) => n.known.includes(i));
   const shown = (d: Def) =>
+    !/^U(22|9[1-9])$/.test(d.id) &&
     !replacement(w, g, b, n, c, d) &&
     (future ||
       (d.era <= era(b, n) &&
@@ -1364,6 +1367,12 @@ function Match({
                           ? tr("battle")
                           : guide(b.by[u.id])}
                   </p>
+                  <PersonOrders
+                    key={u.person}
+                    {...{ w, g, b, ui, play }}
+                    found={() => go("Religion")}
+                    center={(j) => center([j])}
+                  />
                   <Headquarters
                     w={w}
                     g={g}
@@ -1781,7 +1790,7 @@ function Match({
                   }}
                 >
                   <GameIcon src={icon(b.by[x.id])} alt="" />
-                  {b.by[x.id].name} · {x.mp}/{allowance(b.by[x.id], n)}{" "}
+                  {personName(b, x)} · {x.mp}/{allowance(b.by[x.id], n)}{" "}
                   {military(b.by[x.id]) &&
                     level(x) > x.promotions.length + Number(!!x.training) &&
                     tr("skill")}{" "}
@@ -1835,7 +1844,17 @@ function Match({
               {labelText("× Back to map")}
             </button>
           </div>
-          {tab === "Heritage" && <Heritage {...{ g, b, w, play, jump }} />}
+          {tab === "Heritage" && (
+            <Heritage
+              focus={(i) => {
+                if (i >= 0) {
+                  jump(n.units[i].at);
+                  pick(i);
+                }
+              }}
+              {...{ g, b, w, play, jump }}
+            />
+          )}
           {tab === "Architecture" && <ArchitectureGallery w={w} g={g} b={b} />}
           {tab === "Cities" && (
             <Cities
@@ -2537,7 +2556,7 @@ function Match({
             : msg ||
               (review && current
                 ? "mp" in current
-                  ? b.by[current.id].name
+                  ? personName(b, current)
                   : current.name
                 : completed.length && recap.end === journal.length
                   ? completed.map((x) => x.line).join(" • ")

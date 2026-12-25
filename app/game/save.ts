@@ -121,6 +121,7 @@ export function readGame(raw: unknown, w: World, b: Book): Game {
         .array(z.enum(["field", "assault", "guard"]))
         .max(4)
         .default([]),
+      person: z.string().default(""),
       charges: natural,
     })
     .transform((x) => ({
@@ -261,7 +262,7 @@ export function readGame(raw: unknown, w: World, b: Book): Game {
   // Older queues predate selected wonder sites. Keep completed legacy wonders at the center.
   for (const n of parsed.nations)
     for (const c of n.cities)
-      for (const id of c.queue) {
+      for (const id of (c.queue = c.queue.filter((k) => k !== "U22"))) {
         if (b.by[id].kind !== "Wonder" || c.plans[id] != null) continue;
         const site = choices(w, parsed, c, b.by[id], b)[0];
         if (site) c.plans[id] = site.j;
@@ -270,7 +271,7 @@ export function readGame(raw: unknown, w: World, b: Book): Game {
   if (raw && typeof raw === "object" && !("heritage" in raw))
     seedCulture({ ...w, heritageSetup: undefined }, parsed, b);
   reconcile(parsed);
-  validateCulture(w, parsed);
+  validateCulture(w, parsed, b);
   validateSpirit(
     w,
     parsed,

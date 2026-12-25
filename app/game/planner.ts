@@ -1,7 +1,13 @@
 import { branch, difficult, cavalry } from "./cavalry";
 import { advanced } from "./worship";
 import { slotsFor } from "./freight";
-import { field, fieldTargets } from "./heritage";
+import {
+  field,
+  fieldTargets,
+  people,
+  institutionsFor,
+  destinations,
+} from "./heritage";
 import { agreements as commitments } from "./diplomacy";
 import { type World, water, peak, fresh, getTileYields } from "../engine/model";
 import { getNeighbors } from "../engine/hex";
@@ -318,6 +324,15 @@ function production(w: World, g: Game, b: Book, n: Nation, a: Assessment) {
     towns.length +
     Math.floor(p.behavior.readiness / 60) +
     (n.war.length ? 2 : 0);
+  const demand = new Set(
+    n.units.flatMap((u) => {
+      if (!u.person) return [];
+      const x = people.find((x) => x.id === u.person);
+      return !x || destinations(g, b, g.nations.indexOf(n), x.id).length
+        ? []
+        : institutionsFor(x.role);
+    }),
+  );
   const pool = b.items.filter(
     (d) => eligibleBuild(d) && !d.disabled && d.era <= age && d.cost > 0,
   );
@@ -363,7 +378,7 @@ function production(w: World, g: Game, b: Book, n: Nation, a: Assessment) {
     if (c.queue.length) continue;
     const opts: { d: Def; v: number }[] = [];
     for (const d of pool) {
-      let v = 10 + value(g, n, d);
+      let v = 10 + value(g, n, d) + (demand.has(d.id) ? 95 : 0);
       if (
         g.spirit.rules.mode !== "Disabled" &&
         ["D5", "B2", "B3", ...advanced].includes(d.id)

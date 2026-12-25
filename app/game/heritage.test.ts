@@ -1,3 +1,6 @@
+import { getNeighbors } from "../engine/hex";
+import { reason, price } from "./engine";
+import { capacity, travel, accepts, returnsFor } from "./heritage";
 import { expect, it } from "vitest";
 import { generateWorld } from "../engine/generate";
 import { defaults } from "../engine/model";
@@ -41,7 +44,7 @@ function fixture() {
     n.gold = 1000;
     h.pools[i] = pool();
     g.diplomacy.factions[n.factionId].controller = "human";
-    n.cities[0].built.push("D6", "B33", "B63", "B62", "B64");
+    n.cities[0].built.push("D6", "D4", "B33", "B63", "B62", "B64");
   }
   const [n, o] = g.nations,
     a = n.factionId,
@@ -86,8 +89,10 @@ it("preserves legacy progress and gates patronage and eras", () => {
   expect(copy.nations[0].renown).toBe(50);
   expect(recruit(copy, b, 0, "Writer0", "gold")).toBe(false);
   n.known = ["T118"];
-  expect(recruit(g, b, 0, "Writer0", "gold")).toBe(true);
-  expect(n.renown).toBe(0);
+  expect(recruit(g, b, 0, "Writer0", "gold")).toBe(false);
+  g.heritage.pools[0].points.Writer = 100;
+  expect(recruit(g, b, 0, "Writer0")).toBe(true);
+  expect(n.renown).toBe(50);
   expect(recruit(g, b, 0, "Writer0", "gold")).toBe(false);
   expect(candidate(g, b, 0, "Writer").person.id).toBe("Writer1");
 });
@@ -100,7 +105,7 @@ it("science and culture specializations independently generate and activate", ()
     h.pools[0].points[role] = 500;
   cultureTurn(w, g, b, true);
   expect(n.points.Science).toBe(120);
-  expect(Object.keys(h.works)).toHaveLength(3);
+  expect(Object.keys(h.works)).toHaveLength(2);
   expect(h.hall.Artist0.left).toBe(1);
 });
 it("protects foreign sites and retires spent excavators", () => {
@@ -175,4 +180,129 @@ it("counts directional influence once, responds to wars and requires all rivals 
   expect(victory(g, b, n)).toBe("Cultural");
   h.rules.victory = false;
   expect(victory(g, b, n)).toBe("");
+});
+
+it("blocks ordinary training and resolves simultaneous progress without player priority", () => {
+  const { g, h, n, c } = fixture();
+  for (const id of [
+    "U22",
+    ...Array.from({ length: 9 }, (_, j) => "U" + (91 + j)),
+  ])
+    expect(reason(w, g, b, n, c, b.by[id])).toBeTruthy();
+  g.turn = g.nations.length - 1;
+  h.pools[0].points.Writer = h.pools[1].points.Writer = 250;
+  cultureTurn(w, g, b);
+  expect(h.hall.Writer0.owner).toBe(1);
+  expect(recruit(g, b, 0, "Writer0")).toBe(false);
+  expect(h.pools[0].points.Writer).toBe(250);
+  g.turn++;
+  cultureTurn(w, g, b);
+  expect(h.hall.Writer1.owner).toBe(0);
+  expect(n.units.filter((u) => u.person === "Writer1")).toHaveLength(1);
+  expect(h.hall.Writer1.left).toBe(2);
+});
+it("reserves exactly one founding place, releases it on loss and never spends twice", () => {
+  const { g, n, o } = fixture();
+  g.spirit.rules.limit = 1;
+  const cost = candidate(g, b, 0, "Prophet").cost;
+  n.points.Faith = cost - 1;
+  o.points.Faith = cost;
+  expect(recruit(g, b, 0, "Prophet1")).toBe(false);
+  n.points.Faith++;
+  expect(recruit(g, b, 0, "Prophet1")).toBe(true);
+  expect(n.points.Faith).toBe(0);
+  expect(capacity(g)).toEqual({ founded: 0, reserved: 1, remaining: 0 });
+  expect(recruit(g, b, 1, "Prophet0")).toBe(false);
+  n.units = n.units.filter((u) => !u.person);
+  reconcile(g);
+  cultureTurn(w, g, b);
+  expect(o.units.some((u) => u.person === "Prophet0")).toBe(true);
+  expect(o.points.Faith).toBe(0);
+});
+it("requires a physical journey, preserves damaged collections and transfers provenance", () => {
+  const { g, n, o, c, h } = fixture();
+  const j = getNeighbors(w, w.tiles[c.at]).find(
+    (j) =>
+      n.seen.includes(j) &&
+      !["Ocean", "Coast"].includes(w.tiles[j].terrain) &&
+      w.tiles[j].relief !== "Mountain",
+  )!;
+  c.built = ["W5"];
+  c.sites.W5 = j;
+  h.pools[0].points.Writer = 200;
+  expect(recruit(g, b, 0, "Writer0")).toBe(true);
+  const u = n.units.at(-1)!,
+    publish = () => activate(w, g, b, 0, "Writer0", c.at);
+  expect(publish()).toBe(false);
+  expect(travel(w, g, b, 0, u, [j])).toBe(true);
+  expect(publish()).toBe(true);
+  const key = j + ":W5",
+    present = () =>
+      income(w, g, b, n, c).sources.some((x) => x.name === "Iliad");
+  expect(present()).toBe(true);
+  g.damage[key] = { mode: "damaged", hp: 10 };
+  expect(present()).toBe(false);
+  expect(publish()).toBe(false);
+  expect(u.charges).toBe(1);
+  delete g.damage[key];
+  expect(present()).toBe(true);
+  expect(publish()).toBe(true);
+  expect(n.units).not.toContain(u);
+  o.cities.push(n.cities.shift()!);
+  reconcile(g);
+  expect(h.works["Writer0-2"]).toMatchObject({
+    owner: 1,
+    origin: 0,
+    creator: "Writer0",
+    building: "W5",
+    city: c.at,
+  });
+});
+it("respects full slots, sacred music, transfers and stable migration", () => {
+  const { g, n, c, h } = fixture();
+  c.built = ["W12"];
+  h.pools[0].points.Musician = 300;
+  expect(recruit(g, b, 0, "Musician0")).toBe(true);
+  expect(activate(w, g, b, 0, "Musician0", c.at)).toBe(true);
+  const song = h.works["Musician0-2"];
+  expect(returnsFor(song)).toEqual([2, 2, 1]);
+  expect(accepts("Sacred", { role: "Musician", title: "Ninth Symphony" })).toBe(
+    false,
+  );
+  c.built.push("B13");
+  expect(place(g, 0, "Musician0-2", c.at, "B13")).toBe(true);
+  c.built = ["B13"];
+  expect(activate(w, g, b, 0, "Musician0", c.at)).toBe(false);
+  expect(h.hall.Musician0.left).toBe(1);
+  n.units.pop();
+  h.mapped = false;
+  const copy = readGame(g, w, b),
+    again = readGame(copy, w, b);
+  expect(
+    again.nations[0].units.filter((u) => u.person === "Musician0"),
+  ).toHaveLength(1);
+  expect(again.heritage).toEqual(copy.heritage);
+  expect(Object.keys(again.heritage.works)).toEqual(["Musician0-2"]);
+});
+it("bounds construction, pays merchants once and grants naval leadership only at a harbor", () => {
+  const { g, n, c, h } = fixture();
+  c.built.push("D7", "D3", "D8");
+  const ship = unit("U50", c.at, b);
+  n.units.push(ship);
+  for (const role of ["Engineer", "Merchant", "Admiral"]) {
+    h.pools[0].points[role] = 500;
+    expect(recruit(g, b, 0, role + "0")).toBe(true);
+  }
+  expect(activate(w, g, b, 0, "Engineer0", c.at)).toBe(false);
+  c.queue = ["B14"];
+  expect(activate(w, g, b, 0, "Engineer0", c.at)).toBe(true);
+  expect(c.work).toBe(price(w, g, b, n, b.by.B14));
+  expect(activate(w, g, b, 0, "Merchant0", c.at)).toBe(true);
+  expect(activate(w, g, b, 0, "Merchant0", c.at)).toBe(false);
+  expect(n.gold).toBe(1200);
+  expect(activate(w, g, b, 0, "Admiral0", c.at)).toBe(true);
+  expect(ship.xp).toBe(20);
+  const loaded = readGame(g, w, b);
+  expect(loaded.nations[0].units.some((u) => u.person)).toBe(false);
+  expect(loaded.nations[0].gold).toBe(1200);
 });

@@ -137,7 +137,7 @@ function auto(w: World, g: Game, b: Book, n: Nation) {
     }
   }
   for (const u of [...n.units]) {
-    if (merchant(u) || !primary(n, u) || u.id === "U91") continue;
+    if (u.person || merchant(u) || !primary(n, u) || u.id === "U91") continue;
     const visited = new Set<number>(),
       start = u.at;
     const task =

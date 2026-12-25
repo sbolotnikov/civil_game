@@ -89,5 +89,13 @@
   "U88": "mobile_fire_support.svg",
   "U89": "drone_battery.svg",
   "U90": "recon_rover.svg",
-  "U91": "great_general.svg"
+  "U91": "great_general.svg",
+  "U92": "great_admiral.svg",
+  "U93": "great_scientist.svg",
+  "U94": "great_engineer.svg",
+  "U95": "great_merchant.svg",
+  "U96": "founding_prophet.svg",
+  "U97": "great_writer.svg",
+  "U98": "great_artist.svg",
+  "U99": "great_musician.svg"
 }

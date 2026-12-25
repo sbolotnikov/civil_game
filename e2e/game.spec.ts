@@ -1201,7 +1201,7 @@ test("heritage recruitment, activation and display", async ({ page }) => {
   await game.getByText("Download game").click();
   const s = JSON.parse(await readFile(await (await download).path(), "utf8"));
   s.g.nations[0].known = ["T118"];
-  s.g.nations[0].renown = 150;
+  s.g.heritage.pools[0] = { points: { Writer: 150 } };
   await game.locator("input[type=file]").setInputFiles({
     name: "collection.json",
     mimeType: "application/json",
@@ -1212,10 +1212,12 @@ test("heritage recruitment, activation and display", async ({ page }) => {
   await h
     .locator("article")
     .filter({ hasText: "Homer" })
-    .getByText("Recruit", { exact: true })
+    .getByText("Recruit Homer", { exact: true })
     .click();
   await h.getByText("Hall of Fame", { exact: true }).click();
-  await h.getByText(/Activate \/ 2 left/).click();
+  await h.getByText(/Locate \/ 2 left/).click();
+  await game.getByText(/Create work .*Palace/).click();
+  await tabs.getByText("Heritage", { exact: true }).click();
   await h.getByText("Gallery", { exact: true }).click();
   await expect(h.getByText("Iliad", { exact: true })).toBeVisible();
   await h.getByText("Museums", { exact: true }).click();
@@ -1236,8 +1238,8 @@ test("religion founding and demographic dashboard", async ({ page }) => {
   const s = JSON.parse(await readFile(await (await download).path(), "utf8"));
   const n = s.g.nations[0];
   n.known = ["R1", "R2", "R3", "T118"];
-  n.renown = 150;
-  n.points.Faith = 100;
+  n.cities[0].built.push("W1");
+  n.points.Faith = 200;
   await game.locator("input[type=file]").setInputFiles({
     name: "founder.json",
     mimeType: "application/json",

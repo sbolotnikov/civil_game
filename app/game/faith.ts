@@ -188,6 +188,7 @@ export function promotion(g: Game, b: Book, n: Nation, u: Unit, d: Def) {
       g.spirit.rules.promotions &&
       n.cities.some((c) => !worshipLock(g, b, n, c, d.id)) &&
       (u.id !== "U15" || alignment(g, n, n.cities[0]) !== undefined) &&
+      d.id !== "U22" &&
       !!rank?.next.some((id) => id === d.id) &&
       !g.winner &&
       u.mp > 0 &&

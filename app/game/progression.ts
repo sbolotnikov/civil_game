@@ -87,7 +87,7 @@ export function retire(g: Game, n: Nation, u: Unit, d: Def, c?: City) {
     i < 0 ||
     u.group ||
     !g.nations.includes(n) ||
-    (c && !n.cities.includes(c))
+    (c && (!!u.person || !n.cities.includes(c)))
   )
     return false;
   n.units.splice(i, 1);

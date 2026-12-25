@@ -64,6 +64,7 @@ export const heritage = z.object({
       }),
     )
     .default({}),
+  mapped: z.boolean().default(false),
   hall: z
     .record(s, z.object({ owner: id, turn: id, left: id, history: strings }))
     .default({}),

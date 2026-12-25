@@ -1,3 +1,4 @@
+import { assembly, destinations } from "./heritage";
 import { primary, troops } from "./formations";
 import { activeTrip } from "./tradeJourneys";
 import { postKey } from "./transport";
@@ -149,7 +150,14 @@ export function Board({
           }),
         ),
       );
-      const trail = new Set(path);
+      const trail = new Set(path),
+        gold = new Set(
+          active?.person
+            ? active.id === "U91"
+              ? assembly(w, g, b, active).map((v) => v.at)
+              : destinations(g, b, 0, active.person, w).map((t) => t.j)
+            : [],
+        );
       const stacks = new Map<number, { u: Unit; k: number }[]>();
       if (layers.units)
         g.nations.forEach((n, k) =>
@@ -342,6 +350,12 @@ export function Board({
             paint(icon(b.by[g.tiles[j]]), x - 0.4, y + 0.27, 0.75);
           if (layers.damage && visible.has(j) && damagedTile(g, j))
             paint("/game/broken.svg", x - 0.34, y + 0.27, 0.64);
+          if (gold.has(j)) {
+            hex(ctx, x, y, 0.81);
+            ctx.lineWidth = 0.11;
+            ctx.strokeStyle = "#ffd875";
+            ctx.stroke();
+          }
           if (active) {
             const challenge = debate(w, g, b, g.nations[0], active, j);
             const attack =
@@ -581,6 +595,17 @@ export function Board({
             colors[k] ??
             colors[0],
         );
+        if (u.person) {
+          ctx.save();
+          ctx.font = "bold .38px serif";
+          ctx.textAlign = "center";
+          ctx.lineWidth = 0.055;
+          ctx.strokeStyle = "#332412";
+          ctx.fillStyle = "#ffdc68";
+          ctx.strokeText("\u2605", 0.32, -0.2);
+          ctx.fillText("\u2605", 0.32, -0.2);
+          ctx.restore();
+        }
         if (u.group) {
           const n = g.nations[k],
             f = n.armies[u.group];
