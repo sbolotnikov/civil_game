@@ -85,6 +85,7 @@ export function retire(g: Game, n: Nation, u: Unit, d: Def, c?: City) {
   if (
     g.winner ||
     i < 0 ||
+    u.group ||
     !g.nations.includes(n) ||
     (c && !n.cities.includes(c))
   )

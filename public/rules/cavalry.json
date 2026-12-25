@@ -1,0 +1,72 @@
+{
+  "heavy": [
+    "U83",
+    "U31",
+    "U34",
+    "U37",
+    "U41",
+    "U43",
+    "U47"
+  ],
+  "light": [
+    "U29",
+    "U85",
+    "U39",
+    "U44",
+    "U90"
+  ],
+  "mobile": [
+    "U84",
+    "U86",
+    "U87",
+    "U88",
+    "U89"
+  ],
+  "profiles": {
+    "chariot": {
+      "open": 10,
+      "woods": -38,
+      "hills": -25,
+      "dense": -44,
+      "cost": 3,
+      "flank": 8
+    },
+    "heavy": {
+      "open": 12,
+      "woods": -24,
+      "hills": -15,
+      "dense": -30,
+      "cost": 2.5,
+      "flank": 8
+    },
+    "light": {
+      "open": 10,
+      "woods": -12,
+      "hills": -8,
+      "dense": -18,
+      "cost": 1.5,
+      "flank": 22
+    },
+    "mobile": {
+      "open": 5,
+      "woods": -18,
+      "hills": -12,
+      "dense": -24,
+      "cost": 2,
+      "flank": 12
+    }
+  },
+  "shock": 25,
+  "minimumMP": 2,
+  "city": -25,
+  "armorResistance": -18,
+  "withdraw": 1,
+  "shotCost": 2,
+  "stableXP": 3,
+  "raidCost": 2,
+  "intercept": 20,
+  "training": 5,
+  "aiOpen": 18,
+  "aiRough": 20,
+  "aiCounter": 24
+}

@@ -1,3 +1,4 @@
+import { worshipLock } from "./worship";
 import { enabled, alignment } from "./spirit";
 import { sharedAccess } from "./contacts";
 import { interaction, record } from "./diplomacy";
@@ -185,6 +186,7 @@ export function promotion(g: Game, b: Book, n: Nation, u: Unit, d: Def) {
     ready:
       enabled(g) &&
       g.spirit.rules.promotions &&
+      n.cities.some((c) => !worshipLock(g, b, n, c, d.id)) &&
       (u.id !== "U15" || alignment(g, n, n.cities[0]) !== undefined) &&
       !!rank?.next.some((id) => id === d.id) &&
       !g.winner &&

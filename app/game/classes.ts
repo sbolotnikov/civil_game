@@ -1,3 +1,4 @@
+import { cavalryGround, profileFor, difficult, mountedGuide } from "./cavalry";
 import type { Book, Def } from "./rules";
 import type { Nation, Unit } from "./engine";
 import { forest, water, type Tile } from "../engine/model";
@@ -22,6 +23,8 @@ export function keep(n: Nation, j: number) {
 }
 export function classGuide(d: Def) {
   if (!d.role) return "";
+  const guide = mountedGuide(d);
+  if (guide) return guide + " Blocked: " + blocked(d).join(", ");
   const [name, hint] = names[d.role],
     limits = blocked(d);
   return [
@@ -52,8 +55,12 @@ export function ground(d: Def, t: Tile) {
   if (r === "recon" && forest(t))
     return [{ name: names.recon[0], value: cfg.woodland }];
   if (r !== "mounted" && r !== "armor") return [];
-  const rough =
-    forest(t) || t.relief === "Hills" || t.features.includes("Marsh");
+  const rough = difficult(t);
+  const p = profileFor(d.id);
+  if (p)
+    return [
+      { name: rough ? names.rough : names.open, value: cavalryGround(d.id, t) },
+    ];
   return [
     {
       name: rough ? names.rough : names.open,
@@ -103,7 +110,7 @@ export function attackClass(
           ? cfg.breakthrough
           : r === "pike" && other === "mounted"
             ? cfg.pike
-            : r === "mounted" && other === "artillery"
+            : r === "mounted" && !profileFor(d.id) && other === "artillery"
               ? cfg.flank
               : r === "melee" && (other === "ranged" || other === "artillery")
                 ? cfg.infantry

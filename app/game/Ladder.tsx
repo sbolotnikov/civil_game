@@ -12,7 +12,7 @@ import type { Unit } from "./engine";
 import config from "../../public/rules/combat.json";
 export function Ladder({ u, choose }: { u: Unit; choose: (s: Skill) => void }) {
   const current = level(u),
-    available = current - u.promotions.length;
+    available = current - u.promotions.length - Number(!!u.training);
   return (
     <div className="rank-track">
       <strong>

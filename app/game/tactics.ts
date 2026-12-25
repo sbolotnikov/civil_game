@@ -1,3 +1,4 @@
+import { profileFor, difficult } from "./cavalry";
 import { travelCost } from "./routes";
 import { dirs, index } from "../engine/hex";
 import { edgeAt, water, forest, type World, type Tile } from "../engine/model";
@@ -35,19 +36,43 @@ export function allowance(
     )
   );
 }
-export function movement(w: World, g: Game, b: Book, u: Unit, j: number) {
+export function movement(
+  w: World,
+  g: Game,
+  b: Book,
+  u: Unit,
+  j: number,
+): { cost: number; route: ReturnType<typeof riverRoute> } {
+  if (u.group) {
+    const n = g.nations.find(
+      (o) =>
+        o.units.includes(u) ||
+        (o === g.nations[0] &&
+          !g.nations.some((other) => other.units.includes(u))),
+    );
+    if (n) {
+      const parts = n.units
+        .filter((x) => x.group === u.group)
+        .map((x) => movement(w, g, b, { ...x, group: 0, at: u.at }, j));
+      if (parts.length)
+        return parts.reduce((a, z) => (a.cost >= z.cost ? a : z));
+    }
+  }
   const t = w.tiles[j],
     domain = b.by[u.id].domain;
   if (domain === "Air") return { cost: 1, route: undefined };
-  const route = riverRoute(w, u.at, j);
+  const route = riverRoute(w, u.at, j),
+    profile = profileFor(u.id);
   const cost = Math.min(
     travelCost(g, b, u.at, j),
-    (b.by[u.id].role === "recon" || u.id === "U8") &&
-      (forest(t) || t.relief === "Hills")
-      ? 1
-      : forest(t) || t.relief === "Hills"
-        ? 2
-        : 1,
+    profile && difficult(t)
+      ? profile.cost
+      : (b.by[u.id].role === "recon" || u.id === "U8") &&
+          (forest(t) || t.relief === "Hills")
+        ? 1
+        : forest(t) || t.relief === "Hills"
+          ? 2
+          : 1,
     route === "bank" ? config.riverMove : Infinity,
   );
   return { cost, route };
@@ -100,7 +125,8 @@ export const rank = (u: Unit) => say(ranks[level(u)]);
 export const bonus = (u: Unit, s: Skill) =>
   u.promotions.filter((k) => k === s).length * config.specialty;
 export function promote(u: Unit, s: Skill) {
-  if (u.promotions.length >= level(u)) return false;
+  if (u.id === "U91" || u.promotions.length + Number(!!u.training) >= level(u))
+    return false;
   u.promotions.push(s);
   return true;
 }

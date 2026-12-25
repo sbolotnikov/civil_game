@@ -245,3 +245,15 @@ it("AI chooses food when hurt and preserves imminent conquests", () => {
   expect(aiAction(w, g, b, n, u)).toBe(true);
   expect(u.hp).toBe(70);
 });
+
+it("allows light cavalry to leave a repairable raid but never raid twice", () => {
+  const { g, j, u, raid } = setup();
+  u.id = "U29";
+  u.mp = 5;
+  g.tiles[j] = "I1";
+  g.roads[j] = "A2";
+  expect(raid("I1")).toBe(true);
+  expect(u.mp).toBe(3);
+  expect(raid("A2")).toBe(false);
+  expect(broken(g, j, "I1")).toBe(true);
+});

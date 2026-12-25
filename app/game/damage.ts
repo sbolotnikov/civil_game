@@ -1,3 +1,5 @@
+import { members } from "./formations";
+import { branch, cavalry } from "./cavalry";
 import {
   territory,
   type City,
@@ -195,7 +197,9 @@ export function unitOptions(w: World, g: Game, b: Book, n: Nation, u: Unit) {
   const blocked =
     g.winner || !n.units.includes(u) || u.hp <= 0
       ? L.notEligible
-      : u.mp < cfg.minimumMovement
+      : u.struck ||
+          u.mp <
+            (branch(u.id) === "light" ? cavalry.raidCost : cfg.minimumMovement)
         ? L.spent
         : !site
           ? L.empty
@@ -312,7 +316,15 @@ export function execute(
     n.gold -= cost;
     restore(w, g, b, site.c, t, power);
   }
-  u.mp = cfg.spendAll ? 0 : Math.max(0, u.mp - cfg.minimumMovement);
+  if (u.group) {
+    for (const x of members(n, u)) {
+      x.mp = 0;
+      x.stance = "ready";
+    }
+  } else if (loot && branch(u.id) === "light") {
+    u.mp = Math.max(0, u.mp - cavalry.raidCost);
+    u.struck = u.mp > 0;
+  } else u.mp = cfg.spendAll ? 0 : Math.max(0, u.mp - cfg.minimumMovement);
   u.stance = "ready";
   return true;
 }
@@ -382,6 +394,7 @@ export function aiRecovery(w: World, g: Game, b: Book, n: Nation, c: City) {
     return;
   const busy = (t: Target) =>
     priority(w, t) +
+    (t.at === c.sites.D5 && n.profile.primary === "religion" ? 8 : 0) +
     (t.road &&
     g.commerce.journeys.some(
       (r) =>

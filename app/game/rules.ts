@@ -158,7 +158,27 @@ export const standard = registry({
 });
 export function restoreRoster(input: Rules) {
   const book = registry(input);
-  for (const id of ["P19", "P20", "P21", "P22", "S88", "S89", "U81", "U82"]) {
+  const legacyMounted = !book.by.U83 && book.by.U29?.name === "Horseman";
+  for (const id of [
+    "P19",
+    "P20",
+    "P21",
+    "P22",
+    "S88",
+    "S89",
+    "U81",
+    "U82",
+    "U83",
+    "U84",
+    "U85",
+    "U86",
+    "U87",
+    "U88",
+    "U89",
+    "U90",
+    "U91",
+    "B104",
+  ]) {
     const d = standard.by[id];
     if (!book.by[id] && d.requires.every((x) => book.by[x])) {
       book.by[id] = structuredClone(d);
@@ -217,6 +237,31 @@ export function restoreRoster(input: Rules) {
     });
     book.by.A9.requires = [...standard.by.A9.requires];
     book.by.A9.info = standard.by.A9.info;
+  }
+  if (legacyMounted) {
+    for (const id of ["U31", "U37"]) {
+      const d = book.by[id],
+        s = standard.by[id];
+      if (d?.name === s.name && d.cost === s.cost && d.str === s.str)
+        delete d.disabled;
+    }
+    for (const [id, old] of Object.entries({
+      U29: "U34",
+      U34: "U39",
+      U37: "U39",
+      U39: "U41",
+      U43: "U44",
+      U44: "U47",
+    })) {
+      const d = book.by[id],
+        next = standard.by[id].upgrade;
+      if (d?.upgrade === old && next && book.by[next]) d.upgrade = next;
+    }
+    if (book.by.U37?.requires.join() === "C21" && book.by.T52 && book.by.T19) {
+      book.by.U37.requires = [...standard.by.U37.requires];
+      if (book.by.U37.era === 3) book.by.U37.era = 4;
+    }
+    book.by.U29.vision ??= 3;
   }
   if (book.by.U23.role) return book;
   for (const stock of standard.items) {

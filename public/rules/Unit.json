@@ -498,9 +498,10 @@
     "move": 5,
     "range": 1,
     "maintenance": 2,
-    "upgrade": "U34",
+    "upgrade": "U85",
     "resource": "Horses",
-    "role": "mounted"
+    "role": "mounted",
+    "vision": 3
   },
   {
     "id": "U30",
@@ -544,8 +545,7 @@
     "upgrade": "U34",
     "role": "mounted",
     "resource": "Horses",
-    "secondary": "Iron",
-    "disabled": true
+    "secondary": "Iron"
   },
   {
     "id": "U32",
@@ -608,7 +608,7 @@
     "move": 4,
     "range": 1,
     "maintenance": 4,
-    "upgrade": "U39",
+    "upgrade": "U37",
     "role": "mounted",
     "resource": "Horses",
     "secondary": "Iron"
@@ -660,9 +660,11 @@
     "name": "Mounted Guard",
     "cost": 280,
     "info": "Land",
-    "era": 3,
+    "era": 4,
     "requires": [
-      "C21"
+      "C21",
+      "T19",
+      "T52"
     ],
     "mods": [],
     "domain": "Land",
@@ -671,10 +673,9 @@
     "move": 4,
     "range": 1,
     "maintenance": 5,
-    "upgrade": "U39",
+    "upgrade": "U41",
     "role": "mounted",
-    "resource": "Horses",
-    "disabled": true
+    "resource": "Horses"
   },
   {
     "id": "U38",
@@ -715,7 +716,7 @@
     "range": 1,
     "maintenance": 6,
     "role": "mounted",
-    "upgrade": "U41",
+    "upgrade": "U44",
     "resource": "Horses"
   },
   {
@@ -798,7 +799,7 @@
     "move": 4,
     "range": 1,
     "maintenance": 10,
-    "upgrade": "U44",
+    "upgrade": "U47",
     "role": "armor",
     "resource": "Oil",
     "secondary": "Aluminum"
@@ -820,7 +821,7 @@
     "move": 6,
     "range": 1,
     "maintenance": 12,
-    "upgrade": "U47",
+    "upgrade": "U90",
     "role": "armor",
     "resource": "Aluminum"
   },
@@ -1560,5 +1561,207 @@
     "move": 4,
     "charges": 3,
     "str": 38
+  },
+  {
+    "id": "U83",
+    "kind": "Unit",
+    "name": "Chariot",
+    "cost": 75,
+    "info": "Open ground shock assault",
+    "era": 1,
+    "requires": [
+      "T19",
+      "T16"
+    ],
+    "mods": [],
+    "domain": "Land",
+    "str": 27,
+    "ranged": 0,
+    "move": 4,
+    "vision": 2,
+    "range": 1,
+    "maintenance": 2,
+    "upgrade": "U31",
+    "resource": "Horses",
+    "role": "mounted"
+  },
+  {
+    "id": "U84",
+    "kind": "Unit",
+    "name": "Horse Archer",
+    "cost": 100,
+    "info": "Mobile fire and withdrawal",
+    "era": 1,
+    "requires": [
+      "T19",
+      "T04",
+      "T20"
+    ],
+    "mods": [],
+    "domain": "Land",
+    "str": 16,
+    "ranged": 22,
+    "move": 5,
+    "vision": 3,
+    "range": 2,
+    "maintenance": 2,
+    "upgrade": "U86",
+    "resource": "Horses",
+    "role": "mounted"
+  },
+  {
+    "id": "U85",
+    "kind": "Unit",
+    "name": "Outrider",
+    "cost": 165,
+    "info": "Reconnaissance and flanking",
+    "era": 2,
+    "requires": [
+      "T19",
+      "T33"
+    ],
+    "mods": [],
+    "domain": "Land",
+    "str": 36,
+    "ranged": 0,
+    "move": 6,
+    "vision": 3,
+    "range": 1,
+    "maintenance": 3,
+    "upgrade": "U39",
+    "resource": "Horses",
+    "role": "mounted"
+  },
+  {
+    "id": "U86",
+    "kind": "Unit",
+    "name": "Mounted Bowman",
+    "cost": 225,
+    "info": "Mobile fire and withdrawal",
+    "era": 3,
+    "requires": [
+      "T19",
+      "T04",
+      "T20",
+      "T36"
+    ],
+    "mods": [],
+    "domain": "Land",
+    "str": 31,
+    "ranged": 45,
+    "move": 5,
+    "vision": 3,
+    "range": 2,
+    "maintenance": 4,
+    "upgrade": "U87",
+    "resource": "Horses",
+    "role": "mounted"
+  },
+  {
+    "id": "U87",
+    "kind": "Unit",
+    "name": "Dragoon",
+    "cost": 320,
+    "info": "Mobile fire and withdrawal",
+    "era": 4,
+    "requires": [
+      "T19",
+      "T52"
+    ],
+    "mods": [],
+    "domain": "Land",
+    "str": 45,
+    "ranged": 58,
+    "move": 5,
+    "vision": 3,
+    "range": 2,
+    "maintenance": 5,
+    "upgrade": "U88",
+    "resource": "Horses",
+    "secondary": "Niter",
+    "role": "mounted"
+  },
+  {
+    "id": "U88",
+    "kind": "Unit",
+    "name": "Mobile Fire Support",
+    "cost": 540,
+    "info": "Mobile fire and withdrawal",
+    "era": 6,
+    "requires": [
+      "T78",
+      "T70"
+    ],
+    "mods": [],
+    "domain": "Land",
+    "str": 61,
+    "ranged": 78,
+    "move": 6,
+    "vision": 3,
+    "range": 2,
+    "maintenance": 7,
+    "upgrade": "U89",
+    "resource": "Oil",
+    "secondary": "Iron",
+    "role": "armor"
+  },
+  {
+    "id": "U89",
+    "kind": "Unit",
+    "name": "Drone Battery",
+    "cost": 1100,
+    "info": "Mobile fire and withdrawal",
+    "era": 8,
+    "requires": [
+      "T103"
+    ],
+    "mods": [],
+    "domain": "Land",
+    "str": 85,
+    "ranged": 110,
+    "move": 6,
+    "vision": 3,
+    "range": 2,
+    "maintenance": 10,
+    "resource": "Aluminum",
+    "secondary": "Silicon",
+    "role": "armor"
+  },
+  {
+    "id": "U90",
+    "kind": "Unit",
+    "name": "Recon Rover",
+    "cost": 1150,
+    "info": "Reconnaissance and flanking",
+    "era": 8,
+    "requires": [
+      "T103",
+      "T101"
+    ],
+    "mods": [],
+    "domain": "Land",
+    "str": 113,
+    "ranged": 0,
+    "move": 7,
+    "vision": 4,
+    "range": 1,
+    "maintenance": 10,
+    "resource": "Aluminum",
+    "secondary": "Lithium",
+    "role": "armor"
+  },
+  {
+    "id": "U91",
+    "kind": "Unit",
+    "name": "Great General",
+    "cost": 0,
+    "info": "Earn through military victories. Select nearby troops to organize an army.",
+    "era": 0,
+    "requires": [],
+    "mods": [],
+    "domain": "Civil",
+    "move": 5,
+    "vision": 2,
+    "maintenance": 0
   }
 ]

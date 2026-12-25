@@ -1,3 +1,5 @@
+import { mountedGuide } from "./cavalry";
+import { line as unitLine } from "./classes";
 import { GameIcon } from "./GameIcon";
 import { labelText } from "./text";
 import S from "../../public/locales/en/strategy.json";
@@ -785,6 +787,18 @@ export function Codex({
                 />
               )}
               {d.kind !== "Tech" && d.kind !== "Civic" && <p>{d.info}</p>}
+              {mountedGuide(d) && (
+                <section>
+                  <strong>{unitLine(b, d)}</strong>
+                  <p>
+                    {mountedGuide(d)} {d.resource} {d.secondary}
+                  </p>
+                  <small>
+                    Defense {d.str} / Ranged {d.ranged} / Range {d.range} /
+                    Movement {d.move}
+                  </small>
+                </section>
+              )}
               {d.kind === "Unit" && <p>{guide(d)}</p>}
               <p>{d.history}</p>
               {superseded(n, d.id) && (

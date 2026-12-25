@@ -1,3 +1,5 @@
+import { branch, difficult, cavalry } from "./cavalry";
+import { advanced } from "./worship";
 import { slotsFor } from "./freight";
 import { field, fieldTargets } from "./heritage";
 import { agreements as commitments } from "./diplomacy";
@@ -364,14 +366,16 @@ function production(w: World, g: Game, b: Book, n: Nation, a: Assessment) {
       let v = 10 + value(g, n, d);
       if (
         g.spirit.rules.mode !== "Disabled" &&
-        ["D5", "B2", "B3"].includes(d.id)
+        ["D5", "B2", "B3", ...advanced].includes(d.id)
       )
         v +=
           n.profile.primary === "religion"
             ? 85
-            : !g.spirit.faiths[g.nations.indexOf(n)]
-              ? 20
-              : 0;
+            : advanced.includes(d.id)
+              ? 35
+              : !g.spirit.faiths[g.nations.indexOf(n)]
+                ? 20
+                : 0;
       if (d.kind === "Unit") {
         if (d.id === "U9" || d.id === "U11") {
           if (
@@ -434,6 +438,7 @@ function production(w: World, g: Game, b: Book, n: Nation, a: Assessment) {
                 : 26) +
             Math.max(d.str || 0, d.ranged || 0) * 0.6 -
             (d.maintenance || 0) * 2;
+          v += mountedPriority(w, g, b, n, c.at, d);
         } else continue;
       } else {
         if (d.kind === "Wonder") {
@@ -872,6 +877,7 @@ export function explore(
       const t = w.tiles[j],
         seen = a.seen.has(j);
       let v = frontier(j) * 4;
+      if (branch(u.id) && difficult(t)) v -= branch(u.id) === "light" ? 2 : 8;
       const goal = site ?? u.assignment?.target;
       if (goal !== undefined) v -= dist(w, j, goal) * (settler ? 28 : 12);
       if (project) v -= dist(w, project.j, j) * 30;
@@ -929,4 +935,40 @@ export function build(w: World, g: Game, b: Book, n: Nation, u: Unit, d: Def) {
   (d.kind === "Road" ? g.roads : g.tiles)[j] = d.id;
   u.mp = 0;
   return spendCharge(n, u) ? "spent" : true;
+}
+
+export function mountedPriority(
+  w: World,
+  g: Game,
+  b: Book,
+  n: Nation,
+  at: number,
+  d: Def,
+) {
+  const k = branch(d.id);
+  if (!k && d.role !== "pike") return 0;
+  const foes = n.war.flatMap((i) =>
+    g.nations[i].units.filter(
+      (x) => n.seen.includes(x.at) && dist(w, at, x.at) < 9,
+    ),
+  );
+  if (d.role === "pike")
+    return foes.some((x) => b.by[x.id].role === "mounted")
+      ? cavalry.aiCounter
+      : 0;
+  const near = getNeighbors(w, w.tiles[at])
+    .map((j) => w.tiles[j])
+    .filter((t) => !water(t) && !peak(t));
+  const open = near.filter((t) => !difficult(t)).length > near.length / 2;
+  const counter = foes.some((x) => b.by[x.id].role === "pike");
+  return (
+    (open ? cavalry.aiOpen : k === "light" ? 0 : -cavalry.aiRough) +
+    (k === "light" && foes.some((x) => x.caravan) ? cavalry.intercept : 0) +
+    (counter && d.role === "mounted"
+      ? k === "mobile"
+        ? 0
+        : -cavalry.aiCounter
+      : 0) -
+    n.units.filter((x) => branch(x.id) === k).length * 5
+  );
 }

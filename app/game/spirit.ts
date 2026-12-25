@@ -1,3 +1,5 @@
+import { ministry, remember, worshipRules as R, dominant } from "./worship";
+import { earning } from "./freight";
 import { online, broken } from "./condition";
 import D from "../../public/rules/religions.json";
 import { town, doctrine, type Doctrine } from "../engine/religion";
@@ -20,10 +22,7 @@ import { convert } from "./faith";
 import { people } from "./heritage";
 type S = Game["spirit"];
 export const enabled = (g: Game) => g.spirit.rules.mode !== "Disabled";
-export const majority = (c: City) =>
-  Number(
-    Object.keys(c.followers).find((k) => c.followers[k] > c.pop / 2) ?? -1,
-  );
+export const majority = dominant;
 export const vacant = (c: City) =>
   c.pop - Object.values(c.followers).reduce((a, x) => a + x, 0);
 export const local = (g: Game, c: City) =>
@@ -390,7 +389,8 @@ export function spiritIncome(
     f = s.faiths[m],
     a = s.cities[c.at],
     policy = s.policies[i] || "Tolerance";
-  const district = online(g, b, c, "D5") ? c.sites.D5 : undefined;
+  const office = ministry(g, b, n, c);
+  const district = office.district ? c.sites.D5 : undefined;
   if (district !== undefined)
     add(
       "Sacred surroundings",
@@ -426,6 +426,15 @@ export function spiritIncome(
     add("Coexistence", "Culture", 2);
   if (m === s.state[i] && policy === "Orthodoxy")
     add("State support", "Faith", 3);
+  if (office.temple) add("Temple services", "Culture", R.templeCulture);
+  if (office.temple && office.priests)
+    add("Clergy services", "Happiness", R.serviceHappiness);
+  if (office.minority && policy === "Tolerance")
+    add("Minority worship", "Faith", R.minorityFaith);
+  if (office.heritage) {
+    add("Sacred heritage", "Culture", R.heritageCulture);
+    add("Sacred heritage", "Tourism", R.heritageTourism);
+  }
   if (!f) return;
   if (f.holy === c.at) {
     add("Holy City", "Faith", 4);
@@ -433,15 +442,9 @@ export function spiritIncome(
   }
   if (f.enhancement === "Open sanctuaries") add(f.enhancement, "Tourism", 3);
   if (f.enhancement === "Devotional service") add(f.enhancement, "Faith", 3);
-  if (
-    c.built.some(
-      (id) =>
-        online(g, b, c, id) && b.by[id]?.district === "Religious District",
-    ) &&
-    (!a || a.shrine === undefined || a.shrine === m)
-  ) {
+  if (office.active) {
     const key = D.worship[f.worship as keyof typeof D.worship].split(" ")[1];
-    add(f.worship, key, 2);
+    add(f.worship, key, R.beliefYield);
   }
 }
 export function religiousGoal(g: Game, b: Book, i: number) {
@@ -500,10 +503,10 @@ export function resolveReligion(w: World, g: Game, b: Book, pilot = false) {
   );
   const faiths = Object.entries(s.faiths);
   const links = new Map<string, number>();
-  for (const l of g.commerce.routes)
-    if (!l.blocked) {
-      links.set(l.start + "-" + l.end, 1);
-      links.set(l.end + "-" + l.start, 1);
+  for (const route of g.commerce.journeys)
+    if (earning(g, b, route)) {
+      links.set(route.origin + "-" + route.end, 1);
+      links.set(route.end + "-" + route.origin, 1);
     }
   const relations = g.nations.map((n, i) =>
     g.nations.map((o, j) => {
@@ -525,20 +528,13 @@ export function resolveReligion(w: World, g: Game, b: Book, pilot = false) {
     a.pilgrims = 0;
     a.outgoing = 0;
     a.local = local(g, c);
-    if (
-      a.shrine === undefined &&
-      c.built.some(
-        (k) => online(g, b, c, k) && b.by[k]?.district === "Religious District",
-      )
-    )
-      a.shrine = alignment(g, g.nations[i], c);
     const add = (k: number, v: number) => {
       if (s.faiths[k] && v > 0) a.pressure[k] = (a.pressure[k] || 0) + v;
     };
     for (const [key, f] of faiths) if (c.at === f.holy) add(+key, 10);
     if (s.rules.state && s.policies[i] !== "Secular")
       add(s.state[i], s.policies[i] === "Orthodoxy" ? 4 : 1);
-    if (a.shrine !== undefined) add(a.shrine, 2);
+    add(m, ministry(g, b, g.nations[i], c).pressure);
     if (a.festival >= g.turn) add(m, 4);
     if (g.nations[i].minor?.school === "Religious") add(m, 3);
     if (m >= 0) add(m, 1);
@@ -546,10 +542,10 @@ export function resolveReligion(w: World, g: Game, b: Book, pilot = false) {
   for (const { c, i, m, a } of cities) {
     const f = s.faiths[m];
     if (!f) continue;
+    const office = ministry(g, b, g.nations[i], c);
     const power =
       (f.holy === c.at ? 3 : 1) +
-      Number(c.built.includes("D5") && !broken(g, c.sites.D5, "D5")) +
-      Number(a.shrine === m) +
+      office.pressure +
       Number(g.nations[i].known.includes("R7")) +
       Number(g.nations[i].known.includes("R10")) +
       Number(g.nations[i].profile.primary === "religion") +
@@ -557,6 +553,7 @@ export function resolveReligion(w: World, g: Game, b: Book, pilot = false) {
         c.built.some(
           (id) =>
             b.by[id]?.kind === "Wonder" &&
+            online(g, b, c, id) &&
             b.by[id].mods.some((x) => x.key === "Faith"),
         ),
       );
@@ -566,12 +563,26 @@ export function resolveReligion(w: World, g: Game, b: Book, pilot = false) {
       const distance = getHexDistance(w, w.tiles[c.at], w.tiles[target.at]);
       const nearby = distance <= D.radius;
       if (!nearby && !trade) continue;
-      if (trade && s.rules.pilgrimage && f.holy === c.at) {
+      if (
+        trade &&
+        s.rules.pilgrimage &&
+        a.pilgrims < R.pilgrimCap &&
+        (f.holy === c.at ||
+          office.active ||
+          office.heritage ||
+          c.built.some(
+            (k) =>
+              b.by[k]?.kind === "Wonder" &&
+              online(g, b, c, k) &&
+              b.by[k].mods.some((x) => x.key === "Faith"),
+          ))
+      ) {
         a.pilgrims++;
         metric(s, "pilgrimages");
       }
       const weight =
-        (nearby ? (D.radius + 1 - distance) / D.radius : 0) + (trade ? 1.5 : 0);
+        (nearby ? (D.radius + 1 - distance) / D.radius : 0) +
+        (trade ? R.tradeWeight : 0);
       const pressure =
         weight *
         power *
@@ -780,6 +791,7 @@ export function seedSpirit(w: World, g: Game, b: Book) {
     }
     if (row.state !== undefined) s.state[i] = row.state;
     if (Object.keys(row.followers).length) c.followers = { ...row.followers };
+    remember(g, b, n, c, true);
     community(g, c).local = row.local;
     community(g, c).carry = { ...row.pressure };
     for (const x of row.units) {

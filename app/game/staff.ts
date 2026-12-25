@@ -1,3 +1,4 @@
+import { ministry, institutions } from "./worship";
 import type { City, Game } from "./engine";
 import type { Book } from "./rules";
 import { online } from "./condition";
@@ -73,9 +74,10 @@ export function job(c: City, b: Book, id: string, g?: Game) {
         )
       : []),
   ];
+  const office = g && n && id === "D5" ? ministry(g, b, n, c) : undefined;
   const usable =
     on(id) && (role !== "Medic" || !n || n.known.includes(cfg.medicalTech))
-      ? providers.filter(on)
+      ? providers.filter((k) => on(k) && (!office || office.full(k)))
       : [];
   return {
     role,
@@ -85,16 +87,20 @@ export function job(c: City, b: Book, id: string, g?: Game) {
     person: String(person),
     points: Number(points),
     providers: usable,
-    limit: Math.min(
-      cfg.maxSlots,
-      usable.reduce(
-        (v, k) =>
-          v +
-          (k === id && district ? cfg.districtSlots : cfg.buildingSlots) +
-          (extra[k] || 0),
-        0,
-      ),
-    ),
+    limit: office
+      ? office.slots
+      : g && institutions.includes(id)
+        ? 0
+        : Math.min(
+            cfg.maxSlots,
+            usable.reduce(
+              (v, k) =>
+                v +
+                (k === id && district ? cfg.districtSlots : cfg.buildingSlots) +
+                (extra[k] || 0),
+              0,
+            ),
+          ),
   };
 }
 export function workforce(c: City, b: Book, g: Game) {
@@ -169,6 +175,8 @@ export function reconcileWorkers(c: City, b: Book, g: Game, land: number[]) {
   trimStaff(c);
 }
 export function assign(c: City, b: Book, id: string, delta: 1 | -1, g?: Game) {
+  if (delta === 1 && !g && (id === "D5" || institutions.includes(id)))
+    return false;
   const slot = job(c, b, id, g);
   if (
     !slot ||

@@ -94,7 +94,7 @@ export function optimize(w: World, g: Game, b: Book, n: Nation, c: City) {
         !roles.has(row.role) &&
         id !== "city"
       ) {
-        changes.push((x) => assign(x, b, id, 1));
+        changes.push((x) => assign(x, b, id, 1, g));
         roles.add(row.role);
       }
     }
@@ -115,7 +115,7 @@ export function optimize(w: World, g: Game, b: Book, n: Nation, c: City) {
           )
             changes.push((x) => {
               assign(x, b, free, -1);
-              assign(x, b, id, 1);
+              assign(x, b, id, 1, g);
             });
     }
     for (const change of changes) {

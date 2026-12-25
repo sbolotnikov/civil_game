@@ -1,3 +1,4 @@
+import { WorshipPanel } from "./WorshipPanel";
 import { TileDamage } from "./RecoveryPanel";
 import { broken } from "./condition";
 import WS from "../../public/locales/en/wonderSites.json";
@@ -407,9 +408,12 @@ export function TileInfo({
                   <small>
                     {d.domain === "Faith" ? (
                       <>
-                        {o.symbol} {o.religion} / {faithRank(u)} /{" "}
-                        {R.conviction} {u.resolve}/100 / {R.power}{" "}
-                        {strength(w, g, b, o, u)}
+                        {u.alignment === undefined
+                          ? "Local tradition"
+                          : g.spirit.faiths[u.alignment]?.name ||
+                            o.religion}{" "}
+                        / {faithRank(u)} / {R.conviction} {u.resolve}/100 /{" "}
+                        {R.power} {strength(w, g, b, o, u)}
                         <br />
                         {roleNote(u.id)}
                       </>
@@ -424,6 +428,9 @@ export function TileInfo({
             );
           })}
         </>
+      )}
+      {site && site.owner === n && district?.id === "D5" && (
+        <WorshipPanel w={w} g={g} b={b} c={site.city} tile />
       )}
       {site && district?.kind !== "Wonder" && (
         <>

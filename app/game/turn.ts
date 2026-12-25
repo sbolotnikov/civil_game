@@ -1,3 +1,7 @@
+import { fallback, manageForces, refreshArmies, primary } from "./formations";
+import { branch, cavalry } from "./cavalry";
+import { openStep } from "./battle";
+import { watchReligion } from "./worship";
 import { prepareWorkers } from "./citizens";
 import { caravans, merchant } from "./tradeJourneys";
 import { aiAction, aiRecovery, recover } from "./damage";
@@ -25,7 +29,7 @@ import { goals } from "./goals";
 import { missing } from "./market";
 import { labelText, say } from "./text";
 import L from "../../public/locales/en/city.json";
-import { allowance, level, promote, replenish } from "./tactics";
+import { level, promote } from "./tactics";
 
 import { condemn, posture, military, preview, pursuit } from "./battle";
 import { World } from "../engine/model";
@@ -90,46 +94,50 @@ function auto(w: World, g: Game, b: Book, n: Nation) {
   const p = n.profile;
   const clergy = n.units.filter((u) => b.by[u.id].domain === "Faith");
   if (
-    alignment(g, n, n.cities[0]) !== undefined &&
+    n.cities.some((c) => alignment(g, n, c) !== undefined) &&
     n.known.includes("R3") &&
     clergy.length < Math.min(3, n.cities.length + 1)
   ) {
-    const d =
-        b.by[
-          n.known.includes("R6") &&
-          n.cities[0].built.includes("D5") &&
-          g.spirit.policies[g.nations.indexOf(n)] === "Orthodoxy" &&
-          !clergy.some((u) => u.id === "U81")
-            ? "U81"
-            : n.known.includes("R5") &&
-                n.profile.primary === "science" &&
-                !g.heritage.works["manuscript" + n.cities[0].at] &&
-                !clergy.some((u) => u.id === "U82")
-              ? "U82"
-              : n.known.includes("R8") &&
-                  g.spirit.policies[g.nations.indexOf(n)] === "Orthodoxy" &&
-                  !clergy.some((u) => u.id === "U21")
-                ? "U21"
-                : n.known.includes("R6") && !clergy.some((u) => u.id === "U20")
-                  ? "U20"
-                  : n.known.includes("R4")
-                    ? "U17"
-                    : "U16"
-        ],
-      c = n.cities[0];
-    if (d && c) {
-      const cost = price(w, g, b, n, d);
-      if (
-        (n.points.Faith || 0) >=
-          cost +
-            (n.queue.some((k) => b.by[k].kind === "Religion") ? cost : 0) &&
-        finish(w, g, b, n, c, d)
-      )
-        n.points.Faith -= cost;
+    const preferred =
+      b.by[
+        n.known.includes("R6") &&
+        n.cities[0].built.includes("D5") &&
+        g.spirit.policies[g.nations.indexOf(n)] === "Orthodoxy" &&
+        !clergy.some((u) => u.id === "U81")
+          ? "U81"
+          : n.known.includes("R5") &&
+              n.profile.primary === "science" &&
+              !g.heritage.works["manuscript" + n.cities[0].at] &&
+              !clergy.some((u) => u.id === "U82")
+            ? "U82"
+            : n.known.includes("R8") &&
+                g.spirit.policies[g.nations.indexOf(n)] === "Orthodoxy" &&
+                !clergy.some((u) => u.id === "U21")
+              ? "U21"
+              : n.known.includes("R6") && !clergy.some((u) => u.id === "U20")
+                ? "U20"
+                : n.known.includes("R4")
+                  ? "U17"
+                  : "U16"
+      ];
+    for (const d of new Set([preferred, b.by.U17, b.by.U16])) {
+      const c = n.cities.find((city) => d && !reason(w, g, b, n, city, d));
+      if (d && c) {
+        const cost = price(w, g, b, n, d);
+        if (
+          (n.points.Faith || 0) >=
+            cost +
+              (n.queue.some((k) => b.by[k].kind === "Religion") ? cost : 0) &&
+          finish(w, g, b, n, c, d)
+        ) {
+          n.points.Faith -= cost;
+          break;
+        }
+      }
     }
   }
   for (const u of [...n.units]) {
-    if (merchant(u)) continue;
+    if (merchant(u) || !primary(n, u) || u.id === "U91") continue;
     const visited = new Set<number>(),
       start = u.at;
     const task =
@@ -158,10 +166,14 @@ function auto(w: World, g: Game, b: Book, n: Nation) {
       visited.size < a.budget[1] &&
       u.mp > 0 &&
       n.units.includes(u) &&
-      !visited.has(u.at)
+      (!visited.has(u.at) || u.struck)
     ) {
       visited.add(u.at);
-      if (aiAction(w, g, b, n, u)) break;
+      if (u.group) {
+        const j = fallback(w, g, b, n, u);
+        if (j !== undefined && move(w, g, b, n, u, j)) continue;
+      }
+      if (aiAction(w, g, b, n, u) && !u.struck) break;
       if (n.war.length && condemn(g, b, n, u)) break;
       if (b.by[u.id].domain === "Faith") {
         if (!enabled(g)) break;
@@ -217,7 +229,7 @@ function auto(w: World, g: Game, b: Book, n: Nation) {
         found(w, g, n, u)
       )
         continue;
-      while (u.promotions.length < level(u))
+      while (u.promotions.length + Number(!!u.training) < level(u))
         promote(
           u,
           n.cities.some((c) => c.at === u.at)
@@ -237,13 +249,30 @@ function auto(w: World, g: Game, b: Book, n: Nation) {
           .flatMap((o) =>
             [...o.units, ...o.cities].filter((x) => n.seen.includes(x.at)),
           );
+        if (u.struck) {
+          const safety = (j: number) =>
+            Math.min(10, ...foes.map((x) => dist(w, j, x.at)));
+          const escape = getNeighbors(w, w.tiles[u.at])
+            .filter(
+              (j) =>
+                n.seen.includes(j) &&
+                openStep(w, g, b, n, u, j) &&
+                safety(j) > safety(u.at),
+            )
+            .sort((a, z) => safety(z) - safety(a))[0];
+          if (escape !== undefined) move(w, g, b, n, u, escape);
+          break;
+        }
         const targets = foes
           .map((x) => ({ j: x.at, result: preview(w, g, b, n, u, x.at) }))
           .filter((x) => x.result)
           .map(({ j, result }) => ({
             j,
             score:
-              result!.damage -
+              result!.damage +
+              (branch(u.id) === "light" && result!.defender?.caravan
+                ? cavalry.intercept
+                : 0) -
               result!.counter * (1.5 - p.behavior.risk / 100) +
               Number(a.danger.some((x) => x.at === j)) * 25,
           }))
@@ -292,6 +321,7 @@ function auto(w: World, g: Game, b: Book, n: Nation) {
 }
 export function turn(w: World, g: Game, b: Book, pilot = false) {
   if (g.winner) return;
+  const report = watchReligion(g, b);
   prepareCulture(g);
   refreshLanes(w, g, b);
   g.recap = { start: g.log.length, end: g.log.length, completed: {} };
@@ -304,12 +334,10 @@ export function turn(w: World, g: Game, b: Book, pilot = false) {
     if (n.minor) prepareMinor(w, g, b, n);
     else if (i || pilot) {
       majorRelations(g, b, n);
+      manageForces(w, g, b, n);
       auto(w, g, b, n);
     }
-    for (const u of n.units) {
-      u.mp = allowance(b.by[u.id], n);
-      replenish(u);
-    }
+    refreshArmies(w, g, b, n);
     for (const c of n.cities) prepareWorkers(w, g, b, n, c, !!i || pilot);
     operate(w, g, b, n);
     const snapshots = n.cities.map((c) => ({ c, ...income(w, g, b, n, c) }));
@@ -420,6 +448,7 @@ export function turn(w: World, g: Game, b: Book, pilot = false) {
   dispatchTurn(w, g, b);
   cultureTurn(w, g, b, pilot);
   resolveReligion(w, g, b, pilot);
+  report(g);
   for (const n of g.nations) closeLedger(n, g.turn);
   for (const lane of g.commerce.routes) lane.used = 0;
   for (const n of g.nations) {

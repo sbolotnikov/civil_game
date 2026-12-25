@@ -1,3 +1,4 @@
+import { WorshipPanel } from "./WorshipPanel";
 import { CityCommerce } from "./TradePanel";
 import { RecoveryPanel } from "./RecoveryPanel";
 import damageText from "../../public/locales/en/damage.json";
@@ -327,6 +328,7 @@ export function Cities({
           </>
         )}
       </div>
+      <WorshipPanel w={w} g={g} b={b} c={n.cities[chosen] || n.cities[0]} />
       <CityCommerce g={g} b={b} c={n.cities[chosen] || n.cities[0]} />{" "}
       {showDamage ? (
         <RecoveryPanel

@@ -1,3 +1,5 @@
+import { formation, validateArmies } from "./formations";
+import { remember, institutions } from "./worship";
 import { reconcileWorkers } from "./staff";
 import { territory } from "./engine";
 import { priorities } from "../engine/commerce";
@@ -52,7 +54,24 @@ export function readGame(raw: unknown, w: World, b: Book): Game {
       specialists: natural.default(0),
       staff: z.record(ref, natural.positive().max(100)).default({}),
       queue: ids,
-      built: ids,
+      built: ids.transform((ids) =>
+        ids.filter(
+          (id, i) =>
+            !(id === "D5" || institutions.includes(id)) ||
+            ids.indexOf(id) === i,
+        ),
+      ),
+      conversion: str.default(""),
+      sanctuaries: z
+        .record(
+          ref,
+          z.object({
+            faith: z.number().int().min(-1),
+            turn: natural,
+            era: natural,
+          }),
+        )
+        .default({}),
       rewarded: natural.array().default([]),
       repair: str.default(""),
       occupation: natural.default(0),
@@ -92,6 +111,9 @@ export function readGame(raw: unknown, w: World, b: Book): Game {
       mp: num,
       alignment: natural.optional(),
       resolve: natural.max(100).default(100),
+      training: str.default(""),
+      group: natural.default(0),
+      struck: z.boolean().default(false),
       stance: z.enum(["ready", "fortified", "resting"]).default("ready"),
       hp: num,
       xp: num,
@@ -113,6 +135,7 @@ export function readGame(raw: unknown, w: World, b: Book): Game {
       factionId: str.default(""),
       name: str,
       cities: city.array(),
+      armies: z.record(str, formation).default({}),
       units: unit.array(),
       gold: num,
       known: ids,
@@ -206,6 +229,7 @@ export function readGame(raw: unknown, w: World, b: Book): Game {
       )
         throw Error("Invalid independent faction");
     }
+  for (const n of parsed.nations) validateArmies(n, b);
   initialize(parsed, b);
   validateCommerce(w, parsed);
   const old = z
@@ -254,8 +278,18 @@ export function readGame(raw: unknown, w: World, b: Book): Game {
     !!raw && typeof raw === "object" && !("spirit" in raw),
   );
   for (const n of parsed.nations)
-    for (const c of n.cities)
+    for (const c of n.cities) {
+      for (const [id, r] of Object.entries(c.sanctuaries))
+        if (
+          !institutions.includes(id) ||
+          !c.built.includes(id) ||
+          r.turn > parsed.turn ||
+          (r.faith >= 0 && !parsed.spirit.faiths[r.faith])
+        )
+          throw Error("Invalid religious building history");
+      remember(parsed, b, n, c, true);
       reconcileWorkers(c, b, parsed, territory(w, parsed, c));
+    }
   return parsed;
 }
 

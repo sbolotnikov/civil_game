@@ -1,3 +1,4 @@
+import { finish } from "./engine";
 import { expect, it } from "vitest";
 import { generateWorld } from "../engine/generate";
 import { defaults } from "../engine/model";
@@ -297,4 +298,16 @@ it("does not accept a lopsided barter merely because gold is zero", () => {
   assessOffer(w, g, b, d);
   expect(d.state).toBe("Rejected");
   expect(o.stock.Coal).toBe(10);
+});
+
+it("recruits a Horseman from delivered Horses without a home pasture", () => {
+  const { w, g, n, o, sign } = fixture();
+  n.known.push("T19");
+  o.known.push("T19");
+  n.stock.Horses = 3;
+  o.stock.Horses = 0;
+  sign({ key: "Horses", qty: 1 });
+  expect(o.stock.Horses).toBe(1);
+  expect(finish(w, g, b, o, o.cities[0], b.by.U29)).toBe(true);
+  expect(o.stock.Horses).toBe(0);
 });

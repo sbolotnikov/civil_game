@@ -1,3 +1,4 @@
+import { ministry } from "./worship";
 import { roadAt, online } from "./condition";
 import { workforce } from "./staff";
 import { opportunity, prophet } from "./spirit";
@@ -144,6 +145,9 @@ export function activate(
       if (!forces.length) return false;
       for (const u of forces)
         u.xp = Math.min(100, u.xp + (role === "General" ? 15 : 20));
+      for (const f of Object.values(n.armies))
+        if (f.sea === (role === "Admiral") && !f.lost)
+          f.morale = Math.min(100, f.morale + 5);
       break;
     }
     case "Engineer":
@@ -582,8 +586,8 @@ export function earn(
     y.Production / 16,
     y.Gold / 13,
     y.Faith / 9 +
-      Number(c.built.includes("B2") && online(g, b, c, "B2")) +
-      Number(c.built.includes("B3") && online(g, b, c, "B3")) +
+      Number(ministry(g, b, n, c).shrine) +
+      Number(ministry(g, b, n, c).temple) +
       Number(g.spirit.cities[c.at]?.festival >= g.turn),
     y.Culture / 10,
     y.Culture / 12,
@@ -601,7 +605,10 @@ export function earn(
               .filter((x) => x.person === role)
               .reduce((s, x) => s + x.points * x.count, 0) +
             Number(
-              c.built.includes(buildings[k]) && online(g, b, c, buildings[k]),
+              c.built.includes(buildings[k]) &&
+                (buildings[k] === "D5"
+                  ? ministry(g, b, n, c).district
+                  : online(g, b, c, buildings[k])),
             ) *
               2 +
             0.1) *

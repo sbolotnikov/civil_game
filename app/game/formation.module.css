@@ -1,0 +1,37 @@
+.command {
+  display: grid;
+  gap: 7px;
+  border: 1px solid #89724a;
+  border-radius: 10px;
+  padding: 10px;
+  background: linear-gradient(130deg, #1a343e, #10202f);
+  font-size: 13px;
+  color: #ebedde;
+  margin: 6px 0;
+}
+.command strong,
+.command summary {
+  color: #f1d297;
+}
+.command summary {
+  cursor: pointer;
+}
+.line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+}
+.command progress {
+  accent-color: #7ec9b6;
+  width: 105px;
+}
+.command button {
+  white-space: normal;
+  line-height: 1.35;
+}
+.command small {
+  display: block;
+  color: #bbd2d8;
+}

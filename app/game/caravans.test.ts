@@ -1,3 +1,5 @@
+import { fight, preview } from "./battle";
+import { resolveReligion, suggested } from "./spirit";
 import { expect, it } from "vitest";
 import { defaults } from "../engine/model";
 import { generateWorld } from "../engine/generate";
@@ -333,4 +335,45 @@ it("rejects duplicate carrier identities in imported saves", () => {
   begin();
   n.units.push({ ...u });
   expect(() => readGame(g, w, b)).toThrow();
+});
+
+it("counts a pilgrimage only on an earning caravan and suspends it on recall", () => {
+  const { w, g, a, begin, step } = setup();
+  g.spirit.faiths[0] = {
+    ...suggested(g, b, 0),
+    holy: a.at,
+    turn: g.turn,
+    prophet: "Prophet0",
+    reformed: 0,
+  };
+  a.followers = { 0: a.pop };
+  begin();
+  const r = step();
+  resolveReligion(w, g, b);
+  expect(g.spirit.cities[a.at].pilgrims).toBe(1);
+  r.recall = true;
+  g.turn++;
+  resolveReligion(w, g, b);
+  expect(g.spirit.cities[a.at].pilgrims).toBe(0);
+});
+
+it("requires war for light cavalry interception and settles caravan loss once", () => {
+  const { w, g, o, n, u, step } = deal();
+  const r = step();
+  u.hp = 1;
+  const horse = unit("U29", r.path[r.path.indexOf(u.at) - 1], b);
+  o.units.push(horse);
+  o.seen.push(u.at);
+  expect(preview(w, g, b, o, horse, u.at)).toBeUndefined();
+  o.war = [0];
+  n.war = [1];
+  expect(
+    preview(w, g, b, o, horse, u.at)?.attackMods.map((m) => m.name),
+  ).toContain("Caravan interception");
+  expect(fight(w, g, b, o, horse, u.at)).toBe(true);
+  expect(n.units.includes(u)).toBe(false);
+  expect(g.commerce.cargo[0].state).toBe("Lost");
+  const paid = o.gold;
+  expect(fight(w, g, b, o, horse, u.at)).toBe(false);
+  expect(o.gold).toBe(paid);
 });

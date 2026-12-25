@@ -77,6 +77,7 @@ it.each([
     expect(assign(c, b, id, 1, g)).toBe(false);
     n.known.push("T29");
   }
+  if (id === "D5") c.built.push("B2");
   expect(assign(c, b, id, 1, g)).toBe(true);
   expect(
     result()

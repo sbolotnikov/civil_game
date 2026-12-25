@@ -1,3 +1,19 @@
+import {
+  members,
+  commandMods,
+  formationLoss,
+  leadership,
+  commander,
+  commandRules,
+} from "./formations";
+import { cavalryGround } from "./cavalry";
+import {
+  cavalry,
+  branch,
+  mountedAttack,
+  withdrawal,
+  difficult,
+} from "./cavalry";
 import { intercept } from "./tradeJourneys";
 import { siegeDamage } from "./condition";
 import damageRules from "../../public/rules/damage.json";
@@ -12,7 +28,14 @@ import {
   defenseClass,
   type Encounter,
 } from "./classes";
-import { bonus, walls, riverRoute, terrain, type Stance } from "./tactics";
+import {
+  movement,
+  bonus,
+  walls,
+  riverRoute,
+  terrain,
+  type Stance,
+} from "./tactics";
 import { World, water, peak } from "../engine/model";
 import { getTilesInRadius, getHexDistance, getNeighbors } from "../engine/hex";
 import type { City, Game, Nation, Unit } from "./engine";
@@ -39,8 +62,11 @@ export function posture(
         u.stance === "fortified"
   )
     return false;
-  u.stance = stance;
-  u.mp = 0;
+  const owner = g.nations.find((n) => n.units.includes(u));
+  for (const x of owner ? members(owner, u) : [u]) {
+    x.stance = stance;
+    x.mp = 0;
+  }
   return true;
 }
 export function passable(w: World, n: Nation, d: Def, j: number) {
@@ -60,13 +86,20 @@ export function openStep(
   n: Nation,
   u: Unit,
   j: number,
-) {
+): boolean {
+  if (u.group)
+    return members(n, u).every(
+      (x) =>
+        x.mp > 0 &&
+        openStep(w, g, b, n, { ...x, at: u.at, mp: u.mp, group: 0 }, j),
+    );
   const faith = b.by[u.id].domain === "Faith";
   return (
     !u.caravan &&
     u.mp > 0 &&
     getHexDistance(w, w.tiles[u.at], w.tiles[j]) === 1 &&
     passable(w, n, b.by[u.id], j) &&
+    (!u.struck || movement(w, g, b, u, j).cost <= u.mp + 1e-8) &&
     !g.nations.some((o) => {
       if (faith || o === n || !o.cities.length) return false;
       const r = relation(g, n.factionId, o.factionId);
@@ -120,7 +153,10 @@ export function attackStrength(
 ) {
   const attackMods = attackClass(
     d,
-    w.tiles[u.at],
+    j != null &&
+      cavalryGround(d.id, w.tiles[j]) < cavalryGround(d.id, w.tiles[u.at])
+      ? w.tiles[j]
+      : w.tiles[u.at],
     specialty === "assault",
     ctx,
   );
@@ -187,6 +223,8 @@ export function defenseStrength(
 export function condemnTarget(g: Game, b: Book, n: Nation, u: Unit) {
   if (
     g.winner ||
+    u.group ||
+    u.struck ||
     u.mp <= 0 ||
     !military(b.by[u.id]) ||
     b.by[u.id].domain === "Air" ||
@@ -241,7 +279,16 @@ export function preview(
 ) {
   const d = b.by[u.id],
     tile = w.tiles[j];
-  if (!tile || !military(d) || u.mp <= 0 || g.winner || !n.seen.includes(j))
+  if (
+    u.struck ||
+    (u.group && members(n, u).some((x) => x.struck || x.mp <= 0)) ||
+    (branch(u.id) === "mobile" && u.mp < cavalry.shotCost) ||
+    !tile ||
+    !military(d) ||
+    u.mp <= 0 ||
+    g.winner ||
+    !n.seen.includes(j)
+  )
     return;
   const distance = getHexDistance(w, w.tiles[u.at], tile);
   if (distance < 1 || distance > (d.range || 1)) return;
@@ -263,7 +310,7 @@ export function preview(
   if (!target) return;
   const hp = target.hp ?? 100,
     armed = defender && military(b.by[defender.id]);
-  const { power, attackMods } = attackStrength(
+  const { base, health, attackMods } = attackStrength(
     w,
     d,
     u,
@@ -276,14 +323,40 @@ export function preview(
       opponent: defender ? b.by[defender.id] : undefined,
     },
   );
-  const { fort, defenseMods, resistance } = defenseStrength(
-    w,
-    b,
-    j,
-    defender,
-    city,
-    d,
-  );
+  if (branch(d.id)) {
+    const support = n.units.some(
+      (v) =>
+        v !== u &&
+        v.at !== u.at &&
+        v.hp > 0 &&
+        military(b.by[v.id]) &&
+        b.by[v.id].domain === "Land" &&
+        getHexDistance(w, w.tiles[v.at], tile) === 1,
+    );
+    const extra = mountedAttack(
+      d,
+      u,
+      w.tiles[u.at],
+      tile,
+      !!city,
+      riverRoute(w, u.at, j) === "crossing",
+      keep(enemy, j),
+      support,
+      defender,
+      defender ? b.by[defender.id] : undefined,
+    );
+    attackMods.push(...extra);
+  }
+  attackMods.push(...commandMods(w, n, u, b, j, true, !!city));
+  const power = base * health * factor(attackMods);
+  const {
+    fort,
+    defenseMods,
+    base: defBase,
+  } = defenseStrength(w, b, j, defender, city, d);
+  if (defender)
+    defenseMods.push(...commandMods(w, enemy, defender, b, j, false, !!city));
+  const resistance = (defBase + fort) * factor(defenseMods);
   const damage = Math.min(
     hp,
     Math.max(1, Math.round(config.hit * Math.sqrt(power / resistance))),
@@ -304,7 +377,7 @@ export function preview(
     !fires(d) &&
     distance === 1 &&
     d.domain === "Land" &&
-    passable(w, n, d, j);
+    members(n, u).every((x) => passable(w, n, b.by[x.id], j));
   const capture = occupy && u.hp > counter;
   return {
     enemy,
@@ -317,6 +390,7 @@ export function preview(
     defenseMods,
     attackMods,
     counter,
+    retreat: u.group ? 0 : withdrawal(u),
     damage: !defender && !capture ? Math.min(damage, hp - 1) : damage,
     name: defender ? b.by[defender.id].name : city!.name,
     occupy,
@@ -339,8 +413,31 @@ export function fight(
     p.counter = 0;
   }
   const { enemy, defender, city, damage, counter, hp } = p;
-  u.stance = "ready";
-  u.mp = 0;
+  for (const x of members(n, u)) {
+    x.mp = p.retreat;
+    x.stance = "ready";
+  }
+  const chief = commander(n, u),
+    guard = defender && commander(enemy, defender);
+  if (
+    !occupy &&
+    damage > 0 &&
+    (city || (defender && military(b.by[defender.id])))
+  ) {
+    if (chief) chief.xp += 2;
+    if (guard) guard.xp += 1;
+    const army = n.armies[u.group],
+      rival = defender && enemy.armies[defender.group];
+    if (army && damage >= hp)
+      army.morale = Math.min(100, army.morale + commandRules.win);
+    if (rival && damage >= 25)
+      rival.morale = Math.max(
+        0,
+        rival.morale - (guard?.training === "Defensive" ? 3 : 6),
+      );
+  }
+  u.mp = p.retreat;
+  u.struck = p.retreat > 0;
   u.hp -= counter;
   if (!occupy && damage > 0 && (!defender || military(b.by[defender.id])))
     u.xp += config.attackXP + Number(n.cards.includes("P16"));
@@ -351,6 +448,8 @@ export function fight(
     defender.hp -= damage;
     if (defender.hp <= 0) {
       if (defender.caravan) intercept(g, defender, g.nations.indexOf(n));
+      leadership(n, u, b, defender);
+      formationLoss(enemy, defender);
       enemy.units.splice(enemy.units.indexOf(defender), 1);
       outcome = say("defeated", { name: p.name });
     }
@@ -375,7 +474,10 @@ export function fight(
       city.work = 0;
       enemy.cities.splice(enemy.cities.indexOf(city), 1);
       n.cities.push(city);
-      u.at = j;
+      if (!occupy && damage > 0) leadership(n, u, b, undefined, true);
+      for (const x of members(n, u)) x.at = j;
+      for (const x of enemy.units)
+        if (x.at === j || !enemy.cities.length) formationLoss(enemy, x);
       for (const x of enemy.units)
         if (x.caravan && (x.at === j || !enemy.cities.length))
           intercept(g, x, x.at === j ? g.nations.indexOf(n) : undefined);
@@ -389,6 +491,8 @@ export function fight(
     }
   }
   if (u.hp <= 0) {
+    if (defender) leadership(enemy, defender, b, u);
+    formationLoss(n, u);
     n.units.splice(n.units.indexOf(u), 1);
     outcome += " " + say("defeated", { name: b.by[u.id].name });
   }
@@ -439,6 +543,7 @@ export function fight(
 }
 // Find the first accessible step toward a hostile settlement or visible army.
 export function pursuit(w: World, g: Game, b: Book, n: Nation, u: Unit) {
+  if (u.struck) return -1;
   if (fires(b.by[u.id])) {
     for (const j of getTilesInRadius(w, w.tiles[u.at], b.by[u.id].range || 1))
       if (preview(w, g, b, n, u, j)) return j;
@@ -466,7 +571,12 @@ export function pursuit(w: World, g: Game, b: Book, n: Nation, u: Unit) {
   const visible = new Set(n.seen);
   for (let i = 0; i < queue.length && i < 256; i++) {
     const { at, first } = queue[i];
-    for (const j of getNeighbors(w, w.tiles[at])) {
+    const steps = getNeighbors(w, w.tiles[at]);
+    if (branch(d.id))
+      steps.sort(
+        (a, b) => Number(difficult(w.tiles[a])) - Number(difficult(w.tiles[b])),
+      );
+    for (const j of steps) {
       if (goals.has(j)) {
         if (!fires(d) && restricted(d, w.tiles[j])) continue;
         return first < 0 ? j : first;

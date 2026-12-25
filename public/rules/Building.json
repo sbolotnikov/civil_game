@@ -2327,5 +2327,18 @@
     ],
     "district": "Energy District",
     "maintenance": 12
+  },
+  {
+    "id": "B104",
+    "kind": "Building",
+    "name": "Stable",
+    "cost": 95,
+    "info": "New horse units start with 3 XP",
+    "era": 1,
+    "requires": [
+      "T19"
+    ],
+    "mods": [],
+    "district": "Military District"
   }
 ]

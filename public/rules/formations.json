@@ -1,0 +1,38 @@
+{
+  "threshold": 24,
+  "increase": 12,
+  "victory": 8,
+  "capture": 12,
+  "minRatio": 0.55,
+  "early": 2,
+  "advanced": 3,
+  "organization": "C30",
+  "fleet": "T27",
+  "armada": "T78",
+  "command": 4,
+  "specialty": 5,
+  "support": 4,
+  "combined": 6,
+  "terrain": 10,
+  "cap": 25,
+  "range": 4,
+  "logistics": 2,
+  "reserves": 4,
+  "low": -4,
+  "empty": -12,
+  "morale": [
+    20,
+    40,
+    70
+  ],
+  "effects": [
+    -15,
+    -7,
+    0,
+    6
+  ],
+  "loss": 16,
+  "win": 9,
+  "recovery": 5,
+  "shortage": 8
+}

@@ -1,3 +1,11 @@
+import { Headquarters } from "./FormationPanel";
+import { primary, updateConnections } from "./formations";
+import { branch, difficult } from "./cavalry";
+import { movement } from "./tactics";
+import { travelCost } from "./routes";
+import { refit } from "./engine";
+import { WorshipPanel } from "./WorshipPanel";
+import { watchReligion } from "./worship";
 import { Caravans } from "./TradePanel";
 import { merchant } from "./tradeJourneys";
 import { RecoveryPanel, UnitDamage } from "./RecoveryPanel";
@@ -21,7 +29,7 @@ import layerText from "../../public/locales/en/layers.json";
 import { labelText } from "./text";
 import { AppPanel } from "../pwa";
 import { guide, say as tr } from "./text";
-import { fabrication, recipe, materials, consume, missing } from "./market";
+import { fabrication, recipe, materials, missing } from "./market";
 import { Communities } from "./Frontier";
 import { refreshLanes } from "./freight";
 import { Diplomacy } from "./Embassy";
@@ -559,7 +567,7 @@ function Match({
     </label>
   );
   function dismiss(join: boolean) {
-    if (!u || g.winner || (join && !canJoin)) return;
+    if (!u || u.group || g.winner || (join && !canJoin)) return;
     const text =
       b.by[u.id].name +
       " / " +
@@ -587,7 +595,11 @@ function Match({
   const movePath = useMemo(() => itinerary(tiles, target), [tiles, target]);
   const units = n.units.filter(
     (x) =>
-      !x.caravan && x.mp > 0 && x.stance === "ready" && !skipped.includes(x),
+      primary(n, x) &&
+      !x.caravan &&
+      x.mp > 0 &&
+      x.stance === "ready" &&
+      !skipped.includes(x),
   );
   const cities = n.cities.filter(
     (x) => !x.queue.length && !x.repair && !skipped.includes(x),
@@ -649,6 +661,10 @@ function Match({
     say("");
     const active = v.nations[0].units[ui];
     fn(v);
+    if (v.turn === g.turn)
+      for (const owner of v.nations)
+        if (Object.keys(owner.armies).length) updateConnections(w, v, b, owner);
+    if (g.turn === v.turn && !v.winner) watchReligion(g, b)(v);
     reconcile(v);
     if (g.turn === v.turn) {
       discover(w, v, b);
@@ -1038,6 +1054,32 @@ function Match({
                     onClick={() => select(target, true)}
                   >
                     {tr("tileMove")} / {b.by[u.id].name}
+                    {branch(u.id) && (
+                      <small>
+                        {movePath
+                          .map((j, i) => {
+                            const at = movePath[i - 1] ?? u.at,
+                              edge = movement(w, g, b, { ...u, at }, j);
+                            const surface =
+                              travelCost(g, b, at, j) === edge.cost
+                                ? "Road"
+                                : edge.route === "bank"
+                                  ? "River bank"
+                                  : difficult(w.tiles[j])
+                                    ? "Rough"
+                                    : "Open";
+                            return (
+                              surface +
+                              " " +
+                              edge.cost +
+                              (edge.route === "crossing"
+                                ? " (river crossing)"
+                                : "")
+                            );
+                          })
+                          .join(" / ")}
+                      </small>
+                    )}
                     <small>
                       {tr("trip", {
                         tiles: movePath.length,
@@ -1184,6 +1226,17 @@ function Match({
                 </small>
               )}
               {fires(b.by[u.id]) && <small>{names.rangedNote}</small>}
+              {battle.retreat > 0 && (
+                <small>
+                  After firing: {battle.retreat} MP for withdrawal only
+                </small>
+              )}
+              {u.group || battle.defender?.group || branch(u.id) ? (
+                <small>
+                  Base {b.by[u.id].ranged || b.by[u.id].str} / Effective{" "}
+                  {battle.power.toFixed(1)} vs {battle.resistance.toFixed(1)}
+                </small>
+              ) : null}
               {battle.attackMods.length > 0 && (
                 <small>
                   {tr("attackPower")} / {describe(battle.attackMods)}
@@ -1272,6 +1325,13 @@ function Match({
                       {tr("power")} {b.by[u.id].ranged || b.by[u.id].str} ·{" "}
                       {tr("range")} {b.by[u.id].range || 1}
                       <br />
+                      {u.struck && <strong>Withdrawal only / </strong>}
+                      {branch(u.id) && (
+                        <small>
+                          Defense {b.by[u.id].str} /{" "}
+                          {materials(b.by[u.id]).join(" + ")}
+                        </small>
+                      )}
                       {classGuide(b.by[u.id])}{" "}
                       {b.by[u.id].upgrade && (
                         <details>
@@ -1304,6 +1364,15 @@ function Match({
                           ? tr("battle")
                           : guide(b.by[u.id])}
                   </p>
+                  <Headquarters
+                    w={w}
+                    g={g}
+                    b={b}
+                    ui={ui}
+                    at={c?.at ?? -1}
+                    play={play}
+                    select={pick}
+                  />
                   {b.by[u.id].domain === "Faith" && (
                     <FaithOrders
                       w={w}
@@ -1540,17 +1609,15 @@ function Match({
                     return (
                       <button
                         disabled={
+                          !!u.group ||
                           !!u.caravan ||
                           !!reason(w, g, b, n, c, d, true) ||
                           restricted(d, w.tiles[u.at]) ||
                           n.gold < gold
                         }
                         onClick={() =>
-                          act((a) => {
-                            a.gold -= gold;
-                            a.units[ui].id = d.id;
-                            a.units[ui].mp = 0;
-                            consume(a, d);
+                          act((a, town, v) => {
+                            refit(w, v, b, a, town, a.units[ui]);
                           })
                         }
                       >
@@ -1564,13 +1631,15 @@ function Match({
                   })()}
                 <div className="lineup">
                   <button
-                    disabled={!!g.winner || !!u.caravan}
+                    disabled={!!g.winner || !!u.group || !!u.caravan}
                     onClick={() => dismiss(false)}
                   >
                     {P.disband}
                   </button>
                   <button
-                    disabled={!!g.winner || !!u.caravan || !canJoin}
+                    disabled={
+                      !!g.winner || !!u.group || !!u.caravan || !canJoin
+                    }
                     onClick={() => dismiss(true)}
                   >
                     {P.join} {nearest?.name} / {P.citizen}
@@ -1688,6 +1757,17 @@ function Match({
             <h3>
               {labelText("Units ·")} {n.units.length}
             </h3>
+            {!u && (
+              <Headquarters
+                w={w}
+                g={g}
+                b={b}
+                ui={-1}
+                at={c?.at ?? -1}
+                play={play}
+                select={pick}
+              />
+            )}
             {!u && <small>{tr("choose")}</small>}
             <div className="lineup">
               {n.units.map((x, i) => (
@@ -1703,7 +1783,7 @@ function Match({
                   <GameIcon src={icon(b.by[x.id])} alt="" />
                   {b.by[x.id].name} · {x.mp}/{allowance(b.by[x.id], n)}{" "}
                   {military(b.by[x.id]) &&
-                    level(x) > x.promotions.length &&
+                    level(x) > x.promotions.length + Number(!!x.training) &&
                     tr("skill")}{" "}
                   {x.stance !== "ready" && tr(x.stance)}
                 </button>
@@ -1862,6 +1942,9 @@ function Match({
               <h3>
                 {c.name} · {fmt(c.work)} {labelText("⚙ · queue")}
               </h3>
+              {["Clergy", "Building", "District"].includes(kind) && (
+                <WorshipPanel w={w} g={g} b={b} c={c} />
+              )}
               {kind === "Clergy" && (
                 <div className="faith-path">
                   <strong>
@@ -1942,6 +2025,26 @@ function Match({
                         {d.kind === "Unit" && (
                           <small>
                             {tr("movement")} {allowance(d, n)}
+                            {branch(d.id) && (
+                              <>
+                                {" "}
+                                / {cost(d)} production /{" "}
+                                {(accounts[ci] || accounts[0]).economy
+                                  .production > 0
+                                  ? Math.ceil(
+                                      cost(d) /
+                                        (accounts[ci] || accounts[0]).economy
+                                          .production,
+                                    ) + " turns from scratch"
+                                  : "Production paused"}
+                                <br />
+                                {d.requires
+                                  .map((id) => b.by[id].name)
+                                  .join(" + ")}
+                                {d.role === "mounted" &&
+                                  " / Stable training optional"}
+                              </>
+                            )}
                           </small>
                         )}
                         {fabrication(n, d) ? (

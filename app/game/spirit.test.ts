@@ -1,3 +1,11 @@
+import { earn, profile } from "./heritage";
+import { aiRecovery, recover } from "./damage";
+import { planTurn } from "./planner";
+import { ministry, watchReligion, worshipLock } from "./worship";
+import { assign, job } from "./staff";
+import { resolveView, sources } from "./architecture";
+import { defaults as layers } from "./Layers";
+import { getNeighbors } from "../engine/hex";
 import { expect, it } from "vitest";
 import { generateWorld } from "../engine/generate";
 import { defaults } from "../engine/model";
@@ -90,6 +98,9 @@ it("state religion is distinct from demographics and unit identity survives a po
   d.followers = { 0: 1 };
   expect(adopt(g, 1, 0)).toBe(true);
   expect(majority(d)).toBe(-1);
+  expect(finish(w, g, b, o, d, b.by.U17)).toBe(false);
+  d.built.push("D5", "B2");
+  d.sites.D5 = d.at;
   expect(finish(w, g, b, o, d, b.by.U17)).toBe(true);
   const u = o.units.at(-1)!;
   expect(u.alignment).toBe(0);
@@ -201,4 +212,162 @@ it("guards without removing minorities and stores one scholar manuscript per cit
   expect(ritual(w, g, b, n, teacher, "Teach")).toBe(true);
   expect(n.points.Science).toBe(50);
   expect(Object.keys(readGame(g, w, b).heritage.works)).toHaveLength(2);
+});
+
+function sanctuary() {
+  const f = founded(),
+    { g, n, c, s } = f;
+  n.known.push("C5", "C10", "C20", "C25", "T40", "R6");
+  s.faiths[0].name = "Christianity";
+  n.religion = "Christianity";
+  c.pop = 5;
+  c.followers = { 0: 5 };
+  const at = getNeighbors(w, w.tiles[c.at])[0];
+  c.sites.D5 = at;
+  c.built.push("D5");
+  const build = (id: string) => finish(w, g, b, n, c, b.by[id]);
+  const office = () => ministry(g, b, n, c);
+  const view = (age = 0) => resolveView(w, g, b, n, c, "D5", at, age);
+  return { ...f, at, build, office, view };
+}
+it("gates worship and clergy by the operational chain and retains physical development", () => {
+  const { g, n, c, at, build, office, view } = sanctuary();
+  expect(build("B3")).toBe(false);
+  expect(build("B2")).toBe(true);
+  expect(build("B2")).toBe(false);
+  expect(view().density).toBe("small");
+  expect(build("B5")).toBe(false);
+  expect(build("B3")).toBe(true);
+  expect(view().density).toBe("medium");
+  expect(build("B6")).toBe(false);
+  expect(build("B5")).toBe(true);
+  expect(build("B10")).toBe(false);
+  expect(office().active).toBe("B5");
+  expect(view().landmarks[0]).toBe("B5");
+  for (const age of [0, 3, 5, 8]) {
+    const v = view(age);
+    expect(sources(v, layers)[0]).toContain("religion_" + v.era + "_large");
+    expect(sources(v, layers)).toContain("/game/District/D5.svg");
+  }
+  expect(job(c, b, "D5", g)?.limit).toBe(3);
+  for (let i = 0; i < 3; i++) expect(assign(c, b, "D5", 1, g)).toBe(true);
+  expect(assign(c, b, "D5", 1, g)).toBe(false);
+  expect(office().pressure).toBe(2.25);
+  const yields = () => income(w, g, b, n, c).sources.map((x) => x.name);
+  expect(yields()).toContain("Clergy services");
+  for (const id of ["D5", "B2", "B3", "B5"]) {
+    const key = at + ":" + id;
+    g.damage[key] = { mode: "repairing", hp: 30 };
+    expect(view().density).toBe("large");
+    expect(office().active).toBeUndefined();
+    expect(build("U21")).toBe(false);
+    expect(yields()).not.toContain(b.by.B5.name);
+    if (id !== "B5") expect(yields()).not.toContain("Clergy services");
+    delete g.damage[key];
+    expect(office().active).toBe("B5");
+  }
+  expect(build("U21")).toBe(true);
+});
+it("keeps a converted city's history and veteran clergy without stacking service bonuses", () => {
+  const { g, n, c, s, build, office } = sanctuary();
+  for (const k of ["B2", "B3", "B5", "U17"]) expect(build(k)).toBe(true);
+  s.faiths[1] = {
+    ...s.faiths[0],
+    name: "Islam",
+    holy: g.nations[1].cities[0].at,
+  };
+  s.policies[0] = "Tolerance";
+  const report = watchReligion(g, b);
+  c.followers = { 0: 1, 1: 4 };
+  report(g);
+  expect(c.conversion).toContain("Islam");
+  expect(office().status("B5")).toBe("Minority");
+  expect(n.units.at(-1)?.alignment).toBe(0);
+  expect(s.state[0]).toBe(0);
+  const sources = () => income(w, g, b, n, c).sources.map((x) => x.name);
+  expect(sources()).toContain("Minority worship");
+  expect(sources()).not.toContain("Church");
+  expect(build("B6")).toBe(true);
+  c.followers = { 1: 5 };
+  expect(office().heritage).toBe(true);
+  expect(sources()).toContain("Sacred heritage");
+  expect(office().active).toBe("B6");
+  c.followers = { 0: 5 };
+  expect(office().active).toBe("B5");
+  expect(worshipLock(g, b, n, c, "B10")).toBeTruthy();
+  expect(c.sanctuaries.B5.faith).toBe(0);
+  expect(c.sanctuaries.B6.faith).toBe(1);
+});
+it("migrates existing buildings once, preserves damage and never issues duplicate income", () => {
+  const { g, c, at } = sanctuary();
+  c.built.push("B2", "B2", "B3", "B5");
+  g.damage[at + ":B5"] = { hp: 25, mode: "pillaged" };
+  const copy = readGame(g, w, b),
+    again = readGame(JSON.parse(JSON.stringify(copy)), w, b);
+  const check = (v: typeof g) => {
+    const n = v.nations[0],
+      city = n.cities[0];
+    expect(city.sanctuaries.B5.faith).toBe(0);
+    expect(city.built.filter((k) => k === "B2")).toHaveLength(1);
+    expect(ministry(v, b, n, city).active).toBeUndefined();
+    return income(w, v, b, n, city).y;
+  };
+  expect(check(copy)).toEqual(check(again));
+  expect(copy.damage).toEqual(g.damage);
+});
+
+it("uses the same religious AI planning, repair and Prophet ledger as a player", () => {
+  const { n, c, g, at, build, office } = sanctuary();
+  n.profile.primary = "religion";
+  expect(build("B2")).toBe(true);
+  expect(build("B3")).toBe(true);
+  const limited = {
+    ...b,
+    items: b.items.filter(
+      (d) =>
+        (d.kind !== "Building" &&
+          d.kind !== "District" &&
+          d.kind !== "Wonder" &&
+          d.kind !== "Unit") ||
+        ["B5", "B6"].includes(d.id),
+    ),
+  };
+  planTurn(w, g, limited, n);
+  expect(c.queue).toEqual(["B5"]);
+  c.queue = [];
+  expect(build("B5")).toBe(true);
+  expect(assign(c, b, "D5", 1, g)).toBe(true);
+  const points = () => {
+    const prior = profile(g, 0).points.Prophet || 0;
+    const { land, y } = income(w, g, b, n, c);
+    earn(g, b, 0, c, y, land);
+    return profile(g, 0).points.Prophet - prior;
+  };
+  const full = points();
+  g.damage[at + ":B2"] = { hp: 22, mode: "damaged" };
+  expect(points()).toBeLessThan(full);
+  aiRecovery(w, g, b, n, c);
+  expect(c.repair).toBe(at + ":B2");
+  recover(w, g, b, n, c, 10000);
+  expect(office().active).toBe("B5");
+  expect(points()).toBeCloseTo(full);
+});
+it("keeps a center shrine until a legal district is built and moves its repair order", () => {
+  const { g, c, n } = fixture();
+  c.pop = 5;
+  c.border = 50;
+  n.known.push("C5");
+  c.built.push("B2");
+  const key = c.at + ":B2";
+  c.repair = key;
+  g.damage[key] = { hp: 51, mode: "repairing" };
+  const copy = readGame(g, w, b),
+    owner = copy.nations[0],
+    town = owner.cities[0];
+  expect(town.sites.D5).toBeUndefined();
+  expect(finish(w, copy, b, owner, town, b.by.D5)).toBe(true);
+  expect(town.repair).toBe(town.sites.D5 + ":B2");
+  expect(copy.damage[key]).toBeUndefined();
+  expect(copy.damage[town.repair].hp).toBe(51);
+  expect(town.built.filter((k) => k === "B2")).toHaveLength(1);
 });

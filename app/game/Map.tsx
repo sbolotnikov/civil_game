@@ -1,3 +1,4 @@
+import { primary, troops } from "./formations";
 import { activeTrip } from "./tradeJourneys";
 import { postKey } from "./transport";
 import caravanRules from "../../public/rules/caravans.json";
@@ -153,7 +154,7 @@ export function Board({
       if (layers.units)
         g.nations.forEach((n, k) =>
           n.units.forEach((u) => {
-            if (k && !visible.has(u.at)) return;
+            if (!primary(n, u) || (k && !visible.has(u.at))) return;
             const stack = stacks.get(u.at) ?? [];
             stack.push({ u, k });
             stacks.set(u.at, stack);
@@ -580,6 +581,22 @@ export function Board({
             colors[k] ??
             colors[0],
         );
+        if (u.group) {
+          const n = g.nations[k],
+            f = n.armies[u.group];
+          ctx.fillStyle = "#071b27";
+          ctx.fillRect(-0.48, -0.47, 0.72, 0.27);
+          ctx.font = "bold .22px sans-serif";
+          ctx.textAlign = "left";
+          ctx.fillStyle = f.morale < 40 || !f.connected ? "#ffac71" : "#ffdf95";
+          ctx.fillText(
+            (f.sea ? "F" : f.lost ? "?" : "\u2605") +
+              troops(n, u).length +
+              (!f.connected || f.morale < 40 ? "!" : ""),
+            -0.45,
+            -0.25,
+          );
+        }
         const faith = b.by[u.id].domain === "Faith";
         const health = u.hp < 100 || active === u;
         function bar(top: number, value: number, color: string) {

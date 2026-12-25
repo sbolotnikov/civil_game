@@ -2,6 +2,10 @@
 
 Run `yarn dev` from the project root. Open http://localhost:3000, create or load a world and click **Play**. **Game → Download game** now includes the world, campaign and rules in one file. Use **Game → Load game** from any playable map.
 
+See [Cavalry and mounted warfare](CAVALRY.md) for the three upgrade paths, costs, terrain modifiers and withdrawal rules.
+
+See [Military leadership and formations](MILITARY.md) for earning Generals, organizing units, training and supply.
+
 ## Recovering older campaigns
 
 Use the browser profile and port where you played. Under **Game → Recover local games**, select a campaign by turn and capital. This list appears when another campaign is stored. You can also open an old game JSON. The loader checks the current map, saved worlds, snapshots and generator settings. If needed, choose the original exported World JSON or JSON.gz file.

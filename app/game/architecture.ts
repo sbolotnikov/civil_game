@@ -1,3 +1,4 @@
+import { advanced, sizeOfDistrict, dominant } from "./worship";
 import { cityEffect, broken, location } from "./condition";
 import { periods, scales, type View } from "../engine/architecture";
 import { water, type World } from "../engine/model";
@@ -63,9 +64,7 @@ export function resolveView(
     (pending ? head === type : belongs(b, head, type))
       ? head
       : "";
-  const sacred =
-    g.spirit.cities[c.at]?.shrine ??
-    Number(Object.keys(c.followers).find((k) => c.followers[k] > c.pop / 2));
+  const sacred = dominant(c);
   const tile = w.tiles[j],
     coast = getNeighbors(w, tile).filter((k) => water(w.tiles[k]));
   const holy = Object.values(g.spirit.faiths).find((x) => x.holy === c.at);
@@ -89,7 +88,9 @@ export function resolveView(
       ? density(c.pop)
       : pending
         ? "empty"
-        : development(Math.max(1, done.length)),
+        : type === "D5"
+          ? sizeOfDistrict(c)
+          : development(Math.max(1, done.length)),
     hp: city ? c.hp : (g.damage[j + ":" + type]?.hp ?? 100),
     unrest: city ? c.unrest : 0,
     combat: city && c.hitTurn === g.turn && c.hp < 100,
@@ -97,7 +98,13 @@ export function resolveView(
     capital,
     walls: city && c.built.some((id) => ["B18", "B19", "B20"].includes(id)),
     protected: heritage,
-    landmarks: done.sort((a, b) => priority(b) - priority(a)),
+    landmarks: done.sort((a, b) =>
+      type === "D5" && advanced.includes(a) !== advanced.includes(b)
+        ? advanced.includes(a)
+          ? -1
+          : 1
+        : priority(b) - priority(a),
+    ),
     building,
     progress: building
       ? Math.max(0, Math.min(1, c.work / Math.max(1, price(w, g, b, n, next))))

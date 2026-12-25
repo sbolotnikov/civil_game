@@ -1,3 +1,6 @@
+import { refit } from "./engine";
+import { branch } from "./cavalry";
+import { mountedPriority, planTurn } from "./planner";
 import { reachable, itinerary, march } from "./reach";
 import { travelCost, price as buildPrice } from "./routes";
 import { spoils, award } from "./rewards";
@@ -316,7 +319,7 @@ it("upgrades old rosters with late-era branches and artillery city bonuses", () 
   old.items.forEach((d) => delete d.role);
   const book = restoreRoster(old);
   expect(book.by.U27.upgrade).toBe("U35");
-  expect(book.by.U29.upgrade).toBe("U34");
+  expect(book.by.U29.upgrade).toBe("U85");
   expect(book.by.U72.range).toBe(4);
   u.id = "U72";
   const field = preview(map, g, book, n, u, j)!;
@@ -403,6 +406,9 @@ it("advances a priest through a branch and renews charges", () => {
   expect(advance(g, b, n, u, b.by.U18)).toBe(false);
   n.known.push("R3", "R4", "R6");
   expect(advance(g, b, n, u, b.by.U20)).toBe(false);
+  expect(advance(g, b, n, u, b.by.U18)).toBe(false);
+  n.cities[0].sites.D5 = a.id;
+  n.cities[0].built.push("D5", "B2", "B3");
   expect(advance(g, b, n, u, b.by.U18)).toBe(true);
   expect(u.xp).toBe(6);
   expect(n.points.Faith).toBe(400);
@@ -489,7 +495,7 @@ it("lets every unit use its full budget on clear terrain or coast", () => {
   g.nations = [n];
   n.cities[0].at = 500;
   const defs = b.items.filter((d) => d.kind === "Unit");
-  expect(defs).toHaveLength(82);
+  expect(defs).toHaveLength(91);
   for (const d of defs) {
     const u = unit(d.id, 500, b);
     expect(u.mp, d.name).toBeGreaterThanOrEqual(3);
@@ -571,4 +577,189 @@ it("keeps rival faith units distinct from a military stack", () => {
   expect(openStep(map, g, b, n, u, j)).toBe(true);
   o.cities[0].at = j;
   expect(openStep(map, g, b, n, u, j)).toBe(false);
+});
+
+it("keeps early branches independent and trains only through operating Stables", () => {
+  const { map, g, n } = arena(),
+    c = n.cities[0];
+  n.known = ["T19"];
+  n.stock.Horses = 4;
+  const build = (id: string) => finish(map, g, b, n, c, b.by[id]);
+  expect(build("U83")).toBe(false);
+  expect(build("U84")).toBe(false);
+  expect(build("U29")).toBe(true);
+  c.sites.D10 = 520;
+  c.built.push("D10", "B104");
+  n.known.push("T16", "T04", "T20");
+  expect(build("U83")).toBe(true);
+  expect(n.units.at(-1)?.xp).toBe(3);
+  g.damage["520:B104"] = { hp: 0, mode: "pillaged" };
+  expect(build("U84")).toBe(true);
+  expect(n.units.at(-1)?.xp).toBe(0);
+  expect(build("U29")).toBe(true);
+  expect(build("U84")).toBe(false);
+  n.known.push("C21", "T36");
+  n.stock.Horses = 1;
+  expect(build("U34")).toBe(false);
+  n.stock.Iron = 1;
+  expect(build("U34")).toBe(true);
+});
+it("maintains branch identity, spends gold and materials atomically and preserves veterans", () => {
+  const { map, g, n, u } = arena(),
+    c = n.cities[0];
+  u.id = "U83";
+  u.xp = 19;
+  u.hp = 64;
+  u.promotions = ["field"];
+  n.known = ["T19", "T25"];
+  n.gold = 1000;
+  n.stock.Horses = 1;
+  expect(refit(map, g, b, n, c, u)).toBe(false);
+  expect(n.gold).toBe(1000);
+  expect(n.stock.Horses).toBe(1);
+  n.stock.Iron = 1;
+  expect(refit(map, g, b, n, c, u)).toBe(true);
+  expect(u).toMatchObject({
+    id: "U31",
+    hp: 64,
+    mp: 0,
+    promotions: ["field"],
+    xp: 19,
+  });
+  expect(n.gold).toBeLessThan(1000);
+  expect(n.stock.Iron + n.stock.Horses).toBe(0);
+  for (const id of ["U83", "U29", "U84"]) {
+    let d = b.by[id];
+    const seen = new Set();
+    while (d.upgrade) {
+      expect(seen.has(d.id)).toBe(false);
+      seen.add(d.id);
+      d = b.by[d.upgrade];
+      expect(branch(d.id)).toBe(branch(id));
+      if (d.role === "armor") expect(d.resource).not.toBe("Horses");
+    }
+    expect(d.role).toBe("armor");
+  }
+});
+it("previews conditional shock, flanks, rough approaches, pikes, fortifications and city walls", () => {
+  const { map, g, n, o, u, a, t, j, def } = arena();
+  u.id = "U83";
+  u.mp = 4;
+  const p = () => preview(map, g, b, n, u, j)!;
+  const mods = () => p().attackMods.map((x) => x.name);
+  const damage = p().damage;
+  expect(mods()).toContain("Shock attack");
+  u.mp = 1;
+  expect(p().damage).toBeLessThan(damage);
+  u.mp = 4;
+  def.id = "U28";
+  expect(mods()).not.toContain("Shock attack");
+  def.id = "U23";
+  def.stance = "fortified";
+  expect(mods()).not.toContain("Shock attack");
+  def.stance = "ready";
+  t.features = ["Woods"];
+  expect(mods()).not.toContain("Shock attack");
+  expect(movement(map, g, b, u, j).cost).toBe(3);
+  g.roads[a.id] = g.roads[j] = "A5";
+  expect(movement(map, g, b, u, j).cost).toBeLessThan(1);
+  expect(mods()).not.toContain("Shock attack");
+  g.damage[j + ":A5"] = { hp: 0, mode: "pillaged" };
+  u.id = "U29";
+  expect(movement(map, g, b, u, j).cost).toBe(1.5);
+  t.features = [];
+  expect(mods()).not.toContain("Coordinated flank");
+  n.units.push(unit("U25", j + 1, b));
+  expect(mods()).toContain("Coordinated flank");
+  o.cities[0].at = j;
+  o.cities[0].built.push("B18");
+  expect(p().fort).toBeGreaterThan(0);
+  expect(mods()).toContain("City assault");
+  expect(mods()).not.toContain("Coordinated flank");
+});
+it("allows only affordable withdrawal after firing, including across a reload", () => {
+  const { map, g, n, u, j, def, a } = arena();
+  u.id = "U84";
+  u.mp = 5;
+  const before = preview(map, g, b, n, u, j)!;
+  expect(before.retreat).toBe(1);
+  expect(before.counter).toBe(0);
+  expect(fight(map, g, b, n, u, j)).toBe(true);
+  expect(def.hp).toBe(100 - before.damage);
+  expect(u.at).toBe(a.id);
+  expect(u.mp).toBe(1);
+  expect(preview(map, g, b, n, u, j)).toBeUndefined();
+  const z = readGame(g, map, b),
+    owner = z.nations[0],
+    archer = owner.units[1];
+  expect(fight(map, z, b, owner, archer, j)).toBe(false);
+  const to = a.id - 1;
+  owner.seen.push(to);
+  Object.assign(map.tiles[to], {
+    terrain: "Grassland",
+    features: ["Woods"],
+    relief: "Flatland",
+  });
+  expect(reachable(map, z, b, archer).has(to)).toBe(false);
+  expect(move(map, z, b, owner, archer, to)).toBe(false);
+  map.tiles[to].features = [];
+  expect(reachable(map, z, b, archer).has(to)).toBe(true);
+  expect(move(map, z, b, owner, archer, to)).toBe(true);
+  expect(archer.mp).toBe(0);
+});
+it("migrates a recent custom roster only once and chooses affordable cavalry in open country", () => {
+  const old = structuredClone(b);
+  old.items = old.items.filter((d) => !/^U(8[3-9]|90)$/.test(d.id));
+  old.by.U29.upgrade = "U34";
+  old.by.U29.cost = 88;
+  const updated = restoreRoster(old);
+  expect(updated.by.U29.upgrade).toBe("U85");
+  expect(updated.by.U29.cost).toBe(88);
+  expect(restoreRoster(updated).items).toHaveLength(updated.items.length);
+  const { map, g, n } = arena(),
+    c = n.cities[0];
+  n.known = ["T19", "T16"];
+  n.units = [];
+  n.gold = 500;
+  n.stock.Horses = 1;
+  const around = getNeighbors(map, map.tiles[c.at]);
+  for (const i of around)
+    Object.assign(map.tiles[i], {
+      terrain: "Grassland",
+      features: [],
+      relief: "Flatland",
+    });
+  const priority = () => mountedPriority(map, g, b, n, c.at, b.by.U83);
+  const open = priority();
+  for (const i of around) map.tiles[i].features = ["Woods"];
+  expect(priority()).toBeLessThan(open);
+  for (const i of around) map.tiles[i].features = [];
+  planTurn(
+    map,
+    g,
+    { ...b, items: b.items.filter((d) => d.id === "U83" || d.id === "U29") },
+    n,
+  );
+  expect(["U83", "U29"]).toContain(c.queue[0]);
+});
+
+it("uses a safe AI withdrawal after a mounted shot", () => {
+  const { map, g, n, u, a, j, def, o } = arena();
+  n.units = [u];
+  u.id = "U84";
+  u.mp = 5;
+  def.hp = 100;
+  def.mp = 0;
+  o.units = [def];
+  const to = a.id - 1;
+  Object.assign(map.tiles[to], {
+    terrain: "Grassland",
+    relief: "Flatland",
+    features: [],
+  });
+  n.seen = [a.id, j, to, n.cities[0].at];
+  turn(map, g, b, true);
+  expect(def.hp).toBeLessThan(100);
+  expect(u.at).toBe(to);
+  expect(u.struck).toBe(false);
 });

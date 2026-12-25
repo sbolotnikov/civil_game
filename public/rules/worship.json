@@ -1,0 +1,54 @@
+{
+  "traditions": {
+    "Christianity": [
+      "B5",
+      "B10"
+    ],
+    "Islam": [
+      "B6"
+    ],
+    "Judaism": [
+      "B7"
+    ],
+    "Buddhism": [
+      "B8",
+      "B9"
+    ]
+  },
+  "common": [
+    "B11"
+  ],
+  "capacity": 3,
+  "recruit": {
+    "U16": 1,
+    "U17": 1,
+    "U18": 2,
+    "U19": 2,
+    "U20": 2,
+    "U21": 3,
+    "U81": 2,
+    "U82": 2,
+    "U22": 3
+  },
+  "slots": [
+    0,
+    1,
+    2,
+    3
+  ],
+  "pressure": [
+    0,
+    0.5,
+    1,
+    1.5
+  ],
+  "priestPressure": 0.25,
+  "tradeWeight": 0.65,
+  "minorityFaith": 1,
+  "heritageCulture": 1,
+  "heritageTourism": 1,
+  "templeCulture": 1,
+  "serviceHappiness": 1,
+  "pilgrimCap": 3,
+  "beliefYield": 2
+}

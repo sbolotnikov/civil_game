@@ -1,13 +1,17 @@
+import { members, type Formation } from "./formations";
+import { cavalry, branch } from "./cavalry";
+import { online } from "./condition";
+import {
+  ministry,
+  worshipLock,
+  remember,
+  institutions,
+  type RecordOfWorship,
+} from "./worship";
 import workforceRules from "../../public/rules/workforce.json";
 import caravanRules from "../../public/rules/caravans.json";
 import { earning } from "./freight";
-import {
-  broken,
-  online,
-  improvementAt,
-  roadAt,
-  type Damage,
-} from "./condition";
+import { broken, improvementAt, roadAt, type Damage } from "./condition";
 import { workforce } from "./staff";
 import { wonderRequirement, wonderFits } from "./wonderSites";
 import WS from "../../public/locales/en/wonderSites.json";
@@ -83,6 +87,8 @@ export function city(at: number, name: string, capital = false) {
     staff: {} as Values,
     queue: [] as string[],
     built: capital ? ["B13"] : ([] as string[]),
+    sanctuaries: {} as Record<string, RecordOfWorship>,
+    conversion: "",
     repair: "",
     hitTurn: -1,
     occupation: 0,
@@ -114,6 +120,9 @@ export function unit(id: string, at: number, b: Book) {
           objective: string;
         }
       | undefined,
+    group: 0,
+    training: "",
+    struck: false,
     stance: "ready" as Stance,
     alignment: undefined as number | undefined,
     resolve: 100,
@@ -148,6 +157,7 @@ export function nation(at: number, i: number, b: Book) {
         true,
       ),
     ],
+    armies: {} as Record<number, Formation>,
     units: [unit("U1", at, b), unit("U23", at, b)],
     gold: b.balance.initialGold,
     known: [] as string[],
@@ -434,7 +444,7 @@ export function workedTiles(w: World, g: Game, b: Book, n: Nation, c: City) {
 export function income(w: World, g: Game, b: Book, n: Nation, c: City) {
   const r = b.balance,
     { land, worked, staff } = workedTiles(w, g, b, n, c);
-  const operational = c.built.filter((id) => online(g, b, c, id));
+  const operational = c.built.filter(ministry(g, b, n, c).full);
   const tags = [
     ...worked.flatMap((j) => [
       w.tiles[j].terrain,
@@ -535,9 +545,7 @@ export function income(w: World, g: Game, b: Book, n: Nation, c: City) {
     use(id);
   for (const o of n.cities)
     if (o !== c)
-      o.built
-        .filter((id) => online(g, b, o, id))
-        .forEach((id) => use(id, true));
+      o.built.filter(ministry(g, b, n, o).full).forEach((id) => use(id, true));
   const localLuxury = new Set<string>();
   for (const j of worked) {
     const t = w.tiles[j];
@@ -919,7 +927,8 @@ export function reason(
   )
     return "Found or adopt an organized religion";
   if (d.disabled || !d.cost) return labelText("Unavailable");
-  if (d.id === "U81" && !c.built.includes("D5")) return "Religious District";
+  const lock = worshipLock(g, b, n, c, d.id);
+  if (lock && !c.built.includes(d.id)) return lock;
   if (d.id === "U4" && c.pop < 2) return P.settler;
   const miss = d.requires.filter(
     (x) => !n.known.includes(x) && !c.built.includes(x),
@@ -1181,6 +1190,16 @@ export function finish(w: World, g: Game, b: Book, n: Nation, c: City, d: Def) {
       ),
     );
     n.units.at(-1)!.mp = allowance(d, n);
+    if (
+      d.role === "mounted" &&
+      branch(d.id) &&
+      c.built.includes("B104") &&
+      c.sites.D10 != null &&
+      online(g, b, c, "B104") &&
+      !b.by.B104.disabled &&
+      !n.ledger.off[c.at]?.includes("B104")
+    )
+      n.units.at(-1)!.xp += cavalry.stableXP;
     if (d.domain === "Faith" && d.id !== "U15")
       n.units.at(-1)!.alignment = alignment(g, n, c);
     if (d.id === "U4") {
@@ -1214,6 +1233,7 @@ export function finish(w: World, g: Game, b: Book, n: Nation, c: City, d: Def) {
       delete c.plans[d.id];
     }
   }
+  if (institutions.includes(d.id) || d.id === "D5") remember(g, b, n, c);
   consume(n, d);
   c.history.push(g.turn + " · " + d.name);
   if (n === g.nations[0]) g.log.push(c.name + " · " + d.name);
@@ -1232,9 +1252,12 @@ export function move(
   if (g.winner || !openStep(w, g, b, n, u, j)) return false;
   const { cost } = movement(w, g, b, u, j);
   const from = u.at;
-  u.at = j;
-  u.stance = "ready";
-  u.mp = Math.max(0, Math.round((u.mp - cost) * 100) / 100);
+  const left = Math.max(0, Math.round((u.mp - cost) * 100) / 100);
+  for (const x of members(n, u)) {
+    x.at = j;
+    x.stance = "ready";
+    x.mp = left;
+  }
   reveal(w, n, b);
   discover(w, g, b, n);
   if (b.by[u.id].domain !== "Faith") crossing(w, g, n, u, from);
@@ -1253,5 +1276,29 @@ export function found(w: World, g: Game, n: Nation, u: Unit) {
   n.cities.push(city(u.at, n.name + " " + (n.cities.length + 1)));
   n.units.splice(n.units.indexOf(u), 1);
   borderEvent(w, g, n, n.cities.at(-1)!, "settlement");
+  return true;
+}
+
+export function refit(w: World, g: Game, b: Book, n: Nation, c: City, u: Unit) {
+  const old = b.by[u.id],
+    d = b.by[old.upgrade || ""];
+  if (
+    g.winner ||
+    !d ||
+    d.kind !== "Unit" ||
+    u.group ||
+    u.caravan ||
+    !g.nations.includes(n) ||
+    !n.cities.includes(c) ||
+    !n.units.includes(u) ||
+    reason(w, g, b, n, c, d, true) ||
+    restricted(d, w.tiles[u.at])
+  )
+    return false;
+  const gold = Math.max(0, price(w, g, b, n, d) - price(w, g, b, n, old)) * 2;
+  if (n.gold < gold || !consume(n, d)) return false;
+  n.gold -= gold;
+  u.id = d.id;
+  u.mp = 0;
   return true;
 }
