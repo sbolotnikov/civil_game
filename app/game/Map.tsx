@@ -82,7 +82,8 @@ export function Board({
     const visible = sight(w, g, b);
     return { visible, buildings: views(w, g, b, visible) };
   }, [w, g, b]);
-  const ref = useRef<HTMLCanvasElement>(null),
+  const animated = useRef<HTMLDivElement>(null),
+    ref = useRef<HTMLCanvasElement>(null),
     [center, pan] = useState(pixel(w.tiles[focus[0]])),
     [z, zoom] = useState(44),
     drag = useRef<number[]>([]);
@@ -103,6 +104,11 @@ export function Board({
       layers.heritage ? Object.values(g.heritage.works).map((x) => x.city) : [],
     );
     function render() {
+      const overlay = animated.current!,
+        moving = new Set<string>();
+      const motion =
+        z >= 34 &&
+        !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       const W = canvas.clientWidth,
         H = canvas.clientHeight,
         dpr = window.devicePixelRatio || 1;
@@ -346,8 +352,37 @@ export function Board({
           }
           if (layers.roads && (g.roads[j] || hubs.has(j)))
             drawRoutes(ctx, w, g, j, x, y, seen);
-          if (layers.improvements && g.tiles[j])
-            paint(icon(b.by[g.tiles[j]]), x - 0.4, y + 0.27, 0.75);
+          if (layers.improvements && g.tiles[j]) {
+            const src = icon(b.by[g.tiles[j]]);
+            if (
+              motion &&
+              visible.has(j) &&
+              !stacks.has(j) &&
+              !damagedTile(g, j) &&
+              !active
+            ) {
+              const id = "tile-" + r + "-" + col;
+              moving.add(id);
+              let img = overlay.querySelector<HTMLImageElement>("#" + id);
+              if (!img) {
+                img = document.createElement("img");
+                img.id = id;
+                img.alt = "";
+                overlay.append(img);
+              }
+              if (img.getAttribute("src") !== src) img.src = src;
+              img.style.cssText =
+                "position:absolute;left:" +
+                (x - l - 0.785) * z +
+                "px;top:" +
+                (y - t - 0.16) * z +
+                "px;width:" +
+                z * 0.89 +
+                "px;height:" +
+                z * 0.89 +
+                "px";
+            } else paint(src, x - 0.34, y + 0.285, 0.89);
+          }
           if (layers.damage && visible.has(j) && damagedTile(g, j))
             paint("/game/broken.svg", x - 0.34, y + 0.27, 0.64);
           if (gold.has(j)) {
@@ -653,6 +688,8 @@ export function Board({
         ctx.restore();
       }
       ctx.restore();
+      for (const img of Array.from(overlay.children))
+        if (!moving.has(img.id)) img.remove();
     }
     const ro = new ResizeObserver(render);
     ro.observe(canvas);
@@ -718,6 +755,16 @@ export function Board({
             if (quick && active && (e.button === 2 || e.shiftKey)) quick(j);
             else if (e.button === 0) select(j);
           }
+        }}
+      />
+      <div
+        ref={animated}
+        aria-hidden="true"
+        style={{
+          position: "absolute",
+          inset: 0,
+          overflow: "hidden",
+          pointerEvents: "none",
         }}
       />
       {update && <LayerMenu layers={layers} update={update} />}

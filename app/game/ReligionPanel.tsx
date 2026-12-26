@@ -15,6 +15,7 @@ import {
   opportunity,
   prophet,
   foundFaith,
+  identityFree,
   feast,
   majority,
   local,
@@ -235,11 +236,13 @@ export function SpiritualLife({
           value={d[kind]}
           onChange={(e) => set({ ...d, [kind]: e.target.value })}
         >
-          {items.map(([id, label]) => (
-            <option disabled={!free(g, 0, id)} value={id} key={id}>
-              {label}
-            </option>
-          ))}
+          {items
+            .filter(([id]) => free(g, 0, id))
+            .map(([id, label]) => (
+              <option value={id} key={id}>
+                {label}
+              </option>
+            ))}
         </select>
       </label>
     );
@@ -302,14 +305,16 @@ export function SpiritualLife({
           ) : (
             <section>
               {b.items
-                .filter((x) => x.kind === "Pantheon" && !x.disabled)
+                .filter(
+                  (x) =>
+                    x.kind === "Pantheon" && !x.disabled && free(g, 0, x.id),
+                )
                 .map((x) => (
                   <article key={x.id}>
                     <h3>{x.name}</h3>
                     <p>{x.info}</p>
                     <button
                       disabled={
-                        !free(g, 0, x.id) ||
                         !n.known.includes("R2") ||
                         !(n.points.Faith >= D.pantheonCost)
                       }
@@ -351,11 +356,19 @@ export function SpiritualLife({
                 <label>
                   Holy City{" "}
                   <select value={at} onChange={(e) => host(+e.target.value)}>
-                    {n.cities.map((c) => (
-                      <option key={c.at} value={c.at}>
-                        {c.name}
-                      </option>
-                    ))}
+                    {n.cities
+                      .filter(
+                        (c) =>
+                          !Object.values(s.faiths).some(
+                            (f) => f.holy === c.at,
+                          ) &&
+                          (!x || site?.c.at === c.at),
+                      )
+                      .map((c) => (
+                        <option key={c.at} value={c.at}>
+                          {c.name}
+                        </option>
+                      ))}
                   </select>
                 </label>
                 {s.rules.identities !== "Custom" && (
@@ -375,9 +388,11 @@ export function SpiritualLife({
                     <option disabled value="">
                       Choose identity
                     </option>
-                    {D.identities.map((name) => (
-                      <option key={name}>{name}</option>
-                    ))}
+                    {D.identities
+                      .filter((name) => identityFree(g, name))
+                      .map((name) => (
+                        <option key={name}>{name}</option>
+                      ))}
                   </select>
                 )}
                 {s.rules.identities !== "Historical" && (
@@ -423,7 +438,12 @@ export function SpiritualLife({
             </button>
           ) : (
             <button
-              disabled={!site || site.c.at !== at || !opportunity(g, 0)}
+              disabled={
+                !site ||
+                site.c.at !== at ||
+                !identityFree(g, d.name) ||
+                !opportunity(g, 0)
+              }
               onClick={() => act((v) => foundFaith(w, v, b, 0, at, d))}
             >
               Found religion
@@ -442,17 +462,16 @@ export function SpiritualLife({
                 onChange={(e) => act((v) => adopt(v, 0, +e.target.value))}
               >
                 <option value={-1}>No state religion</option>
-                {available.map(([k, f]) => (
-                  <option
-                    key={k}
-                    value={k}
-                    disabled={
-                      +k !== 0 && !n.cities.some((c) => c.followers[k] > 0)
-                    }
-                  >
-                    {f.name}
-                  </option>
-                ))}
+                {available
+                  .filter(
+                    ([k]) =>
+                      +k === 0 || n.cities.some((c) => c.followers[k] > 0),
+                  )
+                  .map(([k, f]) => (
+                    <option key={k} value={k}>
+                      {f.name}
+                    </option>
+                  ))}
               </select>
             </label>
           )}

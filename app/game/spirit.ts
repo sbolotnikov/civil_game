@@ -96,6 +96,11 @@ export function opportunity(g: Game, i: number) {
     (!!prophet(g, i) || capacity(g).remaining > 0)
   );
 }
+export function identityFree(g: Game, name: string) {
+  return !Object.values(g.spirit.faiths).some(
+    (f) => f.name.trim().toLowerCase() === name.trim().toLowerCase(),
+  );
+}
 export function suggested(g: Game, b: Book, i: number): Doctrine {
   const n = g.nations[i],
     focus = n.profile.primary;
@@ -104,10 +109,7 @@ export function suggested(g: Game, b: Book, i: number): Doctrine {
       .filter((x) => x.kind === kind && !x.disabled && free(g, i, x.id))
       .sort((a, b) => Number(b.id === want) - Number(a.id === want))[0]?.id ||
     "";
-  const index = D.identities.findIndex(
-    (name, k) =>
-      k >= i && !Object.values(g.spirit.faiths).some((x) => x.name === name),
-  );
+  const index = D.identities.findIndex((name) => identityFree(g, name));
   return {
     name:
       g.spirit.rules.identities === "Custom" || index < 0
@@ -221,7 +223,8 @@ export function foundFaith(
     )
   )
     return false;
-  if (!w.tiles[at] || g.heritage.works[x.id + "-1"]) return false;
+  if (!identityFree(g, d.name) || !w.tiles[at] || g.heritage.works[x.id + "-1"])
+    return false;
   const a = g.heritage.hall[x.id];
   n.units.splice(
     n.units.findIndex((u) => u.person === x.id),

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { opening, options } from "../engine/heritage";
 import type { World } from "../engine/model";
-import { income, era, type Game } from "./engine";
+import { price, income, era, type Game } from "./engine";
 import type { Book } from "./rules";
 import {
   roles,
@@ -761,16 +761,17 @@ export function PersonOrders({
       ) : !sites.length ? (
         <p>
           {x.role === "Engineer"
-            ? "Queue a building, district or wonder. "
+            ? "Start construction of a building, district or wonder in an owned city, then use the Engineer at its center."
             : x.role === "Admiral"
               ? "Deploy naval forces. "
               : piece.title
                 ? "Free a compatible slot. "
                 : ""}
-          Build or repair{" "}
-          {institutionsFor(x.role)
-            .map((k) => b.by[k]?.name)
-            .join(", ")}
+          {x.role !== "Engineer" && "Build or repair "}
+          {x.role !== "Engineer" &&
+            institutionsFor(x.role)
+              .map((k) => b.by[k]?.name)
+              .join(", ")}
           .
         </p>
       ) : (
@@ -801,7 +802,17 @@ export function PersonOrders({
                   : piece.title && x.role !== "Scientist"
                     ? "Create work"
                     : "Activate"}{" "}
-            / {c.name} / {b.by[k].name} #{j}
+            / {c.name} / {b.by[k]?.name ?? "City Center"} #{j}{" "}
+            {x.role === "Engineer" && (
+              <strong>
+                {b.by[c.queue[0]].name} +
+                {Math.min(
+                  100,
+                  price(w, g, b, g.nations[0], b.by[c.queue[0]]) - c.work,
+                )}{" "}
+                production
+              </strong>
+            )}
           </button>
         ))
       )}

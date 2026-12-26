@@ -17,7 +17,7 @@ Each ordinary category offers its earliest remaining individual within the confi
 | General U91 | Existing Leadership threshold from victories and captures | Join compatible troops through Military leadership. Remains in command with existing promotions, morale, supply and army size limits. |
 | Admiral U92 | Harbor, Shipyard or Seaport with naval units available | One muster gives eligible ships 20 XP up to 100 and active fleets 5 morale up to 100. Fleet and Armada sizes stay unchanged. |
 | Scientist U93 | Research District, University, Research Laboratory or CERN | 120 research toward normal technology costs. The discovery is logged without creating a second yield source. |
-| Engineer U94 | Industrial District, Workshop or Factory with valid construction | Up to 100 production capped at the current building, district or wonder cost. Normal completion rules apply. |
+| Engineer U94 | City Center, Industrial District, Workshop or Factory with valid construction | Up to 100 production capped at the current building, district or wonder cost. Normal completion rules apply. |
 | Merchant U95 | Commercial or Financial District, Market or Bank | 200 treasury gold. |
 | Prophet U96 | Religious District, Shrine, Temple or eligible religious wonder | Found one religion with existing identity, belief, pantheon and R3 rules. The religious heritage option adds a unique founding manuscript. |
 | Writer U97 | Literature or universal slot | Create the next named literary work. |

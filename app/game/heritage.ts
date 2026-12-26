@@ -271,7 +271,7 @@ export function destinations(
         (!!w && (!!reason(w, g, b, n, c, d) || c.work >= price(w, g, b, n, d))))
     )
       return [];
-    return c.built.flatMap((k) => {
+    const sitesHere = c.built.flatMap((k) => {
       if (
         sites
           ? !sites.includes(k)
@@ -287,6 +287,9 @@ export function destinations(
       if (!operational(g, b, n, c, k)) return [];
       return [{ c, k, j: location(b, c, k) }];
     });
+    if (x.role === "Engineer" && !sitesHere.some((t) => t.j === c.at))
+      sitesHere.unshift({ c, k: "", j: c.at });
+    return sitesHere;
   });
 }
 export function activate(
@@ -390,7 +393,7 @@ export function activate(
     [
       g.turn,
       c.name,
-      b.by[target.k].name,
+      b.by[target.k]?.name ?? "City Center",
       x.effect,
       x.works[x.works.length - a.left - 1],
     ]

@@ -286,7 +286,7 @@ it("respects full slots, sacred music, transfers and stable migration", () => {
 });
 it("bounds construction, pays merchants once and grants naval leadership only at a harbor", () => {
   const { g, n, c, h } = fixture();
-  c.built.push("D7", "D3", "D8");
+  c.built.push("D3", "D8");
   const ship = unit("U50", c.at, b);
   n.units.push(ship);
   for (const role of ["Engineer", "Merchant", "Admiral"]) {
@@ -297,6 +297,7 @@ it("bounds construction, pays merchants once and grants naval leadership only at
   c.queue = ["B14"];
   expect(activate(w, g, b, 0, "Engineer0", c.at)).toBe(true);
   expect(c.work).toBe(price(w, g, b, n, b.by.B14));
+  expect(activate(w, g, b, 0, "Engineer0", c.at)).toBe(false);
   expect(activate(w, g, b, 0, "Merchant0", c.at)).toBe(true);
   expect(activate(w, g, b, 0, "Merchant0", c.at)).toBe(false);
   expect(n.gold).toBe(1200);
