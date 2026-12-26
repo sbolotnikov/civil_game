@@ -28,6 +28,7 @@ import {
   price,
   move,
   territory,
+  jurisdiction,
 } from "./engine";
 import { military, openStep, passable } from "./battle";
 import {
@@ -935,7 +936,12 @@ export function explore(
 
 export function build(w: World, g: Game, b: Book, n: Nation, u: Unit, d: Def) {
   const j = u.at,
-    c = n.cities.find((c) => territory(w, g, c).includes(j)) ?? n.cities[0];
+    local = n.cities.find((c) => territory(w, g, c).includes(j)),
+    c =
+      local ??
+      n.cities
+        .slice()
+        .sort((a, b) => dist(w, j, a.at) - dist(w, j, b.at) || a.at - b.at)[0];
   if (
     !c ||
     !n.units.includes(u) ||
@@ -956,6 +962,19 @@ export function build(w: World, g: Game, b: Book, n: Nation, u: Unit, d: Def) {
     return false;
   n.gold -= buildPrice(g, b, j, d);
   (d.kind === "Road" ? g.roads : g.tiles)[j] = d.id;
+  if (!local && d.kind === "Improvement") {
+    const sponsor = jurisdiction(w, g)(j)?.c ?? c;
+    if (!sponsor.outposts.includes(j)) sponsor.outposts.push(j);
+    if (n === g.nations[0])
+      g.log.push(
+        sponsor.name +
+          " claimed " +
+          d.name +
+          " #" +
+          j +
+          ". Connect it by road.",
+      );
+  }
   u.mp = 0;
   return spendCharge(n, u) ? "spent" : true;
 }

@@ -24,7 +24,17 @@ import { link } from "./routes";
 import { getNeighbors, getHexDistance } from "../engine/hex";
 import cfg from "../../public/rules/cities.json";
 import L from "../../public/locales/en/city.json";
-import { projects, Game, territory, income, price, reason } from "./engine";
+import {
+  projects,
+  Game,
+  jurisdiction,
+  influence,
+  influenceSteps,
+  supplyLine,
+  income,
+  price,
+  reason,
+} from "./engine";
 import { Book, Def } from "./rules";
 import { icon } from "./Map";
 import { guide, say as tr } from "./text";
@@ -104,12 +114,15 @@ export function TileInfo({
     );
   const site = tileSite(g, j),
     district = site?.district ? b.by[site.district] : undefined;
-  const city =
-    site?.city ??
-    g.nations
-      .flatMap((o) => o.cities)
-      .find((c) => territory(w, g, c).includes(j));
-  const owner = city && g.nations.find((o) => o.cities.includes(city));
+  const holder = jurisdiction(w, g)(j);
+  const remote =
+    holder && getHexDistance(w, t, w.tiles[holder.c.at]) > holder.work;
+  const city = site?.city ?? (remote ? undefined : holder?.c);
+  const post = holder?.c.outposts.includes(j);
+  const expansion = influenceSteps.find((k) => k > (site?.city?.border ?? 0));
+
+  const owner =
+    holder?.n ?? (city && g.nations.find((o) => o.cities.includes(city)));
   const own = city && n.cities.includes(city);
   const inside = (d: Def) =>
     d.kind === "Building"
@@ -183,7 +196,7 @@ export function TileInfo({
           ? n.known.includes(cfg.tech)
             ? ""
             : tr("workerTip")
-          : !city &&
+          : !holder &&
               !water(t) &&
               !peak(t) &&
               g.nations.every((o) =>
@@ -207,6 +220,43 @@ export function TileInfo({
         </small>
       )}
       {city && n.seen.includes(city.at) && <FaithShare g={g} c={city} />}
+      {center && own && !n.minor && (
+        <small>
+          Border radius {influence(center)} / {Math.floor(center.border)} local
+          Culture{" "}
+          {expansion ? " / Next ring at " + expansion : " / Maximum reach"}
+        </small>
+      )}
+      {remote && !post && <small>Outer border / Beyond citizen range</small>}
+      {post && holder && (
+        <small>
+          Outpost{" "}
+          {owner === n && (
+            <>
+              {" "}
+              / {holder.c.name} /{" "}
+              {broken(g, j, g.tiles[j])
+                ? "Repair improvement"
+                : supplyLine(w, g, n).has(j)
+                  ? "Connected"
+                  : "Supply cut. Check roads, foreign borders and enemy units."}
+            </>
+          )}
+        </small>
+      )}
+      {(!holder || (remote && owner === n)) &&
+        !water(t) &&
+        !peak(t) &&
+        !t.wonder &&
+        !g.tiles[j] && (
+          <small>
+            Send a Worker or Builder to claim{" "}
+            {t.resource && improvement(t.resource)
+              ? b.by[improvement(t.resource)]?.name
+              : "a Trading Post or hill Mine"}
+            . Connect to city land with trails or roads.
+          </small>
+        )}
       {owner?.minor && (
         <CommunityCard o={owner} w={w} g={g} b={b} play={play} />
       )}

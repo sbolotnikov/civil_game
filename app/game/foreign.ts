@@ -10,7 +10,7 @@ import {
   wantsPeace,
 } from "./accords";
 import { active, agreements, formal, known, relation, key } from "./diplomacy";
-import { territory, type Game, type Nation } from "./engine";
+import { domain, type Game, type Nation } from "./engine";
 import type { Intention } from "./factions";
 import type { Book } from "./rules";
 import { military } from "./battle";
@@ -378,7 +378,7 @@ export function international(w: World, g: Game, b: Book) {
       ]) {
         if (guest === n && t.kind !== "frontier") continue;
         const land = new Set(
-          owner.cities.flatMap((city) => territory(w, g, city)),
+          owner.cities.flatMap((city) => domain(w, g, city)),
         );
         if (
           guest.units.some((u) => land.has(u.at) && military(b.by[u.id])) ||

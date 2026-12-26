@@ -3,7 +3,7 @@ import type { Journey, Contract } from "../engine/commerce";
 import type { World } from "../engine/model";
 import type { Book } from "./rules";
 import {
-  territory,
+  domain,
   issue,
   reveal,
   type Game,
@@ -422,7 +422,7 @@ export function advance(
     cfg.autoRoads &&
     cfg.trailPasses &&
     b.by[cfg.trail].requires.every((x) => n.known.includes(x))
-      ? n.cities.map((city) => ({ city, tiles: territory(w, g, city) }))
+      ? n.cities.map((city) => ({ city, tiles: domain(w, g, city) }))
       : [];
   for (const [z, v] of p.steps.entries()) {
     if (v > u.mp + 1e-6) {

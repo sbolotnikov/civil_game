@@ -4,7 +4,7 @@ import type { World } from "../engine/model";
 import { forest, water, peak } from "../engine/model";
 import { getNeighbors, getHexDistance } from "../engine/hex";
 import type { Book } from "./rules";
-import { territory, type Game, type Nation, type Unit } from "./engine";
+import { domain, type Game, type Nation, type Unit } from "./engine";
 import { openStep, military } from "./battle";
 import { movement, level, allowance, replenish } from "./tactics";
 import { travelCost } from "./routes";
@@ -295,7 +295,7 @@ export function network(w: World, g: Game, b: Book, n: Nation, sea: boolean) {
         )
       )
         for (const c of o.cities)
-          for (const j of territory(w, g, c)) barred.add(j);
+          for (const j of domain(w, g, c)) barred.add(j);
       if (n.war.includes(g.nations.indexOf(o)))
         for (const u of o.units) if (military(b.by[u.id])) barred.add(u.at);
     }

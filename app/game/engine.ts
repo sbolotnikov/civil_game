@@ -98,6 +98,7 @@ export function city(at: number, name: string, capital = false) {
     sites: {} as Values,
     followers: {} as Values,
     history: ["City founded"],
+    outposts: [] as number[],
     border: 0,
   };
 }
@@ -267,7 +268,7 @@ export function reveal(w: World, n: Nation, b: Book) {
       w.tiles[x.at],
       "id" in x
         ? (b.by[x.id].vision ?? 2) + Number(n.known.includes("T45"))
-        : 3,
+        : Math.max(3, influence(x)),
     )) {
       if (!seen.has(j) && w.tiles[j].wonder && n.beliefs.includes("N18"))
         n.points.Faith = (n.points.Faith || 0) + b.by.N18.mods[0].value;
@@ -325,6 +326,113 @@ export function territory(w: World, g: Game, c: City) {
                 o.at < c.at)),
         ),
       ),
+  );
+}
+
+// A city can govern more land than its citizens can work.
+export const influenceSteps = [40, 250, 500, 1000, 2000];
+export function influence(c: City) {
+  return 1 + influenceSteps.filter((k) => c.border >= k).length;
+}
+export function jurisdiction(w: World, g: Game) {
+  const cities = g.nations.flatMap((n) =>
+    n.cities.map((c) => ({
+      c,
+      n,
+      work: n.minor ? reach(g, c) : Math.min(3, influence(c)),
+      range: n.minor ? reach(g, c) : influence(c),
+    })),
+  );
+  return (j: number) => {
+    const tile = w.tiles[j];
+    if (!tile || peak(tile)) return;
+    let best: (typeof cities)[number] | undefined,
+      rank = Infinity;
+    for (const row of cities) {
+      const d = dist(w, tile, w.tiles[row.c.at]);
+      // Local land takes precedence, then established posts, then cultural reach.
+      const score =
+        d <= row.work
+          ? d
+          : row.c.outposts.includes(j)
+            ? 8
+            : d <= row.range
+              ? 10 + d
+              : Infinity;
+      if (score < rank || (best && score === rank && row.c.at < best.c.at)) {
+        rank = score;
+        best = row;
+      }
+    }
+    return best;
+  };
+}
+export function domain(w: World, g: Game, c: City) {
+  const r = reach(g, c);
+  if (!c.outposts.length && influence(c) <= r) return territory(w, g, c);
+  const owner = jurisdiction(w, g);
+  const range = g.nations.some((n) => n.minor && n.cities.includes(c))
+    ? r
+    : influence(c);
+  return [
+    ...new Set([...radius(w, w.tiles[c.at], range), ...c.outposts]),
+  ].filter((j) => owner(j)?.c === c);
+}
+
+// Flood outward from workable land. Only the intervening hexes require roads.
+export function supplyLine(w: World, g: Game, n: Nation) {
+  const owner = jurisdiction(w, g);
+  const blocked = new Set(
+    n.war.flatMap((i) => g.nations[i]?.units.map((u) => u.at) ?? []),
+  );
+  const reached = new Set(n.cities.flatMap((c) => territory(w, g, c)));
+  const served = new Set<number>();
+  for (const j of reached) {
+    if (blocked.has(j)) continue;
+    served.add(j);
+    for (const k of getNeighbors(w, w.tiles[j])) {
+      if (served.has(k) || blocked.has(k)) continue;
+      const holder = owner(k);
+      if (holder && holder.n !== n) continue;
+      served.add(k);
+      if (roadAt(g, k)) reached.add(k);
+    }
+  }
+  return served;
+}
+export function stations(w: World, g: Game, n: Nation) {
+  const owner = jurisdiction(w, g);
+  return [...new Set(n.cities.flatMap((c) => c.outposts))].filter(
+    (j) => owner(j)?.n === n,
+  );
+}
+export function remoteSite(
+  w: World,
+  g: Game,
+  b: Book,
+  n: Nation,
+  j: number,
+  d: Def,
+) {
+  const t = w.tiles[j],
+    holder = jurisdiction(w, g)(j);
+  return (
+    !!t &&
+    !water(t) &&
+    !peak(t) &&
+    (!holder || holder.n === n) &&
+    !g.nations.some(
+      (o) =>
+        o !== n &&
+        o.units.some((u) => u.at === j && b.by[u.id].domain !== "Faith"),
+    ) &&
+    (d.kind === "Road" ||
+      (d.kind === "Improvement" &&
+        ((d.id === "I10" && !t.resource) ||
+          (d.id === "I3" && !t.resource && t.relief === "Hills") ||
+          (!!t.resource &&
+            discovered(b, n, t.resource) &&
+            compatible(t.resource, d.id)))))
   );
 }
 export function boosted(w: World, g: Game, n: Nation, d: Def, b: Book) {
@@ -496,6 +604,25 @@ export function income(w: World, g: Game, b: Book, n: Nation, c: City) {
   const sources: { name: string; m: Mod }[] = [];
   function add(name: string, key: string, value: number, op: Mod["op"] = "+") {
     if (value) sources.push({ name, m: { key, value, op } });
+  }
+  if (c.outposts.length) {
+    const served = supplyLine(w, g, n),
+      holder = jurisdiction(w, g);
+    for (const j of new Set(c.outposts)) {
+      const id = improvementAt(g, j);
+      if (
+        !served.has(j) ||
+        holder(j)?.c !== c ||
+        land.includes(j) ||
+        !["I10", "I3"].includes(id) ||
+        !b.by[id]?.requires.every((k) => n.known.includes(k)) ||
+        b.by[id].disabled
+      )
+        continue;
+      for (const m of b.by[id].mods)
+        if (m.op === "+" && ["Production", "Gold"].includes(m.key))
+          add("Outpost #" + j + " / " + b.by[id].name, m.key, m.value);
+    }
   }
   function use(id: string, regional = false) {
     const d = b.by[id];
@@ -1038,14 +1165,16 @@ export function issue(
   land = territory(w, g, c),
   b?: Book,
 ) {
-  if (
-    !land.includes(j) &&
-    (d.kind !== "Road" ||
-      g.nations.some((n) =>
-        n.cities.some((o) => territory(w, g, o).includes(j)),
-      ))
-  )
-    return L.outside;
+  if (!land.includes(j)) {
+    const n = g.nations.find((n) => n.cities.includes(c));
+    if (
+      !n ||
+      (!b
+        ? d.kind !== "Road" || !!jurisdiction(w, g)(j)
+        : !remoteSite(w, g, b, n, j, d))
+    )
+      return L.outside;
+  }
   const tile = w.tiles[j],
     owner =
       b && tile.resource
@@ -1276,6 +1405,7 @@ export function found(w: World, g: Game, n: Nation, u: Unit) {
   if (
     u.mp <= 0 ||
     u.id !== "U4" ||
+    (jurisdiction(w, g)(u.at)?.n ?? n) !== n ||
     water(w.tiles[u.at]) ||
     g.nations.some((o) =>
       o.cities.some((c) => dist(w, w.tiles[c.at], w.tiles[u.at]) < 3),

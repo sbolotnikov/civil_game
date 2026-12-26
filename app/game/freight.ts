@@ -3,7 +3,7 @@ import { online } from "./condition";
 import { water, peak, type World } from "../engine/model";
 import { getNeighbors, findPath } from "../engine/hex";
 import type { Lane } from "../engine/commerce";
-import { territory, type Game, type Nation } from "./engine";
+import { domain, type Game, type Nation } from "./engine";
 import type { Book } from "./rules";
 import { travelCost } from "./routes";
 import { agreements, relation, active } from "./diplomacy";
@@ -101,7 +101,7 @@ export function makeLane(
         ))
     )
       for (const city of f.cities)
-        for (const j of territory(w, g, city)) forbidden.add(j);
+        for (const j of domain(w, g, city)) forbidden.add(j);
     if (war)
       for (const u of f.units) {
         const d = b.by[u.id];

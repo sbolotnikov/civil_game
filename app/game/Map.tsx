@@ -29,7 +29,7 @@ import { debate } from "./faith";
 import type { Destinations } from "./reach";
 import { preview } from "./battle";
 import { Unit } from "./engine";
-import { Game, territory } from "./engine";
+import { Game, domain } from "./engine";
 import { Book, Def } from "./rules";
 import { applyUnitColor } from "./GameIcon";
 import unitPack from "./unitPack.json";
@@ -94,9 +94,10 @@ export function Board({
     const canvas = ref.current!,
       ctx = canvas.getContext("2d")!,
       imgs = new Map<string, HTMLImageElement>();
-    let frame = 0;
+    let frame = 0,
+      disposed = false;
     const refresh = () => {
-      if (!frame)
+      if (!disposed && !frame)
         frame = requestAnimationFrame(() => {
           frame = 0;
           render();
@@ -106,8 +107,9 @@ export function Board({
       layers.heritage ? Object.values(g.heritage.works).map((x) => x.city) : [],
     );
     function render() {
-      const overlay = animated.current!,
-        moving = new Set<string>();
+      const overlay = animated.current;
+      if (disposed || !overlay || ref.current !== canvas) return;
+      const moving = new Set<string>();
       const motion =
         z >= 34 &&
         !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -143,7 +145,7 @@ export function Board({
         borders = new Map<number, string>();
       g.nations.forEach((n, k) =>
         n.cities.forEach((c) =>
-          territory(w, g, c).forEach((j) => {
+          domain(w, g, c).forEach((j) => {
             if (
               (!k || visible.has(c.at)) &&
               (faith ? seen.has(c.at) : layers.borders)
@@ -696,6 +698,7 @@ export function Board({
     const ro = new ResizeObserver(render);
     ro.observe(canvas);
     return () => {
+      disposed = true;
       clearUnused(refresh);
       ro.disconnect();
       cancelAnimationFrame(frame);

@@ -41,7 +41,7 @@ import {
   era,
   finish,
   constructionRate,
-  capacity,
+  influence,
   recovery,
   growth,
   income,
@@ -346,9 +346,9 @@ export function turn(w: World, g: Game, b: Book, pilot = false) {
         c.pins.length + Object.values(c.locks).reduce((sum, v) => sum + v, 0);
       c.food += economy.growthFood;
       const population = c.pop;
-      const before = capacity(c);
-      c.border += y.Culture;
-      if (capacity(c) > before) {
+      const before = influence(c);
+      c.border += Math.max(0, y.Culture);
+      if (influence(c) > before) {
         borderEvent(w, g, n, c, "expansion");
         if (!i) g.log.push(c.name + " - " + L.expanded);
       }

@@ -1319,3 +1319,216 @@ function guide(w: World, g: Game, b: Book, i: number, u: Unit, ai: boolean) {
     if (ai) foundFaith(w, g, b, i, target.c.at, suggested(g, b, i));
   } else activate(w, g, b, i, u.person, target.c.at, target.k, target.title);
 }
+
+// Each candidate changes at most two venues. Score both, including lost themes.
+export function gallery(w: World, g: Game, b: Book) {
+  const n = g.nations[0],
+    works = g.heritage.works;
+  const mine = Object.keys(works).filter(
+    (k) => (works[k].guest ?? works[k].owner) === 0,
+  );
+  const rooms = n.cities.flatMap((c) => {
+    const factor =
+      connection(g, territory(w, g, c), c, b) * (0.5 + era(b, n) * 0.12);
+    return venues(n, c)
+      .filter((v) => operational(g, b, n, c, v.id))
+      .map((v) => ({
+        ...v,
+        at: c.at,
+        name: c.name + " / " + b.by[v.id].name,
+        factor,
+        keys: mine.filter(
+          (k) => works[k].city === c.at && works[k].building === v.id,
+        ),
+      }));
+  });
+  type Room = (typeof rooms)[number];
+  function score(r: Room, keys: string[]) {
+    const items = keys.map((k) => works[k]),
+      label = theme(items, r.capacity);
+    let culture = label ? config.collection[0] : 0,
+      tourism = label ? config.collection[1] : 0;
+    for (const x of items) {
+      const [c, t] = returnsFor(x);
+      culture += c;
+      tourism += t + (x.guest !== undefined ? 4 : 0);
+    }
+    return { culture, tourism, visitors: tourism * r.factor, label };
+  }
+  const totals = { culture: 0, tourism: 0, visitors: 0 };
+  const current = rooms.map((r) => {
+    const s = score(r, r.keys);
+    totals.culture += s.culture;
+    totals.tourism += s.tourism;
+    totals.visitors += s.visitors;
+    return s;
+  });
+  function options(key: string) {
+    const x = works[key],
+      source = rooms.findIndex((r) => r.keys.includes(key)),
+      from = rooms[source];
+    function option(dest: number, swap?: string) {
+      const to = rooms[dest];
+      let culture = 0,
+        tourism = 0,
+        visitors = 0,
+        label = "";
+      for (const index of [source, dest]) {
+        const r = rooms[index];
+        if (!r) continue;
+        const keys = r.keys.filter((k) => k !== key && k !== swap);
+        if (index === dest) keys.push(key);
+        else if (swap) keys.push(swap);
+        const next = score(r, keys),
+          prev = current[index];
+        if (index === dest) label = next.label;
+        culture += next.culture - prev.culture;
+        tourism += next.tourism - prev.tourism;
+        visitors += next.visitors - prev.visitors;
+      }
+      return {
+        key,
+        swap,
+        at: to?.at,
+        id: to?.id,
+        culture,
+        tourism,
+        visitors: +visitors.toFixed(3),
+        name:
+          (to
+            ? to.name + " (" + to.keys.length + "/" + to.capacity + ")"
+            : "Storage") +
+          (swap ? " / Swap with " + works[swap].title : "") +
+          (label ? " / " + label : ""),
+      };
+    }
+    const moves = x.city === undefined ? [] : [option(-1)];
+    rooms.forEach((r, i) => {
+      if (i === source || !accepts(r.type, x)) return;
+      if (r.keys.length < r.capacity) moves.push(option(i));
+      for (const k of r.keys)
+        if (x.city === undefined || (from && accepts(from.type, works[k])))
+          moves.push(option(i, k));
+    });
+    return moves.sort(
+      (a, b) =>
+        b.culture - a.culture ||
+        b.visitors - a.visitors ||
+        b.tourism - a.tourism,
+    );
+  }
+  return { mine, totals, options };
+}
+type MoveWork = ReturnType<ReturnType<typeof gallery>["options"]>[number];
+export function moveWork(g: Game, b: Book, { key, swap, at, id }: MoveWork) {
+  const works = g.heritage.works,
+    x = works[key],
+    y = swap ? works[swap] : undefined;
+  if (
+    !x ||
+    g.winner ||
+    (x.guest ?? x.owner) !== 0 ||
+    (swap &&
+      (!y ||
+        x === y ||
+        at === undefined ||
+        y.city !== at ||
+        y.building !== id ||
+        (y.guest ?? y.owner) !== 0))
+  )
+    return false;
+  const old = x.city,
+    building = x.building;
+  if (y) store(y);
+  if (!place(g, 0, key, at, id, b)) {
+    if (y) {
+      y.city = at;
+      y.building = id;
+    }
+    return false;
+  }
+  if (y && !place(g, 0, swap!, old, building, b)) {
+    store(x);
+    if (old !== undefined) {
+      x.city = old;
+      x.building = building;
+    }
+    y.city = at;
+    y.building = id;
+    return false;
+  }
+  g.heritage.auto = g.heritage.auto.filter((k) => k !== "Curate");
+  return true;
+}
+export function artPartners(g: Game) {
+  return g.nations.flatMap((n, j) =>
+    j && !n.minor && access(g, 0, j) ? [j] : [],
+  );
+}
+export function artPrice(x: Work) {
+  return 10 * returnsFor(x).reduce((sum, k) => sum + k, 0);
+}
+export function artQuote(g: Game, j: number, give: string[], take: string[]) {
+  const h = g.heritage,
+    n = g.nations[j],
+    keys = [...give, ...take];
+  const invalid = (owner: number) => (k: string) =>
+    h.works[k]?.owner !== owner || h.works[k].guest !== undefined;
+  if (
+    g.winner ||
+    !h.rules.trading ||
+    !g.commerce.rules.international ||
+    !artPartners(g).includes(j)
+  )
+    return {
+      gold: 0,
+      error:
+        "Requires international trade, museum trading and peace without an embargo.",
+    };
+  if (
+    !keys.length ||
+    new Set(keys).size !== keys.length ||
+    give.some(invalid(0)) ||
+    take.some(invalid(j))
+  )
+    return { gold: 0, error: "Choose available works on either side." };
+  const total = (list: string[]) =>
+    list.reduce((s, k) => s + artPrice(h.works[k]), 0);
+  const gold = total(give) - total(take);
+  return {
+    gold,
+    error:
+      gold > Math.max(0, n.gold)
+        ? n.name + " needs more gold."
+        : -gold > Math.max(0, g.nations[0].gold)
+          ? "You need more gold."
+          : "",
+  };
+}
+export function tradeArt(
+  g: Game,
+  b: Book,
+  j: number,
+  give: string[],
+  take: string[],
+) {
+  const { gold, error } = artQuote(g, j, give, take);
+  if (error) return false;
+  for (const [owner, keys] of [
+    [0, take],
+    [j, give],
+  ] as const) {
+    const n = g.nations[owner];
+    n.gold += owner === 0 ? gold : -gold;
+    for (const key of keys) {
+      const x = g.heritage.works[key];
+      store(x);
+      x.owner = owner;
+      x.history.push(g.turn + " / " + n.name);
+      notify(g, owner, x.title + " acquired");
+    }
+  }
+  metric(g.heritage, "swaps");
+  curate(g, j, b);
+  return true;
+}

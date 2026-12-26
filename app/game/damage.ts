@@ -1,7 +1,8 @@
 import { members } from "./formations";
 import { branch, cavalry } from "./cavalry";
 import {
-  territory,
+  jurisdiction,
+  domain,
   type City,
   type Game,
   type Nation,
@@ -13,7 +14,7 @@ import { capacityFor, change } from "./ledger";
 import { discovered } from "./progression";
 import { commodity } from "../engine/commodities";
 import { water, type World } from "../engine/model";
-import { getHexDistance, getNeighbors } from "../engine/hex";
+import { getNeighbors } from "../engine/hex";
 import type { Book } from "./rules";
 import {
   keyOf,
@@ -31,7 +32,7 @@ const R = cfg.repair;
 export const crew = (u: Unit) => ["U2", "U3", "U7"].includes(u.id);
 export type Target = ReturnType<typeof inventory>[number];
 export function inventory(w: World, g: Game, b: Book, c: City, only?: number) {
-  const land = territory(w, g, c);
+  const land = domain(w, g, c);
   const items = [
     { at: c.at, id: "Center" },
     ...c.built
@@ -130,16 +131,9 @@ export function inventory(w: World, g: Game, b: Book, c: City, only?: number) {
     });
 }
 export function local(w: World, g: Game, b: Book, j: number) {
-  for (const n of g.nations)
-    for (const c of n.cities) {
-      if (getHexDistance(w, w.tiles[c.at], w.tiles[j]) > 3) continue;
-      if (
-        c.at === j ||
-        Object.values(c.sites).includes(j) ||
-        territory(w, g, c).includes(j)
-      )
-        return { n, c, items: inventory(w, g, b, c, j) };
-    }
+  const owner = jurisdiction(w, g)(j);
+  if (owner)
+    return { n: owner.n, c: owner.c, items: inventory(w, g, b, owner.c, j) };
 }
 export function occupied(g: Game, b: Book, n: Nation, j: number) {
   return g.nations.some(

@@ -19,7 +19,7 @@ import { intercept } from "./tradeJourneys";
 import { siegeDamage } from "./condition";
 import damageRules from "../../public/rules/damage.json";
 import F from "../../public/locales/en/faithUnits.json";
-import { territory } from "./engine";
+import { jurisdiction } from "./engine";
 import { agreements, relation, interaction, deactivate } from "./diplomacy";
 import {
   restricted,
@@ -94,7 +94,9 @@ export function openStep(
         x.mp > 0 &&
         openStep(w, g, b, n, { ...x, at: u.at, mp: u.mp, group: 0 }, j),
     );
-  const faith = b.by[u.id].domain === "Faith";
+  const faith = b.by[u.id].domain === "Faith",
+    holder = jurisdiction(w, g),
+    destination = faith ? undefined : holder(j)?.n;
   return (
     !u.caravan &&
     u.mp > 0 &&
@@ -104,16 +106,7 @@ export function openStep(
     !g.nations.some((o) => {
       if (faith || o === n || !o.cities.length) return false;
       const r = relation(g, n.factionId, o.factionId);
-      if (
-        !r ||
-        r.state === "war" ||
-        r.state === "closed" ||
-        !o.cities.some(
-          (c) =>
-            getHexDistance(w, w.tiles[c.at], w.tiles[j]) <= 3 &&
-            territory(w, g, c).includes(j),
-        )
-      )
+      if (!r || r.state === "war" || r.state === "closed" || destination !== o)
         return false;
       const treaties = agreements(g, r.a, r.b),
         soldier = military(b.by[u.id]);
@@ -125,11 +118,7 @@ export function openStep(
         )
       )
         return false;
-      return !o.cities.some(
-        (c) =>
-          getHexDistance(w, w.tiles[c.at], w.tiles[u.at]) <= 3 &&
-          territory(w, g, c).includes(u.at),
-      );
+      return holder(u.at)?.n !== o;
     }) &&
     !g.nations.some(
       (o) =>

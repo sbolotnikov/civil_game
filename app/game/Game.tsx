@@ -520,6 +520,7 @@ function Match({
     }),
     [b, book] = useState(rules),
     [tab, open] = useState("Map"),
+    [worksView, showWorks] = useState(false),
     [ci, city] = useState(0),
     [ui, pick] = useState(-1),
     [placing, place] = useState<{ d: Def; buy: number; j: number }>(),
@@ -1603,17 +1604,34 @@ function Match({
                   u.id !== "U9" &&
                   b.by[u.id].domain === "Civil" && (
                     <div className="lineup">
-                      <small>{tr("routeHint")}</small>
+                      <small>
+                        {tr("routeHint")}{" "}
+                        <a
+                          href="/outposts.html"
+                          target="_blank"
+                          rel="noreferrer"
+                        >
+                          Borders and outposts guide
+                        </a>
+                      </small>
                       {[...list("Improvement"), ...list("Road")]
                         .filter(
                           (d) =>
                             available(d) &&
                             (u.id !== "U7" || d.kind === "Road") &&
-                            (workerCity || (d.kind === "Road" && c)) &&
+                            (workerCity || c) &&
                             (d.kind !== "Road" ||
                               (d.move ?? Infinity) <
                                 (b.by[g.roads[u.at]]?.move ?? Infinity)) &&
-                            !issue(visibleWorld, g, workerCity || c, d, u.at),
+                            !issue(
+                              w,
+                              g,
+                              workerCity || c,
+                              d,
+                              u.at,
+                              undefined,
+                              b,
+                            ),
                         )
                         .map((d) => (
                           <button
@@ -1635,6 +1653,9 @@ function Match({
                           >
                             {d.kind === "Road" && g.roads[u.at]
                               ? tr("routeUpgrade") + " "
+                              : ""}
+                            {!workerCity && d.kind === "Improvement"
+                              ? "Claim outpost / "
                               : ""}
                             {d.name} / {buildPrice(g, b, u.at, d)}{" "}
                             {tr("routeGold")}
@@ -1884,8 +1905,26 @@ function Match({
               {labelText("× Back to map")}
             </button>
           </div>
-          {tab === "Heritage" && (
+          {tab === "Civic" && (
+            <div className="lineup">
+              <button
+                className={!worksView ? "sel" : ""}
+                onClick={() => showWorks(false)}
+              >
+                Civics
+              </button>
+              <button
+                className={worksView ? "sel" : ""}
+                onClick={() => showWorks(true)}
+              >
+                Great Works
+              </button>
+            </div>
+          )}
+          {(tab === "Heritage" || (tab === "Civic" && worksView)) && (
             <Heritage
+              key={tab}
+              worksOnly={tab === "Civic"}
               focus={(i) => {
                 if (i >= 0) {
                   jump(n.units[i].at);
@@ -1948,25 +1987,26 @@ function Match({
               {!n.known.includes("R3") && <small>{F.unlock}</small>}
             </div>
           )}
-          {[...tracks, "Balance", "Atlas"].includes(tab) && (
-            <Codex
-              city={c}
-              key={tab}
-              w={w}
-              g={g}
-              b={b}
-              tab={tab}
-              play={play}
-              rate={total(rates[tracks.indexOf(tab)])}
-              save={save}
-              reset={() => {
-                if (confirm(labelText("Reset rules and restart?"))) {
-                  book(standard);
-                  reset(start(w, standard));
-                }
-              }}
-            />
-          )}
+          {!(tab === "Civic" && worksView) &&
+            [...tracks, "Balance", "Atlas"].includes(tab) && (
+              <Codex
+                city={c}
+                key={tab}
+                w={w}
+                g={g}
+                b={b}
+                tab={tab}
+                play={play}
+                rate={total(rates[tracks.indexOf(tab)])}
+                save={save}
+                reset={() => {
+                  if (confirm(labelText("Reset rules and restart?"))) {
+                    book(standard);
+                    reset(start(w, standard));
+                  }
+                }}
+              />
+            )}
           {tab === "Build" && (
             <>
               <div className="lineup build-filters">

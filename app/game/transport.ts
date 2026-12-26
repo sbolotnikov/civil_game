@@ -1,6 +1,6 @@
 import { findPath, getNeighbors, getTilesInRadius } from "../engine/hex";
 import { peak, water, type World } from "../engine/model";
-import { territory, type City, type Game, type Unit } from "./engine";
+import { domain, type City, type Game, type Unit } from "./engine";
 import type { Book } from "./rules";
 import { agreements } from "./diplomacy";
 import { authorized } from "./freight";
@@ -42,7 +42,7 @@ export function network(w: World, g: Game, b: Book, i: number) {
         ))
     )
       for (const c of o.cities)
-        for (const j of territory(w, g, c)) {
+        for (const j of domain(w, g, c)) {
           closed.add(j);
           zones.set(j, k);
         }

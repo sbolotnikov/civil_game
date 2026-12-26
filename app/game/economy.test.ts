@@ -1,3 +1,6 @@
+import { city, jurisdiction, domain, supplyLine } from "./engine";
+import { build } from "./planner";
+import { line, getTilesInRadius } from "../engine/hex";
 import { it, expect } from "vitest";
 import {
   commodities,
@@ -288,4 +291,79 @@ it("runs storage, electronics and robotics on clean electricity", () => {
   ]);
   expect(Object.values(n.stock).every((q) => q === 0)).toBe(true);
   expect(income(w, g, b, n, c).y.Energy).toBeGreaterThan(0);
+});
+
+function frontierSite(key: string) {
+  const { w, g, n, c } = setup();
+  const holder = jurisdiction(w, g);
+  const j = getTilesInRadius(w, w.tiles[c.at], 5, true).find(
+    (j) =>
+      !holder(j) &&
+      !g.nations.some((o) => o.units.some((u) => u.at === j)) &&
+      line(w, w.tiles[c.at], w.tiles[j]).every(
+        (i) => i >= 0 && (!holder(i) || holder(i)?.n === n),
+      ),
+  )!;
+  const path = line(w, w.tiles[c.at], w.tiles[j]);
+  for (const i of path.slice(1))
+    Object.assign(w.tiles[i], {
+      terrain: "Grassland",
+      relief: "Hills",
+      resource: i === j ? key : "",
+      features: [],
+      wonder: "",
+    });
+  n.seen.push(...path);
+  n.known.push("T08", "T11", "T19", "T59", "T83", "T24", "C1");
+  const worker = unit("U2", j, b);
+  n.units.push(worker);
+  return { w, g, n, c, j, path, worker };
+}
+it.each([
+  ["Horses", "I2"],
+  ["Coal", "I3"],
+  ["Uranium", "I3"],
+])(
+  "connects remote %s without a citizen and preserves the claim",
+  (key, id) => {
+    const { w, g, n, c, j, path, worker } = frontierSite(key);
+    expect(build(w, g, b, n, worker, b.by[id])).toBe(true);
+    expect(territory(w, g, c)).not.toContain(j);
+    expect(domain(w, g, c)).toContain(j);
+    expect(supplyLine(w, g, n).has(j)).toBe(false);
+    const copy = readGame(g, w, b);
+    expect(copy.nations[0].cities[0].outposts).toContain(j);
+    for (const i of path.slice(2, -1)) g.roads[i] = "A1";
+    expect(supplyLine(w, g, n).has(j)).toBe(true);
+    g.damage[path[3] + ":A1"] = { hp: 0, mode: "pillaged" };
+    expect(supplyLine(w, g, n).has(j)).toBe(false);
+    delete g.damage[path[3] + ":A1"];
+    const before = n.stock[key] || 0;
+    operate(w, g, b, n);
+    expect(n.stock[key]).toBeGreaterThan(before);
+  },
+);
+it("extends influence across gaps without creating more citizen slots", () => {
+  const { w, g, n, c, path, j } = frontierSite("");
+  n.cities.push(city(j, "East"));
+  c.border = 250;
+  expect(domain(w, g, c)).not.toContain(path[4]);
+  n.cities[1].border = 40;
+  expect(domain(w, g, n.cities[1])).toContain(path[4]);
+  n.cities.pop();
+  c.border = 1000;
+  expect(domain(w, g, c)).toContain(j);
+  expect(territory(w, g, c)).not.toContain(j);
+});
+it("requires roads for remote post income and rejects foreign claims", () => {
+  const { w, g, n, c, path, j, worker } = frontierSite("");
+  expect(build(w, g, b, n, worker, b.by.I10)).toBe(true);
+  const gold = income(w, g, b, n, c).y.Gold;
+  for (const i of path.slice(2, -1)) g.roads[i] = "A1";
+  expect(income(w, g, b, n, c).y.Gold).toBeGreaterThan(gold);
+  const o = g.nations[1],
+    other = unit("U2", j, b);
+  o.units.push(other);
+  o.known.push("C1");
+  expect(build(w, g, b, o, other, b.by.A1)).toBe(false);
 });

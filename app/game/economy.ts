@@ -10,6 +10,8 @@ import { water, fresh, type World } from "../engine/model";
 import {
   workedTiles,
   territory,
+  stations,
+  supplyLine,
   income,
   type Game,
   type Nation,
@@ -108,6 +110,11 @@ export function operate(w: World, g: Game, b: Book, n: Nation) {
   const snapshots = n.cities.map((c) => ({ c, ...workedTiles(w, g, b, n, c) }));
   for (const { worked } of snapshots)
     for (const j of worked) extract(w, g, b, n, j);
+  if (n.cities.some((c) => c.outposts.length)) {
+    const served = supplyLine(w, g, n);
+    for (const j of stations(w, g, n))
+      if (served.has(j)) extract(w, g, b, n, j);
+  }
   for (const [key, qty] of Object.entries(l.scrap)) {
     const eff = g.economy.recovery;
     const count = Math.min(
@@ -212,6 +219,8 @@ export function resourceReport(w: World, g: Game, b: Book, n: Nation) {
       }
   const seen = new Set(n.seen);
   const local = new Set(n.cities.flatMap((c) => territory(w, g, c)));
+  const posts = new Set(stations(w, g, n)),
+    served = posts.size ? supplyLine(w, g, n) : new Set<number>();
   const deposits = new Map<string, number[]>();
   for (const j of seen) {
     const t = w.tiles[j],
@@ -234,10 +243,11 @@ export function resourceReport(w: World, g: Game, b: Book, n: Nation) {
         need = Math.max(0, hold - stock) + unmet;
       const sites = (deposits.get(key) || []).map((j) => ({
         j,
-        owned: local.has(j),
+        owned: local.has(j) || posts.has(j),
         improvement: improvement(w.tiles[j].resource, water(w.tiles[j])),
         ...reserves(w, g, b, j),
         active:
+          (local.has(j) || !posts.has(j) || served.has(j)) &&
           !broken(g, j, g.tiles[j]) &&
           compatible(w.tiles[j].resource, g.tiles[j], water(w.tiles[j])),
       }));

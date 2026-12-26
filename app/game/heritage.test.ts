@@ -1,3 +1,4 @@
+import { gallery, moveWork, tradeArt } from "./heritage";
 import { discover } from "./contacts";
 import { move } from "./engine";
 import { genre } from "./heritage";
@@ -390,4 +391,50 @@ it("keeps Mozart's sacred music in religious venues and Rodin's sculpture in art
   expect(activate(w, g, b, 0, "Musician4", c.at, "B64")).toBe(true);
   expect(activate(w, g, b, 0, "Artist4", c.at, "B62")).toBe(true);
   expect(genre(h.works["Artist4-2"])).toBe("Sculpture");
+});
+
+it("previews theme loss and swaps into full venues without automatic reshuffling", () => {
+  const { g, h, c } = fixture();
+  h.pools[0].points.Writer = 300;
+  cultureTurn(w, g, b, true);
+  activate(w, g, b, 0, "Writer0", c.at);
+  curate(g, 0);
+  const k = "Writer0-2",
+    other = "Writer0-1";
+  expect(
+    gallery(w, g, b)
+      .options(k)
+      .find((m) => m.id === "D6"),
+  ).toMatchObject({ culture: -4, tourism: -6 });
+  place(g, 0, other, c.at, "D6");
+  h.auto = ["Curate"];
+  const swap = gallery(w, g, b)
+    .options(k)
+    .find((m) => m.swap === other)!;
+  expect(moveWork(g, b, swap)).toBe(true);
+  expect(h.auto).toEqual([]);
+  expect(h.works[k].building).toBe("D6");
+  expect(readGame(g, w, b).heritage.works[other].building).toBe("B33");
+});
+it("trades displayed bundles only with contact, ownership and sufficient funds", () => {
+  const { g, h, n, o, c, contact } = fixture();
+  h.pools[0].points.Writer = 300;
+  cultureTurn(w, g, b, true);
+  activate(w, g, b, 0, "Writer0", c.at);
+  curate(g, 0);
+  const keys = Object.keys(h.works);
+  expect(keys.length).toBe(2);
+  expect(tradeArt(g, b, 1, keys, [])).toBe(false);
+  contact();
+  o.gold = 0;
+  expect(tradeArt(g, b, 1, keys, [])).toBe(false);
+  o.gold = 1000;
+  expect(tradeArt(g, b, 1, [...keys, ...keys], [])).toBe(false);
+  expect(tradeArt(g, b, 1, keys, [])).toBe(true);
+  expect(n.gold).toBe(1140);
+  expect(o.gold).toBe(860);
+  expect(tradeArt(g, b, 1, keys, [])).toBe(false);
+  expect(tradeArt(g, b, 1, [], keys)).toBe(true);
+  expect(n.gold).toBe(1000);
+  expect(readGame(g, w, b).heritage.works[keys[0]].city).toBeUndefined();
 });

@@ -82,6 +82,7 @@ export function readGame(raw: unknown, w: World, b: Book): Game {
       followers: z.record(str, natural),
       history: str.array(),
       border: num,
+      outposts: place.array().default([]),
     })
     .refine(
       (c) =>

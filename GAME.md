@@ -54,7 +54,7 @@ For balance edits, use the JSON files in `public/rules`. The `requires` list con
 
 - Choose production, then queue a Monument or Settler. Select a project in the queue to remove it. Gold buys eligible projects immediately.
 - Pick a unit in the sidebar. Its orders appear above the city controls. Use the roster to select different units sharing a tile. Click aqua tiles to move. Forests and hills cost extra movement. End the turn to refresh movement.
-- Select a Gatherer and move to a resource. Gather before spending the last move or wait until the next turn. Workers and Builders need an unlocked improvement and a tile in the selected city's borders. Engineers build roads. Faith units need Organized Religion.
+- Select a Gatherer and move to a resource. Gather before spending the last move or wait until the next turn. Workers and Builders can claim distant resources with the matching improvement. Connect them to workable city land by trail or road. Engineers build roads without spending charges. See the [borders and outposts manual](public/outposts.html). Faith units need Organized Religion.
 - A Settler can found a city on land at least three tiles from all cities. Founding uses up the Settler.
 - Open Science, Culture or Faith. Choose a node and queue its prerequisites. Points accumulate independently. City and yields shows the selected city's income. The top bar totals all cities.
 
@@ -90,7 +90,7 @@ Run yarn lint, yarn test and yarn e2e with the development server available for 
 
 Open District slots on the Map sidebar. Each expansion at 40 and 250 culture adds a slot alongside one for every three residents, rounded up. Choose site opens the map. The top three sites are numbered. Choose any highlighted hex, then confirm. Queue entries show tile numbers. Cancel the entry to release the site. The city checks ownership and terrain again before completion. Remaining production stays in the city if a site becomes invalid.
 
-After Engineering, inspect an unimproved tile within any city border. Public works charges 30 gold plus the improvement cost. Each project still needs its own research. Assign a citizen to work the tile for its yields.
+After Engineering, inspect an unimproved tile within any city's working radius. Public works charges 30 gold plus the improvement cost. Each project still needs its own research. Assign a citizen to work the tile for its yields.
 
 At war, remove the defending military units first. An adjacent land unit can occupy immediately for 75 unrest or defeat the citizen defense for 40 unrest. Unrest reduces stability point for point and production by half that percentage rounded up. Each turn removes 5 unrest, or 10 with a military unit in the center. Fund relief spends 40 gold to remove up to 25 unrest immediately.
 

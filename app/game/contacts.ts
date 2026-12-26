@@ -2,13 +2,7 @@ import { explore } from "./exploration";
 import { observe } from "./architecture";
 import { getHexDistance } from "../engine/hex";
 import type { World } from "../engine/model";
-import {
-  territory,
-  type Game,
-  type Nation,
-  type City,
-  type Unit,
-} from "./engine";
+import { domain, type Game, type Nation, type City, type Unit } from "./engine";
 import {
   canRoute,
   firstContact,
@@ -71,7 +65,7 @@ export function discover(
     for (const j of f.territory) index(j, f.id, "border");
     if (f.slot !== undefined)
       for (const c of h.cities)
-        for (const j of territory(w, g, c)) index(j, f.id, "border");
+        for (const j of domain(w, g, c)) index(j, f.id, "border");
   }
   if (!positions.size) return;
   for (const n of observer ? [observer] : g.nations) {
@@ -98,7 +92,7 @@ export function crossing(w: World, g: Game, n: Nation, u: Unit, from: number) {
     const land =
       o.slot === undefined
         ? o.territory
-        : holdings(g, o).cities.flatMap((c) => territory(w, g, c));
+        : holdings(g, o).cities.flatMap((c) => domain(w, g, c));
     if (land.includes(u.at) && !land.includes(from))
       record(g, n.factionId, o.id, "crossing", {
         source: "cross-" + n.factionId + "-" + g.turn,
@@ -145,7 +139,7 @@ export function diplomaticView(w: World, g: Game, b: Book, id: string) {
       land =
         f.slot === undefined
           ? f.territory
-          : h.cities.flatMap((c) => territory(w, g, c));
+          : h.cities.flatMap((c) => domain(w, g, c));
     const resources = n
       ? land
           .filter((j) => seen.has(j))

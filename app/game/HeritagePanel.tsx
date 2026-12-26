@@ -12,7 +12,12 @@ import {
   candidate,
   activate,
   capacity,
-  accepts,
+  gallery,
+  moveWork,
+  artPartners,
+  artPrice,
+  artQuote,
+  tradeArt,
   returnsFor,
   genre,
   destinations,
@@ -24,7 +29,6 @@ import {
   profile,
   progress,
   curate,
-  place,
   recruit,
   venues,
   theme,
@@ -192,6 +196,7 @@ function Icon({ role }: { role: string }) {
   );
 }
 export function Heritage({
+  worksOnly = false,
   w,
   g,
   b,
@@ -204,13 +209,15 @@ export function Heritage({
   b: Book;
   play: (fn: (v: Game) => void) => void;
   jump: (j: number) => void;
+  worksOnly?: boolean;
   focus: (index: number) => void;
 }) {
   const n = g.nations[0],
     h = g.heritage,
     p = profile(g, 0),
     goal = progress(g, b, 0);
-  const [tab, open] = useState("Great People"),
+  const [tab, open] = useState(worksOnly ? "Gallery" : "Great People"),
+    [priority, prioritize] = useState("Culture"),
     [filter, filterBy] = useState(""),
     [partner, visit] = useState(-1),
     [msg, say] = useState("");
@@ -248,25 +255,26 @@ export function Heritage({
           </p>
         </div>
       </header>
-      {[
-        "Great People",
-        "Hall of Fame",
-        "Museums",
-        "Gallery",
-        "Fieldwork",
-        "Tourism",
-      ].map((k) => (
-        <button
-          key={k}
-          className={k === tab ? "sel" : ""}
-          onClick={() => {
-            open(k);
-            say("");
-          }}
-        >
-          {k}
-        </button>
-      ))}
+      {!worksOnly &&
+        [
+          "Great People",
+          "Hall of Fame",
+          "Museums",
+          "Gallery",
+          "Fieldwork",
+          "Tourism",
+        ].map((k) => (
+          <button
+            key={k}
+            className={k === tab ? "sel" : ""}
+            onClick={() => {
+              open(k);
+              say("");
+            }}
+          >
+            {k}
+          </button>
+        ))}
       {process.env.NODE_ENV === "development" && (
         <details>
           <summary>Culture inspector</summary>
@@ -513,133 +521,206 @@ export function Heritage({
         </>
       )}
 
-      {tab === "Gallery" && (
-        <>
-          <p>
-            Stored works are safe but generate no yields. Trades require a route
-            or cultural agreement. Exhibitions require a cultural agreement and
-            return after ten turns.
-          </p>
-          <label>
-            Exchange partner{" "}
-            <select value={partner} onChange={(e) => visit(+e.target.value)}>
-              <option value={-1}>Choose civilization</option>
-              {rivals.map((i) => (
-                <option key={i} value={i}>
-                  {g.nations[i].name}
-                </option>
-              ))}
-            </select>
-          </label>
-          <section>
-            {mine.map(([key, x]) => (
-              <article key={key}>
-                <Icon role={x.role} />
-                <small>
-                  {people.find((a) => a.id === x.creator)?.name || x.creator} /{" "}
-                  {b.balance.eras[x.era]}
-                </small>
-                <h3>{x.title}</h3>
-                {relics
-                  .filter((r) => r.title === x.title)
-                  .map((r) => (
-                    <p key={r.title}>
-                      {r.note}{" "}
-                      <a href={r.source} target="_blank" rel="noreferrer">
-                        Collection reference
-                      </a>
-                    </p>
-                  ))}
-                <small>
-                  {genre(x)} / {returnsFor(x)[0]} Culture / {returnsFor(x)[1]}{" "}
-                  Tourism / {returnsFor(x)[2] || 0} Faith per turn on display
-                </small>
-                <small>
-                  {g.nations[x.origin].name} / Turn {x.turn}{" "}
-                  {x.guest !== undefined && " / Borrowed until " + x.until}
-                </small>
-                <select
-                  aria-label={"Place " + x.title}
-                  value={x.city === undefined ? "" : x.city + " " + x.building}
-                  onChange={(e) => {
-                    const [at, id] = e.target.value.split(" ");
-                    act((v) => place(v, 0, key, at ? +at : undefined, id, b));
-                  }}
-                >
-                  <option value="">Storage</option>
-                  {n.cities.flatMap((c) =>
-                    venues(n, c)
-                      .filter(
-                        (s) =>
-                          accepts(s.type, x) && operational(g, b, n, c, s.id),
-                      )
-                      .map((s) => (
-                        <option key={c.at + s.id} value={c.at + " " + s.id}>
-                          {c.name} / {b.by[s.id].name}{" "}
-                          {collection(g, c, s.id).length}/{s.capacity}
-                        </option>
-                      )),
-                  )}
-                </select>
-                {partner > 0 && x.guest === undefined && (
+      {tab === "Gallery" &&
+        (() => {
+          const { totals, options, mine: keys } = gallery(w, g, b);
+          const moves = Object.fromEntries(keys.map((k) => [k, options(k)]));
+          const all = Object.values(moves).flat();
+          const best = all
+            .filter((m) =>
+              priority === "Culture"
+                ? m.culture > 0 || (m.culture === 0 && m.visitors > 0)
+                : m.visitors > 0 || (m.visitors === 0 && m.culture > 0),
+            )
+            .sort((a, b) =>
+              priority === "Culture"
+                ? b.culture - a.culture || b.visitors - a.visitors
+                : b.visitors - a.visitors || b.culture - a.culture,
+            )[0];
+          const signed = (v: number) => (v > 0 ? "+" : "") + v;
+          const delta = (m: typeof best) =>
+            signed(m.culture) +
+            " Culture / " +
+            signed(m.tourism) +
+            " Tourism / " +
+            signed(m.visitors) +
+            " visitors";
+          const partners = artPartners(g);
+          return (
+            <>
+              <article>
+                <h3>
+                  On display / {totals.culture} Culture / {totals.tourism}{" "}
+                  Tourism / ~{totals.visitors.toFixed(1)} visitors
+                </h3>
+                <p>
+                  Base yields per turn including themes. Visitor estimates
+                  account for connections and era. Fill a venue with works from
+                  one era, creator or nation, or all different nations for a
+                  theme.
+                </p>
+                <label>
+                  Prioritize{" "}
+                  <select
+                    value={priority}
+                    onChange={(e) => prioritize(e.target.value)}
+                  >
+                    <option>Culture</option>
+                    <option>Tourism</option>
+                  </select>
+                </label>
+                {best ? (
                   <>
-                    {h.rules.exhibitions && (
-                      <button
-                        onClick={() =>
-                          act((v) => exchange(v, 0, partner, key, "loan"))
-                        }
-                      >
-                        Lend
-                      </button>
-                    )}
-                    {h.rules.trading && (
+                    <p>
+                      {h.works[best.key].title} &rarr; {best.name}
+                    </p>
+                    <strong>{delta(best)}</strong>{" "}
+                    <button onClick={() => act((v) => moveWork(v, b, best))}>
+                      Apply suggested move
+                    </button>
+                  </>
+                ) : (
+                  <p>
+                    {mine.length
+                      ? "No single move or swap improves this priority."
+                      : "Create works with Great People or acquire them through trade."}
+                  </p>
+                )}
+                {h.auto.includes("Curate") && (
+                  <p>Moving a work turns off automatic curation.</p>
+                )}
+              </article>
+              <p>
+                Trade with civilizations at peace without an embargo. Loans
+                require a cultural agreement and last ten turns.
+              </p>
+              <label>
+                Exchange partner{" "}
+                <select
+                  value={partners.includes(partner) ? partner : -1}
+                  onChange={(e) => visit(+e.target.value)}
+                >
+                  <option value={-1}>
+                    {partners.length
+                      ? "Choose civilization"
+                      : "No eligible civilizations"}
+                  </option>
+                  {partners.map((i) => (
+                    <option key={i} value={i}>
+                      {g.nations[i].name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              {partners.includes(partner) && (
+                <ArtMarket key={partner} {...{ g, b, act }} j={partner} />
+              )}
+
+              <section>
+                {mine.map(([key, x]) => (
+                  <article key={key}>
+                    <Icon role={x.role} />
+                    <small>
+                      {people.find((a) => a.id === x.creator)?.name ||
+                        x.creator}{" "}
+                      / {b.balance.eras[x.era]}
+                    </small>
+                    <h3>{x.title}</h3>
+                    {relics
+                      .filter((r) => r.title === x.title)
+                      .map((r) => (
+                        <p key={r.title}>
+                          {r.note}{" "}
+                          <a href={r.source} target="_blank" rel="noreferrer">
+                            Collection reference
+                          </a>
+                        </p>
+                      ))}
+                    <small>
+                      {genre(x)} / {returnsFor(x)[0]} Culture /{" "}
+                      {returnsFor(x)[1] + (x.guest !== undefined ? 4 : 0)}{" "}
+                      Tourism / {returnsFor(x)[2] || 0} Faith per turn on
+                      display
+                    </small>
+                    <small>
+                      {g.nations[x.origin].name} / Turn {x.turn}{" "}
+                      {x.guest !== undefined && " / Borrowed until " + x.until}
+                    </small>
+                    <small>
+                      {x.city === undefined
+                        ? "Storage"
+                        : n.cities.find((c) => c.at === x.city)?.name +
+                          " / " +
+                          b.by[x.building!]?.name}
+                    </small>
+                    <select
+                      aria-label={"Place " + x.title}
+                      value=""
+                      disabled={!moves[key].length}
+                      onChange={(e) => {
+                        const move = moves[key][+e.target.value];
+                        if (move) act((v) => moveWork(v, b, move));
+                      }}
+                    >
+                      <option value="" disabled>
+                        {moves[key].length
+                          ? "Move or swap..."
+                          : "No compatible venue"}
+                      </option>
+                      {moves[key].map((m, i) => (
+                        <option key={i} value={i}>
+                          {m.name} / {delta(m)}
+                        </option>
+                      ))}
+                    </select>
+
+                    {partners.includes(partner) && x.guest === undefined && (
                       <>
-                        {x.origin === partner && (
+                        {h.rules.exhibitions && (
                           <button
                             onClick={() =>
-                              act((v) => exchange(v, 0, partner, key, "return"))
+                              act((v) => exchange(v, 0, partner, key, "loan"))
                             }
                           >
-                            Return to origin
+                            Lend
                           </button>
                         )}
-                        {Object.entries(h.works)
-                          .filter(
-                            ([, y]) =>
-                              y.owner === partner && y.guest === undefined,
-                          )
-                          .map(([id, y]) => (
-                            <button
-                              key={id}
-                              onClick={() =>
-                                act((v) => exchange(v, 0, partner, key, id))
-                              }
-                            >
-                              Swap for {y.title}
-                            </button>
-                          ))}
+                        {h.rules.trading && (
+                          <>
+                            {x.origin === partner && (
+                              <button
+                                onClick={() =>
+                                  act((v) =>
+                                    exchange(v, 0, partner, key, "return"),
+                                  )
+                                }
+                              >
+                                Return to origin
+                              </button>
+                            )}
+                          </>
+                        )}
                       </>
                     )}
-                  </>
-                )}
-                <details>
-                  <summary>Provenance</summary>
-                  {x.history.map((s, i) => (
-                    <p key={i}>{s}</p>
-                  ))}
-                </details>
-              </article>
-            ))}
-          </section>
-          {Object.values(h.works)
-            .filter((x) => x.owner === 0 && x.guest !== undefined)
-            .map((x) => (
-              <p key={x.title}>
-                {x.title} on loan until turn {x.until}
-              </p>
-            ))}
-        </>
-      )}
+                    <details>
+                      <summary>Provenance</summary>
+                      {x.history.map((s, i) => (
+                        <p key={i}>{s}</p>
+                      ))}
+                    </details>
+                  </article>
+                ))}
+              </section>
+              {Object.values(h.works)
+                .filter((x) => x.owner === 0 && x.guest !== undefined)
+                .map((x) => (
+                  <p key={x.title}>
+                    {x.title} on loan until turn {x.until}
+                  </p>
+                ))}
+            </>
+          );
+        })()}
       {tab === "Fieldwork" && (
         <>
           <p>
@@ -878,5 +959,88 @@ export function PersonOrders({
       )}
       <small role="status">{message}</small>
     </section>
+  );
+}
+
+function ArtMarket({
+  g,
+  b,
+  j,
+  act,
+}: {
+  g: Game;
+  b: Book;
+  j: number;
+  act: (fn: (v: Game) => boolean) => void;
+}) {
+  const [selected, set] = useState<string[]>([]);
+  const works = g.heritage.works;
+  const side = (i: number) => selected.filter((k) => works[k]?.owner === i);
+  const give = side(0),
+    take = side(j),
+    { gold, error } = artQuote(g, j, give, take);
+  return (
+    <article>
+      <h3>Trade Great Works</h3>
+      <p>
+        Choose any number of works. Gold covers the difference. Your
+        acquisitions go to storage. Works on loan must return first.
+      </p>
+      <section>
+        {[0, j].map((i) => {
+          const list = Object.entries(works).filter(
+            ([, x]) => x.owner === i && x.guest === undefined,
+          );
+          return (
+            <div key={i}>
+              <strong>
+                {i ? "Receive from " : "Offer from "}
+                {g.nations[i].name} / {Math.floor(g.nations[i].gold)} gold
+              </strong>
+              {!list.length && <p>No available works</p>}
+              {list.map(([k, x]) => (
+                <label key={k} style={{ display: "block", padding: "5px 0" }}>
+                  <input
+                    type="checkbox"
+                    checked={selected.includes(k)}
+                    onChange={(e) =>
+                      set(
+                        e.target.checked
+                          ? [...selected, k]
+                          : selected.filter((a) => a !== k),
+                      )
+                    }
+                  />{" "}
+                  {x.title} / {artPrice(x)} gold
+                  <small>
+                    {genre(x)} / {returnsFor(x)[0]} Culture / {returnsFor(x)[1]}{" "}
+                    Tourism /{" "}
+                    {x.city === undefined
+                      ? "Storage"
+                      : g.nations[i].cities.find((c) => c.at === x.city)?.name}
+                  </small>
+                </label>
+              ))}
+            </div>
+          );
+        })}
+      </section>
+      <strong>
+        Give {give.length} / Receive {take.length} /{" "}
+        {gold < 0 ? "Pay " : "Collect "}
+        {Math.abs(gold)} gold
+      </strong>
+      <p>{error}</p>
+      <button
+        disabled={!!error}
+        onClick={() => {
+          act((v) => tradeArt(v, b, j, give, take));
+          set([]);
+        }}
+      >
+        Confirm trade
+      </button>
+      <button onClick={() => set([])}>Clear offer</button>
+    </article>
   );
 }

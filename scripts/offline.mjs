@@ -5,7 +5,7 @@ const assets = readdirSync(".next/static", { recursive: true })
   .map((x) => "/_next/static/" + x.replaceAll("\\", "/"));
 const sw = readFileSync("public/sw.js", "utf8");
 for (const file of readdirSync("public", { recursive: true })) {
-  if (/\.(png|svg|webmanifest|json)$/i.test(file))
+  if (file === "outposts.html" || /\.(png|svg|webmanifest|json)$/i.test(file))
     assets.push("/" + file.split(/[\\/]/).map(encodeURIComponent).join("/"));
 }
 console.log("Offline assets", assets.length);
