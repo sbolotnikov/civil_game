@@ -1,3 +1,4 @@
+import { explore } from "./exploration";
 import { observe } from "./architecture";
 import { getHexDistance } from "../engine/hex";
 import type { World } from "../engine/model";
@@ -37,7 +38,15 @@ export type DiplomaticOffer = Pick<
   kind: Delivery["kind"] | "reparations" | "sanction" | "embargo";
 };
 // Index positions once per discovery pass. Minor factions need no full Nation.
-export function discover(w: World, g: Game, b: Book, observer?: Nation) {
+export function discover(
+  w: World,
+  g: Game,
+  b: Book,
+  observer?: Nation,
+  legacy = false,
+) {
+  for (const n of observer ? [observer] : g.nations)
+    explore(w, g, b, n, legacy);
   if (!observer || observer === g.nations[0]) observe(w, g, b);
   const positions = new Map<
     number,
@@ -72,7 +81,7 @@ export function discover(w: World, g: Game, b: Book, observer?: Nation) {
       if (seen.has(at))
         for (const x of targets) {
           if (!known(g, n.factionId, x.id))
-            firstContact(g, n.factionId, x.id, x.method);
+            firstContact(g, n.factionId, x.id, x.method, legacy);
         }
   }
 }

@@ -804,6 +804,23 @@
 .capture-loot b {
   color: #ffdb8a;
 }
+.capture-loot article {
+  display: grid;
+  gap: 6px;
+  padding: 10px 0;
+  border-top: 1px solid #c9975166;
+  margin-top: 10px;
+}
+.capture-loot article button {
+  float: none;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.capture-loot summary {
+  color: #ffdb8a;
+  cursor: pointer;
+  font-weight: bold;
+}
 .capture-loot button {
   float: right;
 }
@@ -1972,6 +1989,8 @@
   box-shadow: 0 6px 14px #07101744;
 }
 .heritage header {
+  position: static;
+  height: auto;
   display: flex;
   align-items: center;
   gap: 14px;

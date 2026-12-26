@@ -1,0 +1,15 @@
+{
+  "Ancient Ruins": {
+    "Gold": 30,
+    "Science": 15
+  },
+  "Buried Settlement": {
+    "Gold": 20,
+    "Culture": 25
+  },
+  "wonder": {
+    "Culture": 20,
+    "Science": 10
+  },
+  "cityState": 18
+}

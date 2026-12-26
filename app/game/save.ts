@@ -137,6 +137,9 @@ export function readGame(raw: unknown, w: World, b: Book): Game {
       name: str,
       cities: city.array(),
       armies: z.record(str, formation).default({}),
+      captives: z
+        .array(z.object({ from: natural, turn: natural, unit }))
+        .default([]),
       units: unit.array(),
       gold: num,
       known: ids,
@@ -267,7 +270,21 @@ export function readGame(raw: unknown, w: World, b: Book): Game {
         const site = choices(w, parsed, c, b.by[id], b)[0];
         if (site) c.plans[id] = site.j;
       }
-  discover(w, parsed, b);
+  for (const f of Object.values(parsed.diplomacy.factions))
+    if (
+      f.kind === "cityState" &&
+      Object.values(parsed.diplomacy.pairs).some(
+        (r) =>
+          (r.a === f.id || r.b === f.id) &&
+          parsed.diplomacy.factions[r.a === f.id ? r.b : r.a]?.kind === "major",
+      )
+    )
+      parsed.heritage.discoveries["state:" + f.id] ??= {
+        by: "",
+        turn: 0,
+        reward: "",
+      };
+  discover(w, parsed, b, undefined, true);
   if (raw && typeof raw === "object" && !("heritage" in raw))
     seedCulture({ ...w, heritageSetup: undefined }, parsed, b);
   reconcile(parsed);

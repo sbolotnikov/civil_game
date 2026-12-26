@@ -65,6 +65,9 @@ it("requires victories, excludes civilians and raises the command threshold", ()
   d.hp = 1;
   expect(fight(w, g, b, n, a, 521)).toBe(true);
   expect(n.points.Leadership || 0).toBe(0);
+  expect(n.captives[0].unit).toBe(d);
+  expect(a.at).toBe(521);
+  a.at = 520;
   for (let i = 0; i < 3; i++) {
     a.mp = 3;
     a.hp = 100;

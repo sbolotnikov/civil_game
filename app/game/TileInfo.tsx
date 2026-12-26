@@ -1,3 +1,4 @@
+import { discoveryText } from "./exploration";
 import { personName } from "./heritage";
 import { WorshipPanel } from "./WorshipPanel";
 import { TileDamage } from "./RecoveryPanel";
@@ -225,6 +226,11 @@ export function TileInfo({
         </strong>
       )}
 
+      {discoveryText(g, t, center ? siteOwner?.factionId : undefined) && (
+        <p className="project">
+          {discoveryText(g, t, center ? siteOwner?.factionId : undefined)}
+        </p>
+      )}
       {t.name && <h3>{t.name}</h3>}
       {t.notes && <p>{t.notes}</p>}
       {t.wonder && (
@@ -315,7 +321,7 @@ export function TileInfo({
                     g.nations.indexOf(o),
                     g.diplomacy.factions[o.factionId]?.color,
                   )}
-                  src={icon(d)}
+                  src={icon(d, u.person)}
                   alt=""
                 />
                 <span>

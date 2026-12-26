@@ -1,3 +1,4 @@
+import { visit } from "./exploration";
 import type { Journey, Contract } from "../engine/commerce";
 import type { World } from "../engine/model";
 import type { Book } from "./rules";
@@ -438,6 +439,7 @@ export function advance(
       break;
     }
     u.at = j;
+    visit(g, b, n, w.tiles[j]);
     u.mp = Math.max(0, u.mp - v);
     const home = land.find((x) => x.tiles.includes(j));
     if (

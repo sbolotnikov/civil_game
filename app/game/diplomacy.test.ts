@@ -69,6 +69,7 @@ it("retains assets, identity and memories through development and integration", 
   expect(loaded.diplomacy.factions.river.history).toHaveLength(6);
   expect(relation(loaded, a, f.id)?.history.map((e) => e.type)).toEqual([
     "contact",
+    "adjustment",
     "integration",
   ]);
   expect(diagnostics(loaded)).toEqual([]);

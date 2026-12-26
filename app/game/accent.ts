@@ -2,7 +2,7 @@ const originals = new Map<string, Promise<string>>();
 const variants = new Map<string, string>();
 
 export function usesAccent(url: string) {
-  return /^\/(?:game\/(?:Unit\/Unit_pack\/|District\/|city\.svg$)|assets\/(?:cities|districts)\/)/.test(
+  return /^\/(?:Heritage\/Great(?:Explorer|Diplomat)\.svg$|game\/(?:Unit\/Unit_pack\/|District\/|city\.svg$)|assets\/(?:cities|districts)\/)/.test(
     url,
   );
 }

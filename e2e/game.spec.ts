@@ -1216,7 +1216,9 @@ test("heritage recruitment, activation and display", async ({ page }) => {
     .click();
   await h.getByText("Hall of Fame", { exact: true }).click();
   await h.getByText(/Locate \/ 2 left/).click();
-  await game.getByText(/Create work .*Palace/).click();
+  await game
+    .getByRole("button", { name: /Create work.*Iliad.*Palace/ })
+    .click();
   await tabs.getByText("Heritage", { exact: true }).click();
   await h.getByText("Gallery", { exact: true }).click();
   await expect(h.getByText("Iliad", { exact: true })).toBeVisible();

@@ -1,3 +1,5 @@
+import { offers, settleCaptive } from "./captives";
+import { reconcile, activate } from "./heritage";
 import { refit } from "./engine";
 import { branch } from "./cavalry";
 import { mountedPriority, planTurn } from "./planner";
@@ -762,4 +764,93 @@ it("uses a safe AI withdrawal after a mounted shot", () => {
   expect(def.hp).toBeLessThan(100);
   expect(u.at).toBe(to);
   expect(u.struck).toBe(false);
+});
+
+it("captures an exposed stack alive, preserves charges and settles only once", () => {
+  const { map, g, n, o, u, j } = arena();
+  const worker = unit("U2", j, b),
+    settler = unit("U4", j, b),
+    engineer = unit("U7", j, b);
+  o.units = [worker, settler, engineer];
+  o.gold = 300;
+  expect(preview(map, g, b, n, u, j)).toMatchObject({
+    seize: true,
+    damage: 0,
+    counter: 0,
+  });
+  expect(move(map, g, b, n, u, j)).toBe(true);
+  expect(u.at).toBe(j);
+  expect(u.mp).toBe(0);
+  expect(u.xp).toBe(0);
+  expect(n.captives.map((p) => p.unit)).toEqual([worker, settler, engineer]);
+  expect(o.units).toHaveLength(0);
+  const [a, d, e] = n.captives;
+  expect(settleCaptive(map, g, b, n, a, 0)).toBe(true);
+  expect(n.units).toContain(worker);
+  expect(worker.mp).toBe(0);
+  const before = n.gold;
+  expect(settleCaptive(map, g, b, n, d, 1)).toBe(true);
+  expect(settleCaptive(map, g, b, n, d, 1)).toBe(false);
+  expect(o.gold).toBe(190);
+  expect(n.gold).toBe(before + 110);
+  expect(o.units).toContain(settler);
+  expect(settleCaptive(map, g, b, n, e, 1, true)).toBe(true);
+  expect(o.gold).toBe(190);
+  expect(n.captives).toHaveLength(0);
+});
+it("prevents kidnapping at range, in peace and behind an escort", () => {
+  const { map, g, n, o, u, j, def } = arena();
+  const settler = unit("U4", j, b);
+  o.units.push(settler);
+  expect(preview(map, g, b, n, u, j)?.seize).toBe(false);
+  expect(preview(map, g, b, n, u, j)?.defender).toBe(def);
+  o.units = [settler];
+  n.war = [];
+  expect(preview(map, g, b, n, u, j)).toBeUndefined();
+  n.war = [1];
+  u.id = "U27";
+  u.at = 519;
+  expect(preview(map, g, b, n, u, j)).toBeUndefined();
+  expect(o.units).toContain(settler);
+});
+it("keeps historical identity and remaining work charges through detention, reload and recruitment", () => {
+  const { map, g, n, o, u, j } = arena();
+  const person = unit("U97", j, b);
+  person.person = "Writer0";
+  person.charges = 1;
+  g.heritage.hall.Writer0 = { turn: 1, left: 1, owner: 1, history: ["Iliad"] };
+  g.heritage.works["Writer0-2"] = {
+    creator: "Writer0",
+    title: "Iliad",
+    turn: 1,
+    owner: 1,
+    origin: 1,
+    era: 1,
+    role: "Writer",
+    history: [],
+  };
+  o.units = [person];
+  expect(move(map, g, b, n, u, j)).toBe(true);
+  reconcile(g);
+  const saved = readGame(g, map, b),
+    owner = saved.nations[0],
+    p = owner.captives[0];
+  expect(saved.heritage.hall.Writer0.left).toBe(1);
+  expect(settleCaptive(map, saved, b, owner, p, 0)).toBe(true);
+  expect(saved.heritage.hall.Writer0.owner).toBe(0);
+  p.unit.at = owner.cities[0].at;
+  expect(activate(map, saved, b, 0, "Writer0", p.unit.at)).toBe(true);
+  expect(saved.heritage.works["Writer0-1"].title).toBe("Odyssey");
+  expect(readGame(saved, map, b).heritage.works["Writer0-2"].owner).toBe(1);
+});
+it("takes civilians with an occupied city and disallows unfunded ransoms", () => {
+  const { map, g, n, o, u, j } = arena();
+  o.cities[0].at = j;
+  o.units = [unit("U3", j, b)];
+  expect(fight(map, g, b, n, u, j, true)).toBe(true);
+  expect(n.captives[0].unit.id).toBe("U3");
+  expect(
+    offers(map, g, b, n, n.captives[0]).find((x) => x.i === 1),
+  ).toBeUndefined();
+  expect(settleCaptive(map, g, b, n, n.captives[0], 1)).toBe(false);
 });

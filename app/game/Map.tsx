@@ -34,7 +34,9 @@ import { Book, Def } from "./rules";
 import { applyUnitColor } from "./GameIcon";
 import unitPack from "./unitPack.json";
 import { wonderArt } from "./wonderArt";
-export function icon(d: Def) {
+export function icon(d: Def, person = "") {
+  if (person.startsWith("Explorer")) return "/Heritage/GreatExplorer.svg";
+  if (person.startsWith("Diplomat")) return "/Heritage/GreatDiplomat.svg";
   if (d.kind === "Wonder") return wonderArt(d.id) ?? "/game/book.svg";
   if (d.kind === "Unit" && Object.hasOwn(unitPack, d.id))
     return "/game/Unit/Unit_pack/" + unitPack[d.id as keyof typeof unitPack];
@@ -622,10 +624,10 @@ export function Board({
         ctx.translate(x, y);
         ctx.scale(size, size);
         paint(
-          icon(b.by[u.id]),
+          icon(b.by[u.id], u.person),
           0,
           0,
-          0.76,
+          u.person?.length ? 0.91 : 0.76,
           g.diplomacy.factions[g.nations[k].factionId]?.color ??
             colors[k] ??
             colors[0],

@@ -1,3 +1,4 @@
+import { siteReward } from "./exploration";
 import { branch, difficult, cavalry } from "./cavalry";
 import { advanced } from "./worship";
 import { slotsFor } from "./freight";
@@ -892,6 +893,13 @@ export function explore(
       const t = w.tiles[j],
         seen = a.seen.has(j);
       let v = frontier(j) * 4;
+      if (
+        seen &&
+        siteReward(t.resource) &&
+        !g.heritage.discoveries["site:" + j] &&
+        discovered(b, n, t.resource)
+      )
+        v += 30;
       if (branch(u.id) && difficult(t)) v -= branch(u.id) === "light" ? 2 : 8;
       const goal = site ?? u.assignment?.target;
       if (goal !== undefined) v -= dist(w, j, goal) * (settler ? 28 : 12);

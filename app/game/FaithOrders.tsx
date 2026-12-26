@@ -1,5 +1,5 @@
 import { GameIcon } from "./GameIcon";
-import { ritual, enabled } from "./spirit";
+import { preservation, ritual, enabled } from "./spirit";
 import type { World } from "../engine/model";
 import { getNeighbors } from "../engine/hex";
 import type { Book } from "./rules";
@@ -44,7 +44,14 @@ export function FaithOrders({
       c.followers[id] || 0,
     rule = path(u.id),
     busy = !u.mp || !!g.winner,
-    atHome = home(w, n, u);
+    atHome = home(w, n, u),
+    relic =
+      u.id === "U82" &&
+      preservation(
+        g,
+        n,
+        n.cities.find((c) => dist(w, c.at, u.at) <= 1),
+      );
   return (
     <div className="faith-orders">
       <strong>
@@ -88,7 +95,7 @@ export function FaithOrders({
               )
             }
           >
-            {k} / 1 charge
+            {k} / 1 charge {k === "Teach" && relic && " / Preserve " + relic}
           </button>
         ))}
       {atHome && rule?.next.length > 0 && u.xp < rule.xp && (

@@ -174,6 +174,7 @@ export function ReligionEditor({
   );
 }
 export function SpiritualLife({
+  preferred,
   w,
   g,
   b,
@@ -185,12 +186,13 @@ export function SpiritualLife({
   b: Book;
   play: (fn: (v: Game) => void) => void;
   jump: (j: number) => void;
+  preferred?: string;
 }) {
   const s = g.spirit,
     n = g.nations[0],
     faith = s.faiths[0],
     p = pantheon(n),
-    x = prophet(g, 0),
+    x = prophet(g, 0, preferred) ?? prophet(g, 0),
     r = candidate(g, b, 0, "Prophet"),
     goal = religiousGoal(g, b, 0);
   const site =
@@ -248,7 +250,10 @@ export function SpiritualLife({
     );
   };
   return (
-    <details className="heritage spirit">
+    <details
+      className="heritage spirit"
+      open={preferred?.startsWith("Prophet")}
+    >
       <summary>
         {faith?.name || "Organize your faith"} / {p ? b.by[p].name : "Pantheon"}{" "}
         / {Object.keys(s.faiths).length} of {limit(g)} religions
@@ -333,6 +338,12 @@ export function SpiritualLife({
           {!faith ? (
             <>
               <h3>{x?.name || r.person?.name || "No remaining prophets"}</h3>
+              {n.units.filter((u) => u.id === "U96").length > 1 && (
+                <p>
+                  Practice game / Founding with this Prophet retires the other
+                  founders. Reload the practice file to try another.
+                </p>
+              )}
               <p>
                 Faith {Math.floor(r.points)} / {r.cost}. Move the Prophet to an
                 operational Religious District or sacred wonder in the chosen
@@ -444,7 +455,7 @@ export function SpiritualLife({
                 !identityFree(g, d.name) ||
                 !opportunity(g, 0)
               }
-              onClick={() => act((v) => foundFaith(w, v, b, 0, at, d))}
+              onClick={() => act((v) => foundFaith(w, v, b, 0, at, d, x?.id))}
             >
               Found religion
             </button>

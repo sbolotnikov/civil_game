@@ -1,3 +1,6 @@
+import { discover } from "./contacts";
+import { move } from "./engine";
+import { genre } from "./heritage";
 import { getNeighbors } from "../engine/hex";
 import { reason, price } from "./engine";
 import { capacity, travel, accepts, returnsFor } from "./heritage";
@@ -288,7 +291,8 @@ it("bounds construction, pays merchants once and grants naval leadership only at
   const { g, n, c, h } = fixture();
   c.built.push("D3", "D8");
   const ship = unit("U50", c.at, b);
-  n.units.push(ship);
+  const boat = unit("U49", c.at, b);
+  n.units.push(ship, boat);
   for (const role of ["Engineer", "Merchant", "Admiral"]) {
     h.pools[0].points[role] = 500;
     expect(recruit(g, b, 0, role + "0")).toBe(true);
@@ -303,7 +307,87 @@ it("bounds construction, pays merchants once and grants naval leadership only at
   expect(n.gold).toBe(1200);
   expect(activate(w, g, b, 0, "Admiral0", c.at)).toBe(true);
   expect(ship.xp).toBe(20);
+  expect(boat.xp).toBe(0);
   const loaded = readGame(g, w, b);
   expect(loaded.nations[0].units.some((u) => u.person)).toBe(false);
   expect(loaded.nations[0].gold).toBe(1200);
+});
+
+it.each(["Ancient Ruins", "Buried Settlement"])(
+  "grants %s on entry once globally, leaving an excavation",
+  (name) => {
+    const map = structuredClone(w),
+      { g, n, o, c } = fixture();
+    const j = getNeighbors(map, map.tiles[c.at])[0];
+    Object.assign(map.tiles[j], {
+      terrain: "Plains",
+      relief: "Flat",
+      resource: name,
+    });
+    g.heritage.sites[j] = { dug: false, era: 0 };
+    delete g.heritage.discoveries["site:" + j];
+    n.seen.push(j);
+    discover(map, g, b, n);
+    const before = n.gold;
+    expect(g.heritage.discoveries["site:" + j]).toBeUndefined();
+    expect(move(map, g, b, n, n.units[0], j)).toBe(true);
+    expect(n.gold - before).toBe(name === "Ancient Ruins" ? 30 : 20);
+    expect(g.heritage.sites[j].dug).toBe(false);
+    const other = o.gold;
+    o.units[0].at = j;
+    discover(map, g, b, o);
+    expect(o.gold).toBe(other);
+    expect(readGame(g, map, b).nations[0].gold).toBe(n.gold);
+  },
+);
+it("rewards the first observer once across a multi-hex natural wonder", () => {
+  const map = structuredClone(w),
+    { g, n, o } = fixture();
+  const [a, z] = map.tiles.slice(-2);
+  a.wonder = z.wonder = "Eternal Falls";
+  const initial = o.points.Culture || 0,
+    second = n.points.Culture || 0;
+  o.seen.push(a.id, z.id);
+  discover(map, g, b, o);
+  n.seen.push(z.id);
+  discover(map, g, b);
+  expect(o.points.Culture).toBe(initial + 20);
+  expect(n.points.Culture || 0).toBe(second);
+  expect(g.heritage.discoveries["wonder:Eternal Falls"].by).toBe(o.factionId);
+});
+it("lets artists choose religious art first and preserves the remaining work after reload", () => {
+  const { g, c, h } = fixture();
+  h.pools[0].points.Artist = 250;
+  c.built = ["W12"];
+  expect(recruit(g, b, 0, "Artist0")).toBe(true);
+  expect(activate(w, g, b, 0, "Artist0", c.at, "W12", "Mona Lisa")).toBe(false);
+  expect(activate(w, g, b, 0, "Artist0", c.at, "W12", "The Last Supper")).toBe(
+    true,
+  );
+  const copy = readGame(g, w, b);
+  expect(activate(w, copy, b, 0, "Artist0", c.at, "W12")).toBe(false);
+  copy.nations[0].cities[0].built.push("B62");
+  expect(activate(w, copy, b, 0, "Artist0", c.at, "B62")).toBe(true);
+  expect(copy.heritage.works["Artist0-1"].title).toBe("Mona Lisa");
+});
+it("keeps Mozart's sacred music in religious venues and Rodin's sculpture in art venues", () => {
+  const { g, c, h } = fixture();
+  h.exclude = [
+    "Artist0",
+    "Artist1",
+    "Artist2",
+    "Musician0",
+    "Musician1",
+    "Musician2",
+  ];
+  h.pools[0].points.Artist = h.pools[0].points.Musician = 500;
+  c.built.push("W12");
+  expect(recruit(g, b, 0, "Artist4")).toBe(true);
+  expect(recruit(g, b, 0, "Musician4")).toBe(true);
+  expect(activate(w, g, b, 0, "Musician4", c.at, "W12")).toBe(true);
+  expect(genre(h.works["Musician4-2"])).toBe("Sacred Music");
+  expect(activate(w, g, b, 0, "Musician4", c.at, "W12")).toBe(false);
+  expect(activate(w, g, b, 0, "Musician4", c.at, "B64")).toBe(true);
+  expect(activate(w, g, b, 0, "Artist4", c.at, "B62")).toBe(true);
+  expect(genre(h.works["Artist4-2"])).toBe("Sculpture");
 });

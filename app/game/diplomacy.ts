@@ -1,3 +1,4 @@
+import exploration from "../../public/rules/exploration.json";
 import { terms as agreementTerms } from "../engine/politics";
 import type { Game, Nation } from "./engine";
 import { standard } from "./rules";
@@ -141,6 +142,7 @@ export function develop(g: Game, id: string, kind: Kind, flag?: string) {
     return false;
   f.kind = kind;
   f.stage++;
+  if (kind === "cityState") welcome(g, id);
   if (flag) f.flag = flag;
   f.history.push({ turn: g.turn, kind, status: f.status });
   return true;
@@ -316,6 +318,37 @@ function emit(
   }
   return true;
 }
+function welcome(g: Game, id: string) {
+  const state = g.diplomacy.factions[id],
+    key = "state:" + id;
+  if (state?.kind !== "cityState" || g.heritage.discoveries[key] || g.winner)
+    return;
+  const r = Object.values(g.diplomacy.pairs)
+    .filter(
+      (r) =>
+        (r.a === id || r.b === id) &&
+        g.diplomacy.factions[r.a === id ? r.b : r.a]?.kind === "major",
+    )
+    .sort((a, b) => a.first - b.first)[0];
+  if (!r) return;
+  const by = r.a === id ? r.b : r.a;
+  if (r.method === "legacy") {
+    g.heritage.discoveries[key] = { by: "", turn: 0, reward: "" };
+    return;
+  }
+  const reward = "+" + exploration.cityState + " influence in " + state.name;
+  if (
+    record(g, by, id, "adjustment", {
+      source: "welcome-" + id,
+      context: { action: "First contact envoy" },
+      delta: { influence: exploration.cityState },
+    })
+  ) {
+    g.heritage.discoveries[key] = { by, turn: g.turn, reward };
+    if (by === g.nations[0].factionId)
+      g.log.push(g.turn + " / First envoy / " + reward);
+  }
+}
 export function firstContact(
   g: Game,
   a: string,
@@ -344,10 +377,15 @@ export function firstContact(
     processed: {},
   };
   g.diplomacy.pairs[key(a, b)] = r;
-  return emit(g, r, a, b, "contact", {
+  const result = emit(g, r, a, b, "contact", {
     source: "first",
     context: { method, silent },
   });
+  if (result && !silent) {
+    welcome(g, a);
+    welcome(g, b);
+  }
+  return result;
 }
 export function record(
   g: Game,
@@ -708,6 +746,10 @@ export function deactivate(
     const goods = Object.entries(src.stock ?? {});
     if (goods.some(([key]) => !commodity(key))) return false;
     dst.cities.push(...src.cities);
+    if (to.slot !== undefined)
+      for (const u of src.units)
+        if (u.person && g.heritage.hall[u.person])
+          g.heritage.hall[u.person].owner = to.slot;
     dst.units.push(...src.units);
     if ("territory" in dst && "territory" in src)
       dst.territory.push(...src.territory);

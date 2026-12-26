@@ -159,6 +159,7 @@ export function nation(at: number, i: number, b: Book) {
       ),
     ],
     armies: {} as Record<number, Formation>,
+    captives: [] as { from: number; unit: Unit; turn: number }[],
     units: [unit("U1", at, b), unit("U23", at, b)],
     gold: b.balance.initialGold,
     known: [] as string[],
@@ -253,9 +254,9 @@ export function start(
   initialize(game, b);
   game.difficulty = difficulty;
   configure(game, w.seed, choices);
-  discover(w, game, b);
   seedCulture(w, game, b);
   seedSpirit(w, game, b);
+  discover(w, game, b);
   return game;
 }
 export function reveal(w: World, n: Nation, b: Book) {
@@ -1250,7 +1251,13 @@ export function move(
   j: number,
 ) {
   if (u.caravan) return false;
-  if (fight(w, g, b, n, u, j)) return true;
+  if (fight(w, g, b, n, u, j)) {
+    if (u.at === j) {
+      reveal(w, n, b);
+      discover(w, g, b, n);
+    }
+    return true;
+  }
   if (g.winner || !openStep(w, g, b, n, u, j)) return false;
   const { cost } = movement(w, g, b, u, j);
   const from = u.at;

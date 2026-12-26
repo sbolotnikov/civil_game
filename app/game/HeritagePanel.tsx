@@ -1,3 +1,6 @@
+import { GameIcon } from "./GameIcon";
+import { units as personUnits } from "../../public/rules/heritage.json";
+import pack from "./unitPack.json";
 import { useState } from "react";
 import { opening, options } from "../engine/heritage";
 import type { World } from "../engine/model";
@@ -14,7 +17,8 @@ import {
   genre,
   destinations,
   travel,
-  nextPiece,
+  remainingWorks,
+  relics,
   institutionsFor,
   operational,
   profile,
@@ -164,6 +168,25 @@ export function CultureEditor({
 }
 const fmt = (x: number) => Number(x.toFixed(1));
 function Icon({ role }: { role: string }) {
+  const id = personUnits[role as keyof typeof personUnits];
+  if (role === "Diplomat" || role === "Explorer")
+    return (
+      <GameIcon
+        width={52}
+        height={52}
+        alt=""
+        src={"/Heritage/Great" + role + ".svg"}
+      />
+    );
+  if (id?.startsWith("U9"))
+    return (
+      <GameIcon
+        alt=""
+        width={52}
+        height={52}
+        src={"/game/Unit/Unit_pack/" + pack[id as keyof typeof pack]}
+      />
+    );
   return (
     <img alt="" width={52} height={52} src={"/Heritage/" + role + ".svg"} />
   );
@@ -188,6 +211,7 @@ export function Heritage({
     p = profile(g, 0),
     goal = progress(g, b, 0);
   const [tab, open] = useState("Great People"),
+    [filter, filterBy] = useState(""),
     [partner, visit] = useState(-1),
     [msg, say] = useState("");
   const mine = Object.entries(h.works).filter(
@@ -376,10 +400,26 @@ export function Heritage({
       )}
       {tab === "Hall of Fame" && (
         <>
-          <p>Select a living Great Person to issue orders on the map.</p>
+          <label>
+            Find a Great Person{" "}
+            <input
+              type="search"
+              placeholder="Name, role or work"
+              value={filter}
+              onChange={(e) => filterBy(e.currentTarget.value)}
+            />
+          </label>{" "}
+          <p>Select Locate to give orders on the map.</p>
           <section>
             {Object.entries(h.hall).map(([id, a]) => {
               const x = people.find((x) => x.id === id)!;
+              if (
+                ![x.role, x.name, ...x.works]
+                  .join(" ")
+                  .toLowerCase()
+                  .includes(filter.trim().toLowerCase())
+              )
+                return null;
               return (
                 <article key={id}>
                   <Icon role={x.role} />
@@ -390,6 +430,7 @@ export function Heritage({
                     / Turn {a.turn}
                   </small>
                   <h3>{x.name}</h3>
+                  <strong>Great {x.role}</strong>
                   <p>{x.bio}</p>
                   <small>
                     {x.origin} / {b.balance.eras[x.era]}
@@ -499,6 +540,16 @@ export function Heritage({
                   {b.balance.eras[x.era]}
                 </small>
                 <h3>{x.title}</h3>
+                {relics
+                  .filter((r) => r.title === x.title)
+                  .map((r) => (
+                    <p key={r.title}>
+                      {r.note}{" "}
+                      <a href={r.source} target="_blank" rel="noreferrer">
+                        Collection reference
+                      </a>
+                    </p>
+                  ))}
                 <small>
                   {genre(x)} / {returnsFor(x)[0]} Culture / {returnsFor(x)[1]}{" "}
                   Tourism / {returnsFor(x)[2] || 0} Faith per turn on display
@@ -733,7 +784,8 @@ export function PersonOrders({
     [message, say] = useState("");
   if (!x) return null;
   const sites = destinations(g, b, 0, x.id, w),
-    piece = nextPiece(x, u.charges);
+    titles = remainingWorks(g, x),
+    piece = { role: x.role, title: titles[0] || "" };
   return (
     <section
       style={{
@@ -748,9 +800,9 @@ export function PersonOrders({
         {x.role === "General" ? "Active command" : u.charges + " left"}
       </p>
       <p>
-        {x.effect} {piece.title && " / " + piece.title}
+        {x.effect} {titles.length > 0 && " / " + titles.join(" / ")}
       </p>
-      {piece.title && x.role !== "Scientist" && (
+      {titles.length === 1 && x.role !== "Scientist" && (
         <small>
           {genre(piece)} / {returnsFor(piece)[0]} Culture /{" "}
           {returnsFor(piece)[1]} Tourism / {returnsFor(piece)[2] || 0} Faith
@@ -775,10 +827,10 @@ export function PersonOrders({
           .
         </p>
       ) : (
-        sites.map(({ c, k, j }) => (
+        sites.map(({ c, k, j, title }) => (
           <button
             className="project"
-            key={c.at + k}
+            key={c.at + k + title}
             disabled={u.at !== j && !u.mp}
             onClick={() => {
               say("");
@@ -786,7 +838,7 @@ export function PersonOrders({
               play((v) => {
                 const actor = v.nations[0].units[ui];
                 if (j === u.at) {
-                  if (!activate(w, v, b, 0, x.id, c.at, k))
+                  if (!activate(w, v, b, 0, x.id, c.at, k, title))
                     say("Check project eligibility or naval readiness.");
                 } else if (travel(w, v, b, 0, actor, [j])) center(actor.at);
                 else say("No open route to this destination.");
@@ -802,6 +854,14 @@ export function PersonOrders({
                   : piece.title && x.role !== "Scientist"
                     ? "Create work"
                     : "Activate"}{" "}
+            {title && (
+              <strong>
+                {title} / {genre({ role: x.role, title })} /{" "}
+                {returnsFor({ role: x.role, title })[0]} Culture /{" "}
+                {returnsFor({ role: x.role, title })[1]} Tourism /{" "}
+                {returnsFor({ role: x.role, title })[2] || 0} Faith
+              </strong>
+            )}{" "}
             / {c.name} / {b.by[k]?.name ?? "City Center"} #{j}{" "}
             {x.role === "Engineer" && (
               <strong>

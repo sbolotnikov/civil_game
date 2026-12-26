@@ -1,3 +1,4 @@
+import { civilian, detain } from "./captives";
 import {
   members,
   commandMods,
@@ -305,7 +306,19 @@ export function preview(
     (x) => x.at === j && b.by[x.id].domain !== "Faith",
   );
   const city = enemy.cities.find((x) => x.at === j);
-  const defender = firstDefender(b, stack) ?? (city ? undefined : stack[0]);
+  const defender =
+    firstDefender(b, stack) ??
+    (city ? undefined : (stack.find((x) => !civilian(b, x)) ?? stack[0]));
+  const captives = stack.filter((x) => civilian(b, x));
+  const seize = !!defender && civilian(b, defender);
+  if (
+    seize &&
+    (distance !== 1 ||
+      d.domain === "Air" ||
+      !n.units.includes(u) ||
+      !members(n, u).every((x) => passable(w, n, b.by[x.id], j)))
+  )
+    return;
   const target = defender || city;
   if (!target) return;
   const hp = target.hp ?? 100,
@@ -390,8 +403,14 @@ export function preview(
     defenseMods,
     attackMods,
     counter,
-    retreat: u.group ? 0 : withdrawal(u),
-    damage: !defender && !capture ? Math.min(damage, hp - 1) : damage,
+    seize,
+    captives,
+    retreat: seize || u.group ? 0 : withdrawal(u),
+    damage: seize
+      ? 0
+      : !defender && !capture
+        ? Math.min(damage, hp - 1)
+        : damage,
     name: defender ? b.by[defender.id].name : city!.name,
     occupy,
     capture,
@@ -444,7 +463,11 @@ export function fight(
   if (defender && defender.hp > damage && military(b.by[defender.id]))
     defender.xp += config.defenseXP + Number(enemy.cards.includes("P16"));
   let outcome = "";
-  if (defender) {
+  if (p.seize) {
+    for (const x of members(n, u)) x.at = j;
+    const count = detain(w, g, b, n, enemy, j);
+    outcome = "Captured " + count + " civilian" + (count === 1 ? "" : "s");
+  } else if (defender) {
     defender.hp -= damage;
     if (defender.hp <= 0) {
       if (defender.caravan) intercept(g, defender, g.nations.indexOf(n));
@@ -476,6 +499,7 @@ export function fight(
       n.cities.push(city);
       if (!occupy && damage > 0) leadership(n, u, b, undefined, true);
       for (const x of members(n, u)) x.at = j;
+      detain(w, g, b, n, enemy, j);
       for (const x of enemy.units)
         if (x.at === j || !enemy.cities.length) formationLoss(enemy, x);
       for (const x of enemy.units)

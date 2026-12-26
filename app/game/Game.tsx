@@ -1,3 +1,4 @@
+import { Captives } from "./CaptivesPanel";
 import { personName } from "./heritage";
 import { PersonOrders } from "./HeritagePanel";
 import { Headquarters } from "./FormationPanel";
@@ -1145,7 +1146,37 @@ function Match({
               }
             />
           )}
-          {!details && battle && u && (
+          {!details && battle?.seize && u && (
+            <div
+              className="battle"
+              role="dialog"
+              aria-label="Capture civilians"
+            >
+              <h3>Capture / {battle.enemy.name}</h3>
+              {battle.captives.map((v, i) => (
+                <div className="lineup" key={i}>
+                  <GameIcon src={icon(b.by[v.id], v.person)} alt="" />
+                  {personName(b, v)}
+                </div>
+              ))}
+              <p>
+                Enter the tile and end movement. Keep the units or negotiate
+                ransom in the sidebar.
+              </p>
+              <button
+                className="primary"
+                onClick={() =>
+                  act((a, c, v) => {
+                    if (move(w, v, b, a, a.units[ui], target)) pick(-1);
+                  })
+                }
+              >
+                Capture civilians
+              </button>
+              <button onClick={() => aim(u.at)}>{tr("cancel")}</button>
+            </div>
+          )}
+          {!details && battle && !battle.seize && u && (
             <div className="battle" role="dialog" aria-label={tr("preview")}>
               <h3>
                 {tr("preview")} · {battle.enemy.name}
@@ -1158,7 +1189,7 @@ function Match({
                 {fmt(battle.resistance)}
               </small>
               <div className="lineup">
-                <GameIcon src={icon(b.by[u.id])} alt="" />
+                <GameIcon src={icon(b.by[u.id], u.person)} alt="" />
                 <span>
                   <small>
                     {n.name} · {tr("loss")} {battle.counter}
@@ -1191,6 +1222,14 @@ function Match({
                   {battle.city && battle.occupy && (
                     <div className="capture-loot">
                       <b>{layerText.reward}</b>
+                      {battle.captives.length > 0 && (
+                        <p>
+                          Capture /{" "}
+                          {battle.captives
+                            .map((x) => personName(b, x))
+                            .join(", ")}
+                        </p>
+                      )}
                       <p>{spoils(g, b, n, battle.enemy, battle.city).text}</p>
                       <small>{layerText.once}</small>
                     </div>
@@ -1284,6 +1323,7 @@ function Match({
             select={select}
           />
           <section className="sidebar" key={ui + "-" + faithMap}>
+            <Captives {...{ w, g, b, play }} />
             {reward && (
               <div className="capture-loot" role="status">
                 <button
@@ -1313,7 +1353,7 @@ function Match({
               <>
                 <div className="unit-guide">
                   <div className="lineup">
-                    <GameIcon src={icon(b.by[u.id])} alt="" />
+                    <GameIcon src={icon(b.by[u.id], u.person)} alt="" />
                     <strong>{b.by[u.id].name}</strong>
                   </div>
                   <small>
@@ -1359,7 +1399,7 @@ function Match({
                     )}
                   </p>
                   <p>
-                    {b.by[u.id].domain === "Faith"
+                    {u.person || b.by[u.id].domain === "Faith"
                       ? null
                       : b.by[u.id].charges && !u.charges
                         ? tr("exhausted")
@@ -1781,7 +1821,7 @@ function Match({
             <div className="lineup">
               {n.units.map((x, i) => (
                 <button
-                  title={guide(b.by[x.id])}
+                  title={x.person ? personName(b, x) : guide(b.by[x.id])}
                   className={i === ui ? "sel" : ""}
                   key={i}
                   onClick={() => {
@@ -1789,7 +1829,7 @@ function Match({
                     jump(x.at);
                   }}
                 >
-                  <GameIcon src={icon(b.by[x.id])} alt="" />
+                  <GameIcon src={icon(b.by[x.id], x.person)} alt="" />
                   {personName(b, x)} · {x.mp}/{allowance(b.by[x.id], n)}{" "}
                   {military(b.by[x.id]) &&
                     level(x) > x.promotions.length + Number(!!x.training) &&
@@ -1876,7 +1916,9 @@ function Match({
               }}
             />
           )}
-          {tab === "Religion" && <SpiritualLife {...{ w, g, b, play, jump }} />}
+          {tab === "Religion" && (
+            <SpiritualLife preferred={u?.person} {...{ w, g, b, play, jump }} />
+          )}
           {tab === "Religion" && (
             <div className="faith-link">
               <button

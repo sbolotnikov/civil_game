@@ -514,6 +514,34 @@
       "works": [],
       "bio": "Traditional figure associated with the Daodejing. Historical identity and dates are uncertain.",
       "source": "https://plato.stanford.edu/entries/laozi/"
+    },
+    {
+      "id": "Musician4",
+      "role": "Musician",
+      "name": "Wolfgang Amadeus Mozart",
+      "origin": "Salzburg",
+      "era": 5,
+      "effect": "Compose sacred or secular music",
+      "works": [
+        "Requiem in D minor",
+        "Eine kleine Nachtmusik"
+      ],
+      "source": "https://kv.mozarteum.at/en/work/eine-kleine-nachtmusik-a-little-night-music-6049",
+      "bio": "Composed chamber music and sacred works. His Requiem was unfinished at his death."
+    },
+    {
+      "id": "Artist4",
+      "role": "Artist",
+      "name": "Auguste Rodin",
+      "origin": "France",
+      "era": 5,
+      "effect": "Exhibit sculpture",
+      "works": [
+        "The Thinker",
+        "The Kiss"
+      ],
+      "source": "https://www.meudon.musee-rodin.fr/en",
+      "bio": "Sculptor known for expressive figures and the monumental Gates of Hell."
     }
   ],
   "base": 60,
@@ -690,7 +718,10 @@
     "The Last Supper": "Religious Art",
     "Ordo Virtutum": "Sacred Music",
     "Symphonia": "Sacred Music",
-    "New Earth Artist II": "Sculpture"
+    "New Earth Artist II": "Sculpture",
+    "Requiem in D minor": "Sacred Music",
+    "The Thinker": "Sculpture",
+    "The Kiss": "Sculpture"
   },
   "sites": {
     "Prophet": [
@@ -734,5 +765,25 @@
       "D12",
       "B13"
     ]
-  }
+  },
+  "relics": [
+    {
+      "title": "Bimaran Casket",
+      "tradition": "Buddhism",
+      "note": "Gold reliquary from a stupa in Afghanistan.",
+      "source": "https://eprints.soas.ac.uk/32466/1/4737_Parker.pdf#page=111"
+    },
+    {
+      "title": "Holy Thorn Reliquary",
+      "tradition": "Christianity",
+      "note": "A jeweled reliquary preserved in the Waddesdon Bequest.",
+      "source": "https://wb.britishmuseum.org/MCN341"
+    },
+    {
+      "title": "Great Isaiah Scroll",
+      "tradition": "Judaism",
+      "note": "One of the Dead Sea Scrolls, preserving the text of Isaiah.",
+      "source": "https://www.imj.org.il/en/exhibitions/voice-desert"
+    }
+  ]
 }

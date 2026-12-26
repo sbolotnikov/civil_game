@@ -213,6 +213,7 @@ it("guards without removing minorities and stores one scholar manuscript per cit
   teacher.mp = 1;
   expect(ritual(w, g, b, n, teacher, "Teach")).toBe(true);
   expect(n.points.Science).toBe(50);
+  expect(g.heritage.works["manuscript" + c.at].title).toBe("Bimaran Casket");
   expect(Object.keys(readGame(g, w, b).heritage.works)).toHaveLength(2);
 });
 
@@ -373,4 +374,24 @@ it("keeps a center shrine until a legal district is built and moves its repair o
   expect(copy.damage[key]).toBeUndefined();
   expect(copy.damage[town.repair].hp).toBe(51);
   expect(town.built.filter((k) => k === "B2")).toHaveLength(1);
+});
+
+it("lets a practice roster choose one founder, retiring the alternatives only after success", () => {
+  const { g, n, c } = fixture();
+  c.built.push("W1");
+  expect(dedicate(g, b, 0, "N14")).toBe(true);
+  expect(recruit(g, b, 0, "Prophet0")).toBe(true);
+  const alternate = unit("U96", c.at, b);
+  alternate.person = "Prophet4";
+  alternate.charges = 1;
+  n.units.push(alternate);
+  g.heritage.hall.Prophet4 = { owner: 0, turn: g.turn, left: 1, history: [] };
+  const d = suggested(g, b, 0);
+  expect(foundFaith(w, g, b, 0, c.at, { ...d, name: "" }, "Prophet4")).toBe(
+    false,
+  );
+  expect(n.units.filter((u) => u.id === "U96")).toHaveLength(2);
+  expect(foundFaith(w, g, b, 0, c.at, d, "Prophet4")).toBe(true);
+  expect(n.units.some((u) => u.id === "U96")).toBe(false);
+  expect(readGame(g, w, b).spirit.faiths[0].prophet).toBe("Prophet4");
 });

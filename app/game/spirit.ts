@@ -19,7 +19,7 @@ import { sharedAccess } from "./contacts";
 import { known } from "./diplomacy";
 import { spendCharge } from "./progression";
 import { convert } from "./faith";
-import { people, destinations, capacity } from "./heritage";
+import { relics, people, destinations, capacity } from "./heritage";
 type S = Game["spirit"];
 export const enabled = (g: Game) => g.spirit.rules.mode !== "Disabled";
 export const majority = dominant;
@@ -73,10 +73,11 @@ export function dedicate(g: Game, b: Book, i: number, id: string) {
   log(g, i, "Pantheon established / " + b.by[id].name);
   return true;
 }
-export function prophet(g: Game, i: number) {
+export function prophet(g: Game, i: number, preferred?: string) {
   return people.find(
     (x) =>
       x.role === "Prophet" &&
+      (!preferred || x.id === preferred) &&
       g.heritage.hall[x.id]?.owner === i &&
       g.heritage.hall[x.id].left &&
       g.nations[i].units.some((u) => u.person === x.id),
@@ -194,10 +195,11 @@ export function foundFaith(
   i: number,
   at: number,
   d: Doctrine,
+  preferred?: string,
 ) {
   const n = g.nations[i],
     s = g.spirit,
-    x = prophet(g, i),
+    x = prophet(g, i, preferred),
     c = n.cities.find((c) => c.at === at);
   if (
     !x ||
@@ -244,6 +246,16 @@ export function foundFaith(
       role: "Prophet",
       history: [g.turn + " / " + c.name],
     };
+  // A practice roster may contain alternate founders sharing one reservation.
+  for (const u of [...n.units])
+    if (u.person && prophet(g, i, u.person)) {
+      const entry = g.heritage.hall[u.person];
+      entry.left = 0;
+      entry.history.push(
+        g.turn + " / Retired after " + x.name + " founded " + d.name,
+      );
+      n.units.splice(n.units.indexOf(u), 1);
+    }
   establish(g, i, c, d, x.id);
   return true;
 }
@@ -302,6 +314,17 @@ export function adopt(g: Game, i: number, k: number) {
   s.cooldown[i] = g.turn + 10;
   return true;
 }
+export function preservation(g: Game, n: Nation, c?: City) {
+  if (!c || !g.spirit.rules.heritage || g.heritage.works["manuscript" + c.at])
+    return "";
+  const remaining = relics.filter(
+    (r) => !Object.values(g.heritage.works).some((x) => x.title === r.title),
+  );
+  return (
+    (remaining.find((r) => r.tradition === n.religion) ?? remaining[0])
+      ?.title ?? c.name + " / Collected teachings"
+  );
+}
 export function ritual(
   w: World,
   g: Game,
@@ -352,7 +375,7 @@ export function ritual(
       if (u.id === "U82" && s.rules.heritage && !g.heritage.works[key]) {
         g.heritage.works[key] = {
           creator: "Academy #" + c.at,
-          title: c.name + " / Collected teachings",
+          title: preservation(g, n, c),
           origin: i,
           owner: i,
           role: "Prophet",
@@ -360,7 +383,7 @@ export function ritual(
           turn: g.turn,
           history: [c.name + " / " + g.turn],
         };
-        log(g, i, "Manuscript preserved in Heritage");
+        log(g, i, g.heritage.works[key].title + " preserved in Heritage");
       }
       n.points.Science = (n.points.Science || 0) + 25;
       n.points.Culture = (n.points.Culture || 0) + 15;

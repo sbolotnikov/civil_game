@@ -1,3 +1,4 @@
+import { offers, settleCaptive } from "./captives";
 import { it, expect } from "vitest";
 import { defaults, water } from "../engine/model";
 import { generateWorld } from "../engine/generate";
@@ -293,4 +294,32 @@ it("binds legacy sites once and keeps contacts, stock and troops", () => {
   expect(o.units).toHaveLength(1);
   expect(o.factionId).toBe("oldCamp");
   expect(relation(h, h.nations[0].factionId, "oldCamp")).toBeDefined();
+});
+
+it("assigns one first-contact envoy even when another major arrives later", () => {
+  const { g, a, z } = fixture(4);
+  expect(g.heritage.discoveries["state:" + z]?.by).toBe(a);
+  expect(relation(g, a, z)?.views[z].influence).toBeGreaterThanOrEqual(18);
+  const rival = g.nations[1].factionId;
+  firstContact(g, rival, z, "citySight");
+  expect(relation(g, rival, z)?.views[z].influence).toBeLessThan(18);
+  expect(g.heritage.discoveries["state:" + z].by).toBe(a);
+});
+
+it("accepts a funded city-state ransom and transfers the prisoner to its city", () => {
+  const { g, n, o, c } = fixture(4);
+  o.gold = 30;
+  const worker = unit("U2", n.cities[0].at, b);
+  worker.mp = 0;
+  const p = { from: 1, unit: worker, turn: g.turn };
+  n.captives.push(p);
+  const i = g.nations.indexOf(o);
+  expect(offers(w, g, b, n, p).some((a) => a.i === i)).toBe(true);
+  o.gold = 0;
+  expect(settleCaptive(w, g, b, n, p, i)).toBe(false);
+  o.gold = 30;
+  expect(settleCaptive(w, g, b, n, p, i)).toBe(true);
+  expect(o.units).toContain(worker);
+  expect(worker.at).toBe(c.at);
+  expect(n.gold + o.gold).toBe(530);
 });

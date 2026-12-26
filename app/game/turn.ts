@@ -269,7 +269,7 @@ function auto(w: World, g: Game, b: Book, n: Nation) {
           .map(({ j, result }) => ({
             j,
             score:
-              result!.damage +
+              (result!.seize ? 45 : result!.damage) +
               (branch(u.id) === "light" && result!.defender?.caravan
                 ? cavalry.intercept
                 : 0) -
