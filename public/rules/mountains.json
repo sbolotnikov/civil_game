@@ -1,0 +1,10 @@
+{
+  "terraceAbility": "Andean",
+  "adjacentFood": 1,
+  "maxFoodBonus": 3,
+  "animation": {
+    "trigger": "selection",
+    "autoplay": false,
+    "durationMs": 900
+  }
+}

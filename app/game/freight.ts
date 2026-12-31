@@ -1,5 +1,5 @@
 import type { Journey } from "../engine/commerce";
-import { online } from "./condition";
+import { online, roadAt } from "./condition";
 import { water, peak, type World } from "../engine/model";
 import { getNeighbors, findPath } from "../engine/hex";
 import type { Lane } from "../engine/commerce";
@@ -126,14 +126,21 @@ export function makeLane(
     (!old.path.length && old.updated !== g.turn) ||
     (old.blocked && g.turn - old.updated >= 4) ||
     g.turn - old.updated >= 12 ||
-    old.path.some((j) => forbidden.has(j) || (!sail && water(w.tiles[j])));
+    old.path.some(
+      (j) =>
+        forbidden.has(j) ||
+        (peak(w.tiles[j]) && roadAt(g, j) !== "A5") ||
+        (!sail && water(w.tiles[j])),
+    );
   const path = refresh
     ? findPath(
         w,
         start,
         end,
         (j, i) =>
-          forbidden.has(j) || peak(w.tiles[j]) || (!sail && water(w.tiles[j]))
+          forbidden.has(j) ||
+          (peak(w.tiles[j]) && roadAt(g, j) !== "A5") ||
+          (!sail && water(w.tiles[j]))
             ? Infinity
             : freightCost(w, g, b, i, j),
         0.05,

@@ -161,3 +161,17 @@ Orders survive saves. Each turn the unit looks for a safe route around blocked p
 Hills, forests, jungle and marshes slow heavy units. Land units need Sailing to embark. A mountain crossing requires a working railway tunnel. After unlocking Railroads, move an Engineer beside an explored mountain on land and select the tunnel action. Construction consumes railway materials and gold. Repair costs half the gold. Both use the remaining moves.
 
 City units can share a friendly center. Keep an exit open for land units and a legal launch tile for ships. Blocked unit orders keep their invested production until deployment is possible.
+
+## Mountain infrastructure
+
+Select the Inca preset in civilization setup for the Andean ability. Changing the leader or empire name preserves this ability. Other presets can build tunnels and resorts.
+
+| Project | Unlock | How to build | Result |
+| --- | --- | --- | --- |
+| Terrace Farm | Advanced Agriculture (T30) | Use an Inca worker or Engineer next to a hill or a mountain bordering lowland in a city's working radius. Avoid snow, ice and desert. | Assign a citizen for +2 Food and +1 per neighboring mountain, up to +3 extra. |
+| Mountain Tunnel | Railroads (T61) | Survey a route through the ridge to a second exit. Build from adjacent land with an Engineer, then move onto the completed segment to continue. | A railway crossing for land units, supply and trade. Each mountain hex needs its own segment. |
+| Ski Resort | Flight (T71) | Use a worker or Engineer beside an empty city mountain. Leave at least one hex between resorts. | +5 Tourism and +1 Happiness without assigning a citizen. |
+
+Pick the numbered site in the unit panel. Workers spend one charge. Engineers spend their remaining moves. Mountains with resources, wonders or parks are protected. Each peak can hold one project. Only a working tunnel lets land units cross. Inspect a damaged crossing and move an Engineer alongside to repair it.
+
+Rules live in public/rules/Improvement.json (base yields and unlocks), mountains.json (ability and adjacency), and Road.json (rail cost and speed). Replace the transparent 100 by 100 artwork in public/game/Improvement using I11.svg, I19.svg or Tunnel.svg.

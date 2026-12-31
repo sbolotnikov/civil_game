@@ -1,3 +1,4 @@
+import mountainRules from "../../public/rules/mountains.json";
 import { cavalry, branch } from "./cavalry";
 import { online } from "./condition";
 import {
@@ -303,10 +304,10 @@ function reach(g: Game, c: City) {
         ? 2
         : 1;
 }
-export function territory(w: World, g: Game, c: City) {
+export function territory(w: World, g: Game, c: City, mountains = false) {
   return radius(w, w.tiles[c.at], reach(g, c)).filter(
     (j) =>
-      !peak(w.tiles[j]) &&
+      (mountains || !peak(w.tiles[j]) || !!g.tiles[j]) &&
       !g.nations.some((n) =>
         n.cities.some(
           (o) =>
@@ -346,7 +347,7 @@ export function jurisdiction(w: World, g: Game) {
   );
   return (j: number) => {
     const tile = w.tiles[j];
-    if (!tile || peak(tile)) return;
+    if (!tile || (peak(tile) && !g.tiles[j] && !g.roads[j])) return;
     let best: (typeof cities)[number] | undefined,
       rank = Infinity;
     for (const row of cities) {
@@ -370,7 +371,10 @@ export function jurisdiction(w: World, g: Game) {
 }
 export function domain(w: World, g: Game, c: City) {
   const r = reach(g, c);
-  if (!c.outposts.length && influence(c) <= r) return territory(w, g, c);
+  if (!c.outposts.length && influence(c) <= r)
+    return territory(w, g, c, true).filter(
+      (j) => !peak(w.tiles[j]) || !!g.tiles[j] || !!g.roads[j],
+    );
   const owner = jurisdiction(w, g);
   const range = g.nations.some((n) => n.minor && n.cities.includes(c))
     ? r
@@ -511,6 +515,13 @@ export function growth(b: Book, p: number) {
   const [a, x, y] = b.balance.growth;
   return Math.ceil(a + x * p + y * p * p);
 }
+export function terraceFood(w: World, j: number) {
+  return Math.min(
+    mountainRules.maxFoodBonus,
+    getNeighbors(w, w.tiles[j]).filter((k) => peak(w.tiles[k])).length *
+      mountainRules.adjacentFood,
+  );
+}
 export function workedTiles(w: World, g: Game, b: Book, n: Nation, c: City) {
   const staff = workforce(c, b, g);
   const focus =
@@ -535,7 +546,7 @@ export function workedTiles(w: World, g: Game, b: Book, n: Nation, c: City) {
         (!broken(g, j, g.tiles[j]) && discovered(b, n, w.tiles[j].resource)
           ? y.gold
           : 0) +
-        (improvementAt(g, j) ? 4 : 0)
+        (improvementAt(g, j) === "I11" ? 24 : improvementAt(g, j) ? 4 : 0)
       );
     };
   const worked = [
@@ -543,7 +554,9 @@ export function workedTiles(w: World, g: Game, b: Book, n: Nation, c: City) {
     ...land
       .filter(
         (j) =>
-          j !== c.at && (c.management !== "Manual" || c.manual.includes(j)),
+          j !== c.at &&
+          g.tiles[j] !== "I19" &&
+          (c.management !== "Manual" || c.manual.includes(j)),
       )
       .map((j) => ({ j, score: rank(j) }))
       .sort((a, b) => b.score - a.score || a.j - b.j)
@@ -677,8 +690,11 @@ export function income(w: World, g: Game, b: Book, n: Nation, c: City) {
     if (o !== c)
       o.built.filter(ministry(g, b, n, o).full).forEach((id) => use(id, true));
   const localLuxury = new Set<string>();
+  for (const j of land) if (improvementAt(g, j) === "I19") use("I19");
   for (const j of worked) {
     const t = w.tiles[j];
+    if (g.tiles[j] === "I11" && !broken(g, j, "I11"))
+      add("Terrace adjacency", "Food", terraceFood(w, j));
     for (const [key, v] of Object.entries(getTileYields(t)))
       if (key !== "gold")
         add(t.terrain, key[0].toUpperCase() + key.slice(1), v);
@@ -1221,6 +1237,7 @@ export function issue(
   land = territory(w, g, c),
   b?: Book,
 ) {
+  if (peak(w.tiles[j]) && !["I11", "I19"].includes(d.id)) return L.land;
   if (!land.includes(j)) {
     const n = g.nations.find((n) => n.cities.includes(c));
     if (
@@ -1293,7 +1310,27 @@ export function issue(
   )
     return L.farm;
   if (["D19", "I8", "I21"].includes(id) && !forest(t)) return L.reserve;
-  if (["I11", "I19"].includes(id) && t.relief !== "Hills") return L.land;
+  if (
+    id === "I19" &&
+    (!peak(t) ||
+      g.roads[j] ||
+      tile.resource ||
+      near.some((x) => g.tiles[x.id] === "I19"))
+  )
+    return L.land;
+  if (
+    id === "I11" &&
+    (g.nations.find((o) => o.cities.includes(c))?.profile.ability !==
+      mountainRules.terraceAbility ||
+      (t.relief !== "Hills" &&
+        !(
+          peak(t) &&
+          !tile.resource &&
+          !g.roads[j] &&
+          near.some((x) => !water(x) && !peak(x))
+        )))
+  )
+    return L.land;
   if (id === "I20" && !near.some((a) => a.terrain === "Coast")) return L.coast;
   if (["I14", "I15", "I9", "I5", "I4"].includes(id) && !t.resource)
     return L.protected;

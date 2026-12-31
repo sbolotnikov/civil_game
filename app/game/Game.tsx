@@ -63,7 +63,7 @@ import { CombatReport } from "./CombatReport";
 import { level, promote, describe, terrain, percent } from "./tactics";
 import combat from "../../public/rules/combat.json";
 import { fight, posture } from "./battle";
-import { tunnelSites, tunnel } from "./tunnels";
+import { alpineSites, alpineBuild, tunnelSites, tunnel } from "./tunnels";
 import { reachable, itinerary, march, planRoute, issueMarch } from "./reach";
 import { useState, useEffect, useMemo, useRef } from "react";
 import Dexie, { Table } from "dexie";
@@ -1729,6 +1729,29 @@ function Match({
                           Borders and outposts guide
                         </a>
                       </small>
+                      {alpineSites(w, g, b, n, u).map(
+                        ({ j, d, bonus, locked }) => (
+                          <button
+                            key={d.id + "-" + j}
+                            disabled={locked}
+                            onClick={() =>
+                              act((a, c, v) => {
+                                alpineBuild(w, v, b, a, a.units[ui], j, d.id);
+                              })
+                            }
+                          >
+                            <img alt="" width="32" height="32" src={icon(d)} />
+                            {d.name} #{j}
+                            <small>
+                              {d.mods
+                                .map((m) => "+" + m.value + " " + m.key)
+                                .join(" / ")}
+                              {bonus ? " / +" + bonus + " adjacency Food" : ""}
+                              {d.cost ? " / " + d.cost + " gold" : ""}
+                            </small>
+                          </button>
+                        ),
+                      )}
                       {tunnelSites(w, g, b, n, u).map((site) => (
                         <button
                           key={site.j}
@@ -1739,6 +1762,12 @@ function Match({
                             })
                           }
                         >
+                          <img
+                            width="32"
+                            height="32"
+                            alt=""
+                            src="/game/Improvement/Tunnel.svg"
+                          />
                           {site.repair ? "Repair" : "Build"} railway tunnel #
                           {site.j} / {site.cost} gold{" "}
                           {site.repair ? "" : materials(b.by.A5).join(" + ")}
@@ -2006,21 +2035,23 @@ function Match({
                     {t.resource} · {n.stock[canonical(t.resource)] || 0}
                   </div>
                 )}
-                {land.includes(target) && target !== c.at && (
-                  <button
-                    disabled={
-                      !c.manual.includes(target) &&
-                      c.specialists + c.pins.length >= c.pop
-                    }
-                    onClick={() => act((a, s) => setWorker(s, target))}
-                  >
-                    {c.manual.includes(target)
-                      ? labelText("Remove priority")
-                      : worked.includes(target)
-                        ? labelText("Pin citizen")
-                        : labelText("Assign citizen")}
-                  </button>
-                )}
+                {land.includes(target) &&
+                  g.tiles[target] !== "I19" &&
+                  target !== c.at && (
+                    <button
+                      disabled={
+                        !c.manual.includes(target) &&
+                        c.specialists + c.pins.length >= c.pop
+                      }
+                      onClick={() => act((a, s) => setWorker(s, target))}
+                    >
+                      {c.manual.includes(target)
+                        ? labelText("Remove priority")
+                        : worked.includes(target)
+                          ? labelText("Pin citizen")
+                          : labelText("Assign citizen")}
+                    </button>
+                  )}
               </>
             )}
             <button onClick={() => go("Income")}>

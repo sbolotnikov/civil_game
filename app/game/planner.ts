@@ -394,7 +394,18 @@ function production(w: World, g: Game, b: Book, n: Nation, a: Assessment) {
                 ? 20
                 : 0;
       if (d.kind === "Unit") {
-        if (d.id === "U9" || d.id === "U11") {
+        if (d.id === "U7") {
+          if (
+            have("U7") ||
+            p.emergency ||
+            !n.known.includes("T61") ||
+            !getNeighbors(w, w.tiles[c.at]).some(
+              (j) => peak(w.tiles[j]) && !g.tiles[j] && !g.roads[j],
+            )
+          )
+            continue;
+          v = 80;
+        } else if (d.id === "U9" || d.id === "U11") {
           if (
             have(d.id) ||
             !fieldTargets(w, g, n, d.id === "U11").some((j) =>

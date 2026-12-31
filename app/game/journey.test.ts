@@ -1,3 +1,7 @@
+import { alpineAI, alpineBuild } from "./tunnels";
+import { income, workedTiles, issue } from "./engine";
+import { makeLane } from "./freight";
+import { transport, network } from "./transport";
 import { it, expect } from "vitest";
 import { generateWorld } from "../engine/generate";
 import { defaults } from "../engine/model";
@@ -176,4 +180,85 @@ it("recomputes rail arrival times and honors embarkation", () => {
   expect(planRoute(w, g, b, n, u, 525).reason).toContain("Sailing");
   n.known.push("T13");
   expect(planRoute(w, g, b, n, u, 525).reason).toBe("");
+});
+
+function slope() {
+  const a = setup(),
+    e = unit("U7", 520, b);
+  a.n.units.push(e);
+  a.n.known.push("T61");
+  a.n.stock.Iron = 5;
+  a.w.tiles[521].relief = "Mountains";
+  return { ...a, e };
+}
+it("resorts use Flight, exclude tunnels and add passive tourism and happiness", () => {
+  const { w, g, n, c, e } = slope();
+  const build = () => alpineBuild(w, g, b, n, e, 521, "I19");
+  expect(build()).toBe(false);
+  n.known.push("T71");
+  c.management = "Manual";
+  c.manual = [];
+  const before = income(w, g, b, n, c).y;
+  expect(build()).toBe(true);
+  const after = income(w, g, b, n, c).y;
+  expect(after.Tourism - before.Tourism).toBeCloseTo(5);
+  expect(after.Happiness - before.Happiness).toBeCloseTo(1);
+  expect(passable(w, n, b.by.U68, 521, g)).toBe(false);
+  e.mp = 3;
+  expect(tunnel(w, g, b, n, e, 521)).toBe(false);
+  expect(readGame(g, w, b).tiles[521]).toBe("I19");
+});
+it("Inca work terraces on slopes with bounded adjacency and no military access", () => {
+  const { w, g, n, c, e } = slope();
+  n.known.push("T30");
+  expect(alpineBuild(w, g, b, n, e, 521, "I11")).toBe(false);
+  n.profile.ability = "Andean";
+  w.tiles[521].relief = "Hills";
+  expect(issue(w, g, c, b.by.I11, 521)).toBe("");
+  w.tiles[521].relief = "Mountains";
+  expect(alpineAI(w, g, b, n, e)).toBe(true);
+  expect(g.tiles[521]).toBe("I11");
+  c.manual = [521];
+  c.management = "Manual";
+  expect(workedTiles(w, g, b, n, c).worked).toContain(521);
+  expect(
+    income(w, g, b, n, c).sources.find((s) => s.name === "Terrace adjacency")?.m
+      .value,
+  ).toBe(3);
+  expect(passable(w, n, b.by.U68, 521, g)).toBe(false);
+  expect(readGame(g, w, b).nations[0].profile.ability).toBe("Andean");
+});
+it("caravans and freight drop a damaged tunnel from cached routes", () => {
+  const { w, g, n, c, e } = slope();
+  const end = { ...c, at: 525 };
+  n.cities.push(end);
+  expect(alpineAI(w, g, b, n, e)).toBe(true);
+  const net = network(w, g, b, 0),
+    route = () =>
+      transport(w, g, b, 0, unit("U5", 520, b), c, end, 520, 525, false, net);
+  const lane = makeLane(w, g, b, 0, 0, 520, 525);
+  expect(lane.path).toContain(521);
+  expect(route().path).toContain(521);
+  g.damage["521:A5"] = { mode: "pillaged", hp: 0 };
+  expect(route().path).toEqual([]);
+  expect(makeLane(w, g, b, 0, 0, 520, 525, lane).path).toEqual([]);
+  e.mp = 2;
+  expect(alpineAI(w, g, b, n, e)).toBe(true);
+  expect(route().path).toContain(521);
+});
+
+it("rejects dead ends and opens a surveyed ridge segment by segment", () => {
+  const { w, g, n, e } = slope();
+  n.seen = [520, 521, 522];
+  w.tiles[522].relief = "Mountains";
+  expect(tunnel(w, g, b, n, e, 521)).toBe(false);
+  n.seen.push(523);
+  expect(tunnel(w, g, b, n, e, 521)).toBe(true);
+  expect(passable(w, n, b.by.U68, 522, g)).toBe(false);
+  e.mp = 3;
+  expect(move(w, g, b, n, e, 521)).toBe(true);
+  e.mp = 3;
+  expect(tunnel(w, g, b, n, e, 522)).toBe(true);
+  expect(planRoute(w, g, b, n, n.units[0], 523).path).toEqual([521, 522, 523]);
+  expect(readGame(g, w, b).roads[522]).toBe("A5");
 });

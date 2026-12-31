@@ -567,11 +567,15 @@ export function TileInfo({
       <TileDamage w={w} g={g} b={b} j={j} />
       {peak(t) && (
         <small>
-          {g.roads[j] === "A5"
-            ? broken(g, j, "A5")
-              ? "Tunnel damaged. Repair with an adjacent Engineer."
-              : "Railway tunnel / Open"
-            : "Build a tunnel from an adjacent land tile with an Engineer after Railroads."}
+          {g.tiles[j] === "I19"
+            ? "Resort benefits apply automatically. No land passage."
+            : g.tiles[j] === "I11"
+              ? "Assign a citizen to work these terraces. No land passage."
+              : g.roads[j] === "A5"
+                ? broken(g, j, "A5")
+                  ? "Tunnel damaged. Repair with an adjacent Engineer."
+                  : "Railway tunnel / Open"
+                : "Build a tunnel from an adjacent land tile with an Engineer after Railroads."}
         </small>
       )}
       {g.roads[j] && !broken(g, j, g.roads[j]) && (

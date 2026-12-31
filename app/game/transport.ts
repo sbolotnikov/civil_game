@@ -4,7 +4,7 @@ import { domain, type City, type Game, type Unit } from "./engine";
 import type { Book } from "./rules";
 import { agreements } from "./diplomacy";
 import { authorized } from "./freight";
-import { online, broken } from "./condition";
+import { online, broken, roadAt } from "./condition";
 import { travelCost } from "./routes";
 import { movement, allowance } from "./tactics";
 import cfg from "../../public/rules/caravans.json";
@@ -120,7 +120,7 @@ export function transport(
           net.closed.has(k)
         )) ||
       net.block.has(j) ||
-      peak(t)
+      (peak(t) && roadAt(g, j) !== "A5")
     )
       return Infinity;
     if (water(t))
@@ -129,8 +129,12 @@ export function transport(
     return movement(w, g, b, unit, j).cost;
   };
   const cacheKey = [u.id, start, goal, safe, sail, deep, retreat].join("/");
+  const cached = net.paths.get(cacheKey);
   const path =
-    net.paths.get(cacheKey) ??
+    (cached?.length &&
+    cached.every((j, i) => !i || Number.isFinite(cost(j, cached[i - 1])))
+      ? cached
+      : undefined) ??
     (start === goal
       ? [start]
       : findPath(

@@ -116,7 +116,8 @@ export function StaffMap({
   const plus = !!slot && available > 0 && slot.count < slot.limit;
   const manual = c.management === "Manual",
     working = c.manual.includes(current);
-  const tileAction = current !== c.at && (pins || available > 0);
+  const tileAction =
+    g.tiles[current] !== "I19" && current !== c.at && (pins || available > 0);
   const tileLabel = pins
     ? W.unpin
     : manual

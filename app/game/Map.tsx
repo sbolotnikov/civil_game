@@ -368,6 +368,8 @@ export function Board({
           }
           if (layers.roads && (g.roads[j] || hubs.has(j)))
             drawRoutes(ctx, w, g, j, x, y, seen);
+          if (layers.roads && peak(w.tiles[j]) && g.roads[j] === "A5")
+            paint("/game/Improvement/Tunnel.svg", x, y, 1.22);
           if (layers.improvements && g.tiles[j]) {
             const src = icon(b.by[g.tiles[j]]);
             if (

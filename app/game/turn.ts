@@ -1,3 +1,4 @@
+import { alpineAI } from "./tunnels";
 import { continueOrders } from "./reach";
 import { modernizeVeteran, stageSupport } from "./fieldOrders";
 import { battery } from "./tactical";
@@ -183,6 +184,7 @@ function auto(w: World, g: Game, b: Book, n: Nation) {
     ) {
       visited.add(u.at);
 
+      if (alpineAI(w, g, b, n, u)) break;
       if (aiAction(w, g, b, n, u) && !u.struck) break;
       if (n.war.length && condemn(g, b, n, u)) break;
       if (b.by[u.id].domain === "Faith") {

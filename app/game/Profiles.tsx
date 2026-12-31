@@ -63,6 +63,16 @@ const presets: Identity[] = [
     secondary: "expansion",
     style: "Balanced",
   },
+  {
+    name: "Inca",
+    leader: "Pachacuti",
+    color: "#f4b643",
+    flag: "Inti",
+    primary: "expansion",
+    secondary: "industry",
+    style: "Balanced",
+    ability: "Andean",
+  },
 ];
 export function Setup({
   fresh = false,
@@ -105,6 +115,7 @@ export function Setup({
       .map((n, i) => {
         const f = g.diplomacy.factions[n.factionId];
         return {
+          ability: i ? undefined : n.profile.ability,
           name: i ? "Rival " + i : n.name,
           leader: i ? "" : (f.leader ?? ""),
           color: i ? presets[i].color : f.color,
@@ -184,7 +195,9 @@ export function Setup({
         <select
           aria-label="Civilization preset"
           value=""
-          onChange={(e) => patch(presets[Number(e.target.value)])}
+          onChange={(e) =>
+            patch({ ability: undefined, ...presets[Number(e.target.value)] })
+          }
         >
           <option disabled value="">
             Choose a preset
@@ -195,6 +208,12 @@ export function Setup({
             </option>
           ))}
         </select>
+        {x.ability === "Andean" && (
+          <small>
+            Andean farming / Terrace Farms on hills and mountain slopes after
+            Advanced Agriculture.
+          </small>
+        )}
         {(["name", "leader", "flag", "color"] as const).map((k) => (
           <label key={k}>
             {k}{" "}

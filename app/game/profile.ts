@@ -36,6 +36,7 @@ export const profile = z
     primary: z.enum(focuses),
     secondary: z.enum(focuses),
     behavior: z.record(z.enum(behavior), scale),
+    ability: z.string().optional(),
     style: z.enum(["Balanced", "Bold", "Cautious", "Cooperative"]),
     objective: z.string(),
     since: z.number().int(),
@@ -55,7 +56,10 @@ export const profile = z
   })
   .refine((p) => p.primary !== p.secondary);
 export type Profile = z.infer<typeof profile>;
-export type Identity = Pick<Profile, "primary" | "secondary" | "style"> & {
+export type Identity = Pick<
+  Profile,
+  "primary" | "secondary" | "style" | "ability"
+> & {
   name: string;
   leader: string;
   color: string;
@@ -89,6 +93,7 @@ export function create(
     Object.assign(traits, { trust: 85, loyalty: 90, aggression: 20 });
   return profile.parse({
     version: 1,
+    ability: choice?.ability,
     primary: choice?.primary ?? primary,
     secondary: choice?.secondary ?? secondary,
     behavior: traits,

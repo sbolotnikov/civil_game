@@ -204,7 +204,7 @@
     "kind": "Improvement",
     "name": "Terrace Farm",
     "cost": 0,
-    "info": "+2 Food on Hills",
+    "info": "Inca hills and fertile mountain slopes. Work for +2 Food and +1 per neighboring mountain (up to +3).",
     "era": 0,
     "requires": [
       "T30"
@@ -358,16 +358,21 @@
     "kind": "Improvement",
     "name": "Ski Resort",
     "cost": 0,
-    "info": "+5 Tourism",
+    "info": "Mountain only. +5 Tourism and +1 Happiness for the city. No adjacent resorts.",
     "era": 0,
     "requires": [
-      "T65"
+      "T71"
     ],
     "mods": [
       {
         "key": "Tourism",
         "op": "+",
         "value": 5
+      },
+      {
+        "key": "Happiness",
+        "op": "+",
+        "value": 1
       }
     ]
   },

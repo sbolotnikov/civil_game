@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100" stroke="#243442" stroke-linejoin="round" stroke-linecap="round" stroke-width="3">
+<title>Mountain railway tunnel</title><metadata>selection: lantern glow; duration: 900ms; autoplay: false</metadata>
+<path fill="#687e89" d="M4 73 18 32l11 6L47 6l15 20 8-7 26 54Z"/>
+<path fill="#d6eef2" d="M30 35 47 6l15 20 8-7 13 27-14-14-7 7-14-15-6 13-4-7Z"/>
+<path fill="#b49471" d="M15 77V56a35 32 0 0 1 70 0v21Z"/>
+<path fill="#142638" d="M27 77V56a23 22 0 0 1 46 0v21"/>
+<path fill="#ead1a0" d="m42 24 16 0-3 13H45Z"/>
+<path fill="none" d="m23 36 10 8m44-8-10 8M15 53h12m46 0h12M15 65h12m46 0h12"/>
+<path stroke="#563c33" stroke-width="6" d="M37 66h26M30 75h40M21 86h58"/>
+<path stroke-width="7" d="M45 59 20 94m35-35 25 35"/><path stroke="#d2e5e8" d="M45 59 20 94m35-35 25 35"/>
+<circle cx="50" cy="47" r="6" fill="#ffcb52" stroke="#965227"/><circle cx="50" cy="46" r="3" fill="#fff7c9" stroke="none"/></svg>
