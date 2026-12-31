@@ -1,3 +1,4 @@
+import { course, sailed, spacecraft, atlas } from "./voyages";
 import { siteReward } from "./exploration";
 import { branch, difficult, cavalry } from "./cavalry";
 import { advanced } from "./worship";
@@ -445,6 +446,9 @@ function production(w: World, g: Game, b: Book, n: Nation, a: Assessment) {
           )
             continue;
           v = n.profile.primary === "commerce" ? 95 : 62;
+        } else if (spacecraft(d.id) && !atlas(g) && d.id !== "U67") {
+          if (have(d.id)) continue;
+          v = 142;
         } else if (d.id === "U67") {
           if (have(d.id)) continue;
           v = 150;
@@ -897,6 +901,8 @@ export function explore(
   if (worker && !project) return false;
   if (project && project.j === u.at && build(w, g, b, n, u, b.by[project.id]))
     return true;
+  const sailing =
+    w.wrapX && b.by[u.id].domain === "Sea" && !n.minor && !sailed(g, n);
   const frontier = (j: number) =>
     getNeighbors(w, w.tiles[j]).filter((x) => !a.seen.has(x)).length;
   const rank = near
@@ -904,7 +910,7 @@ export function explore(
     .map((j) => {
       const t = w.tiles[j],
         seen = a.seen.has(j);
-      let v = frontier(j) * 4;
+      let v = frontier(j) * 4 + (sailing ? course(w, n, u, j) : 0);
       if (
         seen &&
         siteReward(t.resource) &&
@@ -913,16 +919,16 @@ export function explore(
       )
         v += 30;
       if (branch(u.id) && difficult(t)) v -= branch(u.id) === "light" ? 2 : 8;
-      const goal = site ?? u.assignment?.target;
+      const goal = sailing ? undefined : (site ?? u.assignment?.target);
       if (goal !== undefined) v -= dist(w, j, goal) * (settler ? 28 : 12);
       if (project) v -= dist(w, project.j, j) * 30;
       else if (settler) {
         v += Math.min(5, ...n.cities.map((c) => dist(w, c.at, j))) * 12;
-        if (seen && !water(t) && !peak(t))
+        if ((seen || atlas(g)) && !water(t) && !peak(t))
           v +=
             getTileYields(t).food * 2 +
             Number(fresh(w, t)) * 4 +
-            Number(discovered(b, n, t.resource) && !!t.resource) * 3;
+            Number(seen && discovered(b, n, t.resource) && !!t.resource) * 3;
       } else if (
         u.id === "U1" &&
         seen &&
@@ -931,14 +937,18 @@ export function explore(
         !g.deposits[j]
       )
         v += 14;
-      else if (military(b.by[u.id]) && a.army <= n.cities.length)
+      else if (!sailing && military(b.by[u.id]) && a.army <= n.cities.length)
         v -= Math.max(0, dist(w, j, a.home) - 3) * 30;
       if (a.enemies.some((x) => dist(w, x.at, j) <= 2)) v -= 40;
       return { j, v };
     })
     .sort((x, y) => y.v - x.v || ((x.j + g.turn) % 13) - ((y.j + g.turn) % 13));
   if (!rank.length) return false;
-  if (military(b.by[u.id]) && (u.assignment?.target === u.at || !rank[0].v))
+  if (
+    !sailing &&
+    military(b.by[u.id]) &&
+    (u.assignment?.target === u.at || !rank[0].v)
+  )
     return false;
   const ok = move(w, g, b, n, u, rank[0].j);
   if (ok) for (const j of getNeighbors(w, w.tiles[u.at])) a.seen.add(j);

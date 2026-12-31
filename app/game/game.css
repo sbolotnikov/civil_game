@@ -2731,3 +2731,11 @@
 .map-treaty article input[type="number"] {
   width: 105px;
 }
+
+.global-history .lineup img {
+  width: 44px;
+  height: 44px;
+}
+.global-history strong {
+  color: #ffda85;
+}

@@ -158,6 +158,7 @@ export function draw(
   x1: number,
   y1: number,
   R: number,
+  surveyed?: ReadonlySet<number>,
 ) {
   const has = (i: number) => o.includes(i),
     fine = R >= 12 && !m;
@@ -297,6 +298,7 @@ export function draw(
   }
   // Paint symbols last so tall foreground relief cannot cover neighboring markers.
   for (const { x, y, t } of cells) {
+    if (surveyed && !surveyed.has(t.id)) continue;
     c.save();
     c.translate(x, y);
     const group = commodity(t.resource)?.category;

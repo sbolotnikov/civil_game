@@ -1,3 +1,4 @@
+import { atlas } from "./voyages";
 import { destinations } from "./heritage";
 import { commandRadius, covers } from "./formations";
 import { activeTrip } from "./tradeJourneys";
@@ -137,6 +138,8 @@ export function Board({
         t = center.y - H / 2 / z;
       ctx.scale(z * dpr, z * dpr);
       ctx.translate(-l, -t);
+      const seen = new Set(g.nations[0].seen),
+        charted = !!atlas(g);
       draw(
         ctx,
         w,
@@ -154,9 +157,9 @@ export function Board({
         l + W / z,
         t + H / z,
         z,
+        seen,
       );
       const hubs = new Set(g.nations.flatMap((n) => n.cities.map((c) => c.at))),
-        seen = new Set(g.nations[0].seen),
         borders = new Map<number, string>();
       g.nations.forEach((n, k) =>
         n.cities.forEach((c) =>
@@ -289,7 +292,11 @@ export function Board({
           if (j < 0) continue;
           hex(ctx, x, y, 1.01);
           if (!seen.has(j)) {
-            ctx.fillStyle = (r + col) % 2 ? "#122737" : "#142b3b";
+            ctx.fillStyle = charted
+              ? "#10263945"
+              : (r + col) % 2
+                ? "#122737"
+                : "#142b3b";
             ctx.fill();
             continue;
           }

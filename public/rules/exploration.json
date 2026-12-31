@@ -11,5 +11,22 @@
     "Culture": 20,
     "Science": 10
   },
-  "cityState": 18
+  "cityState": 18,
+  "firstVoyage": {
+    "Gold": 150,
+    "Culture": 60
+  },
+  "laterVoyage": {
+    "Gold": 40,
+    "Culture": 15
+  },
+  "spacecraft": [
+    "U65",
+    "U66",
+    "U67"
+  ],
+  "spaceflight": {
+    "Gold": 300,
+    "Science": 250
+  }
 }

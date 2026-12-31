@@ -116,6 +116,14 @@ export function readGame(raw: unknown, w: World, b: Book): Game {
       resolve: natural.max(100).default(100),
       training: str.default(""),
       // Legacy group links are stripped. Friendly stacks are legal deployment cells.
+      voyage: z
+        .object({
+          owner: str,
+          at: place,
+          sheet: num.int(),
+          track: z.record(z.string().regex(/^\d+$/), num.int()),
+        })
+        .optional(),
       journey: z
         .object({ to: place, paused: z.string().default("") })
         .optional(),
@@ -133,6 +141,7 @@ export function readGame(raw: unknown, w: World, b: Book): Game {
     })
     .transform((x) => ({
       ...x,
+      voyage: x.voyage,
       journey: x.journey,
       alignment: x.alignment,
       assignment: x.assignment,

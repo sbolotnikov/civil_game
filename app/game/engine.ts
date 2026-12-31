@@ -1,3 +1,4 @@
+import { type Voyage, launched, sail } from "./voyages";
 import mountainRules from "../../public/rules/mountains.json";
 import { cavalry, branch } from "./cavalry";
 import { online } from "./condition";
@@ -124,6 +125,7 @@ export function unit(id: string, at: number, b: Book) {
         }
       | undefined,
 
+    voyage: undefined as Voyage | undefined,
     journey: undefined as { to: number; paused: string } | undefined,
     training: "",
     supportTurn: 0,
@@ -1462,6 +1464,7 @@ export function finish(w: World, g: Game, b: Book, n: Nation, c: City, d: Def) {
   }
   if (institutions.includes(d.id) || d.id === "D5") remember(g, b, n, c);
   consume(n, d);
+  launched(g, n, d.id);
   c.history.push(g.turn + " · " + d.name);
   if (n === g.nations[0]) g.log.push(c.name + " · " + d.name);
   return true;
@@ -1500,6 +1503,7 @@ export function walk(
   const { cost } = movement(w, g, b, u, j);
   const from = u.at;
   const left = Math.max(0, Math.round((u.mp - cost) * 100) / 100);
+  sail(w, g, b, n, u, j);
   u.at = j;
   u.stance = "ready";
   u.mp = left;

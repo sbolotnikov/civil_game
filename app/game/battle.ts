@@ -1,3 +1,4 @@
+import { sail } from "./voyages";
 import { tactics } from "./tactical";
 import { civilian, detain } from "./captives";
 import { commandMods, leadership, commander } from "./formations";
@@ -482,6 +483,7 @@ export function fight(
     defender.xp += config.defenseXP + Number(enemy.cards.includes("P16"));
   let outcome = "";
   if (p.seize) {
+    sail(w, g, b, n, u, j);
     u.at = j;
     const count = detain(w, g, b, n, enemy, j);
     outcome = "Captured " + count + " civilian" + (count === 1 ? "" : "s");
@@ -515,6 +517,7 @@ export function fight(
       enemy.cities.splice(enemy.cities.indexOf(city), 1);
       n.cities.push(city);
       if (!occupy && damage > 0) leadership(n, u, b, undefined, true);
+      sail(w, g, b, n, u, j);
       u.at = j;
       detain(w, g, b, n, enemy, j);
       for (const x of enemy.units)

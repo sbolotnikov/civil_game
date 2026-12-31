@@ -1,3 +1,4 @@
+import { atlas, milestones, voyageHint } from "./voyages";
 import { purchase, quote, faithPermit, sell, sale, funds } from "./treasury";
 import { retirementLock } from "./progression";
 import { Finder, surveyDeposits } from "./Finder";
@@ -725,6 +726,10 @@ function Match({
     mark(v.turn === g.turn ? task : undefined);
     if (v.turn !== g.turn) reviewing(false);
     if (active && !v.nations[0].units.includes(active)) pick(-1);
+    const news = v.log
+      .slice(g.log.length)
+      .filter((line) => line.startsWith("World history /"));
+    if (news.length) say(news.join(" | "));
     set(v);
   }
   function reset(v: Game) {
@@ -1461,6 +1466,9 @@ function Match({
                     <GameIcon src={icon(b.by[u.id], u.person)} alt="" />
                     <strong>{b.by[u.id].name}</strong>
                   </div>
+                  {b.by[u.id].domain === "Sea" && (
+                    <small>{voyageHint(w, g, n, u)}</small>
+                  )}
                   <small>
                     ♥ {u.hp}/100 · {tr("movement")} {u.mp}/
                     {allowance(b.by[u.id], n)} {labelText("· XP")} {u.xp}{" "}
@@ -2689,6 +2697,34 @@ function Match({
           )}
           {tab === "World" && (
             <>
+              <article className="global-history">
+                <h3>World exploration</h3>
+                <p>
+                  {w.wrapX
+                    ? "Circumnavigation / Complete a continuous ocean loop with one ship."
+                    : "Circumnavigation unavailable on this unwrapped map."}
+                </p>
+                <p>
+                  {atlas(g)
+                    ? "Orbital charts active / Explore locally for resources and intelligence."
+                    : "First spaceflight / Complete a Cargo Spacecraft, Orbital Explorer or Colony Ship to chart the world."}
+                </p>
+                {milestones(g).map((x) => (
+                  <div className="lineup" key={x.title + x.by}>
+                    <GameIcon
+                      src={icon(
+                        b.by[x.title === "First spaceflight" ? "U65" : "U54"],
+                      )}
+                      alt=""
+                    />
+                    <strong>{x.title}</strong> Turn {x.turn} /{" "}
+                    {hasContact(g, n.factionId, x.by)
+                      ? g.diplomacy.factions[x.by]?.name
+                      : "Unmet civilization"}{" "}
+                    / {x.reward}
+                  </div>
+                ))}
+              </article>
               <Strategy g={g} b={b} />
               <Overview w={w} g={g} b={b} />
               <Communities g={g} w={w} b={b} play={play} />

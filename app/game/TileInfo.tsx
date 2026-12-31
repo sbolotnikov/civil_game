@@ -1,3 +1,5 @@
+import { geography } from "./voyages";
+import { sight } from "./architecture";
 import { discoveryText } from "./exploration";
 import { personName } from "./heritage";
 import { WorshipPanel } from "./WorshipPanel";
@@ -104,6 +106,18 @@ export function TileInfo({
       ×
     </button>
   );
+  const chart = !visible && geography(w, g, n, j);
+  if (chart)
+    return (
+      <section className="tile-info">
+        {exit}
+        <strong>Orbital chart / #{j}</strong>
+        <p>
+          {chart.terrain} / {chart.relief} / {chart.biome}
+        </p>
+        <small>Terrain only. Explore locally to survey this hex.</small>
+      </section>
+    );
   if (!visible)
     return (
       <section className="tile-info">
@@ -133,8 +147,11 @@ export function TileInfo({
           ? district.id === d.id
           : site?.city.sites[d.id] == null && site?.city.plans[d.id] == null);
   const contents = site?.city.built.map((id) => b.by[id]).filter(inside) ?? [];
+  const present = sight(w, g, b).has(j);
   const units = g.nations.flatMap((o) =>
-    o.units.flatMap((u, i) => (u.at === j ? [{ o, u, i }] : [])),
+    o !== n && !present
+      ? []
+      : o.units.flatMap((u, i) => (u.at === j ? [{ o, u, i }] : [])),
   );
   const siteOwner = site && g.nations.find((o) => o.cities.includes(site.city));
   const siteAccent =

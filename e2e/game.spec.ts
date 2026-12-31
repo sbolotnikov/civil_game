@@ -1479,3 +1479,57 @@ test("exchange capitals and accept a museum counteroffer in diplomacy", async ({
   expect(copy.heritage.works[id].building).toBe("B13");
   expect(copy.nations[0].gold + copy.nations[1].gold).toBe(2000);
 });
+
+test("first spacecraft produces a terrain-only orbital chart", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.locator(".game-start").click();
+  const game = page.locator(".empires"),
+    tab = (x: string) =>
+      game.locator(".tabs").getByText(x, { exact: true }).click();
+  await tab("Game");
+  const wait = page.waitForEvent("download");
+  await game.getByText("Download game", { exact: true }).click();
+  const s = JSON.parse(await readFile(await (await wait).path(), "utf8")),
+    n = s.g.nations[0],
+    at = n.cities[0].at;
+  n.gold = 20000;
+  n.known = ["T24", "T25", "T105"];
+  n.stock.Titanium = 5;
+  n.stock.Silicon = 5;
+  const j = at + 4;
+  n.seen = n.seen.filter((i: number) => i !== j);
+  s.world.tiles[j].resource = "Iron";
+  s.id = mapId(s.world);
+  await game
+    .locator("input[type=file]")
+    .first()
+    .setInputFiles({
+      name: "flight.json",
+      mimeType: "application/json",
+      buffer: Buffer.from(JSON.stringify(s)),
+    });
+  await tab("Build");
+  await game.getByRole("button", { name: "Units", exact: true }).click();
+  const card = game
+    .locator(".cards article")
+    .filter({ hasText: "Cargo Spacecraft" })
+    .first();
+  await card.getByRole("button", { name: /Buy .*Gold/ }).click();
+  await tab("World");
+  await expect(game.locator(".global-history")).toContainText(
+    "First spaceflight",
+  );
+  await expect(game.locator(".global-history")).toContainText(
+    "Orbital charts active",
+  );
+  await tab("Map");
+  const canvas = game.locator(".board canvas"),
+    rect = (await canvas.boundingBox())!;
+  await canvas.click({
+    position: { x: rect.width / 2 + 305, y: rect.height / 2 },
+  });
+  await expect(game.locator(".tile-info")).toContainText("Orbital chart");
+  await expect(game.locator(".tile-info")).not.toContainText("Iron");
+});

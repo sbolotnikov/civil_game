@@ -198,3 +198,15 @@ Open **Trade Great Works** in the same panel or choose a partner in Culture. Che
 Each received work needs a compatible slot at an operating venue. Swaps can reuse slots that both sides vacate. Works on loan must return first. Offers reserve no funds or exhibits. The game checks availability again on acceptance and records the exchange in each work's history. War cancels outstanding proposals and an embargo blocks museum trading.
 
 Price alone cannot buy every collection. A civilization may protect a sacred national work, rare historical artifact or themed collection. Try a different work or offer a comparable piece. A cultural agreement can support exhibitions even when permanent transfer is unattractive.
+
+## Global exploration
+
+**Circumnavigation** is available on horizontally wrapping worlds. Select a ship to see the number of different map columns it has visited. Sail east or west until that same ship returns to a water hex anywhere on its route after going all the way around the world. A detour or a pause is fine. Simply crossing the map seam, sailing back and forth, or reaching the original longitude at a different latitude does not close the loop. Embarked land units do not qualify. The ship's route survives saving. On older saves, tracking begins with the next naval step.
+
+The first civilization to complete the voyage earns 150 Gold and 60 Culture. Later civilizations receive 40 Gold and 15 Culture once each. No combat modifiers are awarded.
+
+**First spaceflight** occurs when a civilization finishes a Cargo Spacecraft (Orbital Industry), Orbital Explorer or Colony Ship, including a successful instant purchase. Research alone does not launch a craft. The first launch earns 300 Gold and 250 Science and immediately shares a terrain chart with every civilization. Legacy saves begin tracking successful launches when play resumes.
+
+The chart shows land, water and relief. Select a dimmed tile to inspect its terrain and biome. Field exploration is still required for resources, natural wonders, contacts and automatic travel. Resource technology requirements and local military sight remain in force.
+
+Find achievements in **World ? World exploration** and announcements in the Chronicle. Unmet nations remain anonymous until contact. Reward amounts and qualifying spacecraft are configured in public/rules/exploration.json.
