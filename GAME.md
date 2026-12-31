@@ -186,3 +186,15 @@ Select the Inca preset in civilization setup for the Andean ability. Changing th
 Pick the numbered site in the unit panel. Workers spend one charge. Engineers spend their remaining moves. Mountains with resources, wonders or parks are protected. Each peak can hold one project. Only a working tunnel lets land units cross. Inspect a damaged crossing and move an Engineer alongside to repair it.
 
 Rules live in public/rules/Improvement.json (base yields and unlocks), mountains.json (ability and adjacency), and Road.json (rail cost and speed). Replace the transparent 100 by 100 artwork in public/game/Improvement using I11.svg, I19.svg or Tunnel.svg.
+
+## Capital maps and cultural diplomacy
+
+In **World**, select a civilization in Diplomacy after meeting it. At peace you can **Reveal Capital** to share your location, **Request capital** for theirs, or **Exchange capitals** to propose both. The other side can decline. Trust, diplomatic agreements, grievances and the leader's caution influence the answer. AI leaders may also invite you after first contact. Respond at the top of Diplomacy within six turns.
+
+An accepted map charts the city and its six neighboring hexes. Resource unlocks still apply. There is no continuing surveillance. Use **Locate** to center the map on an explored capital. If a capital moves, the old site stays explored. A proposal covering that site expires and you can request a fresh map.
+
+Open **Trade Great Works** in the same panel or choose a partner in Culture. Check works on your side to offer them, the other side to request them, or both for a swap. Set Gold to zero for a gift, a request or a straight swap. Positive amounts are collected and negative amounts are paid. Review any counteroffer and select **Use counteroffer** before confirming.
+
+Each received work needs a compatible slot at an operating venue. Swaps can reuse slots that both sides vacate. Works on loan must return first. Offers reserve no funds or exhibits. The game checks availability again on acceptance and records the exchange in each work's history. War cancels outstanding proposals and an embargo blocks museum trading.
+
+Price alone cannot buy every collection. A civilization may protect a sacred national work, rare historical artifact or themed collection. Try a different work or offer a comparable piece. A cultural agreement can support exhibitions even when permanent transfer is unattractive.

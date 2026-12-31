@@ -538,6 +538,15 @@ export function formal(
     for (const t of agreements(g, a, b))
       if (t.kind === "ceasefire") t.status = "fulfilled";
   r.state = state;
+  if (state === "war") {
+    const between = (x: { from: number; to: number }) => {
+      const ids = [g.nations[x.from]?.factionId, g.nations[x.to]?.factionId];
+      return ids.includes(a) && ids.includes(b);
+    };
+    for (const table of [db.office.maps, db.office.art])
+      for (const [k, x] of Object.entries(table))
+        if (between(x)) delete table[k];
+  }
   sync(g, r);
   const done = emit(g, r, a, b, state);
   if (done && state === "war" && !response)

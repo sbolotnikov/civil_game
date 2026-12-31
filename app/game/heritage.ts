@@ -22,7 +22,7 @@ import {
 } from "./engine";
 import type { Book } from "./rules";
 import { sharedAccess } from "./contacts";
-import { agreements, known, record } from "./diplomacy";
+import { agreements, known, record, relation, attitude } from "./diplomacy";
 export const { roles, people, relics } = config;
 export const personName = (b: Book, u: Unit) =>
   u.person
@@ -517,6 +517,12 @@ export function curate(g: Game, i: number, b: Book = standard) {
 }
 
 function access(g: Game, i: number, j: number) {
+  if (
+    !g.nations[i]?.cities.length ||
+    !g.nations[j]?.cities.length ||
+    g.nations[j].war.includes(i)
+  )
+    return;
   const a = g.nations[i].factionId,
     b = g.nations[j].factionId;
   if (
@@ -536,54 +542,37 @@ export function exchange(
   j: number,
   key: string,
   other: string,
+  b: Book = standard,
 ) {
   const h = g.heritage,
     x = h.works[key],
-    y = h.works[other],
     terms = access(g, i, j);
   if (g.winner || !terms || !x || x.owner !== i || x.guest !== undefined)
     return false;
   const loan = other === "loan",
     gift = other === "return";
-  if (loan) {
-    if (
-      !terms.culturalExchange ||
-      !h.rules.exhibitions ||
-      !g.nations[j].cities.some((c) =>
-        venues(g.nations[j], c).some(
-          (v) =>
-            accepts(v.type, x) && collection(g, c, v.id).length < v.capacity,
-        ),
-      )
-    )
+  if (!loan && !gift) {
+    if (!terms.culturalExchange && !terms.commerce.some((l) => l.connected))
       return false;
+    return completeArt(g, b, i, j, [key], [other], 0);
+  }
+  if (g.diplomacy.factions[g.nations[j].factionId].controller === "human")
+    return false;
+  const dest = placements(g, b, j, [key], [])?.[0];
+  if (!dest || appraisal(g, i, j, [key], []).reason) return false;
+  if (loan) {
+    if (!terms.culturalExchange || !h.rules.exhibitions) return false;
     x.guest = j;
     x.until = g.turn + 10;
     metric(h, "loans");
   } else {
-    if (!h.rules.trading || !g.commerce.rules.international) return false;
-    if (gift) {
-      if (x.origin !== j) return false;
-    } else {
-      if (
-        !y ||
-        y.owner !== j ||
-        y.guest !== undefined ||
-        (!terms.culturalExchange && !terms.commerce.some((l) => l.connected))
-      )
-        return false;
-      const value = (z: Work) =>
-        config.yields[z.role as keyof typeof config.yields][1] +
-        Number(z.city !== undefined && z.owner === j);
-      if (value(x) < value(y) && !terms.culturalExchange) return false;
-      store(y);
-      y.owner = i;
-      y.history.push(g.turn + " / " + g.nations[i].name);
-    }
+    if (!h.rules.trading || !g.commerce.rules.international || x.origin !== j)
+      return false;
     x.owner = j;
-    metric(h, gift ? "returns" : "swaps");
+    metric(h, "returns");
   }
-  store(x);
+  x.city = dest.city;
+  x.building = dest.building;
   x.history.push(g.turn + " / " + (loan ? "Loan to " : "") + g.nations[j].name);
   record(g, g.nations[i].factionId, g.nations[j].factionId, "adjustment", {
     source: key + "-" + other + "-" + g.turn,
@@ -591,7 +580,11 @@ export function exchange(
     delta: { trust: gift ? 6 : 2 },
   });
   notify(g, j, x.title + (loan ? " on exhibition" : " acquired"));
-  if (j) curate(g, j);
+  notify(
+    g,
+    i,
+    x.title + (loan ? " loaned to " : " returned to ") + g.nations[j].name,
+  );
   return true;
 }
 export function fieldTargets(w: World, g: Game, n: Nation, park: boolean) {
@@ -1047,7 +1040,7 @@ export function cultureTurn(w: World, g: Game, b: Book, pilot = false) {
       );
       if (spare)
         for (const [j, o] of g.nations.entries()) {
-          if ((!j && !pilot) || i === j || !o.cities.length) continue;
+          if (i === j || !o.cities.length || o.minor) continue;
           const swap = Object.entries(h.works).find(
             ([, x]) =>
               x.owner === j &&
@@ -1062,7 +1055,17 @@ export function cultureTurn(w: World, g: Game, b: Book, pilot = false) {
                 ),
               ),
           );
-          if (exchange(g, i, j, spare[0], swap?.[0] || "loan")) {
+          if (!j && !pilot) {
+            if (
+              swap &&
+              access(g, i, j)?.culturalExchange &&
+              !appraisal(g, j, i, [swap[0]], [spare[0]]).reason &&
+              offerArt(g, b, i, j, [spare[0]], [swap[0]], 0)
+            )
+              break;
+            continue;
+          }
+          if (exchange(g, i, j, spare[0], swap?.[0] || "loan", b)) {
             curate(g, i, b);
             break;
           }
@@ -1447,42 +1450,302 @@ export function artPartners(g: Game) {
 export function artPrice(x: Work) {
   return 10 * returnsFor(x).reduce((sum, k) => sum + k, 0);
 }
-export function artQuote(g: Game, j: number, give: string[], take: string[]) {
+// Match restricted slots before flexible ones, reassigning earlier matches if needed.
+// Both parties release their outgoing slots in the same hypothetical transaction.
+function placements(
+  g: Game,
+  b: Book,
+  i: number,
+  incoming: string[],
+  outgoing: string[],
+) {
+  const n = g.nations[i],
+    works = g.heritage.works,
+    leaving = new Set(outgoing.map((k) => works[k]));
+  const slots = n.cities
+    .flatMap((c) =>
+      venues(n, c).flatMap((v) => {
+        if (!operational(g, b, n, c, v.id) || !online(g, b, c, v.id)) return [];
+        const used = collection(g, c, v.id).filter(
+          (x) => !leaving.has(x),
+        ).length;
+        return Array.from({ length: Math.max(0, v.capacity - used) }, () => ({
+          at: c.at,
+          id: v.id,
+          type: v.type,
+        }));
+      }),
+    )
+    .sort((a, z) => Number(a.type === "Any") - Number(z.type === "Any"));
+  const assigned = new Map<number, string>();
+  function match(k: string, visited: Set<number>): boolean {
+    for (const [s, slot] of slots.entries()) {
+      if (visited.has(s) || !accepts(slot.type, works[k])) continue;
+      visited.add(s);
+      const previous = assigned.get(s);
+      if (previous === undefined || match(previous, visited)) {
+        assigned.set(s, k);
+        return true;
+      }
+    }
+    return false;
+  }
+  if (incoming.some((k) => !match(k, new Set()))) return;
+  return [...assigned].map(([s, k]) => ({
+    k,
+    owner: i,
+    city: slots[s].at,
+    building: slots[s].id,
+  }));
+}
+function appraisal(
+  g: Game,
+  i: number,
+  j: number,
+  give: string[],
+  take: string[],
+) {
+  const n = g.nations[j],
+    a = n.factionId,
+    z = g.nations[i].factionId,
+    r = relation(g, a, z)!,
+    v = r.views[a],
+    p = n.profile;
+  const works = g.heritage.works;
+  const friend = agreements(g, a, z).some((t) =>
+    ["culture", "alliance", "friendship"].includes(t.kind),
+  );
+  const trust =
+    v.trust +
+    v.opinion -
+    v.grievances +
+    (p.behavior.trust - p.behavior.caution) * 0.2 +
+    (friend ? 22 : 0);
+  const cultural = p.primary === "culture" || p.objective === "culture";
+  const value = (k: string) => artPrice(works[k]);
+  const sum = (keys: string[]) => keys.reduce((s, k) => s + value(k), 0);
+  let limit = sum(give) - sum(take);
+  if (["extreme", "hostile"].includes(attitude(r, a)) || trust < 10)
+    return { limit, reason: "Relations are too hostile for cultural trade." };
+  const reasons = new Set<string>();
+  for (const k of take) {
+    const x = works[k],
+      native = x.origin === j;
+    const rare =
+      Object.values(works).filter((y) => genre(y) === genre(x)).length <= 2;
+    const religious = sacred(x) || x.role === "Prophet";
+    const city = n.cities.find((c) => c.at === x.city);
+    const venue = city && venues(n, city).find((s) => s.id === x.building);
+    const themed =
+      venue && theme(collection(g, city!, venue.id), venue.capacity);
+    if (native && religious)
+      return {
+        limit,
+        reason: x.title + " is sacred national heritage and is not for sale.",
+      };
+    if (native && x.role === "Artifact" && rare)
+      return {
+        limit,
+        reason: x.title + " is a protected historical artifact.",
+      };
+    if (themed && (cultural || trust < 55))
+      return {
+        limit,
+        reason:
+          "We will not break up our " +
+          themed +
+          " collection for " +
+          x.title +
+          ".",
+      };
+    if (
+      cultural &&
+      rare &&
+      native &&
+      !give.some((id) => works[id].role === x.role)
+    )
+      return {
+        limit,
+        reason:
+          "Our cultural institutions will not release a rare national work without a comparable exchange.",
+      };
+    const premium = (label: string, amount: number) => {
+      limit -= amount;
+      reasons.add(label);
+    };
+    if (themed) premium("collection bonus", 40);
+    if (rare) premium("rarity", 15);
+    if (native) premium("historical origin", 10);
+    if (religious) premium("religious importance", 30);
+    if (cultural || x.city !== undefined)
+      premium("tourism", returnsFor(x)[1] * (cultural ? 8 : 3));
+  }
+  if (!friend && trust < 55) {
+    limit -= Math.ceil((sum(give) + sum(take)) * (0.05 + (55 - trust) / 300));
+    reasons.add("limited trust");
+  }
+  // A useful reciprocal exchange has more value than the cash price alone.
+  if (
+    friend &&
+    give.length &&
+    take.length &&
+    give.some(
+      (k) =>
+        !Object.values(works).some(
+          (x) => x.owner === j && x.role === works[k].role,
+        ),
+    )
+  )
+    limit += 35;
+  if (give.length && limit > 0) limit = Math.min(limit, Math.floor(n.gold));
+  return {
+    limit,
+    reason: "",
+    details: [...reasons].join(", ") || "relative value",
+  };
+}
+export function artQuote(
+  g: Game,
+  j: number,
+  give: string[],
+  take: string[],
+  b: Book = standard,
+  offer?: number,
+  i = 0,
+  consent = false,
+) {
   const h = g.heritage,
     n = g.nations[j],
+    actor = g.nations[i],
     keys = [...give, ...take];
-  const invalid = (owner: number) => (k: string) =>
-    h.works[k]?.owner !== owner || h.works[k].guest !== undefined;
+  const fail = (error: string, gold = 0, counter?: number) => ({
+    error,
+    gold,
+    counter,
+    slots: [] as { k: string; owner: number; city: number; building: string }[],
+  });
   if (
     g.winner ||
+    !actor ||
+    !n ||
+    actor.minor ||
+    n.minor ||
     !h.rules.trading ||
     !g.commerce.rules.international ||
-    !artPartners(g).includes(j)
+    !access(g, i, j)
   )
-    return {
-      gold: 0,
-      error:
-        "Requires international trade, museum trading and peace without an embargo.",
-    };
+    return fail(
+      "Requires diplomatic contact, international trade, museum trading and peace without an embargo.",
+    );
+  const valid = (owner: number) => (k: string) =>
+    Object.hasOwn(h.works, k) &&
+    h.works[k].owner === owner &&
+    h.works[k].guest === undefined;
   if (
     !keys.length ||
     new Set(keys).size !== keys.length ||
-    give.some(invalid(0)) ||
-    take.some(invalid(j))
+    !give.every(valid(i)) ||
+    !take.every(valid(j))
   )
-    return { gold: 0, error: "Choose available works on either side." };
-  const total = (list: string[]) =>
+    return fail("Choose available works on either side.");
+  const fair = (list: string[]) =>
     list.reduce((s, k) => s + artPrice(h.works[k]), 0);
-  const gold = total(give) - total(take);
+  const gold = offer ?? fair(give) - fair(take);
+  if (!Number.isSafeInteger(gold) || Math.abs(gold) > 1000000)
+    return fail("Enter a whole Gold amount up to 1,000,000.");
+  const incoming = placements(g, b, i, take, give),
+    outgoing = placements(g, b, j, give, take);
+  if (!incoming || !outgoing)
+    return fail(
+      (!incoming ? actor : n).name +
+        " needs compatible, operating exhibit slots.",
+      gold,
+    );
+  if (g.diplomacy.factions[actor.factionId].controller === "ai") {
+    const seller = appraisal(g, j, i, take, give);
+    if (seller.reason || -gold > seller.limit)
+      return fail(
+        seller.reason || "The proposing museum withdrew these terms.",
+        gold,
+      );
+  }
+  if (!consent && g.diplomacy.factions[n.factionId].controller === "ai") {
+    const verdict = appraisal(g, i, j, give, take);
+    if (verdict.reason) return fail(verdict.reason, gold);
+    if (gold > verdict.limit)
+      return fail(
+        "Counteroffer based on " + verdict.details + ".",
+        gold,
+        verdict.limit,
+      );
+  }
+  if (
+    !Number.isFinite(actor.gold) ||
+    !Number.isFinite(n.gold) ||
+    n.gold - gold < 0 ||
+    actor.gold + gold < 0
+  )
+    return fail(
+      (n.gold - gold < 0 ? n : actor).name + " needs more Gold.",
+      gold,
+    );
   return {
     gold,
-    error:
-      gold > Math.max(0, n.gold)
-        ? n.name + " needs more gold."
-        : -gold > Math.max(0, g.nations[0].gold)
-          ? "You need more gold."
-          : "",
+    error: "",
+    counter: undefined,
+    slots: [...incoming, ...outgoing],
   };
+}
+function completeArt(
+  g: Game,
+  b: Book,
+  i: number,
+  j: number,
+  give: string[],
+  take: string[],
+  offer?: number,
+  accepted = false,
+) {
+  const human =
+    g.diplomacy.factions[g.nations[j]?.factionId]?.controller === "human";
+  const { gold, error, slots } = artQuote(
+    g,
+    j,
+    give,
+    take,
+    b,
+    offer,
+    i,
+    human && accepted,
+  );
+  if (error || (human && !accepted)) return false;
+  const a = g.nations[i],
+    n = g.nations[j];
+  a.gold += gold;
+  n.gold -= gold;
+  for (const { k, owner, city, building } of slots) {
+    const x = g.heritage.works[k];
+    Object.assign(x, { owner, city, building });
+    x.history.push(g.turn + " / Acquired by " + g.nations[owner].name);
+  }
+  metric(g.heritage, "swaps");
+  record(g, a.factionId, n.factionId, "adjustment", {
+    source: "art-" + g.turn + "-" + g.heritage.metrics.swaps,
+    context: { action: "Great Works trade" },
+    delta: { trust: 2 },
+  });
+  if (!i || !j)
+    g.log.push(
+      g.turn +
+        " / Great Works exchanged with " +
+        (i ? a : n).name +
+        " / " +
+        slots.map((s) => g.heritage.works[s.k].title).join(", ") +
+        " / " +
+        (i ? -gold : gold) +
+        " Gold",
+    );
+  return true;
 }
 export function tradeArt(
   g: Game,
@@ -1490,24 +1753,55 @@ export function tradeArt(
   j: number,
   give: string[],
   take: string[],
+  offer?: number,
 ) {
-  const { gold, error } = artQuote(g, j, give, take);
-  if (error) return false;
-  for (const [owner, keys] of [
-    [0, take],
-    [j, give],
-  ] as const) {
-    const n = g.nations[owner];
-    n.gold += owner === 0 ? gold : -gold;
-    for (const key of keys) {
-      const x = g.heritage.works[key];
-      store(x);
-      x.owner = owner;
-      x.history.push(g.turn + " / " + n.name);
-      notify(g, owner, x.title + " acquired");
-    }
-  }
-  metric(g.heritage, "swaps");
-  curate(g, j, b);
+  return completeArt(g, b, 0, j, give, take, offer);
+}
+export function offerArt(
+  g: Game,
+  b: Book,
+  i: number,
+  j: number,
+  give: string[],
+  take: string[],
+  gold: number,
+) {
+  const q = artQuote(g, j, give, take, b, gold, i);
+  if (q.error) return false;
+  if (g.diplomacy.factions[g.nations[j].factionId].controller === "ai")
+    return completeArt(g, b, i, j, give, take, gold);
+  const inbox = g.diplomacy.office.art;
+  if (inbox[j] && inbox[j].turn + 6 > g.turn) return false;
+  inbox[j] = {
+    from: i,
+    to: j,
+    give: [...give],
+    take: [...take],
+    gold,
+    turn: g.turn,
+  };
+  notify(
+    g,
+    j,
+    g.nations[i].name + " proposed a Great Works trade. Respond in Diplomacy.",
+  );
+  return true;
+}
+export function answerArt(g: Game, b: Book, j: number, yes: boolean) {
+  const x = g.diplomacy.office.art[j];
+  if (
+    !x ||
+    x.to !== j ||
+    g.diplomacy.factions[g.nations[j]?.factionId]?.controller !== "human"
+  )
+    return false;
+  if (
+    yes &&
+    (x.turn + 6 <= g.turn ||
+      !completeArt(g, b, x.from, j, x.give, x.take, x.gold, true))
+  )
+    return false;
+  delete g.diplomacy.office.art[j];
+  if (!yes && (!j || !x.from)) g.log.push("Great Works offer declined.");
   return true;
 }

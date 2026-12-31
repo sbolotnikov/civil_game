@@ -119,6 +119,34 @@ export const terms = z.strictObject({
 export type Terms = z.infer<typeof terms>;
 const table = z.record(z.string(), natural);
 export const office = z.object({
+  art: z
+    .record(
+      z.string(),
+      z.object({
+        from: natural,
+        to: natural,
+        give: z.string().array(),
+        take: z.string().array(),
+        gold: z.number().int(),
+        turn: natural,
+      }),
+    )
+    .default({}),
+  maps: z
+    .record(
+      z.string(),
+      z.object({
+        from: natural,
+        to: natural,
+        mode: z.enum(["mutual", "share", "request"]),
+        home: natural,
+        away: natural,
+        turn: natural,
+        status: z.enum(["pending", "accepted", "declined"]),
+        message: z.string().max(1000),
+      }),
+    )
+    .default({}),
   settings: policies.default(() => policies.parse({})),
   processed: natural.default(0),
   cooldown: table.default({}),

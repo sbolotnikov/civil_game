@@ -1,3 +1,4 @@
+import { firstContact } from "../app/game/diplomacy";
 import unitPack from "../app/game/unitPack.json";
 import { mapId } from "../app/game/recovery";
 import { test, expect } from "@playwright/test";
@@ -1412,4 +1413,69 @@ test("currency enables immediate purchases and a confirmed sale", async ({
   await buy.click();
   await expect(sell).toBeDisabled();
   await expect(sales).toContainText("One sale per city");
+});
+
+test("exchange capitals and accept a museum counteroffer in diplomacy", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.locator(".game-start").click();
+  const game = page.locator(".empires"),
+    tab = (x: string) =>
+      game.locator(".tabs").getByText(x, { exact: true }).click();
+  const save = async () => {
+    await tab("Game");
+    const download = page.waitForEvent("download");
+    await game.getByText("Download game", { exact: true }).click();
+    return JSON.parse(await readFile(await (await download).path(), "utf8"));
+  };
+  const s = await save(),
+    [n, o] = s.g.nations;
+  firstContact(s.g, n.factionId, o.factionId, "intro");
+  o.profile.behavior.trust = 100;
+  o.profile.behavior.caution = 0;
+  o.profile.style = "Cooperative";
+  const at = o.cities[0].at,
+    id = "manuscript" + at;
+  n.gold = 1000;
+  o.gold = 1000;
+  s.g.heritage.works[id] = {
+    title: "River Chronicles",
+    role: "Prophet",
+    creator: "Academy #" + at,
+    era: 0,
+    owner: 1,
+    origin: 0,
+    turn: 1,
+    history: [],
+  };
+  await game
+    .locator("input[type=file]")
+    .first()
+    .setInputFiles({
+      name: "diplomacy.json",
+      mimeType: "application/json",
+      buffer: Buffer.from(JSON.stringify(s)),
+    });
+  await tab("World");
+  const panel = game.locator(".map-treaty");
+  await panel.getByText("Exchange capitals", { exact: true }).click();
+  await expect(panel).toContainText("charted");
+  await panel
+    .locator("summary")
+    .filter({ hasText: "Trade Great Works" })
+    .click();
+  await panel
+    .locator("label")
+    .filter({ hasText: "River Chronicles" })
+    .locator("input")
+    .check();
+  await panel.getByRole("button", { name: /Use counteroffer/ }).click();
+  await panel.getByRole("button", { name: "Confirm trade" }).click();
+  await expect(panel).toContainText("Trade completed");
+  const copy = (await save()).g;
+  expect(copy.nations[0].seen).toContain(at);
+  expect(copy.heritage.works[id].owner).toBe(0);
+  expect(copy.heritage.works[id].building).toBe("B13");
+  expect(copy.nations[0].gold + copy.nations[1].gold).toBe(2000);
 });

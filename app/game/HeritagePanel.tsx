@@ -1,3 +1,4 @@
+import { known } from "./diplomacy";
 import { GameIcon } from "./GameIcon";
 import heritageRules from "../../public/rules/heritage.json";
 import pack from "./unitPack.json";
@@ -17,7 +18,7 @@ import {
   artPartners,
   artPrice,
   artQuote,
-  tradeArt,
+  offerArt,
   returnsFor,
   genre,
   destinations,
@@ -679,7 +680,9 @@ export function Heritage({
                         {h.rules.exhibitions && (
                           <button
                             onClick={() =>
-                              act((v) => exchange(v, 0, partner, key, "loan"))
+                              act((v) =>
+                                exchange(v, 0, partner, key, "loan", b),
+                              )
                             }
                           >
                             Lend
@@ -691,7 +694,7 @@ export function Heritage({
                               <button
                                 onClick={() =>
                                   act((v) =>
-                                    exchange(v, 0, partner, key, "return"),
+                                    exchange(v, 0, partner, key, "return", b),
                                   )
                                 }
                               >
@@ -965,7 +968,7 @@ export function PersonOrders({
   );
 }
 
-function ArtMarket({
+export function ArtMarket({
   g,
   b,
   j,
@@ -977,17 +980,19 @@ function ArtMarket({
   act: (fn: (v: Game) => boolean) => void;
 }) {
   const [selected, set] = useState<string[]>([]);
+  const [bid, change] = useState<number>(),
+    [response, respond] = useState("");
   const works = g.heritage.works;
   const side = (i: number) => selected.filter((k) => works[k]?.owner === i);
   const give = side(0),
     take = side(j),
-    { gold, error } = artQuote(g, j, give, take);
+    { gold, error, counter } = artQuote(g, j, give, take, b, bid);
   return (
     <article>
       <h3>Trade Great Works</h3>
       <p>
-        Choose any number of works. Gold covers the difference. Your
-        acquisitions go to storage. Works on loan must return first.
+        Choose works on either side. Both museums need suitable open slots.
+        Offers can be refused. Loans must return first.
       </p>
       <section>
         {[0, j].map((i) => {
@@ -1006,15 +1011,28 @@ function ArtMarket({
                   <input
                     type="checkbox"
                     checked={selected.includes(k)}
-                    onChange={(e) =>
+                    onChange={(e) => {
+                      change(undefined);
+                      respond("");
                       set(
                         e.target.checked
                           ? [...selected, k]
                           : selected.filter((a) => a !== k),
-                      )
-                    }
+                      );
+                    }}
                   />{" "}
-                  {x.title} / {artPrice(x)} gold
+                  {x.title} / {artPrice(x)} base Gold
+                  <small>
+                    {people.find((p) => p.id === x.creator)?.name ?? x.creator}{" "}
+                    / Origin{" "}
+                    {known(
+                      g,
+                      g.nations[0].factionId,
+                      g.nations[x.origin]?.factionId,
+                    )
+                      ? g.nations[x.origin].name
+                      : "Unknown"}
+                  </small>
                   <small>
                     {genre(x)} / {returnsFor(x)[0]} Culture / {returnsFor(x)[1]}{" "}
                     Tourism /{" "}
@@ -1033,17 +1051,71 @@ function ArtMarket({
         {gold < 0 ? "Pay " : "Collect "}
         {Math.abs(gold)} gold
       </strong>
-      <p>{error}</p>
+      <label>
+        Gold adjustment (positive to collect, negative to pay){" "}
+        <input
+          type="number"
+          step="1"
+          min="-1000000"
+          max="1000000"
+          value={bid ?? gold}
+          onChange={(e) => {
+            change(Number(e.target.value));
+            respond("");
+          }}
+        />
+      </label>
+      <p role="status">
+        {response ||
+          error ||
+          (g.diplomacy.factions[g.nations[j].factionId].controller === "ai"
+            ? g.nations[j].name + " accepts these terms."
+            : "Requires the receiving player\u0027s approval.")}
+      </p>
+      {counter !== undefined && (
+        <button
+          onClick={() => {
+            change(counter);
+            respond("");
+          }}
+        >
+          Use counteroffer / {counter < 0 ? "Pay" : "Collect"}{" "}
+          {Math.abs(counter)} Gold
+        </button>
+      )}
       <button
         disabled={!!error}
         onClick={() => {
-          act((v) => tradeArt(v, b, j, give, take));
-          set([]);
+          act((v) => {
+            const ok = offerArt(v, b, 0, j, give, take, gold);
+            if (!ok) {
+              respond(
+                "Offer unavailable. Check pending offers, ownership and storage.",
+              );
+              return false;
+            }
+            respond(
+              g.diplomacy.factions[g.nations[j].factionId].controller === "ai"
+                ? "Trade completed. Works placed in compatible venues."
+                : "Offer sent.",
+            );
+            change(undefined);
+            set([]);
+            return true;
+          });
         }}
       >
         Confirm trade
       </button>
-      <button onClick={() => set([])}>Clear offer</button>
+      <button
+        onClick={() => {
+          change(undefined);
+          respond("");
+          set([]);
+        }}
+      >
+        Clear offer
+      </button>
     </article>
   );
 }

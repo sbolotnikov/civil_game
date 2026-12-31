@@ -1,4 +1,11 @@
-import { gallery, moveWork, tradeArt } from "./heritage";
+import {
+  answerArt,
+  offerArt,
+  artQuote,
+  gallery,
+  moveWork,
+  tradeArt,
+} from "./heritage";
 import { discover } from "./contacts";
 import { move } from "./engine";
 import { genre } from "./heritage";
@@ -139,12 +146,15 @@ it("loans, returns and exchanges unique works under cultural agreements", () => 
     expect(recruit(g, b, i, "Writer" + i)).toBe(true);
     activate(w, g, b, i, "Writer" + i, x.cities[0].at);
   }
+  g.diplomacy.factions[o.factionId].controller = "ai";
   expect(exchange(g, 0, 1, "Writer0-2", "loan")).toBe(true);
   expect(exchange(g, 0, 1, "Writer0-2", "Writer1-2")).toBe(false);
   const copy = readGame(g, w, b);
   copy.turn += 10;
   reconcile(copy);
-  expect(exchange(copy, 0, 1, "Writer0-2", "Writer1-2")).toBe(true);
+  copy.diplomacy.factions[o.factionId].controller = "human";
+  expect(offerArt(copy, b, 0, 1, ["Writer0-2"], ["Writer1-2"], 0)).toBe(true);
+  expect(answerArt(copy, b, 1, true)).toBe(true);
   expect(copy.heritage.works["Writer1-2"].owner).toBe(0);
 });
 it("parks, access, preservation and festivals affect yields", () => {
@@ -430,11 +440,101 @@ it("trades displayed bundles only with contact, ownership and sufficient funds",
   expect(tradeArt(g, b, 1, keys, [])).toBe(false);
   o.gold = 1000;
   expect(tradeArt(g, b, 1, [...keys, ...keys], [])).toBe(false);
-  expect(tradeArt(g, b, 1, keys, [])).toBe(true);
+  expect(tradeArt(g, b, 1, keys, [])).toBe(false);
+  expect(offerArt(g, b, 0, 1, keys, [], 140)).toBe(true);
+  expect(n.gold).toBe(1000);
+  expect(answerArt(g, b, 1, true)).toBe(true);
   expect(n.gold).toBe(1140);
   expect(o.gold).toBe(860);
   expect(tradeArt(g, b, 1, keys, [])).toBe(false);
-  expect(tradeArt(g, b, 1, [], keys)).toBe(true);
+  expect(offerArt(g, b, 0, 1, [], keys, -140)).toBe(true);
+  expect(answerArt(g, b, 1, true)).toBe(true);
   expect(n.gold).toBe(1000);
-  expect(readGame(g, w, b).heritage.works[keys[0]].city).toBeUndefined();
+  expect(readGame(g, w, b).heritage.works[keys[0]].city).toBe(c.at);
+});
+
+function museum() {
+  const f = fixture(),
+    { h, g, o, contact } = f;
+  contact();
+  h.pools[0].points.Writer = 300;
+  expect(recruit(g, b, 0, "Writer0")).toBe(true);
+  h.pools[1].points.Writer = 300;
+  expect(recruit(g, b, 1, "Writer1")).toBe(true);
+  activate(w, g, b, 1, "Writer1", o.cities[0].at);
+  const key = "Writer1-2";
+  g.diplomacy.factions[o.factionId].controller = "ai";
+  o.profile.primary = "industry";
+  o.profile.objective = "industry";
+  return { ...f, key };
+}
+it("negotiates AI counteroffers, preserves provenance and rejects stale offers", () => {
+  const { g, n, o, key, h } = museum(),
+    x = h.works[key],
+    prior = structuredClone(x);
+  const q = artQuote(g, 1, [], [key], b, 0);
+  expect(q.counter).toBeLessThan(0);
+  expect(tradeArt(g, b, 1, [], [key], 0)).toBe(false);
+  expect(x).toEqual(prior);
+  expect(tradeArt(g, b, 1, [], [key], q.counter)).toBe(true);
+  expect(n.gold).toBe(1000 + q.counter!);
+  expect(n.gold + o.gold).toBe(2000);
+  expect(tradeArt(g, b, 1, [], [key], q.counter)).toBe(false);
+  expect(readGame(g, w, b).heritage.works[key]).toMatchObject({
+    owner: 0,
+    city: n.cities[0].at,
+    origin: prior.origin,
+    title: prior.title,
+    creator: prior.creator,
+    turn: prior.turn,
+  });
+});
+it("refuses sacred and culturally irreplaceable works, hostile requests and wartime transfers regardless of price", () => {
+  const { g, n, o, h, key, a, d } = museum();
+  n.gold = 100000;
+  const x = h.works[key];
+  o.profile.primary = "culture";
+  expect(artQuote(g, 1, [], [key], b, -90000).error).toMatch(/rare/);
+  x.role = "Prophet";
+  expect(artQuote(g, 1, [], [key], b, -90000).error).toMatch(/sacred/);
+  x.role = "Writer";
+  o.profile.primary = "industry";
+  const pair = Object.values(g.diplomacy.pairs).find(
+    (r) => r.views[a] && r.views[d],
+  )!;
+  pair.views[d].opinion = -100;
+  expect(artQuote(g, 1, [], [key], b, -90000).error).toMatch(/hostile/);
+  pair.views[d].opinion = 0;
+  expect(formal(g, a, d, "war")).toBe(true);
+  expect(tradeArt(g, b, 1, [], [key], -90000)).toBe(false);
+  expect(x.owner).toBe(1);
+  expect(n.gold).toBe(100000);
+});
+it("checks storage and payment again on human acceptance after a reload", () => {
+  const { g, n, key, h } = museum();
+  expect(offerArt(g, b, 1, 0, [key], [], 200)).toBe(true);
+  const saved = readGame(g, w, b),
+    player = saved.nations[0];
+  player.gold = 0;
+  expect(answerArt(saved, b, 0, true)).toBe(false);
+  player.gold = 1000;
+  player.cities[0].built = ["B63"];
+  expect(answerArt(saved, b, 0, true)).toBe(false);
+  expect(saved.heritage.works[key]).toEqual(h.works[key]);
+  expect(player.gold).toBe(n.gold);
+  expect(answerArt(saved, b, 0, false)).toBe(true);
+  expect(answerArt(saved, b, 0, true)).toBe(false);
+});
+it("accounts for outgoing works when both palaces are full", () => {
+  const { g, n, o, key, h } = museum();
+  activate(w, g, b, 0, "Writer0", n.cities[0].at);
+  for (const [i, k] of ["Writer0-2", key].entries()) {
+    const c = g.nations[i].cities[0];
+    c.built = ["B13"];
+    Object.assign(h.works[k], { city: c.at, building: "B13" });
+  }
+  expect(tradeArt(g, b, 1, [], [key], -500)).toBe(false);
+  expect(tradeArt(g, b, 1, ["Writer0-2"], [key], -500)).toBe(true);
+  expect(collection(g, n.cities[0], "B13")).toEqual([h.works[key]]);
+  expect(collection(g, o.cities[0], "B13")).toEqual([h.works["Writer0-2"]]);
 });

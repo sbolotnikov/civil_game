@@ -1,3 +1,4 @@
+import { mapTurn } from "./capitalMaps";
 import { purchase, manageBudget } from "./treasury";
 import { alpineAI } from "./tunnels";
 import { continueOrders } from "./reach";
@@ -463,6 +464,7 @@ export function turn(w: World, g: Game, b: Book, pilot = false) {
   finishFrontier(w, g, b);
   international(w, g, b);
   tickDiplomacy(g);
+  mapTurn(w, g);
   dispatchTurn(w, g, b);
   cultureTurn(w, g, b, pilot);
   resolveReligion(w, g, b, pilot);

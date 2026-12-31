@@ -2692,7 +2692,7 @@ function Match({
               <Strategy g={g} b={b} />
               <Overview w={w} g={g} b={b} />
               <Communities g={g} w={w} b={b} play={play} />
-              <Diplomacy g={g} b={b} play={play} />
+              <Diplomacy w={w} jump={jump} g={g} b={b} play={play} />
               <button onClick={() => go("Resources")}>
                 {labelText("Inventory")} / {labelText("Resources")}
               </button>

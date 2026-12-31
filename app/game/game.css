@@ -2709,3 +2709,25 @@
   display: block;
   margin: 4px 0;
 }
+
+.map-treaty {
+  margin: 12px 0;
+  padding: 14px;
+  background: #102d37;
+  border: 1px solid #436572;
+  border-radius: 12px;
+}
+.map-treaty > strong,
+.map-treaty summary {
+  color: #f9d997;
+}
+.map-treaty details {
+  margin-top: 12px;
+}
+.map-treaty p {
+  line-height: 1.45;
+  margin: 8px 0;
+}
+.map-treaty article input[type="number"] {
+  width: 105px;
+}

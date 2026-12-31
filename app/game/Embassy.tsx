@@ -1,3 +1,5 @@
+import { Bilateral, Invitations } from "./Bilateral";
+import type { World } from "../engine/model";
 import { Council, Negotiator } from "./Council";
 import { useState } from "react";
 import { Market } from "./Strategy";
@@ -23,10 +25,14 @@ import settings from "../../public/rules/diplomacy.json";
 import L from "../../public/locales/en/diplomacy.json";
 import S from "../../public/locales/en/strategy.json";
 export function Diplomacy({
+  w,
+  jump,
   g,
   b,
   play,
 }: {
+  w: World;
+  jump: (at: number) => void;
   g: Game;
   b: Book;
   play: (action: (game: Game) => void) => void;
@@ -43,6 +49,7 @@ export function Diplomacy({
   return (
     <section className="relations">
       <h2>{L.title}</h2>
+      <Invitations {...{ w, g, b, play, jump }} />
       <Council g={g} play={play} />
       {actionable(g, me).map((x) => (
         <div className="lineup" key={x.id}>
@@ -134,6 +141,9 @@ export function Diplomacy({
                 );
               })}
             </div>
+            {can && f.slot !== undefined && pair.state === "peace" && (
+              <Bilateral {...{ w, g, b, play, jump }} j={f.slot} />
+            )}
             {can && f.slot !== undefined && (
               <Negotiator key={f.id + pair.state} g={g} play={play} id={f.id} />
             )}
