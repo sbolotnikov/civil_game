@@ -1,0 +1,13 @@
+{
+  "title": "Resource Finder",
+  "search": "Search discovered resources",
+  "none": "No matching deposits explored yet.",
+  "prev": "Previous deposit",
+  "next": "Next deposit",
+  "known": "known",
+  "free": "Unclaimed",
+  "own": "Your territory",
+  "foreign": "Unknown territory",
+  "distance": "hexes from nearest city",
+  "locate": "Locate nearest deposit"
+}

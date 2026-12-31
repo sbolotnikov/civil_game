@@ -1,3 +1,4 @@
+import { accessScore, enrich } from "./distribution";
 import { createNoise3D } from "simplex-noise";
 import {
   World,
@@ -95,6 +96,20 @@ export function calculateStartingPositions(w: World) {
             (w.balance === "Historical" ? +fresh(w, t) * 22 : 0),
     }))
     .sort((a, b) => b.value - a.value);
+  // Evaluate the leading candidate in each small neighborhood plus the global shortlist.
+  if (w.balance !== "Random") {
+    const blocks = new Set<number>();
+    for (const [i, row] of spots.entries()) {
+      const block =
+        Math.floor(row.t.r / 6) * 100 + Math.floor((row.t.id % w.width) / 6);
+      if (i < 64 || !blocks.has(block)) {
+        blocks.add(block);
+        row.value +=
+          (w.balance === "Challenging" ? -1 : 1) * accessScore(w, row.t);
+      }
+    }
+    spots.sort((a, b) => b.value - a.value);
+  }
   const chosen: Tile[] = [];
   for (const { t } of spots) {
     if (chosen.length >= w.civs + w.towns) break;
@@ -102,7 +117,13 @@ export function calculateStartingPositions(w: World) {
       chosen.every(
         (a) =>
           getHexDistance(w, a, t) >=
-          Math.max(3, Math.sqrt(w.tiles.length / (w.civs + w.towns)) * 0.46),
+          Math.max(
+            3,
+            Math.sqrt(
+              w.tiles.length /
+                (chosen.length < w.civs ? w.civs : w.civs + w.towns),
+            ) * 0.46,
+          ),
       )
     ) {
       t.start =
@@ -111,24 +132,17 @@ export function calculateStartingPositions(w: World) {
       chosen.push(t);
       if (
         w.abundance > 0 &&
-        (w.template === 17 || w.essential || w.balance === "Competitive")
-      ) {
-        for (const f of ["Horses", "Iron", "Wheat"]) {
-          const d = definitions(w).find((a) => a.name === f && a.enabled);
-          if (!d) continue;
-          const n = getTilesInRadius(w, t, 2)
-            .map((i) => w.tiles[i])
-            .find((a) => !a.resource && meets(a, d));
-          if (n) n.resource = f;
-        }
-      }
-      if (
-        w.abundance > 0 &&
         w.balance === "Legendary" &&
         definitions(w).some((a) => a.name === "Wheat" && a.enabled)
       )
         for (const a of getTilesInRadius(w, t, 1).map((i) => w.tiles[i]))
-          if (!a.resource) placeResource(a, "Wheat", w);
+          if (
+            !a.resource &&
+            !a.wonder &&
+            !a.start &&
+            !a.locks.includes("Resources")
+          )
+            placeResource(a, "Wheat", w);
     }
   }
   return chosen;
@@ -152,7 +166,7 @@ export function generateWorld(
     custom: s.custom ?? [],
     tiles: [],
     schemaVersion: 1,
-    generatorVersion: "1.2",
+    generatorVersion: "1.3",
   };
   stage("Tectonic plates");
   const plates = Array.from({ length: Math.max(2, s.plates) }, () => ({
@@ -499,7 +513,12 @@ export function generateWorld(
     d.terrain.some((f) => ["Coast", "Ocean", "Lake"].includes(f)),
   );
   for (const t of tiles)
-    if (p !== 19 && rnd() < s.abundance / (water(t) ? 710 : 220)) {
+    if (
+      p !== 19 &&
+      !t.resource &&
+      !peak(t) &&
+      rnd() < s.abundance / (water(t) ? 710 : 220)
+    ) {
       const pool = water(t) ? marine : resources;
       if (s.regional >= 90 && t.plate % 3 === 0 && rnd() < 0.74) continue;
       for (let attempt = 0; attempt < 4 && pool.length; attempt++) {
@@ -530,7 +549,7 @@ export function generateWorld(
           if (f.spacing <= 1 && rnd() * 100 < s.clustering) {
             const a = neighbors[t.id]
               .map((j) => tiles[j])
-              .find((a) => !a.resource && meets(a, f));
+              .find((a) => !a.resource && !peak(a) && meets(a, f));
             if (a) a.resource = f.name;
           }
           break;
@@ -573,7 +592,29 @@ export function generateWorld(
     }
   }
   stage("Starting positions");
-  calculateStartingPositions(w);
+  if (base && replacing) {
+    for (const t of tiles) {
+      const old = base.tiles[t.id];
+      if (!replacing.includes("Resources") || old.locks.includes("Resources")) {
+        t.resource = old.resource;
+        t.locks = [...old.locks];
+      }
+      if (!replacing.includes("Wonders") || old.locks.includes("Wonders"))
+        t.wonder = old.wonder;
+    }
+  }
+  const starts =
+    !base || !replacing || replacing.includes("Starts")
+      ? calculateStartingPositions(w).slice(0, w.civs)
+      : base.tiles
+          .filter((t) => t.start && !t.start.startsWith("Settlement"))
+          .map((t) => {
+            const next = tiles[t.id];
+            next.start = t.start;
+            return next;
+          });
+  if (!replacing || replacing.includes("Resources"))
+    enrich(w, starts, random(w.seed + "essentials"));
   return w;
 }
 export function regenerateRegion(

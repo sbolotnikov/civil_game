@@ -1,3 +1,4 @@
+import { modes } from "./engine/distribution";
 import { useState } from "react";
 import { ChevronDown, Dices, RotateCcw } from "lucide-react";
 import { catalog } from "./engine/catalog";
@@ -111,21 +112,26 @@ function Quick({ settings: s, edit }: Controls) {
           4,
         ],
       ])}
-      {group("Resources", [
+      {group("Resource distribution", [
+        ["Balanced", modes.Balanced],
+        ["Abundant", modes.Abundant],
+        ["Regional", modes.Regional],
+      ])}
+      {group("Resource density", [
         ["None", { abundance: 0 }],
         ["Scarce", { abundance: 15 }],
-        ["Balanced", { abundance: 38 }],
-        ["Abundant", { abundance: 80 }],
+        ["Standard", { abundance: 38 }],
+        ["Rich", { abundance: 80 }],
       ])}
-      {!s.abundance ? (
-        <p>No resources will be generated, including near starts.</p>
-      ) : (
-        group("Resource distribution", [
-          ["Balanced", { essential: true, regional: 0, clustering: 0 }],
-          ["Natural", { essential: false, regional: 50, clustering: 30 }],
-          ["Uneven", { essential: false, regional: 98, clustering: 85 }],
-        ])
-      )}
+      <p>
+        {!s.abundance
+          ? "No resources, including near starts."
+          : s.regional >= 80
+            ? "Regional deposits favor trade and expansion."
+            : s.abundance >= 70
+              ? "More deposits and shorter supply trips."
+              : "Local essentials with distinct regional specialties."}
+      </p>
       <section className="wonder-total">
         <Range
           title="Natural wonders"

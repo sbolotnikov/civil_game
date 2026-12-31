@@ -2619,3 +2619,50 @@
   gap: 5px;
   box-shadow: 0 -6px 12px #0a1c2980;
 }
+
+.deposit-finder {
+  padding: 9px 12px;
+  background: #10252c;
+  border: 1px solid #486066;
+  border-radius: 9px;
+  margin-bottom: 8px;
+}
+.deposit-finder summary {
+  color: #ffdf95;
+  font-weight: 600;
+  cursor: pointer;
+}
+.deposit-finder input,
+.deposit-finder > button {
+  width: 100%;
+  margin-top: 7px;
+  min-width: 0;
+}
+.deposit-options {
+  max-height: 145px;
+  overflow: auto;
+  margin-top: 6px;
+}
+.deposit-options button,
+.deposit-nav {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: 100%;
+  margin: 3px 0;
+}
+.deposit-options button[aria-pressed="true"] {
+  border-color: #ffdf95;
+  background: #375454;
+}
+.deposit-options img {
+  width: 24px;
+  height: 24px;
+}
+.deposit-options b {
+  margin-left: auto;
+}
+.deposit-nav {
+  justify-content: space-between;
+  font-size: 12px;
+}

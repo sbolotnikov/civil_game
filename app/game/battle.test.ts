@@ -191,6 +191,8 @@ function arena() {
       relief: "Flatland",
       features: [],
     });
+  // Isolate siege rewards from any discovery bonus earned at the generated capital.
+  s.n.points.Science = 0;
   s.u.at = a.id;
   s.o.units[0].at = t.id;
   s.n.seen.push(a.id, t.id);

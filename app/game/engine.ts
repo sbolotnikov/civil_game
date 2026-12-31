@@ -197,9 +197,13 @@ function seedGame(w: World, b: Book, speed: string, at: number, count = 4) {
       !reserved.some((x) => dist(w, x, t) < 4),
   );
   if (!land.length) throw Error("Choose a map with land");
-  const starts = land.filter(
-    (t) => t.start && !t.start.startsWith("Settlement"),
-  );
+  const starts = land
+    .filter((t) => t.start && !t.start.startsWith("Settlement"))
+    .sort(
+      (a, b) =>
+        (Number(a.start.split(" ").at(-1)) || 0) -
+        (Number(b.start.split(" ").at(-1)) || 0),
+    );
   const sites = [
     land.find((t) => t.id === at) ??
       starts[0] ??
@@ -209,8 +213,12 @@ function seedGame(w: World, b: Book, speed: string, at: number, count = 4) {
   for (let i = 1; i < count; i++) {
     const t = [...starts, ...land].find(
       (t) =>
-        sites.every((s) => dist(w, t, s) >= Math.min(12, w.width / 4)) &&
-        getTileYields(t).food > 0,
+        sites.every(
+          (s) =>
+            dist(w, t, s) >=
+            (starts.includes(t) ? 3 : Math.min(12, w.width / 4)),
+        ) &&
+        (starts.includes(t) || getTileYields(t).food > 0),
     );
     if (t) sites.push(t);
   }

@@ -58,6 +58,7 @@ export function Board({
   update,
   toggleFaith,
   sites,
+  highlights,
   inspect,
   w,
   g,
@@ -76,6 +77,7 @@ export function Board({
   update?: (v: Layers) => void;
   toggleFaith?: () => void;
   sites?: number[];
+  highlights?: Set<number>;
   inspect: () => void;
   g: Game;
   b: Book;
@@ -328,6 +330,19 @@ export function Board({
               ctx.lineWidth = 0.075;
               ctx.stroke();
             }
+          }
+          if (highlights?.has(j)) {
+            ctx.save();
+            hex(ctx, x, y, 0.88);
+            ctx.fillStyle = "#ffd34a44";
+            ctx.fill();
+            ctx.strokeStyle = "#1e242b";
+            ctx.lineWidth = 0.145;
+            ctx.stroke();
+            ctx.strokeStyle = j === target ? "#ffffff" : "#ffe060";
+            ctx.lineWidth = 0.085;
+            ctx.stroke();
+            ctx.restore();
           }
           if (sites?.includes(j)) {
             const k = sites.indexOf(j);
@@ -733,6 +748,7 @@ export function Board({
     active,
     b,
     sites,
+    highlights,
     faith,
     layers,
     tiles,

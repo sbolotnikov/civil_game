@@ -1280,6 +1280,8 @@ test("set and cancel a distant destination", async ({ page }) => {
     n = s.g.nations[0],
     guard = n.units[1];
   guard.mp = 1;
+  // Remove river-bank discounts from both sides of the test corridor.
+  for (const t of s.world.tiles) t.edges = {};
   for (const j of [guard.at + 1, guard.at + 2]) {
     Object.assign(s.world.tiles[j], {
       terrain: "Grassland",
@@ -1315,4 +1317,50 @@ test("set and cancel a distant destination", async ({ page }) => {
   const cancel = game.getByText("Cancel order", { exact: true });
   await cancel.click();
   await expect(cancel).toHaveCount(0);
+});
+
+test("resource finder cycles explored unlocked deposits and clears the highlight", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.locator(".game-start").click();
+  const game = page.locator(".empires");
+  await game.locator(".tabs").getByText("Game", { exact: true }).click();
+  const download = page.waitForEvent("download");
+  await game.getByText("Download game", { exact: true }).click();
+  const s = JSON.parse(await readFile(await (await download).path(), "utf8")),
+    n = s.g.nations[0],
+    at = n.cities[0].at;
+  for (const t of s.world.tiles) t.resource = "";
+  s.world.tiles[at].resource = "Iron";
+  s.world.tiles[at + 1].resource = "Iron";
+  s.world.tiles[at + 2].resource = "Wheat";
+  n.seen.push(at, at + 1, at + 2);
+  s.world.tiles.find((t: { id: number }) => !n.seen.includes(t.id)).resource =
+    "Iron";
+  n.known = ["T25"];
+  s.id = mapId(s.world);
+  await game
+    .locator("input[type=file]")
+    .first()
+    .setInputFiles({
+      name: "finder.json",
+      mimeType: "application/json",
+      buffer: Buffer.from(JSON.stringify(s)),
+    });
+  const finder = game.locator(".deposit-finder");
+  await finder.locator("summary").click();
+  await expect(finder).not.toContainText("Wheat");
+  await finder.getByRole("searchbox").fill("iro");
+  await finder
+    .locator(".deposit-options button")
+    .filter({ hasText: "Iron" })
+    .click();
+  await expect(finder).toContainText("1 / 2 known");
+  await finder.getByLabel("Next deposit").click();
+  await expect(finder).toContainText("#" + (at + 1) + " /");
+  await finder.getByLabel("Previous deposit").click();
+  await expect(finder).toContainText("#" + at + " /");
+  await finder.locator("summary").click();
+  await expect(finder.locator("summary")).toHaveText("Resource Finder");
 });

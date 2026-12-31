@@ -1,3 +1,4 @@
+import { Finder, surveyDeposits } from "./Finder";
 import { Captives } from "./CaptivesPanel";
 import { personName } from "./heritage";
 import { PersonOrders } from "./HeritagePanel";
@@ -759,6 +760,12 @@ function Match({
     aim(j);
     go("Map");
   }
+  const [resource, chooseResource] = useState("");
+  const deposits = useMemo(() => surveyDeposits(w, g, b), [w, g, b]);
+  const highlights = useMemo(
+    () => new Set(deposits.get(resource)?.map((x) => x.j)),
+    [deposits, resource],
+  );
   const accounts = useMemo(
     () => n.cities.map((o) => income(w, g, b, n, o)),
     [w, g, b, n],
@@ -1347,6 +1354,7 @@ function Match({
             g={g}
             b={b}
             active={u}
+            highlights={highlights}
             tiles={tiles}
             path={movePath}
             stops={details ? route?.stops : ongoing?.stops}
@@ -1366,6 +1374,13 @@ function Match({
             select={select}
           />
           <section className="sidebar" key={ui + "-" + faithMap}>
+            <Finder
+              rows={deposits}
+              resource={resource}
+              choose={chooseResource}
+              jump={jump}
+              target={target}
+            />
             <Captives {...{ w, g, b, play }} />
             {reward && (
               <div className="capture-loot" role="status">

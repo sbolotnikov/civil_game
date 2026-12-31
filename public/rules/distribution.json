@@ -1,0 +1,60 @@
+{
+  "modes": {
+    "Balanced": {
+      "abundance": 38,
+      "regional": 35,
+      "clustering": 25,
+      "essential": true
+    },
+    "Abundant": {
+      "abundance": 80,
+      "regional": 20,
+      "clustering": 30,
+      "essential": true
+    },
+    "Regional": {
+      "abundance": 38,
+      "regional": 85,
+      "clustering": 65,
+      "essential": true
+    }
+  },
+  "local": 5,
+  "search": 10,
+  "separation": 0.22,
+  "regions": 3,
+  "essentials": {
+    "food": [
+      "Wheat",
+      "Rice",
+      "Maize",
+      "Cattle",
+      "Sheep",
+      "Deer",
+      "Bananas"
+    ],
+    "construction": [
+      "Stone",
+      "Clay",
+      "Marble"
+    ],
+    "timber": [
+      "Timber"
+    ],
+    "iron": [
+      "Iron"
+    ],
+    "horses": [
+      "Horses"
+    ]
+  },
+  "late": [
+    "Oil",
+    "Coal",
+    "Aluminum",
+    "Uranium",
+    "Lithium",
+    "Silicon",
+    "Rare Earth Elements"
+  ]
+}
