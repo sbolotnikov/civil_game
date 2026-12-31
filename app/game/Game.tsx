@@ -1,3 +1,5 @@
+import { purchase, quote, faithPermit, sell, sale, funds } from "./treasury";
+import { retirementLock } from "./progression";
 import { Finder, surveyDeposits } from "./Finder";
 import { Captives } from "./CaptivesPanel";
 import { personName } from "./heritage";
@@ -92,7 +94,6 @@ import {
   price,
   reason,
   replacement,
-  finish,
   capacity,
   districtCount,
   choices,
@@ -527,7 +528,7 @@ function Match({
     [worksView, showWorks] = useState(false),
     [ci, city] = useState(0),
     [ui, pick] = useState(-1),
-    [placing, place] = useState<{ d: Def; buy: number; j: number }>(),
+    [placing, place] = useState<{ d: Def; j: number }>(),
     [details, showTile] = useState(false),
     [target, aim] = useState(initial.nations[0].cities[0]?.at ?? 0),
     [focus, center] = useState([target]),
@@ -575,14 +576,22 @@ function Match({
     </label>
   );
   function dismiss(join: boolean) {
-    if (!u || g.winner || (join && !canJoin)) return;
+    if (!u || g.winner || retirementLock(u, b.by[u.id]) || (join && !canJoin))
+      return;
     const text =
       b.by[u.id].name +
       " / " +
       (join
         ? P.join + " " + nearest!.name + " (" + P.citizen + ")"
-        : P.disband);
-    if (!confirm(text + "\n" + P.irreversible)) return;
+        : P.disband + " / No refund. Active orders will be cancelled.");
+    const warning =
+      !join &&
+      military(b.by[u.id]) &&
+      n.units.some((x) => x.at === u.at && x.id === "U91") &&
+      !n.units.some((x) => x !== u && x.at === u.at && military(b.by[x.id]))
+        ? " This leaves a General unguarded."
+        : "";
+    if (!confirm(text + warning + "\n" + P.irreversible)) return;
     play((v) => {
       const a = v.nations[0];
       retire(
@@ -877,17 +886,17 @@ function Match({
     act((a) => (a.cards = cards));
   }
   const cost = (d: Def) => price(w, g, b, n, d);
-  function plan(d: Def, buy = 0) {
+  function plan(d: Def) {
     const j = choices(w, g, c, d, b)[0]?.j;
     if (j != null) {
       center([c.at]);
-      place({ d, buy, j });
+      place({ d, j });
     }
   }
   const workerCity =
     u && n.cities.find((o) => territory(w, g, o).includes(u.at));
   if (placing) {
-    const { d, buy, j } = placing,
+    const { d, j } = placing,
       sites = choices(w, g, c, d, b),
       problem = issue(w, g, c, d, j, undefined, b),
       selected = sites.find((x) => x.j === j);
@@ -923,21 +932,16 @@ function Match({
               className="primary"
               disabled={!!problem}
               onClick={() => {
-                act((a, s, v) => {
+                act((a, s) => {
                   s.plans[d.id] = j;
-                  if (buy) {
-                    if (finish(w, v, b, a, s, d)) a.gold -= buy;
-                    else delete s.plans[d.id];
-                  } else s.queue.push(d.id);
+                  s.queue.push(d.id);
                 });
                 place(undefined);
                 pick(-1);
                 jump(j);
               }}
             >
-              {buy
-                ? L.buy + " " + buy + " " + String.fromCharCode(9673)
-                : L.confirm}
+              {L.confirm}
             </button>
             <button onClick={() => place(undefined)}>{L.cancel}</button>
           </div>
@@ -1874,17 +1878,28 @@ function Match({
                   })()}
                 <div className="lineup">
                   <button
-                    disabled={!!g.winner || !!u.caravan}
+                    disabled={!!g.winner || !!retirementLock(u, b.by[u.id])}
                     onClick={() => dismiss(false)}
                   >
                     {P.disband}
                   </button>
                   <button
-                    disabled={!!g.winner || !!u.caravan || !canJoin}
+                    disabled={
+                      !!g.winner || !!retirementLock(u, b.by[u.id]) || !canJoin
+                    }
                     onClick={() => dismiss(true)}
                   >
                     {P.join} {nearest?.name} / {P.citizen}
                   </button>
+                  <small>
+                    {retirementLock(u, b.by[u.id]) ||
+                      "Disband permanently / No refund / Upkeep saved " +
+                        fmt(
+                          (b.by[u.id].maintenance || 0) *
+                            (n.cards.includes("P15") ? 0.85 : 1),
+                        ) +
+                        " Gold per turn"}
+                  </small>
                   <small>{P.home}</small>
                 </div>
                 <button onClick={() => pick(-1)}>
@@ -2220,6 +2235,55 @@ function Match({
               <h3>
                 {c.name} · {fmt(c.work)} {labelText("⚙ · queue")}
               </h3>
+              <div className="lineup city-funds">
+                <strong>{fmt(n.gold)} Gold</strong>
+                <b>{fmt(n.points.Faith || 0)} Faith</b>
+                <small>
+                  Instant purchases cost full price. Production stays in the
+                  city.
+                </small>
+              </div>
+              {kind === "Building" && (
+                <details className="building-sales">
+                  <summary>Sell buildings / {c.name}</summary>
+                  <small>
+                    One sale per turn. Refund 25% of Gold value. Relocate Great
+                    Works first.
+                  </small>
+                  {c.built
+                    .filter((id) => b.by[id].kind === "Building")
+                    .map((id) => {
+                      const { refund, lock } = sale(w, g, b, n, c, id);
+                      return (
+                        <div className="lineup" key={id}>
+                          <button
+                            disabled={!!lock}
+                            onClick={() => {
+                              if (
+                                confirm(
+                                  "Sell " +
+                                    b.by[id].name +
+                                    " in " +
+                                    c.name +
+                                    " for " +
+                                    refund +
+                                    " Gold? Its benefits and slots will be removed.",
+                                )
+                              )
+                                act((a, s, v) => {
+                                  sell(w, v, b, a, s, id);
+                                });
+                            }}
+                          >
+                            {b.by[id].name}
+                            {refund > 0 ? " / +" + refund + " Gold" : ""}
+                          </button>
+                          {lock && <small>{lock}</small>}
+                        </div>
+                      );
+                    })}
+                </details>
+              )}
               {["Clergy", "Building", "District"].includes(kind) && (
                 <WorshipPanel w={w} g={g} b={b} c={c} />
               )}
@@ -2267,8 +2331,7 @@ function Match({
                   .map((d) => ({ d, lock: reason(w, g, b, n, c, d) }))
                   .sort((a, b) => +!!a.lock - +!!b.lock || a.d.cost - b.d.cost)
                   .map(({ d, lock }) => {
-                    const faith = d.domain === "Faith",
-                      buy = cost(d) * (faith ? 1 : b.balance.purchase);
+                    const faith = d.domain === "Faith";
                     return (
                       <article key={d.id}>
                         <div className="lineup">
@@ -2367,6 +2430,37 @@ function Match({
                             )}
                           </>
                         )}
+                        {(d.kind === "Building" || d.kind === "Unit") &&
+                          !c.built.includes(d.id) && (
+                            <>
+                              <small>{cost(d)} Production equivalent</small>
+                              {(["Gold", "Faith"] as const)
+                                .filter((k) =>
+                                  k === "Gold" ? !faith : !!faithPermit(d),
+                                )
+                                .map((k) => {
+                                  const offer = quote(w, g, b, n, c, d.id, k);
+                                  return (
+                                    <div key={k} className={"instant " + k}>
+                                      <button
+                                        disabled={!!offer.lock}
+                                        title={"Available " + fmt(funds(n, k))}
+                                        onClick={() =>
+                                          act((a, s, v) => {
+                                            purchase(w, v, b, a, s, d.id, k);
+                                          })
+                                        }
+                                      >
+                                        Buy / {offer.amount} {k}
+                                      </button>
+                                      {offer.lock && offer.lock !== lock && (
+                                        <small>{offer.lock}</small>
+                                      )}
+                                    </div>
+                                  );
+                                })}
+                            </>
+                          )}
                         {lock ? (
                           <small>◇ {lock}</small>
                         ) : (
@@ -2387,25 +2481,6 @@ function Match({
                                   L.place}
                               </button>
                             )}
-                            <button
-                              disabled={
-                                ((kind === "District" || kind === "Wonder") &&
-                                  c.queue.includes(d.id)) ||
-                                (faith ? n.points.Faith || 0 : n.gold) < buy
-                              }
-                              onClick={() =>
-                                kind === "District" || kind === "Wonder"
-                                  ? plan(d, buy)
-                                  : act((a, s, v) => {
-                                      if (finish(w, v, b, a, s, d)) {
-                                        if (faith) a.points.Faith -= buy;
-                                        else a.gold -= buy;
-                                      }
-                                    })
-                              }
-                            >
-                              {buy} {faith ? "✦" : "◉"}
-                            </button>
                           </>
                         )}
                       </article>

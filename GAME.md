@@ -20,7 +20,18 @@ Resources appear on already explored tiles when you learn the required advance. 
 
 Settlers cost one citizen on completion or purchase. A city needs at least two citizens. If the city shrinks during training, the queue pauses until it grows again.
 
-**Disband** removes a selected unit. **Join** converts it to one citizen in its nearest friendly city within two tiles, provided the unit has movement left and the city has spare housing. Both actions require confirmation.
+## Instant purchases and sales
+
+Open **Build** and choose the city. The balance bar shows Gold and Faith. Each card shows the full price and any missing requirements. Buying a building removes its queue entry while preserving banked Production. Buying a unit creates an additional unit immediately. Queued unit orders remain in place.
+
+- **Currency (T24)** unlocks Gold purchases for ordinary units and buildings. The default price is 4 Gold per Production after current modifiers. Keep a deployment tile open and have the required materials in stock. Districts and Wonders use the placement and production system. Great Engineers retain their special actions.
+- **Organized Religion (C10)** unlocks Faith purchases at 1 Faith per Production. Shamans remain available with early beliefs (R1). Clergy still need their religious advances, an aligned religion and the required working institutions. Great People use recruitment.
+- With an organized religion, equip both **State Religion** and **Professional Army** to buy land troops with Faith. **Sacred Music** or **Festival Tradition** permits Faith purchases of Amphitheaters, Theaters, Opera Houses, Concert Halls and Festival Grounds.
+- Open **Buildings ? Sell buildings** to see individual refunds. Confirm one sale per city each turn for 25% of the current Gold equivalent, rounded down and capped at 25% of the original purchase equivalent. Move stored works and remove dependencies first. The palace, walls and core municipal infrastructure are protected. Sales immediately remove the associated bonuses and employment slots.
+
+Tune the Gold multiplier in public/rules/balance.json and the Faith price, exceptions, refund, protected buildings and AI reserve in public/rules/purchases.json.
+
+**Disband** removes an ordinary unit, clears its orders and stops its upkeep without a refund. End active trade routes first. Great People are protected. Stacked units remain in place. **Join** converts it to one citizen in its nearest friendly city within two tiles, provided the unit has movement left and the city has spare housing. Both actions require confirmation.
 
 Workers, builders, archaeologists and religious units retire on their final charge. Renew clergy before spending the last charge. Engineers have unlimited road orders.
 

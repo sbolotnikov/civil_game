@@ -1,3 +1,4 @@
+import { purchase, manageBudget } from "./treasury";
 import { alpineAI } from "./tunnels";
 import { continueOrders } from "./reach";
 import { modernizeVeteran, stageSupport } from "./fieldOrders";
@@ -98,6 +99,7 @@ function auto(w: World, g: Game, b: Book, n: Nation) {
   const a = planTurn(w, g, b, n);
   if (!a) return;
   const p = n.profile;
+  manageBudget(w, g, b, n);
   const clergy = n.units.filter((u) => b.by[u.id].domain === "Faith");
   if (
     n.cities.some((c) => alignment(g, n, c) !== undefined) &&
@@ -134,9 +136,8 @@ function auto(w: World, g: Game, b: Book, n: Nation) {
           (n.points.Faith || 0) >=
             cost +
               (n.queue.some((k) => b.by[k].kind === "Religion") ? cost : 0) &&
-          finish(w, g, b, n, c, d)
+          purchase(w, g, b, n, c, d.id, "Faith")
         ) {
-          n.points.Faith -= cost;
           break;
         }
       }

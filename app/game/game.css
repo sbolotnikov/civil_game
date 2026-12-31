@@ -2666,3 +2666,46 @@
   justify-content: space-between;
   font-size: 12px;
 }
+
+.city-funds,
+.building-sales {
+  background: #112c39;
+  border: 1px solid #426274;
+  border-radius: 9px;
+  padding: 10px 13px;
+  margin: 8px 0;
+}
+.city-funds strong,
+.instant.Gold button,
+.building-sales summary {
+  color: #ffda85;
+}
+.city-funds b,
+.instant.Faith button {
+  color: #d5c3ff;
+}
+.building-sales summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.instant {
+  margin: 6px 0;
+}
+.instant button {
+  width: 100%;
+  justify-content: center;
+  font-weight: 600;
+}
+.instant.Gold button:enabled {
+  border-color: #a18243;
+  background: #443a28;
+}
+.instant.Faith button:enabled {
+  border-color: #9381bb;
+  background: #372e51;
+}
+.instant small,
+.building-sales small {
+  display: block;
+  margin: 4px 0;
+}

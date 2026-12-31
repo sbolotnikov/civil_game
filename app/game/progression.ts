@@ -80,15 +80,29 @@ export function closest(w: World, n: Nation, u: Unit) {
   const c = [...n.cities].sort((a, b) => distance(a) - distance(b))[0];
   return c && u.mp > 0 && distance(c) <= cfg.joinRadius ? c : undefined;
 }
+export function retirementLock(u: Unit, d: Def) {
+  if (
+    u.person ||
+    d.id !== u.id ||
+    d.kind !== "Unit" ||
+    /^U(22|9[1-9])$/.test(u.id)
+  )
+    return "Great People cannot be disbanded.";
+  if (u.caravan) return "End the trade route first.";
+  return "";
+}
 export function retire(g: Game, n: Nation, u: Unit, d: Def, c?: City) {
   const i = n.units.indexOf(u);
   if (
     g.winner ||
     i < 0 ||
     !g.nations.includes(n) ||
-    (c && (!!u.person || !n.cities.includes(c)))
+    retirementLock(u, d) ||
+    (c && !n.cities.includes(c))
   )
     return false;
+  u.journey = undefined;
+  u.assignment = undefined;
   n.units.splice(i, 1);
   if (c) {
     c.pop++;

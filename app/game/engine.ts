@@ -90,6 +90,8 @@ export function city(at: number, name: string, capital = false) {
     sanctuaries: {} as Record<string, RecordOfWorship>,
     conversion: "",
     repair: "",
+    saleTurn: -1,
+    paid: {} as Values,
     hitTurn: -1,
     occupation: 0,
     unrest: 0,

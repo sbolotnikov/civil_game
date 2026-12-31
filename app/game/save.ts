@@ -75,6 +75,8 @@ export function readGame(raw: unknown, w: World, b: Book): Game {
       rewarded: natural.array().default([]),
       repair: str.default(""),
       occupation: natural.default(0),
+      saleTurn: num.int().default(-1),
+      paid: z.record(str, natural).default({}),
       hitTurn: z.number().int().default(-1),
       unrest: natural.max(100).default(0),
       plans: z.record(ref, place).default({}),
@@ -374,6 +376,8 @@ export function upgradeGame(g: Game) {
       c.unrest ??= 0;
       c.rewarded ??= [];
       c.repair ??= "";
+      c.saleTurn ??= -1;
+      c.paid ??= {};
       c.hitTurn ??= -1;
       c.occupation ??= 0;
       c.hp ??= 100;

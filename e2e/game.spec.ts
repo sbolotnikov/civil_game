@@ -842,7 +842,7 @@ test("hidden discoveries, retirement and settler population", async ({
     c = n.cities[0];
   s.world.tiles[c.at].resource = "Iron";
   s.id = mapId(s.world);
-  n.known = ["T17", "T14", "C9"];
+  n.known = ["T17", "T14", "C9", "T24"];
   n.queue = ["T25", "C1", "R1"];
   n.points.Science = 100000;
   n.gold = 2000;
@@ -879,7 +879,7 @@ test("hidden discoveries, retirement and settler population", async ({
     .locator(".cards article")
     .filter({ hasText: "Settler" })
     .first();
-  await settler.locator("button").last().click();
+  await settler.getByRole("button", { name: /Buy .*Gold/ }).click();
   await expect(settler).toContainText("Requires at least 2 citizens");
   await tab("Map");
   await expect(game.locator(".sidebar")).toContainText("Settler");
@@ -1363,4 +1363,53 @@ test("resource finder cycles explored unlocked deposits and clears the highlight
   await expect(finder).toContainText("#" + at + " /");
   await finder.locator("summary").click();
   await expect(finder.locator("summary")).toHaveText("Resource Finder");
+});
+
+test("currency enables immediate purchases and a confirmed sale", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.locator(".game-start").click();
+  const game = page.locator(".empires"),
+    tab = (x: string) =>
+      game.locator(".tabs").getByText(x, { exact: true }).click();
+  await tab("Build");
+  const monument = game
+      .locator(".cards article")
+      .filter({ hasText: "Monument" })
+      .first(),
+    buy = monument.getByRole("button", { name: /Buy .*Gold/ });
+  await expect(buy).toBeDisabled();
+  await expect(monument).toContainText("Requires Currency");
+  await tab("Game");
+  const download = page.waitForEvent("download");
+  await game.getByText("Download game", { exact: true }).click();
+  const s = JSON.parse(await readFile(await (await download).path(), "utf8")),
+    n = s.g.nations[0];
+  n.gold = 1000;
+  n.known = ["T24"];
+  await game
+    .locator("input[type=file]")
+    .first()
+    .setInputFiles({
+      name: "currency.json",
+      mimeType: "application/json",
+      buffer: Buffer.from(JSON.stringify(s)),
+    });
+  await tab("Build");
+  await buy.click();
+  await expect(buy).toHaveCount(0);
+  const sales = game.locator(".building-sales");
+  await sales.locator("summary").click();
+  const sell = sales.getByRole("button", { name: /Monument/ });
+  page.once("dialog", (d) => d.dismiss());
+  await sell.click();
+  await expect(sell).toBeEnabled();
+  page.once("dialog", (d) => d.accept());
+  await sell.click();
+  await expect(sell).toHaveCount(0);
+  await expect(buy).toBeEnabled();
+  await buy.click();
+  await expect(sell).toBeDisabled();
+  await expect(sales).toContainText("One sale per city");
 });
