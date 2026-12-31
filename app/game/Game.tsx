@@ -6,6 +6,7 @@ import { Headquarters } from "./FormationPanel";
 import { branch, difficult } from "./cavalry";
 import { movement } from "./tactics";
 import { travelCost } from "./routes";
+import { weapons, battery } from "./tactical";
 import { refit } from "./engine";
 import { WorshipPanel } from "./WorshipPanel";
 import { watchReligion } from "./worship";
@@ -1275,6 +1276,21 @@ function Match({
                   {battle.power.toFixed(1)} vs {battle.resistance.toFixed(1)}
                 </small>
               ) : null}
+              {battle.support.length > 0 && (
+                <small>
+                  Supporting fire /{" "}
+                  {battle.support
+                    .map((v) => b.by[v.id].name + " #" + v.at)
+                    .join(", ")}
+                  . A damaging attack spends their support for this turn.
+                </small>
+              )}
+              {battle.defender && weapons(b.by[battle.defender.id]) && (
+                <small>
+                  {weapons(b.by[u.id])?.name} vs{" "}
+                  {weapons(b.by[battle.defender.id])?.name}
+                </small>
+              )}
               {battle.attackMods.length > 0 && (
                 <small>
                   {tr("attackPower")} / {describe(battle.attackMods)}
@@ -1371,7 +1387,38 @@ function Match({
                           {materials(b.by[u.id]).join(" + ")}
                         </small>
                       )}
-                      {classGuide(b.by[u.id])}{" "}
+                      {weapons(b.by[u.id])?.name} / {classGuide(b.by[u.id])}
+                      {b.by[u.id].domain === "Land" && (
+                        <details>
+                          <summary>Positioning and support</summary>
+                          <small>
+                            Threaten an enemy from separate adjacent hexes with
+                            ready melee troops. Cavalry flanks best on clear
+                            approaches. Fortification and guards prevent flanks.
+                            Keep melee reserves beside defenders. Ranged units
+                            with a clear shot assist automatically.
+                          </small>
+                        </details>
+                      )}{" "}
+                      {battery(b.by[u.id]) && (
+                        <small>
+                          Supporting fire /{" "}
+                          {u.supportTurn === g.turn
+                            ? "Spent this turn"
+                            : !u.mp || u.struck || u.stance !== "ready"
+                              ? "Unavailable"
+                              : "Ready"}{" "}
+                          / One automatic assist per turn before your direct
+                          attack. Peaks block fire. Hills and woods block low
+                          ground.
+                        </small>
+                      )}
+                      {replacement(w, g, b, n, c, b.by[u.id]) && (
+                        <small>
+                          Retired from production. This veteran can remain in
+                          service.
+                        </small>
+                      )}
                       {b.by[u.id].upgrade && (
                         <details>
                           <summary>{names.line}</summary>

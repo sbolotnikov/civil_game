@@ -1,7 +1,7 @@
 import { validateTraining } from "./formations";
 import { remember, institutions } from "./worship";
 import { reconcileWorkers } from "./staff";
-import { territory } from "./engine";
+import { modernizeQueues, territory } from "./engine";
 import { priorities } from "../engine/commerce";
 import { walls } from "./condition";
 import { job } from "./staff";
@@ -114,6 +114,7 @@ export function readGame(raw: unknown, w: World, b: Book): Game {
       resolve: natural.max(100).default(100),
       training: str.default(""),
       // Legacy group links are stripped. Friendly stacks are legal deployment cells.
+      supportTurn: natural.default(0),
       struck: z.boolean().default(false),
       stance: z.enum(["ready", "fortified", "resting"]).default("ready"),
       hp: num,
@@ -309,6 +310,7 @@ export function readGame(raw: unknown, w: World, b: Book): Game {
       remember(parsed, b, n, c, true);
       reconcileWorkers(c, b, parsed, territory(w, parsed, c));
     }
+  for (const n of parsed.nations) modernizeQueues(w, parsed, b, n);
   return parsed;
 }
 

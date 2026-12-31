@@ -1,0 +1,87 @@
+{
+  "flank": 5,
+  "mountedFlank": 8,
+  "maxFlank": 15,
+  "defense": 5,
+  "maxDefense": 10,
+  "ranged": 5,
+  "artillery": 10,
+  "maxFire": 15,
+  "generationStep": 15,
+  "maxGeneration": 12,
+  "generations": {
+    "Primitive": [
+      23,
+      24,
+      25,
+      26,
+      48
+    ],
+    "Bronze and iron": [
+      27,
+      28,
+      29,
+      30,
+      31,
+      50,
+      52,
+      68,
+      83,
+      84,
+      85
+    ],
+    "Medieval": [
+      32,
+      33,
+      34,
+      35,
+      53,
+      54,
+      79,
+      86
+    ],
+    "Gunpowder": [
+      36,
+      37,
+      38,
+      55,
+      69,
+      73,
+      87
+    ],
+    "Industrial firearms": [
+      39,
+      40,
+      56,
+      60,
+      61,
+      70,
+      74,
+      80
+    ],
+    "Modern": [
+      41,
+      42,
+      43,
+      44,
+      58,
+      63,
+      71,
+      75,
+      77,
+      88
+    ],
+    "Advanced and future": [
+      45,
+      46,
+      47,
+      59,
+      64,
+      72,
+      76,
+      78,
+      89,
+      90
+    ]
+  }
+}

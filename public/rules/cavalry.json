@@ -28,32 +28,28 @@
       "woods": -38,
       "hills": -25,
       "dense": -44,
-      "cost": 3,
-      "flank": 8
+      "cost": 3
     },
     "heavy": {
       "open": 12,
       "woods": -24,
       "hills": -15,
       "dense": -30,
-      "cost": 2.5,
-      "flank": 8
+      "cost": 2.5
     },
     "light": {
       "open": 10,
       "woods": -12,
       "hills": -8,
       "dense": -18,
-      "cost": 1.5,
-      "flank": 22
+      "cost": 1.5
     },
     "mobile": {
       "open": 5,
       "woods": -18,
       "hills": -12,
       "dense": -24,
-      "cost": 2,
-      "flank": 12
+      "cost": 2
     }
   },
   "shock": 25,

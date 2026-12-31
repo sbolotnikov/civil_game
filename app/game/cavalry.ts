@@ -58,9 +58,7 @@ export function mountedGuide(d: Def) {
     p.woods +
     "% (" +
     p.cost +
-    " MP), supported flank +" +
-    p.flank +
-    "%, cities " +
+    " MP), enhanced positional flanking, cities " +
     cfg.city +
     "%. " +
     (d.role === "mounted" ? "Beware pikes. " : "Mechanized successor. ") +
@@ -80,7 +78,7 @@ export function mountedAttack(
   city: boolean,
   crossing: boolean,
   protectedSite: boolean,
-  supported: boolean,
+
   target?: Unit,
   enemy?: Def,
 ) {
@@ -114,8 +112,6 @@ export function mountedAttack(
   if (counter || target.promotions.includes("guard")) return mods;
   if (k === "heavy" && u.mp >= cfg.minimumMP && enemy?.str)
     mods.push({ name: "Shock attack", value: cfg.shock });
-  if (supported && u.mp >= 1)
-    mods.push({ name: "Coordinated flank", value: p.flank });
   return mods;
 }
 export function withdrawal(u: Unit) {

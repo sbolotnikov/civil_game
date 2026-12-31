@@ -1,3 +1,6 @@
+import { military } from "./battle";
+import { weapons, superiority } from "./tactical";
+import { replacement } from "./engine";
 import { offers, settleCaptive } from "./captives";
 import { reconcile, activate } from "./heritage";
 import { refit } from "./engine";
@@ -671,6 +674,11 @@ it("previews conditional shock, flanks, rough approaches, pikes, fortifications 
   expect(movement(map, g, b, u, j).cost).toBe(1.5);
   t.features = [];
   expect(mods()).not.toContain("Coordinated flank");
+  Object.assign(map.tiles[j + 1], {
+    terrain: "Grassland",
+    relief: "Flatland",
+    features: [],
+  });
   n.units.push(unit("U25", j + 1, b));
   expect(mods()).toContain("Coordinated flank");
   o.cities[0].at = j;
@@ -853,4 +861,148 @@ it("takes civilians with an occupied city and disallows unfunded ransoms", () =>
     offers(map, g, b, n, n.captives[0]).find((x) => x.i === 1),
   ).toBeUndefined();
   expect(settleCaptive(map, g, b, n, n.captives[0], 1)).toBe(false);
+});
+
+function fieldBattle() {
+  const s = arena();
+  for (const tile of s.map.tiles)
+    Object.assign(tile, {
+      terrain: "Grassland",
+      relief: "Flatland",
+      features: [],
+    });
+  s.n.units = [s.u];
+  s.u.id = "U25";
+  s.def.id = "U30";
+  const around = getNeighbors(s.map, s.t).filter((at) => at !== s.u.at);
+  const battle = () => preview(s.map, s.g, b, s.n, s.u, s.j)!;
+  return { ...s, around, battle };
+}
+it("counts each threatening direction once and caps cavalry flanks", () => {
+  const { n, around, battle, u, def } = fieldBattle();
+  const bonus = () =>
+    battle().attackMods.find((m) => m.name === "Coordinated flank")?.value;
+  const spent = unit("U25", around[2], b);
+  spent.mp = 0;
+  n.units.push(
+    spent,
+    unit("U25", u.at, b),
+    ...["U4", "U91", "U17"].map((id) => unit(id, around[1], b)),
+  );
+  expect(bonus()).toBeUndefined();
+  n.units.push(unit("U25", around[0], b), unit("U25", around[0], b));
+  expect(bonus()).toBe(5);
+  u.id = "U29";
+  expect(bonus()).toBe(8);
+  n.units.push(unit("U28", around[1], b));
+  expect(bonus()).toBe(15);
+  def.id = "U79";
+  expect(bonus()).toBeUndefined();
+});
+it("uses a separate support allowance, persists it, and permits a direct shot", () => {
+  const { map, g, n, u, j, def, battle } = fieldBattle();
+  const gun = unit("U68", 519, b),
+    bow = unit("U27", 519, b),
+    second = unit("U25", 520, b);
+  n.units.push(gun, bow, second);
+  const spare = unit("U68", 519, b);
+  n.units.push(spare);
+  const p = battle();
+  expect(p.support).toEqual([gun, bow]);
+  n.units.pop();
+  expect(p.attackMods).toContainEqual({ name: "Supporting fire", value: 15 });
+  expect(gun.supportTurn).toBe(0);
+  expect(fight(map, g, b, n, u, j)).toBe(true);
+  expect(def.hp).toBe(100 - p.damage);
+  const copy = readGame(g, map, b),
+    owner = copy.nations[0];
+  expect(preview(map, copy, b, owner, owner.units[3], j)?.support).toEqual([]);
+  expect(fight(map, copy, b, owner, owner.units[1], j)).toBe(true);
+  g.turn++;
+  expect(preview(map, g, b, n, second, j)?.support).toEqual([gun, bow]);
+});
+it("blocks supporting fire when obstructed, resting, out of range or spent", () => {
+  const { n, map, battle } = fieldBattle(),
+    gun = unit("U68", 518, b);
+  n.units.push(gun);
+  expect(battle().support).toEqual([]);
+  gun.at = 519;
+  map.tiles[520].features = ["Woods"];
+  expect(battle().support).toEqual([]);
+  map.tiles[519].relief = "Hills";
+  expect(battle().support).toEqual([]);
+  gun.id = "U27";
+  expect(battle().support).toEqual([gun]);
+  map.tiles[520].relief = "Mountains";
+  expect(battle().support).toEqual([]);
+  map.tiles[520].relief = "Flatland";
+  gun.stance = "resting";
+  expect(battle().support).toEqual([]);
+  gun.stance = "ready";
+  gun.mp = 0;
+  expect(battle().support).toEqual([]);
+});
+it("caps adjacent defenders without replacing city fortification", () => {
+  const { o, around, battle, j, def } = fieldBattle();
+  def.stance = "fortified";
+  o.cities[0].at = j;
+  o.cities[0].built.push("B18");
+  const base = battle();
+  o.units.push(...around.slice(0, 3).map((at) => unit("U28", at, b)));
+  expect(battle().fort).toBe(base.fort);
+  expect(battle().defenseMods).toEqual(
+    expect.arrayContaining([
+      ...base.defenseMods,
+      { name: "Defensive support", value: 10 },
+    ]),
+  );
+});
+it("classifies the roster and avoids a second tech bonus for wide strength gaps", () => {
+  for (const d of b.items.filter((d) => d.kind === "Unit" && military(d)))
+    expect(weapons(d), d.id).toBeDefined();
+  const { u, def, battle } = fieldBattle();
+  u.id = "U38";
+  for (const id of ["U30", "U79"]) {
+    def.id = id;
+    expect(superiority(b.by.U38, b.by[id])).toBe(0);
+    expect(battle().power).toBeGreaterThan(battle().resistance * 1.3);
+  }
+  u.id = "U40";
+  def.id = "U41";
+  expect(battle().defenseMods).toContainEqual({
+    name: "Weapon advantage",
+    value: superiority(b.by.U41, b.by.U40),
+  });
+});
+it("retargets obsolete orders without spending production or changing deployed units", () => {
+  const { map, g, n, u } = fieldBattle(),
+    c = n.cities[0];
+  n.known = ["T02", "T25", "T73"];
+  c.queue = ["U25", "U80"];
+  c.work = 26;
+  expect(finish(map, g, b, n, c, b.by.U25)).toBe(false);
+  expect(replacement(map, g, b, n, c, b.by.U80)).toBeUndefined();
+  const restored = readGame(g, map, b).nations[0];
+  expect(restored.cities[0].queue).toEqual(["U40", "U80"]);
+  expect(restored.cities[0].work).toBe(26);
+  expect(restored.units[0]).toEqual(u);
+});
+
+it("updates a live order after research and pauses for missing iron", () => {
+  const { map, g, n, u } = fieldBattle(),
+    c = n.cities[0];
+  n.known = ["T02", "T17", ...b.by.T25.requires];
+  n.queue = ["T25"];
+  n.points.Science = 99999;
+  n.stock.Iron = 0;
+  c.queue = ["U25"];
+  c.work = 1;
+  turn(map, g, b);
+  expect(c.queue[0]).toBe("U30");
+  expect(c.work).toBeGreaterThanOrEqual(1);
+  const saved = c.work;
+  turn(map, g, b);
+  expect(c.work).toBe(saved);
+  expect(c.queue[0]).toBe("U30");
+  expect(u.id).toBe("U25");
 });

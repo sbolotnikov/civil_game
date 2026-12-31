@@ -1,3 +1,4 @@
+import { tactics } from "./tactical";
 import { civilian, detain } from "./captives";
 import { commandMods, leadership, commander } from "./formations";
 import { cavalryGround } from "./cavalry";
@@ -12,7 +13,7 @@ import { intercept } from "./tradeJourneys";
 import { siegeDamage } from "./condition";
 import damageRules from "../../public/rules/damage.json";
 import F from "../../public/locales/en/faithUnits.json";
-import { jurisdiction } from "./engine";
+import { jurisdiction, modernizeQueues } from "./engine";
 import { agreements, relation, interaction, deactivate } from "./diplomacy";
 import {
   restricted,
@@ -308,15 +309,6 @@ export function preview(
     },
   );
   if (branch(d.id)) {
-    const support = n.units.some(
-      (v) =>
-        v !== u &&
-        v.at !== u.at &&
-        v.hp > 0 &&
-        military(b.by[v.id]) &&
-        b.by[v.id].domain === "Land" &&
-        getHexDistance(w, w.tiles[v.at], tile) === 1,
-    );
     const extra = mountedAttack(
       d,
       u,
@@ -325,12 +317,17 @@ export function preview(
       !!city,
       riverRoute(w, u.at, j) === "crossing",
       keep(enemy, j),
-      support,
+
       defender,
       defender ? b.by[defender.id] : undefined,
     );
     attackMods.push(...extra);
   }
+  const coordination =
+    armed || city
+      ? tactics(w, g, b, n, u, enemy, j, defender, !!city)
+      : { attack: [], defense: [], support: [] };
+  attackMods.push(...coordination.attack);
   attackMods.push(...commandMods(w, n, u, b, j, true, !!city));
   const power = base * health * factor(attackMods);
   const {
@@ -340,6 +337,7 @@ export function preview(
   } = defenseStrength(w, b, j, defender, city, d);
   if (defender)
     defenseMods.push(...commandMods(w, enemy, defender, b, j, false, !!city));
+  defenseMods.push(...coordination.defense);
   const resistance = (defBase + fort) * factor(defenseMods);
   const damage = Math.min(
     hp,
@@ -376,6 +374,7 @@ export function preview(
     counter,
     seize,
     captives,
+    support: coordination.support,
     retreat: seize ? 0 : withdrawal(u),
     damage: seize
       ? 0
@@ -402,6 +401,8 @@ export function fight(
     p.damage = 0;
     p.counter = 0;
   }
+  if (!occupy && p.damage > 0)
+    for (const gun of p.support) gun.supportTurn = g.turn;
   const { enemy, defender, city, damage, counter, hp } = p;
   u.stance = "ready";
   const chief = commander(w, n, u, b, true),
@@ -468,6 +469,7 @@ export function fight(
         say("captured", { name: city.name }) +
         " " +
         award(g, b, n, enemy, city);
+      modernizeQueues(w, g, b, n);
     }
   }
   if (u.hp <= 0) {

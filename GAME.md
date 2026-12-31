@@ -14,7 +14,7 @@ If the seed, dimensions and wrapping match but the map fingerprint differs, the 
 
 ## Planning research and trade
 
-Resources appear on already explored tiles when you learn the required advance. The editor keeps the full world. Build, Empire and Culture hide future choices by default. Turn on **Show future** to plan ahead. Units already in the field remain available for upgrades. An older model drops out of production when the city can build a successor. If supplies run out, a usable earlier model returns. Replacement policies take the same slot automatically. The replacement rules live in `public/rules/progression.json`.
+Resources appear on already explored tiles when you learn the required advance. The editor keeps the full world. Build, Empire and Culture hide future choices by default. Turn on **Show future** to plan ahead. Units already in the field remain available for upgrades. An older model drops out of production when the city can build a successor. Military orders switch to the latest unlocked compatible successor and retain invested production. Shortages pause production. Existing units keep their stats and can upgrade voluntarily. Replacement policies take the same slot automatically. The replacement rules live in `public/rules/progression.json`.
 
 ## Citizens and charges
 

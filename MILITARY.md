@@ -44,3 +44,32 @@ Only the strongest applicable commander contributes and earns XP for each side. 
 AI Generals compare reachable destinations, favor escorted front lines and avoid exposed positions near known enemies. They move independently and cannot guarantee that an escort will remain in place.
 
 Importing a legacy save discards army, fleet and armada containers and group links. Each unit stays on its original hex with its own saved health, XP, training, promotions, stance and remaining movement. Friendly stacking allows every unit to stay even when all neighboring hexes are blocked. Formation morale, shared movement, reserves and group combat bonuses are retired. Admirals retain the naval XP muster.
+
+## Tactical positioning
+
+Select the attacking unit and click its target. The preview lists attack and defense modifiers, damage, counterdamage, weapon generations and the names and hex numbers of supporting batteries. Inspecting a unit in isolation shows its local estimates. The battle preview includes both sides of the engagement.
+
+| Action | Standard benefit | How to arrange it |
+|---|---|---|
+| Flank | +5% per other direction, up to +15% | Attack an exposed land defender in melee. Keep ready melee troops with movement left adjacent to the defender on different hexes. |
+| Mounted flank | +8% per qualifying direction, included in the same +15% cap | Use cavalry as attacker or helper on an open approach. Avoid rivers, rough terrain, pikes and anti-armor counters. |
+| Defensive support | +5% per adjacent melee position, up to +10% | Place infantry, pikes or other melee troops next to the defender or city. Fortified reserves can help. Resting troops cannot. |
+| Supporting fire | +5% from a ranged unit or +10% from artillery, up to +15% total | Leave ready land archers, marksmen or artillery within their printed range of the target. The game selects supporting batteries automatically. |
+
+Stacking troops on one hex counts as one direction. A city, keep, fortified defender or Guard promotion prevents a flank. Existing walls, terrain, General support and cavalry shock are calculated separately.
+
+**Example.** Send a Warrior against an exposed Swordsman. A second Warrior on the far side contributes +5%. A Horseman on another clear approach adds +8%. A Siege Train and Archer with clear shots add another +15%. Two enemy Spearmen adjacent to the Swordsman contribute +10% defense.
+
+Each battery can assist one damaging attack per turn. Previewing, capturing civilians and taking an undefended city peacefully do not spend the allowance. Fire support preserves movement and the normal direct attack. Fire directly first and the unit has no movement left to assist. The allowance survives saving and loading.
+
+Mountains block support fire. Intervening woods or hills block a low firing position. Archers on hills can fire over them. Artillery must still respect its deployment restrictions. These sight checks apply to supporting fire. Direct attacks retain their original range rules.
+
+## Weapons and retired units
+
+Weapon generation follows the equipment of the unit. Discovering a technology gives no combat bonus to existing soldiers. The game compares the higher printed melee or ranged strength of each unit in the same domain. A newer, equally strong or stronger weapon can receive up to +12% if the printed ratings leave less than a 15% advantage per generation. For example, Line Infantry already has 62 strength against 32 for Swordsmen and 44 for Pike Guards, so it gets no extra modifier in those matchups.
+
+When a city unlocks a compatible upgrade, older models leave ordinary production and purchasing. Existing orders change to the latest compatible model with production retained. Missing materials pause construction. A temporary shortage cannot bring an older model back. Conversions to a different specialty, such as Sentinel Corps to Infantry, remain optional and do not retire the specialist.
+
+Select a deployed veteran and use its upgrade button to pay gold and materials. The same unit retains its health, XP, training and promotions. Upgrade steps follow the unit's existing upgrade path.
+
+Edit public/rules/tactical.json for bonus values, caps and generation lists. Each number is the numeric part of a unit ID. Lists run from oldest to newest. Upgrade links are in public/rules/Unit.json.

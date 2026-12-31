@@ -275,13 +275,13 @@ it("retires charge users on their last action and keeps unlimited engineers", ()
   expect(preach(w, g, b, n, priest, c)).toBe(true);
   expect(n.units.includes(priest)).toBe(false);
 });
-it("retains a fallback until the upgrade has supplies and upgrades equipped policies", () => {
+it("retires military predecessors even when supplies run short and upgrades equipped policies", () => {
   const g = start(w, b),
     n = g.nations[0],
     c = n.cities[0];
   n.known = ["T02", "T25", "C9", "C49"];
   n.cards = ["P3"];
-  expect(replacement(w, g, b, n, c, b.by.U25)).toBeUndefined();
+  expect(replacement(w, g, b, n, c, b.by.U25)?.id).toBe("U30");
   n.stock.Iron = 1;
   expect(replacement(w, g, b, n, c, b.by.U25)?.id).toBe("U30");
   updatePolicies(b, n);

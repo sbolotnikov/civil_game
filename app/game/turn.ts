@@ -41,6 +41,7 @@ import {
   era,
   finish,
   constructionRate,
+  modernizeQueues,
   influence,
   recovery,
   growth,
@@ -327,6 +328,7 @@ export function turn(w: World, g: Game, b: Book, pilot = false) {
   const rates = ["Science", "Culture", "Faith"];
   for (const [i, n] of g.nations.entries()) {
     if (!n.cities.length) continue;
+    modernizeQueues(w, g, b, n);
     spiritualPlan(w, g, b, i, pilot);
     if (n.minor) prepareMinor(w, g, b, n);
     else if (i || pilot) {
@@ -431,6 +433,7 @@ export function turn(w: World, g: Game, b: Book, pilot = false) {
       if (n.points[rates[j]] >= cost) {
         n.points[rates[j]] -= cost;
         n.known.push(d.id);
+        modernizeQueues(w, g, b, n);
         if (!i) g.recap.completed[g.log.length] = d.id;
         updatePolicies(b, n);
         n.queue = n.queue.filter((x) => x !== d.id);

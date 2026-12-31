@@ -7,6 +7,7 @@ import WS from "../../public/locales/en/wonderSites.json";
 import { GameIcon } from "./GameIcon";
 import { CommunityCard } from "./Frontier";
 import { allowance } from "./tactics";
+import { weapons } from "./tactical";
 import { keep, classGuide } from "./classes";
 import { rim } from "./Colors";
 import { roleNote, faithRank, strength } from "./faith";
@@ -438,7 +439,13 @@ export function TileInfo({
                     </div>
                     <details>
                       <summary>{tr("unitStats")}</summary>
-                      <small>{classGuide(d)}</small>
+                      <small>
+                        {weapons(d)?.name} / {classGuide(d)}
+                      </small>
+                      <small>
+                        Local estimates. Select an attack for command, weapon
+                        and support modifiers.
+                      </small>
                       <small>
                         {tr("basePower")} {field.base} / {tr("healthEffect")}{" "}
                         {rounded(field.health * 100)}%

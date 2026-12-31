@@ -122,6 +122,7 @@ export function unit(id: string, at: number, b: Book) {
       | undefined,
 
     training: "",
+    supportTurn: 0,
     struck: false,
     stance: "ready" as Stance,
     alignment: undefined as number | undefined,
@@ -1032,12 +1033,49 @@ export function replacement(
 ) {
   if (d.kind !== "Unit") return;
   const seen = new Set([d.id]);
-  let next = b.by[d.upgrade || ""];
+  const combat = military(d);
+  let next = b.by[d.upgrade || ""],
+    latest: Def | undefined;
   while (next && !seen.has(next.id)) {
-    if (!reason(w, g, b, n, c, next, false, true)) return next;
+    if (next.kind !== "Unit") break;
+    if (combat) {
+      // A voluntary conversion into another role need not retire a specialist.
+      if (
+        !military(next) ||
+        next.domain !== d.domain ||
+        !(
+          next.role === d.role ||
+          (branch(d.id) && branch(d.id) === branch(next.id)) ||
+          (d.role === "coastal" && next.role === "naval")
+        )
+      )
+        break;
+      if (!reason(w, g, b, n, c, next, false, true)) latest = next;
+    } else if (!reason(w, g, b, n, c, next, false, true)) return next;
     seen.add(next.id);
     next = b.by[next.upgrade || ""];
   }
+  return latest;
+}
+export function modernizeQueues(w: World, g: Game, b: Book, n: Nation) {
+  for (const c of n.cities)
+    for (const [index, id] of c.queue.entries()) {
+      const old = b.by[id];
+      if (!old || old.kind !== "Unit" || !military(old) || !old.upgrade)
+        continue;
+      const next = replacement(w, g, b, n, c, old);
+      if (!next) continue;
+      c.queue[index] = next.id;
+      if (n === g.nations[0])
+        g.log.push(
+          c.name +
+            " / " +
+            old.name +
+            " replaced in queue by " +
+            next.name +
+            ". Production retained.",
+        );
+    }
 }
 export function reason(
   w: World,
@@ -1077,7 +1115,8 @@ export function reason(
           ? "Coast required"
           : "Geothermal or volcanic terrain required",
     );
-  const shortage = missing(n, d);
+  const shortage =
+    checking && d.kind === "Unit" && military(d) ? [] : missing(n, d);
   if (shortage.length)
     return shortage
       .map((k) =>
@@ -1109,7 +1148,12 @@ export function reason(
     g.nations.some((o) => o.cities.some((t) => t.built.includes(d.id)))
   )
     return labelText("Already built");
-  if (!upgrading && !checking && d.kind === "Unit" && !c.queue.includes(d.id)) {
+  if (
+    !upgrading &&
+    !checking &&
+    d.kind === "Unit" &&
+    (military(d) || !c.queue.includes(d.id))
+  ) {
     const newer = replacement(w, g, b, n, c, d);
     if (newer) return P.retired + " " + newer.name;
   }
