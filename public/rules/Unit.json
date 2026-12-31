@@ -1755,7 +1755,7 @@
     "kind": "Unit",
     "name": "Great General",
     "cost": 0,
-    "info": "Earn through military victories. Select nearby troops to organize an army.",
+    "info": "Earn through military victories. Stay close to friendly land troops to boost attack and defense.",
     "era": 0,
     "requires": [],
     "mods": [],

@@ -1,5 +1,5 @@
 import { GameIcon } from "./GameIcon";
-import { units as personUnits } from "../../public/rules/heritage.json";
+import heritageRules from "../../public/rules/heritage.json";
 import pack from "./unitPack.json";
 import { useState } from "react";
 import { opening, options } from "../engine/heritage";
@@ -172,7 +172,7 @@ export function CultureEditor({
 }
 const fmt = (x: number) => Number(x.toFixed(1));
 function Icon({ role }: { role: string }) {
-  const id = personUnits[role as keyof typeof personUnits];
+  const id = heritageRules.units[role as keyof typeof heritageRules.units];
   if (role === "Diplomat" || role === "Explorer")
     return (
       <GameIcon
@@ -362,7 +362,7 @@ export function Heritage({
                         {x.works.length > 0 && " / " + x.works.join(" / ")}
                         <br />
                         {role === "General"
-                          ? "Leadership / join nearby land troops"
+                          ? "Leadership / support nearby land troops"
                           : institutionsFor(role)
                               .map((k) => b.by[k]?.name)
                               .join(", ")}
@@ -890,7 +890,10 @@ export function PersonOrders({
         </small>
       )}
       {x.role === "General" ? (
-        <p>Join adjacent land troops through Military leadership.</p>
+        <p>
+          Move with an escort. Nearby troops receive command automatically. An
+          exposed General can be captured.
+        </p>
       ) : !sites.length ? (
         <p>
           {x.role === "Engineer"

@@ -6,7 +6,7 @@
       "name": "Sun Tzu",
       "origin": "China",
       "era": 1,
-      "effect": "Lead a land army",
+      "effect": "Strengthen nearby land units",
       "works": [],
       "source": "https://www.worldhistory.org/Sun-Tzu/",
       "bio": "Strategist traditionally credited with The Art of War."
@@ -17,7 +17,7 @@
       "name": "Saladin",
       "origin": "Ayyubid",
       "era": 3,
-      "effect": "Lead a land army",
+      "effect": "Strengthen nearby land units",
       "works": [],
       "source": "https://www.history.com/articles/saladin",
       "bio": "Founded the Ayyubid dynasty and retook Jerusalem."
@@ -28,7 +28,7 @@
       "name": "Napoleon Bonaparte",
       "origin": "France",
       "era": 5,
-      "effect": "Lead a land army",
+      "effect": "Strengthen nearby land units",
       "works": [],
       "source": "https://www.chateauversailles.fr/decouvrir/histoire/grands-personnages/napoleon-ier",
       "bio": "French commander who became emperor in 1804."
@@ -39,7 +39,7 @@
       "name": "Mara Sol",
       "origin": "Fictional",
       "era": 9,
-      "effect": "Lead a land army",
+      "effect": "Strengthen nearby land units",
       "works": []
     },
     {
@@ -48,7 +48,7 @@
       "name": "Themistocles",
       "origin": "Athens",
       "era": 2,
-      "effect": "Harbor muster: naval forces +20 XP and fleets +5 morale",
+      "effect": "Harbor muster: naval forces +20 XP",
       "works": [],
       "source": "https://www.encyclopedia.com/history/encyclopedias-almanacs-transcripts-and-maps/themistocles",
       "bio": "Athenian leader who championed a powerful fleet."
@@ -59,7 +59,7 @@
       "name": "Zheng He",
       "origin": "China",
       "era": 4,
-      "effect": "Harbor muster: naval forces +20 XP and fleets +5 morale",
+      "effect": "Harbor muster: naval forces +20 XP",
       "works": [],
       "source": "https://en.wikipedia.org/wiki/Zheng_He",
       "bio": "Led Ming voyages across the Indian Ocean."
@@ -70,7 +70,7 @@
       "name": "Horatio Nelson",
       "origin": "Britain",
       "era": 5,
-      "effect": "Harbor muster: naval forces +20 XP and fleets +5 morale",
+      "effect": "Harbor muster: naval forces +20 XP",
       "works": [],
       "source": "https://www.napoleon.org/en/history-of-the-two-empires/biographies/nelson-horatio/",
       "bio": "British admiral at Trafalgar."
@@ -81,7 +81,7 @@
       "name": "Kai Reef",
       "origin": "Fictional",
       "era": 9,
-      "effect": "Harbor muster: naval forces +20 XP and fleets +5 morale",
+      "effect": "Harbor muster: naval forces +20 XP",
       "works": []
     },
     {

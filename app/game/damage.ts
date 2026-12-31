@@ -1,4 +1,3 @@
-import { members } from "./formations";
 import { branch, cavalry } from "./cavalry";
 import {
   jurisdiction,
@@ -310,12 +309,7 @@ export function execute(
     n.gold -= cost;
     restore(w, g, b, site.c, t, power);
   }
-  if (u.group) {
-    for (const x of members(n, u)) {
-      x.mp = 0;
-      x.stance = "ready";
-    }
-  } else if (loot && branch(u.id) === "light") {
+  if (loot && branch(u.id) === "light") {
     u.mp = Math.max(0, u.mp - cavalry.raidCost);
     u.struck = u.mp > 0;
   } else u.mp = cfg.spendAll ? 0 : Math.max(0, u.mp - cfg.minimumMovement);

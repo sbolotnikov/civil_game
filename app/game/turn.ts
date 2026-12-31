@@ -1,4 +1,4 @@
-import { fallback, manageForces, refreshArmies, primary } from "./formations";
+import { manageForces, refreshUnits } from "./formations";
 import { branch, cavalry } from "./cavalry";
 import { openStep } from "./battle";
 import { watchReligion } from "./worship";
@@ -137,7 +137,7 @@ function auto(w: World, g: Game, b: Book, n: Nation) {
     }
   }
   for (const u of [...n.units]) {
-    if (u.person || merchant(u) || !primary(n, u) || u.id === "U91") continue;
+    if (u.person || merchant(u) || u.id === "U91") continue;
     const visited = new Set<number>(),
       start = u.at;
     const task =
@@ -169,10 +169,7 @@ function auto(w: World, g: Game, b: Book, n: Nation) {
       (!visited.has(u.at) || u.struck)
     ) {
       visited.add(u.at);
-      if (u.group) {
-        const j = fallback(w, g, b, n, u);
-        if (j !== undefined && move(w, g, b, n, u, j)) continue;
-      }
+
       if (aiAction(w, g, b, n, u) && !u.struck) break;
       if (n.war.length && condemn(g, b, n, u)) break;
       if (b.by[u.id].domain === "Faith") {
@@ -334,10 +331,10 @@ export function turn(w: World, g: Game, b: Book, pilot = false) {
     if (n.minor) prepareMinor(w, g, b, n);
     else if (i || pilot) {
       majorRelations(g, b, n);
-      manageForces(w, g, b, n);
+      manageForces(w, b, n);
       auto(w, g, b, n);
     }
-    refreshArmies(w, g, b, n);
+    refreshUnits(n, b);
     for (const c of n.cities) prepareWorkers(w, g, b, n, c, !!i || pilot);
     operate(w, g, b, n);
     const snapshots = n.cities.map((c) => ({ c, ...income(w, g, b, n, c) }));

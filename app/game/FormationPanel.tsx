@@ -4,23 +4,20 @@ import type { World } from "../engine/model";
 import type { Book } from "./rules";
 import { military } from "./battle";
 import { level } from "./tactics";
+import { personName } from "./heritage";
 import {
-  members,
-  troops,
-  organize,
+  train,
   commands,
   terrainSkills,
-  train,
+  commander,
+  covers,
+  commandPower,
+  commandRadius,
+  eligibleTroop,
+  commandRules,
   threshold,
   commissionGeneral,
-  separate,
-  capacityForArmy,
-  supplyLabel,
-  mood,
-  commandMods,
 } from "./formations";
-import { GameIcon } from "./GameIcon";
-import { icon } from "./Map";
 import styles from "./formation.module.css";
 export function Headquarters({
   w,
@@ -29,7 +26,6 @@ export function Headquarters({
   ui,
   at,
   play,
-  select,
 }: {
   w: World;
   g: Game;
@@ -37,26 +33,16 @@ export function Headquarters({
   ui: number;
   at: number;
   play: (fn: (v: Game) => void) => void;
-  select: (i: number) => void;
 }) {
   const n = g.nations[0],
     u = n.units[ui],
-    f = u && n.armies[u.group],
     points = n.points.Leadership || 0,
     goal = threshold(n);
-  const eligible =
-    u &&
-    (u.id === "U91" || (military(b.by[u.id]) && b.by[u.id].domain !== "Air"));
-  const team = eligible ? members(n, u) : [],
-    sea = eligible && b.by[u.id].domain === "Sea";
-  const options = eligible
-    ? n.units.filter((x) => organize(w, g, b, n, u, x, false))
-    : [];
-  const title = f
-    ? (f.sea ? (team.length === 3 ? "Armada" : "Fleet") : "Army") +
-      " #" +
-      u.group
-    : "Military leadership";
+  const eligible = u && (u.id === "U91" || military(b.by[u.id]));
+  const team = u?.id === "U91" ? n.units.filter((v) => covers(w, b, u, v)) : [];
+  const attack = u && commander(w, n, u, b, true),
+    defense = u && commander(w, n, u, b, false);
+  const title = "Military leadership";
   return (
     <section className={styles.command}>
       <strong>{title}</strong>
@@ -83,124 +69,57 @@ export function Headquarters({
         )}
       {eligible && (
         <>
-          {f ? (
+          {u.id === "U91" ? (
             <>
+              <strong>Command radius / {commandRadius(u)} hexes</strong>
               <div className={styles.line}>
-                <b>
-                  {troops(n, u).length}/{capacityForArmy(n, f.sea)} combat units
-                </b>
-                <span>{u.mp} MP</span>
+                <span>Attack +{commandPower(u, true)}%</span>
+                <span>Defense +{commandPower(u, false)}%</span>
               </div>
-              <span>
-                {["Disorganized", "Shaken", "Normal", "Confident"][mood(f)]}{" "}
-                &middot; {f.morale} morale / {supplyLabel(f)} &middot;{" "}
-                {f.reserve} reserve turns
-              </span>
-              {f.lost && (
-                <p>Command vacant. Bring a fresh General here or disband.</p>
-              )}
-              <div>
-                {team.map((x) => {
-                  const i = n.units.indexOf(x);
-                  return (
-                    <div key={i} className={styles.line}>
-                      <button
-                        onClick={() => select(i)}
-                        className={x === u ? "sel" : ""}
-                      >
-                        <GameIcon
-                          src={icon(b.by[x.id])}
-                          width={28}
-                          height={28}
-                          alt=""
-                        />{" "}
-                        {b.by[x.id].name} / {x.hp} HP / {x.xp} XP
-                      </button>
-                      <button
-                        disabled={!!g.winner}
-                        onClick={() =>
-                          play((v) => {
-                            const a = v.nations[0];
-                            separate(a, a.units[i]);
-                          })
-                        }
-                      >
-                        Remove
-                      </button>
-                    </div>
-                  );
-                })}
-              </div>
-              <details>
-                <summary>Command and combat modifiers</summary>
-                {team.map((x) => (
-                  <p key={n.units.indexOf(x)}>
-                    {b.by[x.id].name} /{" "}
-                    {[x.training, ...x.promotions].filter(Boolean).join(", ") ||
-                      "Untrained"}{" "}
-                    {military(b.by[x.id]) &&
-                      " / Base " +
-                        (b.by[x.id].ranged || b.by[x.id].str) +
-                        " / " +
-                        commandMods(w, n, x, b, x.at, true, false)
-                          .map((m) => m.name + " " + m.value + "%")
-                          .join(", ")}
-                  </p>
-                ))}
-                Select a combat member to lead the attack. One attack spends the
-                formation's turn.
-              </details>
-              <button
-                disabled={!!g.winner}
-                onClick={() =>
-                  play((v) => {
-                    const a = v.nations[0];
-                    separate(a, a.units[ui], true);
-                  })
-                }
-              >
-                Disband formation
-              </button>
+              <small>
+                Gold hexes show reach. Teal rings mark {team.length} friendly
+                land {team.length === 1 ? "unit" : "units"} in range. Only the
+                strongest bonus applies for each attack or defense.
+              </small>
+              <small>
+                {team.length
+                  ? team.map((v) => b.by[v.id].name + " #" + v.at).join(" / ")
+                  : "Move closer to your front line to support troops."}
+              </small>
+              <small>
+                {team.some((v) => v.at === u.at) ||
+                n.cities.some((c) => c.at === u.at)
+                  ? "Protected by a unit or city."
+                  : "Exposed! Share a hex with an escort to prevent capture."}{" "}
+                Move each unit separately.
+              </small>
+              <small>
+                Command XP {u.xp} / Rank {level(u)}. Earn XP when supported
+                troops fight.
+              </small>
             </>
+          ) : eligibleTroop(b, u) ? (
+            attack && defense ? (
+              <>
+                <strong>General support</strong>
+                <small>
+                  Attack +{commandPower(attack, true)}% /{" "}
+                  {personName(b, attack)} #{attack.at}
+                </small>
+                <small>
+                  Defense +{commandPower(defense, false)}% /{" "}
+                  {personName(b, defense)} #{defense.at}
+                </small>
+              </>
+            ) : (
+              <small>
+                No General in range. Move within {commandRules.radius} hexes for
+                +{commandRules.command}% attack and defense.
+              </small>
+            )
           ) : (
-            <small>
-              {sea
-                ? "Shipbuilding enables fleets. Modern Logistics enables armadas."
-                : "Earn leadership by defeating armed opponents. Bring a General onto or beside troops. National Identity unlocks a third slot."}
-            </small>
+            <small>Generals support land forces only.</small>
           )}
-          {options.map((v) => {
-            const i = n.units.indexOf(v);
-            return (
-              <button
-                key={i}
-                onClick={() =>
-                  play((next) => {
-                    const owner = next.nations[0];
-                    organize(
-                      w,
-                      next,
-                      b,
-                      owner,
-                      owner.units[ui],
-                      owner.units[i],
-                    );
-                  })
-                }
-              >
-                {v.id === "U91" && f
-                  ? f.lost
-                    ? "Attach"
-                    : "Replace"
-                  : f
-                    ? "Add"
-                    : sea
-                      ? "Create fleet with"
-                      : "Create army with"}{" "}
-                {b.by[v.id].name} #{i + 1}
-              </button>
-            );
-          })}
           {u.training ? (
             <small>Specialization / {u.training}</small>
           ) : (
@@ -218,6 +137,14 @@ export function Headquarters({
                   }
                 >
                   {k}
+                  {u.id === "U91"
+                    ? k === "Logistics"
+                      ? " / +" + commandRules.logistics + " radius"
+                      : " / +" +
+                        commandRules.specialty +
+                        "% " +
+                        (k === "Offensive" ? "attack" : "defense")
+                    : ""}
                 </button>
               ))}
             </details>

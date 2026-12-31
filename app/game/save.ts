@@ -1,4 +1,4 @@
-import { formation, validateArmies } from "./formations";
+import { validateTraining } from "./formations";
 import { remember, institutions } from "./worship";
 import { reconcileWorkers } from "./staff";
 import { territory } from "./engine";
@@ -113,7 +113,7 @@ export function readGame(raw: unknown, w: World, b: Book): Game {
       alignment: natural.optional(),
       resolve: natural.max(100).default(100),
       training: str.default(""),
-      group: natural.default(0),
+      // Legacy group links are stripped. Friendly stacks are legal deployment cells.
       struck: z.boolean().default(false),
       stance: z.enum(["ready", "fortified", "resting"]).default("ready"),
       hp: num,
@@ -137,7 +137,7 @@ export function readGame(raw: unknown, w: World, b: Book): Game {
       factionId: str.default(""),
       name: str,
       cities: city.array(),
-      armies: z.record(str, formation).default({}),
+      // Discard obsolete army containers while retaining every individual unit.
       captives: z
         .array(z.object({ from: natural, turn: natural, unit }))
         .default([]),
@@ -234,7 +234,7 @@ export function readGame(raw: unknown, w: World, b: Book): Game {
       )
         throw Error("Invalid independent faction");
     }
-  for (const n of parsed.nations) validateArmies(n, b);
+  for (const n of parsed.nations) validateTraining(n);
   initialize(parsed, b);
   validateCommerce(w, parsed);
   const old = z

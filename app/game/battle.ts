@@ -1,12 +1,5 @@
 import { civilian, detain } from "./captives";
-import {
-  members,
-  commandMods,
-  formationLoss,
-  leadership,
-  commander,
-  commandRules,
-} from "./formations";
+import { commandMods, leadership, commander } from "./formations";
 import { cavalryGround } from "./cavalry";
 import {
   cavalry,
@@ -63,11 +56,8 @@ export function posture(
         u.stance === "fortified"
   )
     return false;
-  const owner = g.nations.find((n) => n.units.includes(u));
-  for (const x of owner ? members(owner, u) : [u]) {
-    x.stance = stance;
-    x.mp = 0;
-  }
+  u.stance = stance;
+  u.mp = 0;
   return true;
 }
 export function passable(w: World, n: Nation, d: Def, j: number) {
@@ -88,12 +78,6 @@ export function openStep(
   u: Unit,
   j: number,
 ): boolean {
-  if (u.group)
-    return members(n, u).every(
-      (x) =>
-        x.mp > 0 &&
-        openStep(w, g, b, n, { ...x, at: u.at, mp: u.mp, group: 0 }, j),
-    );
   const faith = b.by[u.id].domain === "Faith",
     holder = jurisdiction(w, g),
     destination = faith ? undefined : holder(j)?.n;
@@ -213,7 +197,6 @@ export function defenseStrength(
 export function condemnTarget(g: Game, b: Book, n: Nation, u: Unit) {
   if (
     g.winner ||
-    u.group ||
     u.struck ||
     u.mp <= 0 ||
     !military(b.by[u.id]) ||
@@ -271,7 +254,6 @@ export function preview(
     tile = w.tiles[j];
   if (
     u.struck ||
-    (u.group && members(n, u).some((x) => x.struck || x.mp <= 0)) ||
     (branch(u.id) === "mobile" && u.mp < cavalry.shotCost) ||
     !tile ||
     !military(d) ||
@@ -305,7 +287,7 @@ export function preview(
     (distance !== 1 ||
       d.domain === "Air" ||
       !n.units.includes(u) ||
-      !members(n, u).every((x) => passable(w, n, b.by[x.id], j)))
+      !passable(w, n, d, j))
   )
     return;
   const target = defender || city;
@@ -379,7 +361,7 @@ export function preview(
     !fires(d) &&
     distance === 1 &&
     d.domain === "Land" &&
-    members(n, u).every((x) => passable(w, n, b.by[x.id], j));
+    passable(w, n, d, j);
   const capture = occupy && u.hp > counter;
   return {
     enemy,
@@ -394,7 +376,7 @@ export function preview(
     counter,
     seize,
     captives,
-    retreat: seize || u.group ? 0 : withdrawal(u),
+    retreat: seize ? 0 : withdrawal(u),
     damage: seize
       ? 0
       : !defender && !capture
@@ -421,12 +403,9 @@ export function fight(
     p.counter = 0;
   }
   const { enemy, defender, city, damage, counter, hp } = p;
-  for (const x of members(n, u)) {
-    x.mp = p.retreat;
-    x.stance = "ready";
-  }
-  const chief = commander(n, u),
-    guard = defender && commander(enemy, defender);
+  u.stance = "ready";
+  const chief = commander(w, n, u, b, true),
+    guard = defender && commander(w, enemy, defender, b, false);
   if (
     !occupy &&
     damage > 0 &&
@@ -434,15 +413,6 @@ export function fight(
   ) {
     if (chief) chief.xp += 2;
     if (guard) guard.xp += 1;
-    const army = n.armies[u.group],
-      rival = defender && enemy.armies[defender.group];
-    if (army && damage >= hp)
-      army.morale = Math.min(100, army.morale + commandRules.win);
-    if (rival && damage >= 25)
-      rival.morale = Math.max(
-        0,
-        rival.morale - (guard?.training === "Defensive" ? 3 : 6),
-      );
   }
   u.mp = p.retreat;
   u.struck = p.retreat > 0;
@@ -453,7 +423,7 @@ export function fight(
     defender.xp += config.defenseXP + Number(enemy.cards.includes("P16"));
   let outcome = "";
   if (p.seize) {
-    for (const x of members(n, u)) x.at = j;
+    u.at = j;
     const count = detain(w, g, b, n, enemy, j);
     outcome = "Captured " + count + " civilian" + (count === 1 ? "" : "s");
   } else if (defender) {
@@ -461,7 +431,6 @@ export function fight(
     if (defender.hp <= 0) {
       if (defender.caravan) intercept(g, defender, g.nations.indexOf(n));
       leadership(n, u, b, defender);
-      formationLoss(enemy, defender);
       enemy.units.splice(enemy.units.indexOf(defender), 1);
       outcome = say("defeated", { name: p.name });
     }
@@ -487,10 +456,8 @@ export function fight(
       enemy.cities.splice(enemy.cities.indexOf(city), 1);
       n.cities.push(city);
       if (!occupy && damage > 0) leadership(n, u, b, undefined, true);
-      for (const x of members(n, u)) x.at = j;
+      u.at = j;
       detain(w, g, b, n, enemy, j);
-      for (const x of enemy.units)
-        if (x.at === j || !enemy.cities.length) formationLoss(enemy, x);
       for (const x of enemy.units)
         if (x.caravan && (x.at === j || !enemy.cities.length))
           intercept(g, x, x.at === j ? g.nations.indexOf(n) : undefined);
@@ -505,7 +472,6 @@ export function fight(
   }
   if (u.hp <= 0) {
     if (defender) leadership(enemy, defender, b, u);
-    formationLoss(n, u);
     n.units.splice(n.units.indexOf(u), 1);
     outcome += " " + say("defeated", { name: b.by[u.id].name });
   }

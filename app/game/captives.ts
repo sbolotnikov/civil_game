@@ -9,14 +9,7 @@ import cfg from "../../public/rules/captives.json";
 type Prisoner = Nation["captives"][number];
 export function civilian(b: Book, u: Unit) {
   const d = b.by[u.id];
-  return (
-    !!d &&
-    !military(d) &&
-    d.domain !== "Faith" &&
-    !u.group &&
-    !u.caravan &&
-    u.hp > 0
-  );
+  return !!d && !military(d) && d.domain !== "Faith" && !u.caravan && u.hp > 0;
 }
 function eligible(g: Game, p: Prisoner, i: number) {
   const o = g.nations[i];

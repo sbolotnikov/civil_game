@@ -43,21 +43,6 @@ export function movement(
   u: Unit,
   j: number,
 ): { cost: number; route: ReturnType<typeof riverRoute> } {
-  if (u.group) {
-    const n = g.nations.find(
-      (o) =>
-        o.units.includes(u) ||
-        (o === g.nations[0] &&
-          !g.nations.some((other) => other.units.includes(u))),
-    );
-    if (n) {
-      const parts = n.units
-        .filter((x) => x.group === u.group)
-        .map((x) => movement(w, g, b, { ...x, group: 0, at: u.at }, j));
-      if (parts.length)
-        return parts.reduce((a, z) => (a.cost >= z.cost ? a : z));
-    }
-  }
   const t = w.tiles[j],
     domain = b.by[u.id].domain;
   if (domain === "Air") return { cost: 1, route: undefined };

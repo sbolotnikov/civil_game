@@ -1,5 +1,5 @@
-import { assembly, destinations } from "./heritage";
-import { primary, troops } from "./formations";
+import { destinations } from "./heritage";
+import { commandRadius, covers } from "./formations";
 import { activeTrip } from "./tradeJourneys";
 import { postKey } from "./transport";
 import caravanRules from "../../public/rules/caravans.json";
@@ -12,7 +12,14 @@ import { draw, hex, rt } from "../art";
 import { drawRoutes } from "./drawRoutes";
 import { say } from "./text";
 import { World } from "../engine/model";
-import { dirs, axial, pixel, index, fromPixel } from "../engine/hex";
+import {
+  getTilesInRadius,
+  dirs,
+  axial,
+  pixel,
+  index,
+  fromPixel,
+} from "../engine/hex";
 import {
   LayerMenu,
   defaults,
@@ -162,17 +169,17 @@ export function Board({
       );
       const trail = new Set(path),
         gold = new Set(
-          active?.person
-            ? active.id === "U91"
-              ? assembly(w, g, b, active).map((v) => v.at)
-              : destinations(g, b, 0, active.person, w).map((t) => t.j)
-            : [],
+          active?.id === "U91"
+            ? getTilesInRadius(w, w.tiles[active.at], commandRadius(active))
+            : active?.person
+              ? destinations(g, b, 0, active.person, w).map((t) => t.j)
+              : [],
         );
       const stacks = new Map<number, { u: Unit; k: number }[]>();
       if (layers.units)
         g.nations.forEach((n, k) =>
           n.units.forEach((u) => {
-            if (!primary(n, u) || (k && !visible.has(u.at))) return;
+            if (k && !visible.has(u.at)) return;
             const stack = stacks.get(u.at) ?? [];
             stack.push({ u, k });
             stacks.set(u.at, stack);
@@ -390,6 +397,11 @@ export function Board({
           if (layers.damage && visible.has(j) && damagedTile(g, j))
             paint("/game/broken.svg", x - 0.34, y + 0.27, 0.64);
           if (gold.has(j)) {
+            if (active?.id === "U91") {
+              hex(ctx, x, y, 0.94);
+              ctx.fillStyle = "#ffcd5428";
+              ctx.fill();
+            }
             hex(ctx, x, y, 0.81);
             ctx.lineWidth = 0.11;
             ctx.strokeStyle = "#ffd875";
@@ -625,6 +637,16 @@ export function Board({
         ctx.save();
         ctx.translate(x, y);
         ctx.scale(size, size);
+        if (k === 0 && active?.id === "U91" && covers(w, b, active, u)) {
+          ctx.beginPath();
+          ctx.arc(0, 0, 0.46, 0, Math.PI * 2);
+          ctx.lineWidth = 0.11;
+          ctx.strokeStyle = "#0a3340";
+          ctx.stroke();
+          ctx.lineWidth = 0.065;
+          ctx.strokeStyle = "#69ffda";
+          ctx.stroke();
+        }
         paint(
           icon(b.by[u.id], u.person),
           0,
@@ -645,22 +667,7 @@ export function Board({
           ctx.fillText("\u2605", 0.32, -0.2);
           ctx.restore();
         }
-        if (u.group) {
-          const n = g.nations[k],
-            f = n.armies[u.group];
-          ctx.fillStyle = "#071b27";
-          ctx.fillRect(-0.48, -0.47, 0.72, 0.27);
-          ctx.font = "bold .22px sans-serif";
-          ctx.textAlign = "left";
-          ctx.fillStyle = f.morale < 40 || !f.connected ? "#ffac71" : "#ffdf95";
-          ctx.fillText(
-            (f.sea ? "F" : f.lost ? "?" : "\u2605") +
-              troops(n, u).length +
-              (!f.connected || f.morale < 40 ? "!" : ""),
-            -0.45,
-            -0.25,
-          );
-        }
+
         const faith = b.by[u.id].domain === "Faith";
         const health = u.hp < 100 || active === u;
         function bar(top: number, value: number, color: string) {

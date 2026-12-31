@@ -6,11 +6,16 @@ import type { Book } from "./rules";
 import { movement } from "./tactics";
 type Step = { from: number; cost: number; bank: boolean };
 export type Destinations = Map<number, Step>;
-export function reachable(w: World, g: Game, b: Book, u?: Unit) {
+export function reachable(
+  w: World,
+  g: Game,
+  b: Book,
+  u?: Unit,
+  n = g.nations[0],
+) {
   const result: Destinations = new Map();
   if (!u || g.winner || u.mp <= 0) return result;
-  const n = g.nations[0],
-    seen = new Set(n.seen),
+  const seen = new Set(n.seen),
     frontier = new Set([u.at]);
   // Keep the cheapest arrival at each hex. Like move(), allow a final
   // expensive terrain step while any movement remains.
@@ -41,8 +46,14 @@ export function itinerary(tiles: Destinations, end: number) {
   }
   return path.reverse();
 }
-export function march(w: World, g: Game, b: Book, u: Unit, path: number[]) {
-  const n = g.nations[0];
+export function march(
+  w: World,
+  g: Game,
+  b: Book,
+  u: Unit,
+  path: number[],
+  n = g.nations[0],
+) {
   for (const j of path) {
     if (!openStep(w, g, b, n, u, j) || !move(w, g, b, n, u, j)) return false;
   }

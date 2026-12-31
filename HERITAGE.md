@@ -20,7 +20,7 @@ Each city adds 0.1 points plus the nonnegative source capped at 6 and 2 points f
 
 | Category | Source and bonus institution | Activation |
 |---|---|---|
-| General | Land units x 0.22, military district | +15 land XP |
+| General | Military victories and captures | Nearby land troops gain attack and defense |
 | Admiral | Ships x 0.5, harbor | +20 sea XP |
 | Scientist | Science / 9, research district | 120 science and archive |
 | Engineer | Production / 16, industrial district | 100 stored city production |

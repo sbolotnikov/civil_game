@@ -1,4 +1,3 @@
-import { members, type Formation } from "./formations";
 import { cavalry, branch } from "./cavalry";
 import { online } from "./condition";
 import {
@@ -121,7 +120,7 @@ export function unit(id: string, at: number, b: Book) {
           objective: string;
         }
       | undefined,
-    group: 0,
+
     training: "",
     struck: false,
     stance: "ready" as Stance,
@@ -159,7 +158,7 @@ export function nation(at: number, i: number, b: Book) {
         true,
       ),
     ],
-    armies: {} as Record<number, Formation>,
+
     captives: [] as { from: number; unit: Unit; turn: number }[],
     units: [unit("U1", at, b), unit("U23", at, b)],
     gold: b.balance.initialGold,
@@ -1391,11 +1390,9 @@ export function move(
   const { cost } = movement(w, g, b, u, j);
   const from = u.at;
   const left = Math.max(0, Math.round((u.mp - cost) * 100) / 100);
-  for (const x of members(n, u)) {
-    x.at = j;
-    x.stance = "ready";
-    x.mp = left;
-  }
+  u.at = j;
+  u.stance = "ready";
+  u.mp = left;
   reveal(w, n, b);
   discover(w, g, b, n);
   if (b.by[u.id].domain !== "Faith") crossing(w, g, n, u, from);
@@ -1425,7 +1422,6 @@ export function refit(w: World, g: Game, b: Book, n: Nation, c: City, u: Unit) {
     g.winner ||
     !d ||
     d.kind !== "Unit" ||
-    u.group ||
     u.caravan ||
     !g.nations.includes(n) ||
     !n.cities.includes(c) ||

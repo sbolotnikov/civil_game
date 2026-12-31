@@ -2,7 +2,7 @@ import { standard } from "./rules";
 import { ministry } from "./worship";
 import { roadAt, online } from "./condition";
 import { workforce } from "./staff";
-import { threshold, organize } from "./formations";
+import { threshold, positionGeneral } from "./formations";
 import { location } from "./condition";
 import { military, openStep } from "./battle";
 import { getNeighbors } from "../engine/hex";
@@ -30,10 +30,6 @@ export const personName = (b: Book, u: Unit) =>
       " / " +
       b.by[u.id].name
     : b.by[u.id].name;
-export const assembly = (w: World, g: Game, b: Book, u: Unit) =>
-  g.nations[0].units.filter((v) =>
-    organize(w, g, b, g.nations[0], u, v, false),
-  );
 type H = Game["heritage"];
 type Work = H["works"][string];
 type Person = (typeof people)[number];
@@ -343,8 +339,6 @@ export function activate(
       );
       if (!forces.length) return false;
       for (const u of forces) u.xp = Math.min(100, u.xp + 20);
-      for (const f of Object.values(n.armies))
-        if (f.sea && !f.lost) f.morale = Math.min(100, f.morale + 5);
       break;
     }
     case "Engineer":
@@ -1040,7 +1034,9 @@ export function cultureTurn(w: World, g: Game, b: Book, pilot = false) {
     const ai = i || pilot;
     if (ai || (h.rules.automation && h.auto.includes("Activate")))
       for (const u of [...n.units])
-        if (u.person && !u.group) guide(w, g, b, i, u, !!ai);
+        if (u.id === "U91") {
+          if (ai) positionGeneral(w, g, b, n, u);
+        } else if (u.person) guide(w, g, b, i, u, !!ai);
     if (ai || (h.rules.automation && h.auto.includes("Curate")))
       curate(g, i, b);
     if (ai && g.turn % 12 === i) {
@@ -1153,7 +1149,6 @@ export function validateCulture(w: World, g: Game, b: Book) {
         p.from === i ||
         p.turn > g.turn ||
         u.hp <= 0 ||
-        u.group ||
         u.caravan ||
         u.mp ||
         d.kind !== "Unit" ||
@@ -1259,8 +1254,7 @@ export function travel(
     !n.units.includes(u) ||
     !u.mp ||
     !targets.length ||
-    targets.includes(u.at) ||
-    u.group
+    targets.includes(u.at)
   )
     return false;
   const previous = new Map([[u.at, -1]]),
@@ -1288,22 +1282,6 @@ export function travel(
   return false;
 }
 function guide(w: World, g: Game, b: Book, i: number, u: Unit, ai: boolean) {
-  const n = g.nations[i];
-  if (u.id === "U91") {
-    const army = n.units.filter(
-      (v) => !v.group && b.by[v.id].domain === "Land" && v.hp >= 40,
-    );
-    if (!army.some((v) => getHexDistance(w, w.tiles[v.at], w.tiles[u.at]) <= 1))
-      travel(
-        w,
-        g,
-        b,
-        i,
-        u,
-        army.flatMap((v) => getNeighbors(w, w.tiles[v.at])),
-      );
-    return;
-  }
   const sites = destinations(g, b, i, u.person, w);
   travel(
     w,

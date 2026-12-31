@@ -3,22 +3,17 @@ import { defaults } from "../engine/model";
 import { generateWorld } from "../engine/generate";
 import { getNeighbors } from "../engine/hex";
 import { standard as b } from "./rules";
-import { start, unit, move } from "./engine";
+import { start, unit, move, reason } from "./engine";
 import { readGame } from "./save";
-import { fight, preview, openStep, posture } from "./battle";
-import { movement, promote } from "./tactics";
+import { fight, preview, posture } from "./battle";
+import { promote } from "./tactics";
 import {
   commissionGeneral,
   threshold,
-  organize,
   train,
-  separate,
-  formationLoss,
-  manageForces,
-  refreshArmies,
-  network,
   commandMods,
-  validateArmies,
+  commander,
+  positionGeneral,
 } from "./formations";
 const map = generateWorld({
   ...defaults,
@@ -51,12 +46,7 @@ function setup() {
     d = unit("U25", 521, b);
   n.units = [a, r, c];
   o.units = [d];
-  const team = () => {
-    expect(organize(w, g, b, n, c, a)).toBe(true);
-    expect(organize(w, g, b, n, a, r)).toBe(true);
-    return n.armies[a.group];
-  };
-  return { w, g, n, o, a, r, c, d, team };
+  return { w, g, n, o, a, r, c, d };
 }
 it("requires victories, excludes civilians and raises the command threshold", () => {
   const { w, g, n, a, d } = setup();
@@ -79,77 +69,9 @@ it("requires victories, excludes civilians and raises the command threshold", ()
   expect(threshold(n)).toBe(36);
   expect(commissionGeneral(g, b, n, 520)).toBe(false);
 });
-it("enforces army slots, same-owner membership, spent movement and round trips", () => {
-  const { w, g, n, a, r, c, d, team } = setup();
-  const f = team();
-  expect(organize(w, g, b, n, a, d)).toBe(false);
-  expect(organize(w, g, b, n, a, r)).toBe(false);
-  const extra = unit("U28", 520, b);
-  n.units.push(extra);
-  expect(organize(w, g, b, n, a, extra)).toBe(false);
-  n.known.push("C30");
-  expect(organize(w, g, b, n, a, extra)).toBe(true);
-  expect(n.units).toHaveLength(4);
-  expect(preview(w, g, b, n, c, 521)).toBeUndefined();
-  const copy = readGame(JSON.parse(JSON.stringify(g)), w, b).nations[0];
-  expect(copy.armies[1]).toEqual(f);
-  expect(copy.units.map((x) => x.group)).toEqual([1, 1, 1, 1]);
-  expect(separate(n, r)).toBe(true);
-  expect(r.mp).toBe(0);
-  expect(organize(w, g, b, n, a, r)).toBe(false);
-  formationLoss(n, c);
-  expect(f.lost).toBe(true);
-  expect(f.morale).toBeLessThan(20);
-  const next = unit("U91", 520, b);
-  n.units.push(next);
-  expect(organize(w, g, b, n, a, next)).toBe(true);
-  expect(f.lost).toBe(false);
-  validateArmies(n, b);
-  expect(separate(n, a, true)).toBe(true);
-  expect(n.units.every((x) => !x.group)).toBe(true);
-});
-it("uses the slowest step and keeps stacks together across movement and rest", () => {
-  const { w, g, n, a, r, c, team } = setup();
-  a.id = "U83";
-  team();
-  w.tiles[519].features = ["Marsh"];
-  expect(openStep(w, g, b, n, r, 519)).toBe(false);
-  w.tiles[519].features = ["Woods"];
-  expect(movement(w, g, b, r, 519).cost).toBe(3);
-  expect(move(w, g, b, n, r, 519)).toBe(true);
-  expect([a.at, r.at, c.at]).toEqual([519, 519, 519]);
-  expect(a.mp).toBe(r.mp);
-  refreshArmies(w, g, b, n);
-  expect(posture(w, g, b, a, "fortified")).toBe(true);
-  expect(r.mp).toBe(0);
-});
-it("resolves mixed forces with one preview, one attack and individual casualties", () => {
-  const { w, g, n, o, a, r, c, d, team } = setup();
-  team();
-  const other = unit("U91", 521, b),
-    bow = unit("U27", 521, b);
-  o.units.push(other, bow);
-  organize(w, g, b, o, other, d);
-  organize(w, g, b, o, d, bow);
-  const p = preview(w, g, b, n, r, 521)!;
-  expect(p.attackMods.map((x) => x.name)).toContain("Combined arms");
-  expect(p.defenseMods.map((x) => x.name)).toContain("Command");
-  expect(p.counter).toBe(0);
-  expect(fight(w, g, b, n, r, 521)).toBe(true);
-  expect(p.defender!.hp).toBe(100 - p.damage);
-  expect(c.xp).toBeGreaterThan(0);
-  expect(fight(w, g, b, n, a, 521)).toBe(false);
-  refreshArmies(w, g, b, n);
-  const target = preview(w, g, b, n, a, 521)!.defender!;
-  target.hp = 1;
-  fight(w, g, b, n, a, 521);
-  expect(o.units).not.toContain(target);
-  expect(o.units).toHaveLength(2);
-  validateArmies(o, b);
-});
 it("charges a promotion for terrain and command training", () => {
-  const { w, n, a, c, team } = setup();
-  team();
+  const { w, n, a, c } = setup();
+
   a.xp = c.xp = 100;
   expect(train(n, c, "Offensive", b)).toBe(true);
   expect(train(n, c, "Logistics", b)).toBe(false);
@@ -161,43 +83,87 @@ it("charges a promotion for terrain and command training", () => {
   for (let k = 0; k < 3; k++) promote(a, "field");
   expect(promote(a, "field")).toBe(false);
 });
-it("reroutes military supplies and recovers morale after infrastructure repair", () => {
-  const { w, g, n, o, team } = setup();
-  const f = team();
-  o.units = [];
-  n.cities[0].at = 514;
-  for (const x of n.units) x.at = 520;
-  for (let i = 514; i <= 520; i++) g.roads[i] = "A5";
-  expect(network(w, g, b, n, false).get(520)!).toBeLessThanOrEqual(16);
-  for (let i = 515; i <= 519; i++)
-    g.damage[i + ":A5"] = { hp: 0, mode: "pillaged" };
-  for (let i = 0; i < 5; i++) refreshArmies(w, g, b, n);
-  expect(f.reserve).toBe(0);
-  const low = f.morale;
-  for (let i = 514; i <= 520; i++)
-    for (const j of getNeighbors(w, w.tiles[i]))
-      if (j < 514 || j > 520) g.roads[j] = "A5";
-  refreshArmies(w, g, b, n);
-  expect(f.connected).toBe(true);
-  expect(f.morale).toBeGreaterThan(low);
-  g.damage = {};
-  expect(network(w, g, b, n, false).get(520)!).toBeLessThanOrEqual(16);
+
+it("imports a crowded old army as independent units at the original hex", () => {
+  const { w, g, n, a, c } = setup();
+  a.hp = 62;
+  a.xp = 90;
+  a.promotions = ["field"];
+  c.training = "Logistics";
+  c.xp = 80;
+  for (const j of getNeighbors(w, w.tiles[a.at]))
+    w.tiles[j].relief = "Mountains";
+  const old = structuredClone(g);
+  Object.assign(old.nations[0], {
+    armies: {
+      1: { sea: false, morale: 44, reserve: 3, connected: true, lost: false },
+    },
+  });
+  for (const u of old.nations[0].units) Object.assign(u, { group: 1 });
+  const loaded = readGame(old, w, b),
+    owner = loaded.nations[0];
+  expect(owner.units).toEqual(n.units);
+  expect(owner).not.toHaveProperty("armies");
+  expect(posture(w, loaded, b, owner.units[0], "resting")).toBe(true);
+  expect(owner.units[1]).toEqual(n.units[1]);
+  expect(readGame(loaded, w, b).nations[0].units).toEqual(owner.units);
 });
-it("organizes nearby AI troops and limits fleets and armadas", () => {
-  const { w, g, n, a, r, c } = setup();
-  manageForces(w, g, b, n);
-  expect(a.group).toBeTruthy();
-  expect(c.group).toBe(r.group);
-  separate(n, a, true);
-  const ships = ["U50", "U52", "U54"].map((id) => unit(id, 522, b));
-  n.units = ships;
-  w.tiles[522].terrain = "Coast";
-  const [x, y, z] = ships;
-  expect(organize(w, g, b, n, x, y)).toBe(false);
-  n.known.push("T27");
-  expect(organize(w, g, b, n, x, y)).toBe(true);
-  expect(organize(w, g, b, n, x, z)).toBe(false);
-  n.known.push("T78");
-  expect(organize(w, g, b, n, x, z)).toBe(true);
-  validateArmies(n, b);
+it("recalculates reach from the firing unit and moves escorts independently", () => {
+  const { w, g, n, a, c } = setup();
+  c.at = 518;
+  expect(commander(w, n, a, b, true)).toBe(c);
+  expect(move(w, g, b, n, c, 517)).toBe(true);
+  expect(a.at).toBe(520);
+  expect(commander(w, n, a, b, true)).toBeUndefined();
+  c.training = "Logistics";
+  expect(commander(w, n, a, b, true)).toBe(c);
+  expect(commander(w, n, unit("U50", 520, b), b, true)).toBeUndefined();
+  expect(commander(w, n, unit("U2", 520, b), b, true)).toBeUndefined();
+});
+it("uses the strongest command per side once for preview, damage and command XP", () => {
+  const { w, g, n, o, a, d, c } = setup();
+  const chief = unit("U91", 519, b),
+    guard = unit("U91", 522, b);
+  chief.training = "Offensive";
+  guard.training = "Defensive";
+  n.units.push(chief);
+  o.units.push(guard);
+  const p = preview(w, g, b, n, a, 521)!;
+  expect(p.attackMods.filter((m) => m.name === "Great General")).toEqual([
+    { name: "Great General", value: 15 },
+  ]);
+  expect(p.defenseMods).toContainEqual({ name: "Great General", value: 15 });
+  expect(fight(w, g, b, n, a, 521)).toBe(true);
+  expect(d.hp).toBe(100 - p.damage);
+  expect(a.hp).toBe(100 - p.counter);
+  expect([chief.xp, c.xp, guard.xp]).toEqual([2, 0, 1]);
+});
+it("blocks production and attacks, protects escorted Generals and captures exposed ones", () => {
+  const { w, g, n, o, c, d, a } = setup();
+  expect(reason(w, g, b, n, n.cities[0], b.by.U91)).toBeTruthy();
+  expect(preview(w, g, b, n, c, 521)).toBeUndefined();
+  n.cities[0].at = 510;
+  n.units = [a, c];
+  expect(preview(w, g, b, o, d, 520)?.defender).toBe(a);
+  a.at = 519;
+  expect(fight(w, g, b, o, d, 520)).toBe(true);
+  expect(n.units).not.toContain(c);
+  expect(o.units).toContain(c);
+});
+it("moves AI command from an exposed hex to an escorted front", () => {
+  const { w, g, n, c, a, r } = setup();
+  c.at = 519;
+  a.at = r.at = 520;
+  positionGeneral(w, g, b, n, c);
+  expect(c.at).toBe(a.at);
+});
+
+it("uses the AI nation's paths and does not move the player's General", () => {
+  const { w, g, n, o, c, d } = setup();
+  const ai = unit("U91", 522, b);
+  o.units.push(ai);
+  n.seen = [];
+  positionGeneral(w, g, b, o, ai);
+  expect(ai.at).toBe(d.at);
+  expect(c.at).toBe(520);
 });

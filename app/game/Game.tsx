@@ -2,7 +2,7 @@ import { Captives } from "./CaptivesPanel";
 import { personName } from "./heritage";
 import { PersonOrders } from "./HeritagePanel";
 import { Headquarters } from "./FormationPanel";
-import { primary, updateConnections } from "./formations";
+
 import { branch, difficult } from "./cavalry";
 import { movement } from "./tactics";
 import { travelCost } from "./routes";
@@ -571,7 +571,7 @@ function Match({
     </label>
   );
   function dismiss(join: boolean) {
-    if (!u || u.group || g.winner || (join && !canJoin)) return;
+    if (!u || g.winner || (join && !canJoin)) return;
     const text =
       b.by[u.id].name +
       " / " +
@@ -599,11 +599,7 @@ function Match({
   const movePath = useMemo(() => itinerary(tiles, target), [tiles, target]);
   const units = n.units.filter(
     (x) =>
-      primary(n, x) &&
-      !x.caravan &&
-      x.mp > 0 &&
-      x.stance === "ready" &&
-      !skipped.includes(x),
+      !x.caravan && x.mp > 0 && x.stance === "ready" && !skipped.includes(x),
   );
   const cities = n.cities.filter(
     (x) => !x.queue.length && !x.repair && !skipped.includes(x),
@@ -665,9 +661,6 @@ function Match({
     say("");
     const active = v.nations[0].units[ui];
     fn(v);
-    if (v.turn === g.turn)
-      for (const owner of v.nations)
-        if (Object.keys(owner.armies).length) updateConnections(w, v, b, owner);
     if (g.turn === v.turn && !v.winner) watchReligion(g, b)(v);
     reconcile(v);
     if (g.turn === v.turn) {
@@ -1274,7 +1267,9 @@ function Match({
                   After firing: {battle.retreat} MP for withdrawal only
                 </small>
               )}
-              {u.group || battle.defender?.group || branch(u.id) ? (
+              {battle.attackMods.length ||
+              battle.defenseMods.length ||
+              branch(u.id) ? (
                 <small>
                   Base {b.by[u.id].ranged || b.by[u.id].str} / Effective{" "}
                   {battle.power.toFixed(1)} vs {battle.resistance.toFixed(1)}
@@ -1421,7 +1416,6 @@ function Match({
                     ui={ui}
                     at={c?.at ?? -1}
                     play={play}
-                    select={pick}
                   />
                   {b.by[u.id].domain === "Faith" && (
                     <FaithOrders
@@ -1679,7 +1673,6 @@ function Match({
                     return (
                       <button
                         disabled={
-                          !!u.group ||
                           !!u.caravan ||
                           !!reason(w, g, b, n, c, d, true) ||
                           restricted(d, w.tiles[u.at]) ||
@@ -1701,15 +1694,13 @@ function Match({
                   })()}
                 <div className="lineup">
                   <button
-                    disabled={!!g.winner || !!u.group || !!u.caravan}
+                    disabled={!!g.winner || !!u.caravan}
                     onClick={() => dismiss(false)}
                   >
                     {P.disband}
                   </button>
                   <button
-                    disabled={
-                      !!g.winner || !!u.group || !!u.caravan || !canJoin
-                    }
+                    disabled={!!g.winner || !!u.caravan || !canJoin}
                     onClick={() => dismiss(true)}
                   >
                     {P.join} {nearest?.name} / {P.citizen}
@@ -1835,7 +1826,6 @@ function Match({
                 ui={-1}
                 at={c?.at ?? -1}
                 play={play}
-                select={pick}
               />
             )}
             {!u && <small>{tr("choose")}</small>}

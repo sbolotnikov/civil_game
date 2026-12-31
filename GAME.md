@@ -4,7 +4,7 @@ Run `yarn dev` from the project root. Open http://localhost:3000, create or load
 
 See [Cavalry and mounted warfare](CAVALRY.md) for the three upgrade paths, costs, terrain modifiers and withdrawal rules.
 
-See [Military leadership and formations](MILITARY.md) for earning Generals, organizing units, training and supply.
+See [Military leadership](MILITARY.md) for earning Generals, positioning escorts and choosing promotions.
 
 ## Recovering older campaigns
 

@@ -2,9 +2,9 @@
 
 ## Playing a campaign
 
-Open Heritage > Great People. Recruit as soon as the requirement is met, or let the turn resolve. Find a recruit in Hall of Fame > Locate. A gold star marks the unit. Choose a destination in the unit panel, then use the action on arrival. A move order spends only this turn's movement. Gold outlines show eligible tiles. For Generals they indicate nearby troops that can join. For Prophets, select Found religion to open the existing Founding screen. Leaving the screen keeps the unit.
+Open Heritage > Great People. Recruit as soon as the requirement is met, or let the turn resolve. Find a recruit in Hall of Fame > Locate. A gold star marks the unit. Choose a destination in the unit panel, then use the action on arrival. A move order spends only this turn's movement. Gold outlines show eligible tiles. For Generals they indicate command range. For Prophets, select Found religion to open the existing Founding screen. Leaving the screen keeps the unit.
 
-The Hall of Fame is the global roster. Each active entry has a matching unit with the same historical ID and remaining charges. Empty charges mean the entry is historical. Loss closes the entry and frees any outstanding founding reservation. A historical name cannot be recruited twice. Military formations and named commanders share the existing army rules.
+The Hall of Fame is the global roster. Each active entry has a matching unit with the same historical ID and remaining charges. Empty charges mean the entry is historical. Loss closes the entry and frees any outstanding founding reservation. A historical name cannot be recruited twice. Named commanders support nearby land units automatically.
 
 ## Rules and balancing
 
@@ -14,8 +14,8 @@ Each ordinary category offers its earliest remaining individual within the confi
 
 | Unit | Requirement or destination | Contribution |
 | --- | --- | --- |
-| General U91 | Existing Leadership threshold from victories and captures | Join compatible troops through Military leadership. Remains in command with existing promotions, morale, supply and army size limits. |
-| Admiral U92 | Harbor, Shipyard or Seaport with naval units available | One muster gives eligible ships 20 XP up to 100 and active fleets 5 morale up to 100. Fleet and Armada sizes stay unchanged. |
+| General U91 | Leadership from military victories | Passive command within two hexes. See [Military leadership](MILITARY.md). |
+| Admiral U92 | Harbor, Shipyard or Seaport with naval units available | One muster gives eligible ships 20 XP up to 100. |
 | Scientist U93 | Research District, University, Research Laboratory or CERN | 120 research toward normal technology costs. The discovery is logged without creating a second yield source. |
 | Engineer U94 | City Center, Industrial District, Workshop or Factory with valid construction | Up to 100 production capped at the current building, district or wonder cost. Normal completion rules apply. |
 | Merchant U95 | Commercial or Financial District, Market or Bank | 200 treasury gold. |
@@ -42,7 +42,7 @@ Prophets cost 100 Faith at Standard speed, scaled by the game's speed cost multi
 
 Base Culture / Tourism / Faith per displayed work is 4/3/0 for literature, 3/5/0 for art, 3/6/0 for music, 2/2/1 for sacred music or religious art, 1/3/3 for relics, 3/4/0 for artifacts and 2/2/0 for legacy research. Full collections of at least two works with matching creator, period or origin, all distinct origins, or artifacts of distinct eras receive one bonus of 4 Culture and 6 Tourism. Guest exhibitions add 4 Tourism per loan. City income passes through the existing visitor, influence and cultural victory calculations. Damage or closure suspends displayed income. Repair restores it. Capture transfers housed domestic works in place, preserving creator, original nation and date. Unplaced inventory is safe and earns nothing. Gallery transfers between compatible owned venues are immediate. Existing trade agreements govern sales, returns and loans.
 
-AI uses the same recruitment, movement, activation and collection checks. The planner weights missing venues alongside existing strategic priorities and repairs. Travel requires a discovered, traversable route. Units wait for access, capacity, prerequisites or suitable projects. The roster is finite. Choose any uncreated title that fits the venue. Mozart offers sacred and secular music. Rodin offers sculpture. Use Teach with a Religious Scholar near an owned city for a unique relic, or a local manuscript when the world collection runs out. Each city contributes once. Admirals perform a one-time naval muster, while Generals remain attached.
+AI uses the same recruitment, movement, activation and collection checks. The planner weights missing venues alongside existing strategic priorities and repairs. Travel requires a discovered, traversable route. Units wait for access, capacity, prerequisites or suitable projects. The roster is finite. Choose any uncreated title that fits the venue. Mozart offers sacred and secular music. Rodin offers sculpture. Use Teach with a Religious Scholar near an owned city for a unique relic, or a local manuscript when the world collection runs out. Each city contributes once. Admirals perform a one-time naval muster, while Generals move independently.
 
 ## Exploration
 
@@ -50,7 +50,7 @@ Rewards are editable in public/rules/exploration.json. The first major civilizat
 
 ## Compatibility and changed files
 
-Old saves restore missing roster definitions, preserve existing armies and recreate only unfinished named recruits at their owner's first city. Completed history never replays. Old works incompatible with specialized wonder slots move to unplaced storage. Loading again checks the saved unit references. Legacy queued U22 orders are cleared.
+Old saves restore missing roster definitions, restore independent units from former armies and recreate only unfinished named recruits at their owner's first city. Completed history never replays. Old works incompatible with specialized wonder slots move to unplaced storage. Loading again checks the saved unit references. Legacy queued U22 orders are cleared.
 
 - app/engine/heritage.ts and app/game/{heritage,engine,rules,save,progression}.ts hold the ledger, units, migration and eligibility.
 - app/game/{faith,spirit,formations,planner,turn}.ts connect religion, leadership and AI.
