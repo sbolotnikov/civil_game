@@ -1,3 +1,4 @@
+import { canalRange } from "./wonderEffects";
 import { findPath, getNeighbors, getTilesInRadius } from "../engine/hex";
 import { peak, water, type World } from "../engine/model";
 import { domain, type City, type Game, type Unit } from "./engine";
@@ -71,6 +72,7 @@ export function network(w: World, g: Game, b: Book, i: number) {
   );
   const range =
     cfg.range +
+    canalRange(g, b, n) +
     Object.entries(cfg.rangeTech).reduce(
       (v, [id, x]) => v + (n.known.includes(id) ? x : 0),
       0,

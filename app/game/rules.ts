@@ -158,6 +158,22 @@ export const standard = registry({
 });
 export function restoreRoster(input: Rules) {
   const book = registry(input);
+  for (const [id, oldCondition] of Object.entries({
+    W14: "mountain",
+    W20: "Tundra",
+    W25: "trade",
+  })) {
+    const d = book.by[id],
+      stock = standard.by[id];
+    if (
+      d?.mods.length === 1 &&
+      d.mods[0].condition === oldCondition &&
+      d.mods[0].value === stock.mods[0].value &&
+      d.mods[0].key === stock.mods[0].key &&
+      d.mods[0].op === "+"
+    )
+      d.mods[0].condition = stock.mods[0].condition;
+  }
   if (book.by.U22) book.by.U22.cost = 0;
   const legacyMounted = !book.by.U83 && book.by.U29?.name === "Horseman";
   for (const id of [

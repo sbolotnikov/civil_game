@@ -1,3 +1,4 @@
+import { WonderReport } from "./WonderReport";
 import { atlas, milestones, voyageHint } from "./voyages";
 import { purchase, quote, faithPermit, sell, sale, funds } from "./treasury";
 import { retirementLock } from "./progression";
@@ -874,6 +875,7 @@ function Match({
     );
   const available = (d: Def) => d.requires.every((i) => n.known.includes(i));
   const shown = (d: Def) =>
+    !(d.kind === "Wonder" && c.built.includes(d.id)) &&
     !/^U(22|9[1-9])$/.test(d.id) &&
     !replacement(w, g, b, n, c, d) &&
     (future ||
@@ -2251,6 +2253,19 @@ function Match({
                   city.
                 </small>
               </div>
+              {kind === "Wonder" &&
+                c.built
+                  .filter((id) => b.by[id].kind === "Wonder")
+                  .map((id) => (
+                    <WonderReport
+                      key={id}
+                      w={w}
+                      g={g}
+                      b={b}
+                      n={n}
+                      d={b.by[id]}
+                    />
+                  ))}
               {kind === "Building" && (
                 <details className="building-sales">
                   <summary>Sell buildings / {c.name}</summary>
@@ -2352,7 +2367,9 @@ function Match({
                               ? d.role
                                 ? classGuide(d)
                                 : guide(d)
-                              : d.info}
+                              : d.kind === "Wonder"
+                                ? null
+                                : d.info}
                         </p>
                         {faith && (
                           <>
@@ -2369,7 +2386,12 @@ function Match({
                             )}
                           </>
                         )}
-                        {d.kind === "Wonder" && <small>{requirement(d)}</small>}
+                        {d.kind === "Wonder" && (
+                          <>
+                            <small>{requirement(d)}</small>
+                            <WonderReport w={w} g={g} b={b} n={n} d={d} />
+                          </>
+                        )}
                         {d.id === "U4" && <small>{P.settler}</small>}
                         {d.kind === "Unit" && (
                           <small>

@@ -1533,3 +1533,54 @@ test("first spacecraft produces a terrain-only orbital chart", async ({
   await expect(game.locator(".tile-info")).toContainText("Orbital chart");
   await expect(game.locator(".tile-info")).not.toContainText("Iron");
 });
+
+test("Machu Picchu report separates potential and active yields", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.locator(".game-start").click();
+  const game = page.locator(".empires"),
+    tab = (x: string) =>
+      game.locator(".tabs").getByText(x, { exact: true }).click();
+  await tab("Game");
+  const wait = page.waitForEvent("download");
+  await game.getByText("Download game", { exact: true }).click();
+  const s = JSON.parse(await readFile(await (await wait).path(), "utf8")),
+    n = s.g.nations[0],
+    at = n.cities[0].at;
+  const c = n.cities[0];
+  n.known.push("T35", "T24");
+  c.border = 250;
+  c.built.push("W14", "D3");
+  c.sites.W14 = at + 2;
+  c.sites.D3 = at + 1;
+  for (const j of [at + 1, at + 2])
+    Object.assign(s.world.tiles[j], {
+      terrain: "Grassland",
+      relief: j === at + 2 ? "Mountain" : "Flatland",
+      features: [],
+      resource: "",
+      wonder: "",
+    });
+  s.id = mapId(s.world);
+  await game
+    .locator("input[type=file]")
+    .first()
+    .setInputFiles({
+      name: "summit.json",
+      mimeType: "application/json",
+      buffer: Buffer.from(JSON.stringify(s)),
+    });
+  await tab("Build");
+  await game.getByRole("button", { name: "Wonders", exact: true }).click();
+  const report = game
+    .locator(".wonder-report")
+    .filter({ hasText: "Machu Picchu" });
+  await report.locator("summary").click();
+  await expect(report.getByText("Potential", { exact: true })).toBeVisible();
+  await expect(
+    report.getByText("Current contribution / turn", { exact: true }),
+  ).toBeVisible();
+  await expect(report).toContainText(/Includes Commercial District \+\d+ Gold/);
+  await expect(report).toContainText("visitors");
+});

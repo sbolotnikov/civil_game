@@ -1,3 +1,4 @@
+import abilities from "../../public/rules/wonderAbilities.json";
 import exploration from "../../public/rules/exploration.json";
 import { terms as agreementTerms } from "../engine/politics";
 import type { Game, Nation } from "./engine";
@@ -604,7 +605,7 @@ export function canRoute(g: Game, a: string, b: string) {
       n.routes.length <
         1 +
           2 * Number(n.gov === "G8") +
-          2 *
+          abilities.internationalRoutes *
             Number(
               n.cities.some(
                 (c) => c.built.includes("W6") || c.built.includes("B86"),

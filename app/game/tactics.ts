@@ -1,3 +1,4 @@
+import abilities from "../../public/rules/wonderAbilities.json";
 import rules from "../../public/rules/classes.json";
 import { profileFor, difficult } from "./cavalry";
 import { travelCost } from "./routes";
@@ -32,9 +33,10 @@ export function allowance(
 ): number {
   return (
     (d.move ?? 2) +
-    Number(
-      d.domain === "Sea" && !!n?.cities.some((c) => c.built.includes("W7")),
-    )
+    abilities.navalMovement *
+      Number(
+        d.domain === "Sea" && !!n?.cities.some((c) => c.built.includes("W7")),
+      )
   );
 }
 export function movement(

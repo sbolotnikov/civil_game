@@ -1,3 +1,4 @@
+import { WonderReport } from "./WonderReport";
 import { mountedGuide } from "./cavalry";
 import { line as unitLine } from "./classes";
 import { GameIcon } from "./GameIcon";
@@ -786,7 +787,11 @@ export function Codex({
                   c={city}
                 />
               )}
-              {d.kind !== "Tech" && d.kind !== "Civic" && <p>{d.info}</p>}
+              {d.kind === "Wonder" ? (
+                <WonderReport w={w} g={g} b={b} n={n} d={d} />
+              ) : (
+                d.kind !== "Tech" && d.kind !== "Civic" && <p>{d.info}</p>
+              )}
               {mountedGuide(d) && (
                 <section>
                   <strong>{unitLine(b, d)}</strong>
@@ -806,18 +811,19 @@ export function Codex({
                   {P.retired} {b.by[superseded(n, d.id)!]?.name}
                 </p>
               )}
-              {d.mods
-                .filter(
-                  (m) =>
-                    !superseded(n, d.id) ||
-                    m.key === (d.kind === "Tech" ? "Science" : "Culture"),
-                )
-                .map((m, j) => (
-                  <small key={j}>
-                    {m.key} {m.op === "%" ? m.value + "%" : m.op + m.value}{" "}
-                    {m.condition}
-                  </small>
-                ))}
+              {d.kind !== "Wonder" &&
+                d.mods
+                  .filter(
+                    (m) =>
+                      !superseded(n, d.id) ||
+                      m.key === (d.kind === "Tech" ? "Science" : "Culture"),
+                  )
+                  .map((m, j) => (
+                    <small key={j}>
+                      {m.key} {m.op === "%" ? m.value + "%" : m.op + m.value}{" "}
+                      {m.condition}
+                    </small>
+                  ))}
               {d.boost && (
                 <p>
                   ⚡ {d.boost} · −{d.discount}%

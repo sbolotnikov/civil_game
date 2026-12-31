@@ -26,7 +26,7 @@ import { schema as dipSchema, emptyDiplomacy } from "./factions";
 import { discover } from "./contacts";
 import { community, frontier } from "../engine/frontier";
 import { z } from "zod";
-import { World } from "../engine/model";
+import { peak, World } from "../engine/model";
 import { Book } from "./rules";
 import { choices, type Game } from "./engine";
 export function readGame(raw: unknown, w: World, b: Book): Game {
@@ -283,6 +283,8 @@ export function readGame(raw: unknown, w: World, b: Book): Game {
   for (const n of parsed.nations)
     for (const c of n.cities)
       for (const id of (c.queue = c.queue.filter((k) => k !== "U22"))) {
+        if (id === "W14" && c.plans[id] != null && !peak(w.tiles[c.plans[id]]))
+          delete c.plans[id];
         if (b.by[id].kind !== "Wonder" || c.plans[id] != null) continue;
         const site = choices(w, parsed, c, b.by[id], b)[0];
         if (site) c.plans[id] = site.j;

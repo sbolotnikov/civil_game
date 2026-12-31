@@ -1,0 +1,14 @@
+{
+  "charges": 1,
+  "navalMovement": 1,
+  "population": 1,
+  "wildcards": 1,
+  "internationalRoutes": 2,
+  "tourism": 4,
+  "mountainRate": 1,
+  "mountainYields": {
+    "D3": "Gold",
+    "D6": "Culture",
+    "D7": "Production"
+  }
+}

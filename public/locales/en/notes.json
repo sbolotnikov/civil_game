@@ -1767,10 +1767,10 @@
     "info": "+5 Faith, +2 Science"
   },
   "W2": {
-    "info": "+1 Builder Charge"
+    "info": "Extra charge for newly trained civilian units with charges"
   },
   "W3": {
-    "info": "+15% Population Growth"
+    "info": "Local Food percentage bonus"
   },
   "W4": {
     "info": "+4 Culture, +3 Faith"
@@ -1788,13 +1788,13 @@
     "info": "+8 Culture"
   },
   "W9": {
-    "info": "+3 Happiness in nearby cities"
+    "info": "Happiness in every city"
   },
   "W10": {
-    "info": "Improved desert tiles"
+    "info": "Local Food when working Desert"
   },
   "W11": {
-    "info": "Improved border districts"
+    "info": "Local Stability within six hexes of a foreign city"
   },
   "W12": {
     "info": "+10 Faith, +5 Culture"
@@ -1803,7 +1803,7 @@
     "info": "+1 Population in all cities"
   },
   "W14": {
-    "info": "Mountain city bonuses"
+    "info": "Local Production and empire-wide mountain adjacency"
   },
   "W15": {
     "info": "+12 Faith"
@@ -1821,7 +1821,7 @@
     "info": "+20 Faith"
   },
   "W20": {
-    "info": "Improved northern cities"
+    "info": "Local Food when working Tundra or Snow"
   },
   "W21": {
     "info": "+15 Culture, +10 Influence"
@@ -1830,16 +1830,16 @@
     "info": "+20% Gold in this city"
   },
   "W23": {
-    "info": "+2 Appeal"
+    "info": "Additional local Tourism"
   },
   "W24": {
     "info": "+10 Influence, +5 Stability"
   },
   "W25": {
-    "info": "Stronger domestic routes"
+    "info": "Local Gold while serving an active domestic caravan"
   },
   "W26": {
-    "info": "Connects bodies of water"
+    "info": "Logistics extends caravan range across the empire"
   },
   "W27": {
     "info": "+20 Gold, +10 Housing"
@@ -1857,12 +1857,12 @@
     "info": "+50 Science, +20 Influence"
   },
   "W32": {
-    "info": "+25% Space Production"
+    "info": "Local Production while building spacecraft"
   },
   "W33": {
-    "info": "Global ecological restoration"
+    "info": "Reduces national pollution"
   },
   "W34": {
-    "info": "Final science project"
+    "info": "Local Science"
   }
 }

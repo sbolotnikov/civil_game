@@ -1,3 +1,5 @@
+import abilities from "../../public/rules/wonderAbilities.json";
+import { mountainBenefits, mountainYields, working } from "./wonderEffects";
 import { type Voyage, launched, sail } from "./voyages";
 import mountainRules from "../../public/rules/mountains.json";
 import { cavalry, branch } from "./cavalry";
@@ -298,7 +300,8 @@ export function enqueue(b: Book, n: Nation, id: string) {
 }
 export function slots(b: Book, n: Nation, cards: string[]) {
   const left = [...(b.by[n.gov].slots ?? [0, 0, 0, 0, 0, 0])];
-  if (n.cities.some((c) => c.built.includes("W17"))) left[5]++;
+  if (n.cities.some((c) => c.built.includes("W17")))
+    left[5] += abilities.wildcards;
   for (const id of cards) {
     const i = b.by[id].slot ?? 5;
     if (left[i] > 0) left[i]--;
@@ -359,7 +362,9 @@ export function jurisdiction(w: World, g: Game) {
   );
   return (j: number) => {
     const tile = w.tiles[j];
-    if (!tile || (peak(tile) && !g.tiles[j] && !g.roads[j])) return;
+    if (!tile) return;
+    if (peak(tile) && !g.tiles[j] && !g.roads[j])
+      return cities.find((row) => row.c.sites.W14 === j);
     let best: (typeof cities)[number] | undefined,
       rank = Infinity;
     for (const row of cities) {
@@ -385,7 +390,8 @@ export function domain(w: World, g: Game, c: City) {
   const r = reach(g, c);
   if (!c.outposts.length && influence(c) <= r)
     return territory(w, g, c, true).filter(
-      (j) => !peak(w.tiles[j]) || !!g.tiles[j] || !!g.roads[j],
+      (j) =>
+        !peak(w.tiles[j]) || !!g.tiles[j] || !!g.roads[j] || c.sites.W14 === j,
     );
   const owner = jurisdiction(w, g);
   const range = g.nations.some((n) => n.minor && n.cities.includes(c))
@@ -701,6 +707,9 @@ export function income(w: World, g: Game, b: Book, n: Nation, c: City) {
   for (const o of n.cities)
     if (o !== c)
       o.built.filter(ministry(g, b, n, o).full).forEach((id) => use(id, true));
+  for (const x of mountainBenefits(w, g, b, n, c))
+    add(b.by.W14.name + " / " + b.by[x.id].name, x.key, x.value);
+  if (tags.includes("Tundra") || tags.includes("Snow")) tags.push("coldWorked");
   const localLuxury = new Set<string>();
   for (const j of land) if (improvementAt(g, j) === "I19") use("I19");
   for (const j of worked) {
@@ -759,6 +768,7 @@ export function income(w: World, g: Game, b: Book, n: Nation, c: City) {
     const home = c.at === j.origin && a === n,
       away = c.at === j.end && o === n;
     if ((!home && !away) || !earning(g, b, j)) continue;
+    if (a === o) tags.push("domestic");
     const name = "Caravan #" + j.id;
     const gold = home ? j.gold : j.partnerGold;
     add(name, "Gold", gold);
@@ -1246,10 +1256,10 @@ export function issue(
   c: City,
   d: Def,
   j: number,
-  land = territory(w, g, c),
+  land = territory(w, g, c, d.id === "W14"),
   b?: Book,
 ) {
-  if (peak(w.tiles[j]) && !["I11", "I19"].includes(d.id)) return L.land;
+  if (peak(w.tiles[j]) && !["I11", "I19", "W14"].includes(d.id)) return L.land;
   if (!land.includes(j)) {
     const n = g.nations.find((n) => n.cities.includes(c));
     if (
@@ -1392,7 +1402,18 @@ export function contract(
   return true;
 }
 export function choices(w: World, g: Game, c: City, d: Def, b?: Book) {
-  const land = territory(w, g, c);
+  const land = territory(w, g, c, d.id === "W14");
+  const mountainScore =
+    d.id === "D4" ||
+    !!(
+      b &&
+      mountainYields[d.id] &&
+      g.nations.some(
+        (n) =>
+          n.cities.includes(c) &&
+          n.cities.some((o) => working(g, b, n, o, "W14")),
+      )
+    );
   return land
     .filter((j) => !issue(w, g, c, d, j, land, b))
     .map((j) => {
@@ -1405,7 +1426,7 @@ export function choices(w: World, g: Game, c: City, d: Def, b?: Book) {
             s +
             Number(fresh(w, w.tiles[i])) +
             Number(i === c.at || Object.values(c.sites).includes(i)) * 2 +
-            Number(d.id === "D4" && peak(w.tiles[i])) * 3,
+            Number(mountainScore && peak(w.tiles[i])) * 3,
           0,
         );
       return { j, score };
@@ -1441,10 +1462,11 @@ export function finish(w: World, g: Game, b: Book, n: Nation, c: City, d: Def) {
       d.charges &&
       n.cities.some((x) => x.built.includes("W2"))
     )
-      n.units.at(-1)!.charges++;
+      n.units.at(-1)!.charges += abilities.charges;
   } else {
     c.built.push(d.id);
-    if (d.id === "W13") n.cities.forEach((x) => x.pop++);
+    if (d.id === "W13")
+      n.cities.forEach((x) => (x.pop += abilities.population));
     if (d.kind === "Wonder") {
       for (const o of g.nations)
         for (const other of o.cities) {

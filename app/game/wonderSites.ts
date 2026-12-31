@@ -17,6 +17,8 @@ export function wonderRequirement(id: string) {
 }
 export function wonderFits(w: World, t: Tile, near: Tile[], id: string) {
   const kind = rule(id);
+  if (kind === "summit")
+    return peak(t) && !water(t) && !t.features.includes("Volcano");
   if (kind === "coast")
     return t.terrain === "Coast" && near.some((x) => !water(x) && !peak(x));
   if (water(t) || peak(t)) return false;

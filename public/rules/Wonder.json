@@ -27,7 +27,7 @@
     "kind": "Wonder",
     "name": "Great Pyramid",
     "cost": 220,
-    "info": "+1 Builder Charge",
+    "info": "Extra charge for newly trained civilian units with charges",
     "era": 1,
     "requires": [
       "T15"
@@ -39,7 +39,7 @@
     "kind": "Wonder",
     "name": "Hanging Gardens",
     "cost": 200,
-    "info": "+15% Population Growth",
+    "info": "Local Food percentage bonus",
     "era": 1,
     "requires": [
       "T12"
@@ -140,7 +140,7 @@
     "kind": "Wonder",
     "name": "Colosseum",
     "cost": 400,
-    "info": "+3 Happiness in nearby cities",
+    "info": "Happiness in every city",
     "era": 2,
     "requires": [
       "T31"
@@ -159,7 +159,7 @@
     "kind": "Wonder",
     "name": "Petra",
     "cost": 400,
-    "info": "Improved desert tiles",
+    "info": "Local Food when working Desert",
     "era": 2,
     "requires": [
       "T32"
@@ -178,7 +178,7 @@
     "kind": "Wonder",
     "name": "Great Wall",
     "cost": 450,
-    "info": "Improved border districts",
+    "info": "Local Stability within six hexes of a foreign city",
     "era": 1,
     "requires": [
       "T21"
@@ -232,7 +232,7 @@
     "kind": "Wonder",
     "name": "Machu Picchu",
     "cost": 650,
-    "info": "Mountain city bonuses",
+    "info": "Local Production and empire-wide mountain adjacency",
     "era": 3,
     "requires": [
       "T35"
@@ -241,8 +241,7 @@
       {
         "key": "Production",
         "value": 3,
-        "op": "+",
-        "condition": "mountain"
+        "op": "+"
       }
     ]
   },
@@ -345,7 +344,7 @@
     "kind": "Wonder",
     "name": "Saint Basil's Cathedral",
     "cost": 1050,
-    "info": "Improved northern cities",
+    "info": "Local Food when working Tundra or Snow",
     "era": 3,
     "requires": [
       "C21"
@@ -355,7 +354,7 @@
         "key": "Food",
         "value": 4,
         "op": "+",
-        "condition": "Tundra"
+        "condition": "coldWorked"
       }
     ]
   },
@@ -405,7 +404,7 @@
     "kind": "Wonder",
     "name": "Eiffel Tower",
     "cost": 1600,
-    "info": "+2 Appeal",
+    "info": "Additional local Tourism",
     "era": 5,
     "requires": [
       "T64"
@@ -446,7 +445,7 @@
     "kind": "Wonder",
     "name": "Trans-Siberian Railway",
     "cost": 1800,
-    "info": "Stronger domestic routes",
+    "info": "Local Gold while serving an active domestic caravan",
     "era": 5,
     "requires": [
       "T61"
@@ -456,7 +455,7 @@
         "key": "Gold",
         "value": 10,
         "op": "+",
-        "condition": "trade"
+        "condition": "domestic"
       }
     ]
   },
@@ -465,7 +464,7 @@
     "kind": "Wonder",
     "name": "Panama Canal",
     "cost": 2000,
-    "info": "Connects bodies of water",
+    "info": "Logistics extends caravan range across the empire",
     "era": 4,
     "requires": [
       "T53"
@@ -589,7 +588,7 @@
     "kind": "Wonder",
     "name": "Orbital Ring",
     "cost": 8000,
-    "info": "+25% Space Production",
+    "info": "Local Production while building spacecraft",
     "era": 9,
     "requires": [
       "T116"
@@ -608,7 +607,7 @@
     "kind": "Wonder",
     "name": "Planetary Garden",
     "cost": 9000,
-    "info": "Global ecological restoration",
+    "info": "Reduces national pollution",
     "era": 9,
     "requires": [
       "C56"
@@ -626,7 +625,7 @@
     "kind": "Wonder",
     "name": "Lunar City",
     "cost": 12000,
-    "info": "Final science project",
+    "info": "Local Science",
     "era": 9,
     "requires": [
       "T112"

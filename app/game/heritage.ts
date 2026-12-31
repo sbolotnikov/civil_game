@@ -1,3 +1,4 @@
+import { wonderTourism } from "./wonderEffects";
 import { standard } from "./rules";
 import { ministry } from "./worship";
 import { roadAt, online } from "./condition";
@@ -718,8 +719,8 @@ export function heritageIncome(
     }
   }
   for (const id of c.built)
-    if (b.by[id]?.kind === "Wonder" && online(g, b, c, id))
-      add(b.by[id].name, "Tourism", 4 + Math.max(0, era(b, n) - b.by[id].era));
+    if (b.by[id]?.kind === "Wonder" && operational(g, b, n, c, id))
+      add(b.by[id].name, "Tourism", wonderTourism(era(b, n), b.by[id]));
   for (const j of land) {
     if (w.tiles[j].wonder) add("Natural wonder", "Tourism", 5);
     if (h.parks.includes(j)) {
@@ -756,6 +757,18 @@ export function connection(g: Game, land: number[], c: City, b?: Book) {
         0.25,
   );
 }
+export function visitorsFrom(
+  g: Game,
+  b: Book,
+  n: Nation,
+  c: City,
+  land: number[],
+  tourism: number,
+) {
+  return (
+    Math.max(0, tourism) * connection(g, land, c, b) * (0.5 + era(b, n) * 0.12)
+  );
+}
 export function earn(
   g: Game,
   b: Book,
@@ -768,10 +781,7 @@ export function earn(
     n = g.nations[i],
     p = track(g, i);
   p.domestic += Math.max(0, y.Culture);
-  const visitors =
-    Math.max(0, y.Tourism) *
-    connection(g, land, c, b) *
-    (0.5 + era(b, n) * 0.12);
+  const visitors = visitorsFrom(g, b, n, c, land, y.Tourism);
   p.visitors += visitors;
   n.tourism += visitors;
   if (n.minor) return;

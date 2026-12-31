@@ -210,3 +210,11 @@ The first civilization to complete the voyage earns 150 Gold and 60 Culture. Lat
 The chart shows land, water and relief. Select a dimmed tile to inspect its terrain and biome. Field exploration is still required for resources, natural wonders, contacts and automatic travel. Resource technology requirements and local military sight remain in force.
 
 Find achievements in **World ? World exploration** and announcements in the Chronicle. Unmet nations remain anonymous until contact. Reward amounts and qualifying spacecraft are configured in public/rules/exploration.json.
+
+## World Wonders
+
+Open **Build / Wonders** or the Codex and expand a Wonder to see requirements, local and empire benefits, Tourism and Great Work slots. Select a completed Wonder on the map for its current contribution. The report compares the same cities this turn with and without the Wonder, including its collection. Tourism is the city's yield. Visitors include connectivity and era modifiers. Conditional effects can contribute zero until their conditions are met.
+
+Machu Picchu requires Crop Rotation and an empty, resource-free mountain without a volcano inside city range. It adds 3 local Production and standard Wonder Tourism. In every city, each adjacent mountain adds 1 Gold to a Commercial District, 1 Production to an Industrial District or 1 Culture to a Cultural District. A mountain shared by two districts benefits each once. Damaged districts lose the bonus until repaired. The effect follows the current owner.
+
+The Panama Canal grants caravan range through Logistics and does not open a naval passage. The Trans-Siberian Railway requires an earning domestic caravan at its city. Its Gold bonus applies once even if multiple routes qualify.

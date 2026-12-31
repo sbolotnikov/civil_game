@@ -2739,3 +2739,21 @@
 .global-history strong {
   color: #ffda85;
 }
+
+.wonder-report {
+  padding: 8px 10px;
+  margin: 6px 0;
+  background: #101d2380;
+  border-left: 2px solid #bd9756;
+  white-space: normal;
+}
+.wonder-report summary {
+  color: #f1ca82;
+  cursor: pointer;
+}
+.wonder-report :is(small, strong, b) {
+  display: block;
+  margin-top: 5px;
+  line-height: 1.4;
+  white-space: normal;
+}

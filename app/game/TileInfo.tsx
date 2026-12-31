@@ -1,3 +1,4 @@
+import { WonderReport } from "./WonderReport";
 import { geography } from "./voyages";
 import { sight } from "./architecture";
 import { discoveryText } from "./exploration";
@@ -237,6 +238,7 @@ export function TileInfo({
           {site.city.name} · ♥ {site.city.hp ?? 100} · {site.city.pop} ♟
         </small>
       )}
+
       {city && n.seen.includes(city.at) && <FaithShare g={g} c={city} />}
       {center && own && !n.minor && (
         <small>
@@ -326,7 +328,13 @@ export function TileInfo({
       {wonders.length > 0 && (
         <div className="hex-landmark">
           <h3>{tr("builtWonder")}</h3>
-          {wonders.map(entry)}
+          {wonders.map((d) =>
+            own ? (
+              <WonderReport key={d.id} w={w} g={g} b={b} n={n} d={d} />
+            ) : (
+              entry(d)
+            ),
+          )}
         </div>
       )}
       {center && (
