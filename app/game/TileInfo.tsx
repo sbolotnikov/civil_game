@@ -565,6 +565,15 @@ export function TileInfo({
         </small>
       )}
       <TileDamage w={w} g={g} b={b} j={j} />
+      {peak(t) && (
+        <small>
+          {g.roads[j] === "A5"
+            ? broken(g, j, "A5")
+              ? "Tunnel damaged. Repair with an adjacent Engineer."
+              : "Railway tunnel / Open"
+            : "Build a tunnel from an adjacent land tile with an Engineer after Railroads."}
+        </small>
+      )}
       {g.roads[j] && !broken(g, j, g.roads[j]) && (
         <small>
           {tr("routeCost")} {b.by[g.roads[j]].move} /{" "}

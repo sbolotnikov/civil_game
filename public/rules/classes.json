@@ -12,21 +12,12 @@
   "naval": 15,
   "air": 25,
   "infantry": 20,
-  "blocked": {
-    "mounted": [
-      "Marsh",
-      "Rainforest"
-    ],
-    "artillery": [
-      "Marsh",
-      "Rainforest",
-      "Hills"
-    ],
-    "armor": [
-      "Marsh"
-    ]
-  },
   "intercept": 30,
   "skirmish": 20,
-  "breakthrough": 18
+  "breakthrough": 18,
+  "roughCost": {
+    "artillery": 3,
+    "armor": 2.5,
+    "default": 2
+  }
 }

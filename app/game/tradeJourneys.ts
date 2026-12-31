@@ -200,6 +200,7 @@ export function establish(
     partnerGold: p.partnerGold,
   };
   g.commerce.journeys.push(r);
+  u.journey = undefined;
   u.caravan = id;
   u.stance = "ready";
   u.assignment = undefined;

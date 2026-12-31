@@ -64,7 +64,8 @@ export function tactics(
   const attack: { name: string; value: number }[] = [],
     defense: typeof attack = [],
     support: Unit[] = [];
-  const result = { attack, defense, support };
+  const fireContributions: number[] = [];
+  const result = { attack, defense, support, fireContributions };
   if (target) {
     const advantage = superiority(attacker, target),
       resistance = superiority(target, attacker);
@@ -179,6 +180,7 @@ export function tactics(
     )
       continue;
     support.push(v);
+    fireContributions.push(Math.min(strength(v), cfg.maxFire - fire));
     fire += strength(v);
   }
   if (fire)

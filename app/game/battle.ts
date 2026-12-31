@@ -10,7 +10,7 @@ import {
   difficult,
 } from "./cavalry";
 import { intercept } from "./tradeJourneys";
-import { siegeDamage } from "./condition";
+import { roadAt, siegeDamage } from "./condition";
 import damageRules from "../../public/rules/damage.json";
 import F from "../../public/locales/en/faithUnits.json";
 import { jurisdiction, modernizeQueues } from "./engine";
@@ -57,19 +57,98 @@ export function posture(
         u.stance === "fortified"
   )
     return false;
+  u.journey = undefined;
   u.stance = stance;
   u.mp = 0;
   return true;
 }
-export function passable(w: World, n: Nation, d: Def, j: number) {
+export function passable(w: World, n: Nation, d: Def, j: number, g?: Game) {
   const t = w.tiles[j];
-  return (
-    !!t &&
-    !restricted(d, t) &&
-    (d.domain === "Air" ||
-      (!peak(t) &&
-        (d.domain === "Sea" ? water(t) : !water(t) || n.known.includes("T13"))))
-  );
+  if (!t || restricted(d, t)) return false;
+  if (d.domain === "Air") return true;
+  if (d.domain === "Sea") return water(t) && !peak(t);
+  if (peak(t)) return !!g && roadAt(g, j) === "A5";
+  return !water(t) || n.known.includes("T13");
+}
+
+// Scope access caches to one search. Execution always checks the live board.
+export function stepRules(
+  w: World,
+  g: Game,
+  b: Book,
+  n: Nation,
+  d: Def,
+  safe = false,
+) {
+  const owner = jurisdiction(w, g),
+    faith = d.domain === "Faith",
+    soldier = military(d);
+  const owners = new Map<number, Nation | undefined>(),
+    access = new Map<Nation, string>();
+  function holder(j: number) {
+    if (!owners.has(j)) owners.set(j, owner(j)?.n);
+    return owners.get(j);
+  }
+  function border(o: Nation) {
+    if (o === n) return "";
+    if (!access.has(o)) {
+      const r = relation(g, n.factionId, o.factionId);
+      const hostile =
+        n.war.includes(g.nations.indexOf(o)) || r?.state === "war";
+      const allowed =
+        faith ||
+        !r ||
+        r.state === "closed" ||
+        hostile ||
+        agreements(g, r.a, r.b).some(
+          (t) =>
+            ["access", "alliance"].includes(t.kind) ||
+            (!soldier && t.kind === "openBorders"),
+        );
+      access.set(
+        o,
+        safe && hostile
+          ? "Automatic movement avoids hostile territory."
+          : allowed
+            ? ""
+            : "Border access required.",
+      );
+    }
+    return access.get(o)!;
+  }
+  const cache = new Map<number, string>();
+  return (from: number, j: number) => {
+    if (!cache.has(j)) {
+      const t = w.tiles[j];
+      let reason = "";
+      if (!passable(w, n, d, j, g))
+        reason = !t
+          ? "Invalid destination."
+          : peak(t)
+            ? "Mountains require an intact railway tunnel."
+            : d.domain === "Sea"
+              ? "This ship needs compatible water."
+              : "Research Sailing to embark.";
+      else if (
+        g.nations.some(
+          (o) =>
+            o !== n &&
+            (o.units.some(
+              (x) => x.at === j && (b.by[x.id].domain === "Faith") === faith,
+            ) ||
+              o.cities.some((c) => c.at === j)),
+        )
+      )
+        reason = "Another faction occupies this tile.";
+      cache.set(j, reason);
+    }
+    const problem = cache.get(j)!;
+    if (problem) return problem;
+    const o = holder(j);
+    if (!o || o === n) return "";
+    const blocked = border(o);
+    return blocked && !safe && holder(from) === o ? "" : blocked;
+  };
 }
 export function openStep(
   w: World,
@@ -78,41 +157,16 @@ export function openStep(
   n: Nation,
   u: Unit,
   j: number,
+  check = stepRules(w, g, b, n, b.by[u.id]),
 ): boolean {
-  const faith = b.by[u.id].domain === "Faith",
-    holder = jurisdiction(w, g),
-    destination = faith ? undefined : holder(j)?.n;
   return (
     !u.caravan &&
+    u.hp > 0 &&
     u.mp > 0 &&
+    !!w.tiles[j] &&
     getHexDistance(w, w.tiles[u.at], w.tiles[j]) === 1 &&
-    passable(w, n, b.by[u.id], j) &&
-    (!u.struck || movement(w, g, b, u, j).cost <= u.mp + 1e-8) &&
-    !g.nations.some((o) => {
-      if (faith || o === n || !o.cities.length) return false;
-      const r = relation(g, n.factionId, o.factionId);
-      if (!r || r.state === "war" || r.state === "closed" || destination !== o)
-        return false;
-      const treaties = agreements(g, r.a, r.b),
-        soldier = military(b.by[u.id]);
-      if (
-        treaties.some(
-          (t) =>
-            ["access", "alliance"].includes(t.kind) ||
-            (!soldier && t.kind === "openBorders"),
-        )
-      )
-        return false;
-      return holder(u.at)?.n !== o;
-    }) &&
-    !g.nations.some(
-      (o) =>
-        o !== n &&
-        (o.units.some(
-          (x) => x.at === j && (b.by[x.id].domain === "Faith") === faith,
-        ) ||
-          o.cities.some((c) => c.at === j)),
-    )
+    !check(u.at, j) &&
+    (!u.struck || movement(w, g, b, u, j).cost <= u.mp + 1e-8)
   );
 }
 
@@ -288,7 +342,7 @@ export function preview(
     (distance !== 1 ||
       d.domain === "Air" ||
       !n.units.includes(u) ||
-      !passable(w, n, d, j))
+      !passable(w, n, d, j, g))
   )
     return;
   const target = defender || city;
@@ -326,7 +380,7 @@ export function preview(
   const coordination =
     armed || city
       ? tactics(w, g, b, n, u, enemy, j, defender, !!city)
-      : { attack: [], defense: [], support: [] };
+      : { attack: [], defense: [], support: [], fireContributions: [] };
   attackMods.push(...coordination.attack);
   attackMods.push(...commandMods(w, n, u, b, j, true, !!city));
   const power = base * health * factor(attackMods);
@@ -359,13 +413,16 @@ export function preview(
     !fires(d) &&
     distance === 1 &&
     d.domain === "Land" &&
-    passable(w, n, d, j);
+    passable(w, n, d, j, g);
   const capture = occupy && u.hp > counter;
   return {
     enemy,
     defender,
     city,
     hp,
+    base,
+    defBase,
+    health,
     fort,
     power,
     resistance,
@@ -375,6 +432,7 @@ export function preview(
     seize,
     captives,
     support: coordination.support,
+    fireContributions: coordination.fireContributions,
     retreat: seize ? 0 : withdrawal(u),
     damage: seize
       ? 0
@@ -541,7 +599,7 @@ export function pursuit(w: World, g: Game, b: Book, n: Nation, u: Unit) {
             n.seen.includes(x.at) &&
             (b.by[x.id].domain !== "Faith" ||
               (b.by[u.id].domain !== "Air" &&
-                passable(w, n, b.by[u.id], x.at))),
+                passable(w, n, b.by[u.id], x.at, g))),
         ),
       ].map((x) => x.at),
     ),
@@ -549,7 +607,8 @@ export function pursuit(w: World, g: Game, b: Book, n: Nation, u: Unit) {
   const d = b.by[u.id],
     seen = new Set([u.at]),
     queue = [{ at: u.at, first: -1 }];
-  const visible = new Set(n.seen);
+  const visible = new Set(n.seen),
+    check = stepRules(w, g, b, n, d);
   for (let i = 0; i < queue.length && i < 256; i++) {
     const { at, first } = queue[i];
     const steps = getNeighbors(w, w.tiles[at]);
@@ -562,7 +621,7 @@ export function pursuit(w: World, g: Game, b: Book, n: Nation, u: Unit) {
         if (!fires(d) && restricted(d, w.tiles[j])) continue;
         return first < 0 ? j : first;
       }
-      if (!visible.has(j) || seen.has(j) || !passable(w, n, d, j)) continue;
+      if (!visible.has(j) || seen.has(j) || check(at, j)) continue;
       seen.add(j);
       queue.push({ at: j, first: first < 0 ? j : first });
     }

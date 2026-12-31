@@ -1,3 +1,5 @@
+import { forecast } from "./CombatReport";
+import { modernizeVeteran, stageSupport } from "./fieldOrders";
 import { military } from "./battle";
 import { weapons, superiority } from "./tactical";
 import { replacement } from "./engine";
@@ -307,9 +309,9 @@ it("distinguishes class movement, matchups and terrain", () => {
   def.id = "U28";
   expect(p().defenseMods.some((x) => x.value === 40)).toBe(true);
   t.features = ["Marsh"];
-  expect(passable(map, n, b.by.U29, j)).toBe(false);
+  expect(passable(map, n, b.by.U29, j)).toBe(true);
   expect(passable(map, n, b.by.U23, j)).toBe(true);
-  expect(p()).toBeUndefined();
+  expect(p()).toBeDefined();
   t.terrain = "Ocean";
   t.features = [];
   expect(passable(map, n, b.by.U50, j)).toBe(false);
@@ -909,6 +911,7 @@ it("uses a separate support allowance, persists it, and permits a direct shot", 
   n.units.push(spare);
   const p = battle();
   expect(p.support).toEqual([gun, bow]);
+  expect(p.fireContributions).toEqual([10, 5]);
   n.units.pop();
   expect(p.attackMods).toContainEqual({ name: "Supporting fire", value: 15 });
   expect(gun.supportTurn).toBe(0);
@@ -930,7 +933,7 @@ it("blocks supporting fire when obstructed, resting, out of range or spent", () 
   map.tiles[520].features = ["Woods"];
   expect(battle().support).toEqual([]);
   map.tiles[519].relief = "Hills";
-  expect(battle().support).toEqual([]);
+  expect(battle().support).toEqual([gun]);
   gun.id = "U27";
   expect(battle().support).toEqual([gun]);
   map.tiles[520].relief = "Mountains";
@@ -1005,4 +1008,77 @@ it("updates a live order after research and pauses for missing iron", () => {
   expect(c.work).toBe(saved);
   expect(c.queue[0]).toBe("U30");
   expect(u.id).toBe("U25");
+});
+
+it("stages a battery behind the AI front and leaves its shot available", () => {
+  const { map, g, o, def } = fieldBattle();
+  o.seen = map.tiles.map((t) => t.id);
+  const gun = unit("U68", 523, b);
+  o.units.push(gun);
+  stageSupport(map, g, b, o);
+  expect(gun.at).toBe(522);
+  expect(gun.mp).toBeGreaterThan(0);
+  expect(gun.supportTurn).toBe(0);
+  expect(preview(map, g, b, o, def, 520)?.support).toContain(gun);
+  expect(fight(map, g, b, o, def, 520)).toBe(true);
+  expect(gun.supportTurn).toBe(g.turn);
+  expect(gun.mp).toBeGreaterThan(0);
+});
+it("moves an AI reserve into a distinct flanking position", () => {
+  const { map, g, o, def } = fieldBattle();
+  o.seen = map.tiles.map((t) => t.id);
+  const reserve = unit("U29", 518, b);
+  o.units.push(reserve);
+  stageSupport(map, g, b, o);
+  expect(reserve.at).toBe(519);
+  expect(preview(map, g, b, o, def, 520)?.attackMods).toContainEqual({
+    name: "Coordinated flank",
+    value: 8,
+  });
+});
+it("upgrades AI veterans only with spare resources and outside immediate danger", () => {
+  const { map, g, n, o, def } = fieldBattle();
+  def.id = "U25";
+  def.xp = 40;
+  def.promotions = ["field"];
+  def.hp = 70;
+  o.known = ["T25"];
+  o.gold = 1000;
+  o.stock.Iron = 1;
+  o.seen = [520, 521];
+  expect(modernizeVeteran(map, g, b, o)).toBeUndefined();
+  o.war = [];
+  o.cities[0].queue = ["U30"];
+  expect(modernizeVeteran(map, g, b, o)).toBeUndefined();
+  o.cities[0].queue = [];
+  expect(modernizeVeteran(map, g, b, o)).toBe(def);
+  expect(def).toMatchObject({
+    id: "U30",
+    hp: 70,
+    xp: 40,
+    promotions: ["field"],
+    mp: 0,
+  });
+  expect(o.stock.Iron).toBe(0);
+  expect(o.gold).toBeLessThan(1000);
+  n.known = ["T25"];
+  n.stock.Iron = 2;
+  n.gold = 1000;
+  n.war = [];
+  expect(modernizeVeteran(map, g, b, n)).toBeUndefined();
+});
+it("explains a lethal forecast from the same strength and damage as combat", () => {
+  const { map, g, n, u, def, j, battle } = fieldBattle();
+  u.id = "U38";
+  def.hp = 12;
+  const p = battle();
+  expect(forecast(p, u)).toMatchObject({
+    headline: "Defender falls",
+    edge: expect.stringContaining("Base strength"),
+  });
+  expect(p.base).toBe(62);
+  expect(p.defBase).toBe(32);
+  expect(fight(map, g, b, n, u, j)).toBe(true);
+  expect(u.hp).toBe(100 - p.counter);
+  expect(def.hp).toBe(0);
 });

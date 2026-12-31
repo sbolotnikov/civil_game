@@ -97,7 +97,7 @@ export function findPath(
   w: Grid & { tiles: Point[] },
   start: number,
   end: number,
-  edge: (next: number, from: number) => number = () => 1,
+  edge: (next: number, from: number, spent: number) => number = () => 1,
   minimum = 1,
 ) {
   const dist = new Map([[start, 0]]),
@@ -140,7 +140,7 @@ export function findPath(
       return path.reverse();
     }
     for (const next of getNeighbors(w, w.tiles[j])) {
-      const d = cost + edge(next, j);
+      const d = cost + edge(next, j, cost);
       if (!Number.isFinite(d)) continue;
       if (d >= (dist.get(next) ?? Infinity)) continue;
       dist.set(next, d);

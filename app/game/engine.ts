@@ -46,13 +46,13 @@ import { commodity, compatible, canonical } from "../engine/commodities";
 import { freshLedger, settings } from "./ledger";
 import { loseCitizen, discovered, superseded } from "./progression";
 import P from "../../public/locales/en/progression.json";
-import names from "../../public/locales/en/classes.json";
+
 import { restricted } from "./classes";
 import { labelText } from "./text";
 import cfg from "../../public/rules/cities.json";
 import L from "../../public/locales/en/city.json";
 import { movement, type Skill, type Stance } from "./tactics";
-import { fight, openStep, military } from "./battle";
+import { fight, openStep, military, stepRules } from "./battle";
 import {
   World,
   peak,
@@ -121,6 +121,7 @@ export function unit(id: string, at: number, b: Book) {
         }
       | undefined,
 
+    journey: undefined as { to: number; paused: string } | undefined,
     training: "",
     supportTurn: 0,
     struck: false,
@@ -1077,6 +1078,25 @@ export function modernizeQueues(w: World, g: Game, b: Book, n: Nation) {
         );
     }
 }
+export function deployment(
+  w: World,
+  g: Game,
+  b: Book,
+  n: Nation,
+  c: City,
+  d: Def,
+) {
+  const check = stepRules(w, g, b, n, d, true),
+    neighbors = getNeighbors(w, w.tiles[c.at]);
+  const valid = (j: number) =>
+    !check(c.at, j) &&
+    (d.domain === "Sea" || d.domain === "Air" || !water(w.tiles[j]));
+  if (d.domain === "Sea") return neighbors.find(valid);
+  if (valid(c.at) && neighbors.some((j) => !check(c.at, j))) return c.at;
+  return neighbors.find(
+    (j) => valid(j) && getNeighbors(w, w.tiles[j]).some((k) => !check(j, k)),
+  );
+}
 export function reason(
   w: World,
   g: Game,
@@ -1131,18 +1151,11 @@ export function reason(
   if (
     !upgrading &&
     d.kind === "Unit" &&
-    d.domain === "Land" &&
-    restricted(d, w.tiles[c.at])
+    deployment(w, g, b, n, c, d) === undefined
   )
-    return names.blockedHere;
-  if (!upgrading && d.domain === "Sea") {
-    if (
-      !getNeighbors(w, w.tiles[c.at]).some(
-        (i) => water(w.tiles[i]) && !restricted(d, w.tiles[i]),
-      )
-    )
-      return labelText("Coast required");
-  }
+    return d.domain === "Sea"
+      ? "No safe coastal deployment tile."
+      : "No legal deployment with a clear exit.";
   if (
     d.kind === "Wonder" &&
     g.nations.some((o) => o.cities.some((t) => t.built.includes(d.id)))
@@ -1353,17 +1366,9 @@ export function choices(w: World, g: Game, c: City, d: Def, b?: Book) {
 export function finish(w: World, g: Game, b: Book, n: Nation, c: City, d: Def) {
   if (reason(w, g, b, n, c, d)) return false;
   if (d.kind === "Unit") {
-    n.units.push(
-      unit(
-        d.id,
-        d.domain === "Sea"
-          ? getNeighbors(w, w.tiles[c.at]).find(
-              (i) => water(w.tiles[i]) && !restricted(d, w.tiles[i]),
-            )!
-          : c.at,
-        b,
-      ),
-    );
+    const at = deployment(w, g, b, n, c, d);
+    if (at === undefined) return false;
+    n.units.push(unit(d.id, at, b));
     n.units.at(-1)!.mp = allowance(d, n);
     if (
       d.role === "mounted" &&
@@ -1424,12 +1429,26 @@ export function move(
 ) {
   if (u.caravan) return false;
   if (fight(w, g, b, n, u, j)) {
+    u.journey = undefined;
     if (u.at === j) {
       reveal(w, n, b);
       discover(w, g, b, n);
     }
     return true;
   }
+  if (!walk(w, g, b, n, u, j)) return false;
+  u.journey = undefined;
+  return true;
+}
+// Movement orders never dispatch combat, even if the board changes mid-route.
+export function walk(
+  w: World,
+  g: Game,
+  b: Book,
+  n: Nation,
+  u: Unit,
+  j: number,
+) {
   if (g.winner || !openStep(w, g, b, n, u, j)) return false;
   const { cost } = movement(w, g, b, u, j);
   const from = u.at;
@@ -1477,6 +1496,7 @@ export function refit(w: World, g: Game, b: Book, n: Nation, c: City, u: Unit) {
   const gold = Math.max(0, price(w, g, b, n, d) - price(w, g, b, n, old)) * 2;
   if (n.gold < gold || !consume(n, d)) return false;
   n.gold -= gold;
+  u.journey = undefined;
   u.id = d.id;
   u.mp = 0;
   return true;

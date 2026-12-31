@@ -1034,7 +1034,8 @@ export function cultureTurn(w: World, g: Game, b: Book, pilot = false) {
     const ai = i || pilot;
     if (ai || (h.rules.automation && h.auto.includes("Activate")))
       for (const u of [...n.units])
-        if (u.id === "U91") {
+        if (u.journey) continue;
+        else if (u.id === "U91") {
           if (ai) positionGeneral(w, g, b, n, u);
         } else if (u.person) guide(w, g, b, i, u, !!ai);
     if (ai || (h.rules.automation && h.auto.includes("Curate")))

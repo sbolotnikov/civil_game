@@ -139,6 +139,11 @@ test("unit orders and confirmed battle survive saving", async ({ page }) => {
     .click();
   await game.getByText("Advance until in range").click();
   await expect(game.getByRole("dialog")).toContainText("Battle preview");
+  const report = game.getByRole("table", { name: "Combat strength breakdown" });
+  await expect(report).toContainText("Base");
+  await expect(report).toContainText("Effective");
+  await expect(game.locator(".combat-report strong")).toBeVisible();
+  await expect(game.getByText("Confirm attack")).toBeInViewport();
   await game.getByText("Inspect target tile").click();
   const info = game.locator(".tile-info");
   await expect(info).toContainText("Uluru");
@@ -147,7 +152,7 @@ test("unit orders and confirmed battle survive saving", async ({ page }) => {
   await expect(info.locator(".wonder-scene")).toBeVisible();
   await info.getByText("Battle preview", { exact: true }).click();
   await page.waitForTimeout(600);
-  await page.screenshot({ path: "shotBattle.png" });
+  await page.screenshot({ path: test.info().outputPath("battle.png") });
   await game.getByText("Confirm attack").click();
   await expect(game.locator(".chronicle")).toContainText("HP");
   const result = await save();
@@ -1261,4 +1266,53 @@ test("religion founding and demographic dashboard", async ({ page }) => {
   await panel.getByText("World faiths", { exact: true }).click();
   await expect(panel).toContainText("Religious victory");
   await expect(panel).toContainText("River Lights");
+});
+
+test("set and cancel a distant destination", async ({ page }) => {
+  await page.goto("/");
+  await page.locator(".game-start").click();
+  const game = page.locator(".empires"),
+    canvas = game.locator(".board canvas");
+  await game.locator(".tabs").getByText("Game", { exact: true }).click();
+  const wait = page.waitForEvent("download");
+  await game.getByText("Download game", { exact: true }).click();
+  const s = JSON.parse(await readFile(await (await wait).path(), "utf8")),
+    n = s.g.nations[0],
+    guard = n.units[1];
+  guard.mp = 1;
+  for (const j of [guard.at + 1, guard.at + 2]) {
+    Object.assign(s.world.tiles[j], {
+      terrain: "Grassland",
+      relief: "Flatland",
+      features: [],
+      edges: {},
+    });
+    if (!n.seen.includes(j)) n.seen.push(j);
+  }
+  s.id = mapId(s.world);
+  await game
+    .locator("input[type=file]")
+    .first()
+    .setInputFiles({
+      name: "march.json",
+      mimeType: "application/json",
+      buffer: Buffer.from(JSON.stringify(s)),
+    });
+  await game
+    .locator(".sidebar button")
+    .filter({ hasText: "Tribal Guard" })
+    .click();
+  const rect = (await canvas.boundingBox())!;
+  await canvas.click({
+    position: { x: rect.width / 2 + 152, y: rect.height / 2 },
+  });
+  const set = game.locator(".march-order");
+  await expect(set).toContainText("ETA turn");
+  await set.click();
+  await expect(
+    game.getByText("Change destination", { exact: true }),
+  ).toBeVisible();
+  const cancel = game.getByText("Cancel order", { exact: true });
+  await cancel.click();
+  await expect(cancel).toHaveCount(0);
 });

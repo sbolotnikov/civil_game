@@ -35,7 +35,7 @@ function clear(g: Game, o: Nation, j: number) {
 function destination(w: World, g: Game, b: Book, o: Nation, u: Unit) {
   return o.cities
     .flatMap((c) => [c.at, ...getNeighbors(w, w.tiles[c.at])])
-    .find((j) => passable(w, o, b.by[u.id], j) && clear(g, o, j));
+    .find((j) => passable(w, o, b.by[u.id], j, g) && clear(g, o, j));
 }
 export function offers(w: World, g: Game, b: Book, n: Nation, p: Prisoner) {
   if (!n.captives.includes(p) || g.winner) return [];
@@ -90,7 +90,7 @@ export function settleCaptive(
   if (u.person && (!a?.left || a.owner !== p.from)) return false;
   let at = u.at,
     gold = 0;
-  if (to === i && (!clear(g, n, at) || !passable(w, n, b.by[u.id], at))) {
+  if (to === i && (!clear(g, n, at) || !passable(w, n, b.by[u.id], at, g))) {
     const safe = destination(w, g, b, n, u);
     if (safe == null) return false;
     at = safe;
@@ -143,6 +143,7 @@ export function detain(
     u.struck = false;
     u.stance = "ready";
     u.assignment = undefined;
+    u.journey = undefined;
     const p = { unit: u, from: g.nations.indexOf(enemy), turn: g.turn };
     n.captives.push(p);
     if (enemy === g.nations[0] || n === g.nations[0])

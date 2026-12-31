@@ -1,3 +1,6 @@
+import { continueOrders } from "./reach";
+import { modernizeVeteran, stageSupport } from "./fieldOrders";
+import { battery } from "./tactical";
 import { manageForces, refreshUnits } from "./formations";
 import { branch, cavalry } from "./cavalry";
 import { openStep } from "./battle";
@@ -48,6 +51,7 @@ import {
   income,
   move,
   price,
+  deployment,
   reason,
   found,
 } from "./engine";
@@ -137,7 +141,15 @@ function auto(w: World, g: Game, b: Book, n: Nation) {
       }
     }
   }
-  for (const u of [...n.units]) {
+  modernizeVeteran(w, g, b, n);
+  stageSupport(w, g, b, n);
+  // Let frontline troops use supporting fire before batteries spend direct attacks.
+  const order = [...n.units];
+  if (n.war.length)
+    order.sort(
+      (x, y) => Number(battery(b.by[x.id])) - Number(battery(b.by[y.id])),
+    );
+  for (const u of order) {
     if (u.person || merchant(u) || u.id === "U91") continue;
     const visited = new Set<number>(),
       start = u.at;
@@ -381,7 +393,10 @@ export function turn(w: World, g: Game, b: Book, pilot = false) {
 
       const d = b.by[c.queue[0]],
         waiting =
-          d && (missing(n, d).length > 0 || (d.id === "U4" && c.pop < 2));
+          d &&
+          ((d.kind === "Unit" && deployment(w, g, b, n, c, d) == null) ||
+            missing(n, d).length > 0 ||
+            (d.id === "U4" && c.pop < 2));
       if (i || pilot) aiRecovery(w, g, b, n, c);
       const remaining = recover(w, g, b, n, c, constructionRate(y));
       if (!waiting && (!n.minor || d)) c.work += remaining;
@@ -463,6 +478,7 @@ export function turn(w: World, g: Game, b: Book, pilot = false) {
       break;
     }
   }
+  if (!pilot) continueOrders(w, g, b, g.nations[0]);
   g.recap.end = g.log.length;
   g.turn++;
 }

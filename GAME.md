@@ -151,3 +151,13 @@ Select a city's name to locate it, the current project to manage its queue, or a
 Choose Faith > Faith units or Build > Faith units. The same Faith reserve pays for research, recruitment and advancement. With Organized Religion, move next to a city to spread your religion, or challenge a rival faith unit on a violet hex. No war declaration is needed. Debates affect Resolve independently of military HP. A unit reaching zero retreats to its capital with 50 Resolve. A sole winner gains one follower in the nearest eligible city within three tiles if available.
 
 The advancement path runs from Shaman to Priest, then Missionary, Monk or Theologian, followed by Apostle and finally Reformer or Great Prophet. Each advance requires the listed research and XP and costs the Faith price difference. Study at home for 1 XP, spread for 3, initiate a debate for 4 or defend for 2. Renew near a friendly city to restore charges and Resolve. Rule data lives in public/rules/faithUnits.json and public/rules/Unit.json. Text is in public/locales/en/faithUnits.json.
+
+## Movement orders
+
+Select a unit and click an explored destination. Inspect the route and estimated arrival turn, then choose Set destination for a long trip. Right-click or Shift-click for a shortcut. Gold rings mark overnight stops and mint marks the destination. With no movement left, departure waits until next turn.
+
+Orders survive saves. Each turn the unit looks for a safe route around blocked passes, damaged links and closed or hostile borders. It never attacks automatically. If travel pauses, clear the obstruction and choose Resume march, pick another destination or cancel the order. Arrival leaves unused moves available.
+
+Hills, forests, jungle and marshes slow heavy units. Land units need Sailing to embark. A mountain crossing requires a working railway tunnel. After unlocking Railroads, move an Engineer beside an explored mountain on land and select the tunnel action. Construction consumes railway materials and gold. Repair costs half the gold. Both use the remaining moves.
+
+City units can share a friendly center. Keep an exit open for land units and a legal launch tile for ships. Blocked unit orders keep their invested production until deployment is possible.

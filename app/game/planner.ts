@@ -830,7 +830,7 @@ export function assign(
   for (let i = n.seen.length - 1; i >= 0 && checked < a.budget[1] * 3; i--) {
     const j = n.seen[i],
       t = w.tiles[j];
-    if (j === u.at || !passable(w, n, b.by[u.id], j)) continue;
+    if (j === u.at || !passable(w, n, b.by[u.id], j, g)) continue;
     checked++;
     const frontier = getNeighbors(w, t).filter((x) => !a.seen.has(x)).length;
     if (

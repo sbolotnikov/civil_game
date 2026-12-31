@@ -1,3 +1,4 @@
+import rules from "../../public/rules/classes.json";
 import { profileFor, difficult } from "./cavalry";
 import { travelCost } from "./routes";
 import { dirs, index } from "../engine/hex";
@@ -50,14 +51,14 @@ export function movement(
     profile = profileFor(u.id);
   const cost = Math.min(
     travelCost(g, b, u.at, j),
-    profile && difficult(t)
-      ? profile.cost
-      : (b.by[u.id].role === "recon" || u.id === "U8") &&
-          (forest(t) || t.relief === "Hills")
-        ? 1
-        : forest(t) || t.relief === "Hills"
-          ? 2
-          : 1,
+    difficult(t)
+      ? (profile?.cost ??
+          (b.by[u.id].role === "recon" || u.id === "U8"
+            ? 1
+            : (rules.roughCost[
+                b.by[u.id].role as keyof typeof rules.roughCost
+              ] ?? rules.roughCost.default)))
+      : 1,
     route === "bank" ? config.riverMove : Infinity,
   );
   return { cost, route };

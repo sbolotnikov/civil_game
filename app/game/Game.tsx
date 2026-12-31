@@ -59,10 +59,12 @@ import { order } from "./orders";
 import cfg from "../../public/rules/cities.json";
 import L from "../../public/locales/en/city.json";
 import { Ladder } from "./Ladder";
-import { level, promote, rank, describe, terrain, percent } from "./tactics";
+import { CombatReport } from "./CombatReport";
+import { level, promote, describe, terrain, percent } from "./tactics";
 import combat from "../../public/rules/combat.json";
 import { fight, posture } from "./battle";
-import { reachable, itinerary, march } from "./reach";
+import { tunnelSites, tunnel } from "./tunnels";
+import { reachable, itinerary, march, planRoute, issueMarch } from "./reach";
 import { useState, useEffect, useMemo, useRef } from "react";
 import Dexie, { Table } from "dexie";
 import { World, water, peak } from "../engine/model";
@@ -597,10 +599,51 @@ function Match({
     () => reachable(w, g, b, tab === "Map" && !u?.caravan ? u : undefined),
     [w, g, b, u, tab],
   );
-  const movePath = useMemo(() => itinerary(tiles, target), [tiles, target]);
+  const ongoing = useMemo(
+    () =>
+      tab === "Map" && u?.journey
+        ? planRoute(w, g, b, n, u, u.journey.to)
+        : undefined,
+    [w, g, b, u, tab],
+  );
+  const route = useMemo(
+    () =>
+      tab === "Map" &&
+      details &&
+      u &&
+      !u.caravan &&
+      target !== u.at &&
+      !tiles.has(target)
+        ? target === u.journey?.to
+          ? ongoing
+          : planRoute(w, g, b, n, u, target)
+        : undefined,
+    [tab, details, w, g, b, u, target, tiles, ongoing],
+  );
+  const movePath = useMemo(
+    () =>
+      details
+        ? (route?.path ?? itinerary(tiles, target))
+        : (ongoing?.path ?? []),
+    [details, route, tiles, target, ongoing],
+  );
+  function sendTo(j: number) {
+    if (!u) return;
+    act((a, c, v) => {
+      const mover = a.units[ui];
+      if (issueMarch(w, v, b, a, mover, j)) {
+        jump(mover.at);
+        say(mover.journey ? "Heading to #" + j : "Arrived at #" + j);
+      } else say(planRoute(w, v, b, a, mover, j).reason);
+    });
+  }
   const units = n.units.filter(
     (x) =>
-      !x.caravan && x.mp > 0 && x.stance === "ready" && !skipped.includes(x),
+      !x.caravan &&
+      (!x.journey || !!x.journey.paused) &&
+      x.mp > 0 &&
+      x.stance === "ready" &&
+      !skipped.includes(x),
   );
   const cities = n.cities.filter(
     (x) => !x.queue.length && !x.repair && !skipped.includes(x),
@@ -1091,10 +1134,23 @@ function Match({
                       })}
                     </small>
                   </button>
-                ) : u &&
-                  n.seen.includes(target) &&
-                  restricted(b.by[u.id], w.tiles[target]) ? (
-                  <small>{names.blockedHere}</small>
+                ) : u && route ? (
+                  route.reason ? (
+                    <small role="status">{route.reason}</small>
+                  ) : (
+                    <button
+                      className="primary march-order"
+                      onClick={() => sendTo(target)}
+                    >
+                      {u.journey ? "Change destination" : "Set destination"} #
+                      {target}
+                      <small>
+                        {movePath.length} hexes / ETA turn{" "}
+                        {g.turn + route.stops.length} /{" "}
+                        {route.turns - (u.mp ? 0 : 1)} movement turns
+                      </small>
+                    </button>
+                  )
                 ) : null
               }
               improve={(id) =>
@@ -1251,67 +1307,31 @@ function Match({
                   )}
                 </>
               )}
-              <small>
-                {tr("defense")} / {describe(battle.defenseMods)}{" "}
-                {battle.defender &&
-                  military(b.by[battle.defender.id]) &&
-                  " / " + rank(battle.defender)}
-              </small>
-              {battle.fort > 0 && (
-                <small>
-                  {tr("walls")} +{battle.fort} / {tr("wallNote")}
-                </small>
-              )}
+              <CombatReport p={battle} u={u} b={b} />
               {fires(b.by[u.id]) && <small>{names.rangedNote}</small>}
               {battle.retreat > 0 && (
                 <small>
                   After firing: {battle.retreat} MP for withdrawal only
                 </small>
               )}
-              {battle.attackMods.length ||
-              battle.defenseMods.length ||
-              branch(u.id) ? (
-                <small>
-                  Base {b.by[u.id].ranged || b.by[u.id].str} / Effective{" "}
-                  {battle.power.toFixed(1)} vs {battle.resistance.toFixed(1)}
-                </small>
-              ) : null}
-              {battle.support.length > 0 && (
-                <small>
-                  Supporting fire /{" "}
-                  {battle.support
-                    .map((v) => b.by[v.id].name + " #" + v.at)
-                    .join(", ")}
-                  . A damaging attack spends their support for this turn.
-                </small>
-              )}
-              {battle.defender && weapons(b.by[battle.defender.id]) && (
-                <small>
-                  {weapons(b.by[u.id])?.name} vs{" "}
-                  {weapons(b.by[battle.defender.id])?.name}
-                </small>
-              )}
-              {battle.attackMods.length > 0 && (
-                <small>
-                  {tr("attackPower")} / {describe(battle.attackMods)}
-                </small>
-              )}
               {!battle.defender && !battle.capture && (
                 <small>{names.capture}</small>
               )}
-              <button
-                className="primary"
-                onClick={() =>
-                  act((a, c, v) => {
-                    move(w, v, b, a, a.units[ui], target);
-                    if (a.cities.length > n.cities.length) captured(a);
-                    pick(-1);
-                  })
-                }
-              >
-                {battle.defender ? tr("confirm") : L.attack}
-              </button>
-              <button onClick={() => aim(u.at)}>{tr("cancel")}</button>
+              <div className="battle-actions">
+                <button
+                  className="primary"
+                  onClick={() =>
+                    act((a, c, v) => {
+                      move(w, v, b, a, a.units[ui], target);
+                      if (a.cities.length > n.cities.length) captured(a);
+                      pick(-1);
+                    })
+                  }
+                >
+                  {battle.defender ? tr("confirm") : L.attack}
+                </button>
+                <button onClick={() => aim(u.at)}>{tr("cancel")}</button>
+              </div>
             </div>
           )}
           <Board
@@ -1329,7 +1349,18 @@ function Match({
             active={u}
             tiles={tiles}
             path={movePath}
-            quick={(j) => select(j, tiles.has(j))}
+            stops={details ? route?.stops : ongoing?.stops}
+            quick={(j) => {
+              if (tiles.has(j)) select(j, true);
+              else if (
+                u &&
+                u.at !== j &&
+                !preview(w, g, b, n, u, j) &&
+                !debate(w, g, b, n, u, j)
+              )
+                sendTo(j);
+              else select(j);
+            }}
             target={target}
             focus={focus}
             select={select}
@@ -1363,6 +1394,49 @@ function Match({
             )}{" "}
             {u && (
               <>
+                {u.journey && ongoing && (
+                  <div className="unit-guide">
+                    <strong>
+                      {u.journey.paused ? "Paused" : "Destination"} #
+                      {u.journey.to}
+                    </strong>
+                    <small>
+                      {ongoing.reason ||
+                        "ETA turn " +
+                          (g.turn + ongoing.stops.length) +
+                          " / " +
+                          ongoing.path.length +
+                          " hexes left / " +
+                          (ongoing.turns - (u.mp ? 0 : 1)) +
+                          " movement turns remaining"}
+                    </small>
+                    {u.journey.paused && (
+                      <button
+                        disabled={!!ongoing.reason}
+                        onClick={() => sendTo(u.journey!.to)}
+                      >
+                        Resume march
+                      </button>
+                    )}
+                    <button
+                      onClick={() => {
+                        jump(u.at);
+                        say("Select a new destination on the map.");
+                      }}
+                    >
+                      Change destination
+                    </button>
+                    <button
+                      onClick={() =>
+                        act((a) => {
+                          a.units[ui].journey = undefined;
+                        })
+                      }
+                    >
+                      Cancel order
+                    </button>
+                  </div>
+                )}
                 <div className="unit-guide">
                   <div className="lineup">
                     <GameIcon src={icon(b.by[u.id], u.person)} alt="" />
@@ -1655,6 +1729,21 @@ function Match({
                           Borders and outposts guide
                         </a>
                       </small>
+                      {tunnelSites(w, g, b, n, u).map((site) => (
+                        <button
+                          key={site.j}
+                          disabled={site.locked}
+                          onClick={() =>
+                            act((a, c, v) => {
+                              tunnel(w, v, b, a, a.units[ui], site.j);
+                            })
+                          }
+                        >
+                          {site.repair ? "Repair" : "Build"} railway tunnel #
+                          {site.j} / {site.cost} gold{" "}
+                          {site.repair ? "" : materials(b.by.A5).join(" + ")}
+                        </button>
+                      ))}
                       {[...list("Improvement"), ...list("Road")]
                         .filter(
                           (d) =>
@@ -1888,6 +1977,11 @@ function Match({
                   }}
                 >
                   <GameIcon src={icon(b.by[x.id], x.person)} alt="" />
+                  {x.journey
+                    ? x.journey.paused
+                      ? "Paused / "
+                      : "To #" + x.journey.to + " / "
+                    : ""}
                   {personName(b, x)} · {x.mp}/{allowance(b.by[x.id], n)}{" "}
                   {military(b.by[x.id]) &&
                     level(x) > x.promotions.length + Number(!!x.training) &&

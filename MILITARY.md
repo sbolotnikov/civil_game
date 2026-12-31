@@ -49,6 +49,10 @@ Importing a legacy save discards army, fleet and armada containers and group lin
 
 Select the attacking unit and click its target. The preview lists attack and defense modifiers, damage, counterdamage, weapon generations and the names and hex numbers of supporting batteries. Inspecting a unit in isolation shows its local estimates. The battle preview includes both sides of the engagement.
 
+Read the Attack and Defense columns from top to bottom. The Base row compares printed attack with the defender's close combat strength. Walls add flat defense and injuries reduce attack. Each active modifier gets a row. A dash means the modifier does not apply to that side. Expand How strength is calculated to see inactive bonuses. The forecast identifies the biggest contribution to the strength difference. Check the projected HP as well. A stronger defender can still fall if it is already wounded, and ranged fire prevents a counterattack.
+
+AI civilizations can move a reserve one step to create a flank or bring a battery into range. They compare forecast strength before and after the move and leave enough movement to act. Frontline units act before batteries so an assist can precede a direct shot. AI opponents may refit one veteran each turn, favoring larger improvements and experienced troops outside immediate enemy range. They keep 50 gold and protect material commitments for production and trade. Player upgrades remain manual.
+
 | Action | Standard benefit | How to arrange it |
 |---|---|---|
 | Flank | +5% per other direction, up to +15% | Attack an exposed land defender in melee. Keep ready melee troops with movement left adjacent to the defender on different hexes. |
@@ -62,7 +66,7 @@ Stacking troops on one hex counts as one direction. A city, keep, fortified defe
 
 Each battery can assist one damaging attack per turn. Previewing, capturing civilians and taking an undefended city peacefully do not spend the allowance. Fire support preserves movement and the normal direct attack. Fire directly first and the unit has no movement left to assist. The allowance survives saving and loading.
 
-Mountains block support fire. Intervening woods or hills block a low firing position. Archers on hills can fire over them. Artillery must still respect its deployment restrictions. These sight checks apply to supporting fire. Direct attacks retain their original range rules.
+Mountains block support fire. Intervening woods or hills block a low firing position. Archers on hills can fire over them. Artillery can deploy on hills and pays extra movement on rough ground. These sight checks apply to supporting fire. Direct attacks retain their original range rules.
 
 ## Weapons and retired units
 

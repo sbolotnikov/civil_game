@@ -65,6 +65,7 @@ export function Board({
   active,
   tiles,
   path,
+  stops,
   quick,
   target,
   focus,
@@ -81,6 +82,7 @@ export function Board({
   active?: Unit;
   tiles?: Destinations;
   path?: number[];
+  stops?: number[];
   quick?: (j: number) => void;
   target: number;
   focus: number[];
@@ -110,6 +112,10 @@ export function Board({
           render();
         });
     };
+    const trail = new Map(
+        path?.map((j, i) => [j, i ? path![i - 1] : active?.at]),
+      ),
+      halts = new Set(stops);
     const museumTiles = new Set(
       layers.heritage ? Object.values(g.heritage.works).map((x) => x.city) : [],
     );
@@ -167,14 +173,13 @@ export function Board({
           }),
         ),
       );
-      const trail = new Set(path),
-        gold = new Set(
-          active?.id === "U91"
-            ? getTilesInRadius(w, w.tiles[active.at], commandRadius(active))
-            : active?.person
-              ? destinations(g, b, 0, active.person, w).map((t) => t.j)
-              : [],
-        );
+      const gold = new Set(
+        active?.id === "U91"
+          ? getTilesInRadius(w, w.tiles[active.at], commandRadius(active))
+          : active?.person
+            ? destinations(g, b, 0, active.person, w).map((t) => t.j)
+            : [],
+      );
       const stacks = new Map<number, { u: Unit; k: number }[]>();
       if (layers.units)
         g.nations.forEach((n, k) =>
@@ -413,7 +418,7 @@ export function Board({
               challenge || preview(w, g, b, g.nations[0], active, j);
             const step = tiles?.get(j);
             const selected = trail.has(j);
-            if (step || attack || active.at === j) {
+            if (selected || step || attack || active.at === j) {
               hex(ctx, x, y, 0.92);
               ctx.fillStyle = challenge
                 ? "#bb7bff66"
@@ -605,8 +610,14 @@ export function Board({
               ctx.restore();
             }
           }
-          if (trail.has(j) && tiles) {
-            const from = tiles.get(j)!.from;
+          if (trail.has(j)) {
+            const from = trail.get(j);
+            if (halts.has(j) || path?.at(-1) === j) {
+              hex(ctx, x, y, 0.72);
+              ctx.lineWidth = 0.09;
+              ctx.strokeStyle = halts.has(j) ? "#ffca69" : "#afffea";
+              ctx.stroke();
+            }
             const d = dirs.find(
               ([q, r]) => index(w, { q: p.q + q, r: p.r + r }) === from,
             );
@@ -724,6 +735,7 @@ export function Board({
     layers,
     tiles,
     path,
+    stops,
     visible,
     buildings,
   ]);

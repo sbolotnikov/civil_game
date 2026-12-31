@@ -2539,3 +2539,83 @@
   font: 600 1.1em system-ui;
   color: #f4cc8c;
 }
+
+.battle:has(.combat-report) {
+  width: min(402px, calc(100% - 24px));
+  max-width: none;
+  box-sizing: border-box;
+  overscroll-behavior: contain;
+}
+.combat-report {
+  margin: 10px 0;
+  padding: 10px;
+  border: 1px solid #577883;
+  border-radius: 8px;
+  background: #0a1c29;
+  color: #ebf5f6;
+  font-size: 13px;
+  line-height: 1.4;
+}
+.combat-report strong,
+.combat-report summary {
+  color: #f4d38a;
+}
+.combat-report summary {
+  cursor: pointer;
+}
+.combat-report p {
+  margin: 5px 0 8px;
+}
+.combat-report table {
+  width: 100%;
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  border-collapse: collapse;
+  margin: 8px 0;
+}
+.combat-report th,
+.combat-report td {
+  padding: 4px;
+  text-align: right;
+  border-bottom: 1px solid #365163;
+}
+.combat-report th:first-child {
+  text-align: left;
+  font-weight: 400;
+}
+.combat-report thead,
+.combat-report tfoot {
+  background: #1c3b4d;
+  color: #ffe2a2;
+  font-weight: bold;
+}
+.combat-report .gain {
+  color: #78ebc4;
+}
+.combat-report .penalty {
+  color: #ffad98;
+}
+.combat-report .inactive {
+  color: #8ba6b5;
+}
+.combat-report small {
+  display: block;
+  margin: 6px 0;
+}
+
+.battle:has(.battle-actions) {
+  padding-bottom: 0;
+  scroll-padding-bottom: 62px;
+}
+.battle-actions {
+  position: sticky;
+  bottom: 0;
+  background: #0c2130;
+  border-top: 1px solid #53717e;
+  margin: 8px -12px 0;
+  padding: 9px 12px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  box-shadow: 0 -6px 12px #0a1c2980;
+}

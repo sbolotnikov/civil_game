@@ -7,9 +7,7 @@ import cfg from "../../public/rules/classes.json";
 import names from "../../public/locales/en/classes.json";
 export const fires = (d: Def) => !!d.ranged || (d.range ?? 1) > 1;
 export function blocked(d: Def) {
-  return d.role === "coastal"
-    ? ["Ocean"]
-    : (cfg.blocked[d.role as keyof typeof cfg.blocked] ?? []);
+  return d.role === "coastal" ? ["Ocean"] : [];
 }
 export function restricted(d: Def, t: Tile) {
   return blocked(d).some(
@@ -24,7 +22,7 @@ export function keep(n: Nation, j: number) {
 export function classGuide(d: Def) {
   if (!d.role) return "";
   const guide = mountedGuide(d);
-  if (guide) return guide + " Blocked: " + blocked(d).join(", ");
+  if (guide) return guide;
   const [name, hint] = names[d.role],
     limits = blocked(d);
   return [

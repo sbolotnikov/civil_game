@@ -16,7 +16,9 @@ export const profileFor = (id: string) => {
   return type ? cfg.profiles[id === "U83" ? "chariot" : type] : undefined;
 };
 export const difficult = (t: Tile) =>
-  forest(t) || t.relief === "Hills" || t.features.includes("Marsh");
+  forest(t) ||
+  t.relief === "Hills" ||
+  t.features.some((f) => /Marsh|Jungle/i.test(f));
 export function cavalryGround(id: string, t: Tile) {
   const p = profileFor(id);
   if (!p || water(t)) return 0;
