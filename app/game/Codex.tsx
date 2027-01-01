@@ -1,3 +1,4 @@
+import { useTree } from "./useTree";
 import { WonderReport } from "./WonderReport";
 import { mountedGuide } from "./cavalry";
 import { line as unitLine } from "./classes";
@@ -11,9 +12,9 @@ import { discovered } from "./progression";
 import { unlockIndex } from "./researchRewards";
 import U from "../../public/locales/en/unlocks.json";
 import type { City } from "./engine";
-import { useMemo, useRef, useState } from "react";
+import { useMemo, useState } from "react";
 import { Book, Def, groups, plan, registry, tracks } from "./rules";
-import { Game, boosted, enqueue, price } from "./engine";
+import { replacement, Game, boosted, enqueue, price } from "./engine";
 import { World } from "../engine/model";
 import { guide } from "./text";
 import { icon } from "./Map";
@@ -81,7 +82,6 @@ export function Codex({
         b.items.find((d) => d.kind === tab)?.id ||
         "T01",
     ),
-    [zoom, scale] = useState(0.9),
     [sort, order] = useState("id"),
     [draft, write] = useState(""),
     [msg, say] = useState(""),
@@ -89,8 +89,7 @@ export function Codex({
     [link, connect] = useState(false),
     [version, label] = useState("My rules");
   const { direct, byEra } = useMemo(() => unlockIndex(b), [b]);
-  const drag = useRef<number[]>([]),
-    scroll = useRef<HTMLDivElement>(null);
+  const { scroll, zoom, change: magnify, gestures } = useTree(layout);
   const d = b.by[id] || b.by.T01,
     points =
       n.points[
@@ -141,6 +140,9 @@ export function Codex({
   const visible = (a: Def) =>
     tab !== "Civic" ||
     future ||
+    query.trim() !== "" ||
+    age >= 0 ||
+    n.queue.includes(a.id) ||
     layout ||
     link ||
     n.known.includes(a.id) ||
@@ -189,6 +191,68 @@ export function Codex({
   }
   y = Math.max(y, ...all.map((a) => (xy[a.id]?.[1] || 0) + 115));
   const current = n.queue.find((i) => b.by[i].kind === tab);
+  const width = Math.max(2700, ...Object.values(xy).map(([x]) => x + 235));
+  const available = all.filter(
+    (a) =>
+      !a.disabled &&
+      !n.known.includes(a.id) &&
+      !n.queue.includes(a.id) &&
+      a.requires.every((p) => n.known.includes(p)),
+  );
+  function jump(a: Def) {
+    if (!a || !xy[a.id]) return;
+    if (link) {
+      select(a);
+      return;
+    }
+    select(a);
+    if (tab === "Civic") showFuture(true);
+    filter(-1);
+    search("");
+    const el = scroll.current;
+    if (!el) return;
+    const [x, top] = xy[a.id],
+      next = Math.max(zoom, 0.9);
+    magnify(next);
+    requestAnimationFrame(() =>
+      el.scrollTo(
+        Math.max(0, (x + 107) * next - el.clientWidth / 2),
+        Math.max(0, (top + 40) * next - el.clientHeight / 2),
+      ),
+    );
+  }
+  const state = (a: Def) =>
+    n.known.includes(a.id)
+      ? "Completed"
+      : a.disabled
+        ? "Disabled"
+        : current === a.id
+          ? "Current"
+          : n.queue.includes(a.id)
+            ? "Queued"
+            : a.requires.every((i) => n.known.includes(i))
+              ? "Available"
+              : "Locked";
+  const eta = (cost: number, progress: number) =>
+    progress >= cost
+      ? "1 turn"
+      : rate > 0
+        ? Math.ceil((cost - progress) / rate) === 1
+          ? "1 turn"
+          : Math.ceil((cost - progress) / rate) + " turns"
+        : "No income";
+  const unavailable = tree
+    ? (() => {
+        if (n.known.includes(id)) return "Already completed.";
+        if (n.queue.includes(id)) return "Already in the research queue.";
+        try {
+          plan(b, id, n.known);
+        } catch (error) {
+          return String(error);
+        }
+        return "";
+      })()
+    : "";
   const details = JSON.stringify(d, null, 2);
   let form: Def | undefined;
   try {
@@ -201,7 +265,7 @@ export function Codex({
   }
   return (
     <>
-      <div className="lineup">
+      <div className={tree ? "lineup tree-controls" : "lineup"}>
         {tab === "Civic" && (
           <label>
             <input
@@ -237,24 +301,48 @@ export function Codex({
           onChange={(e) => {
             const value = e.target.value;
             search(value);
+            if (tree) filter(-1);
             const q = value.trim().toLowerCase();
             const a =
-              all.find(
-                (a) => a.id.toLowerCase() === q || a.name.toLowerCase() === q,
-              ) ||
+              b.items
+                .filter((x) => x.kind === kind)
+                .find(
+                  (a) => a.id.toLowerCase() === q || a.name.toLowerCase() === q,
+                ) ||
               all.find((a) => findUnlock(a, q)) ||
               all.find((a) => a.name.toLowerCase().includes(q));
-            if (tree && a && xy[a.id])
-              scroll.current?.scrollTo(
-                xy[a.id][0] * zoom,
-                Math.max(0, xy[a.id][1] * zoom - 50),
-              );
+            if (tree && q) {
+              const found =
+                a ??
+                b.items.find(
+                  (x) =>
+                    x.kind === kind &&
+                    (x.name.toLowerCase().includes(q) || findUnlock(x, q)),
+                );
+              if (found) {
+                pick(found.id);
+                requestAnimationFrame(() => {
+                  const el = scroll.current,
+                    node = el?.querySelector<HTMLElement>(
+                      '[data-tech="' + CSS.escape(found.id) + '"]',
+                    );
+                  if (el && node)
+                    el.scrollTo(
+                      node.offsetLeft * zoom - 12,
+                      node.offsetTop * zoom - 50,
+                    );
+                });
+              }
+            }
           }}
         />
         <select
+          aria-label="Research era"
           value={age}
           onChange={(e) => {
             filter(+e.target.value);
+            if (tree) search("");
+            if (tab === "Civic" && +e.target.value >= 0) showFuture(true);
             scroll.current?.scrollTo(
               Math.max(0, +e.target.value) * 265 * zoom,
               0,
@@ -270,9 +358,63 @@ export function Codex({
         </select>
         {tree ? (
           <>
-            <button onClick={() => scale(Math.max(0.25, zoom - 0.1))}>−</button>
-            {Math.round(zoom * 100)}%
-            <button onClick={() => scale(zoom + 0.1)}>+</button>
+            <button
+              aria-label="Zoom out research"
+              onClick={() => magnify(zoom / 1.2)}
+            >
+              -
+            </button>
+            <output>{Math.round(zoom * 100)}%</output>
+            <button
+              aria-label="Zoom in research"
+              onClick={() => magnify(zoom * 1.2)}
+            >
+              +
+            </button>
+            <button
+              onClick={() => {
+                const el = scroll.current!;
+                magnify(
+                  Math.min(
+                    (el.clientWidth - 6) / width,
+                    (el.clientHeight - 6) / y,
+                  ),
+                  { x: 0, y: 0 },
+                );
+                requestAnimationFrame(() => el.scrollTo(0, 0));
+              }}
+            >
+              Fit tree
+            </button>
+            <button onClick={() => magnify(1)}>Reset zoom</button>
+            <button
+              onClick={() =>
+                current
+                  ? jump(b.by[current])
+                  : say("No current research. Choose an available advance.")
+              }
+            >
+              Current research
+            </button>
+            <button
+              onClick={() =>
+                available.length
+                  ? jump(
+                      available[(available.indexOf(d) + 1) % available.length],
+                    )
+                  : say(
+                      "No additional advances available. Check your queue and prerequisites.",
+                    )
+              }
+            >
+              Next available ({available.length})
+            </button>
+            {query && !list.length && (
+              <small role="status">
+                No matching advances or visible unlocks.
+              </small>
+            )}
+            {msg && <small role="status">{msg}</small>}
             <button
               className={layout ? "sel" : ""}
               onClick={() => arrange(!layout)}
@@ -341,28 +483,12 @@ export function Codex({
           </>
         )}
       </div>
-      <div className="duo">
+      <div className={tree ? "duo research-workspace" : "duo"}>
         {tree ? (
           <div
             className="treeview"
             ref={scroll}
-            onPointerDown={(e) => {
-              if ((e.target as HTMLElement).closest("button, details")) return;
-              const el = e.currentTarget;
-              el.setPointerCapture(e.pointerId);
-              drag.current = [
-                e.clientX + el.scrollLeft,
-                e.clientY + el.scrollTop,
-              ];
-            }}
-            onPointerMove={(e) => {
-              if (drag.current.length)
-                e.currentTarget.scrollTo(
-                  drag.current[0] - e.clientX,
-                  drag.current[1] - e.clientY,
-                );
-            }}
-            onLostPointerCapture={() => (drag.current = [])}
+            {...gestures}
             onDragOver={(e) => e.preventDefault()}
             onDrop={(e) => {
               const el = e.currentTarget,
@@ -386,7 +512,7 @@ export function Codex({
           >
             <div
               style={{
-                width: 2700 * zoom,
+                width: width * zoom,
                 height: y * zoom,
                 overflow: "hidden",
               }}
@@ -395,7 +521,7 @@ export function Codex({
                 className="parchment"
                 style={{
                   transform: "scale(" + zoom + ")",
-                  width: 2700,
+                  width,
                   height: y,
                 }}
               >
@@ -430,7 +556,7 @@ export function Codex({
                     </details>
                   ),
                 )}
-                <svg width="2700" height={y}>
+                <svg width={width} height={y}>
                   {all.map((a) =>
                     a.requires.map((p) => {
                       if (!xy[p] || !xy[a.id]) return null;
@@ -447,7 +573,10 @@ export function Codex({
                               ? "#eec375"
                               : "#365062"
                           }
-                          strokeWidth={2}
+                          strokeWidth={chain.has(p) || p === id ? 3.5 : 1.6}
+                          strokeDasharray={
+                            n.known.includes(p) ? undefined : "7 3"
+                          }
                           fill="none"
                         />
                       );
@@ -460,6 +589,15 @@ export function Codex({
                   return (
                     <button
                       key={a.id}
+                      data-tech={a.id}
+                      data-state={state(a)}
+                      title={
+                        state(a) +
+                        " / " +
+                        a.name +
+                        " / " +
+                        a.requires.map((k) => b.by[k].name).join(", ")
+                      }
                       draggable={layout}
                       onDragStart={(e) => e.dataTransfer.setData("text", a.id)}
                       className={
@@ -486,16 +624,12 @@ export function Codex({
                         <small>
                           {n.known.includes(a.id)
                             ? labelText("✓ Completed")
-                            : (current === a.id
-                                ? "▶ "
-                                : n.queue.includes(a.id)
-                                  ? "◇ "
-                                  : "") +
-                              (boosted(w, g, n, a, b) ? "⚡ " : "") +
+                            : state(a) +
+                              " / " +
+                              (boosted(w, g, n, a, b) ? "\u26a1 " : "") +
                               cost +
-                              " · " +
-                              Math.max(1, Math.ceil((cost - progress) / rate)) +
-                              " turn."}
+                              " / " +
+                              eta(cost, progress)}
                         </small>
                       </span>
                       {superseded(n, a.id) ? (
@@ -771,10 +905,24 @@ export function Codex({
           ) : (
             <>
               <p>
-                {b.balance.eras[d.era]} · {d.cost} ◈
+                {tree && (
+                  <strong>
+                    {state(d)} /{" "}
+                    {n.known.includes(d.id)
+                      ? "Completed"
+                      : eta(
+                          price(w, g, b, n, d),
+                          current === id ? points : 0,
+                        )}{" "}
+                    /{" "}
+                  </strong>
+                )}
+                {b.balance.eras[d.era]} · {tree ? price(w, g, b, n, d) : d.cost}{" "}
+                ◈
               </p>
               {tree && (
                 <Unlocks
+                  retired={(item) => replacement(w, g, b, n, city, item)}
                   items={
                     superseded(n, d.id)
                       ? badges(d).filter((x) => x.kind !== S.bonus)
@@ -833,7 +981,8 @@ export function Codex({
                 <>
                   <button
                     className="primary"
-                    disabled={n.known.includes(id) || n.queue.includes(id)}
+                    disabled={!!unavailable}
+                    title={unavailable}
                     onClick={() =>
                       guard(() => {
                         plan(b, id, n.known);
@@ -843,11 +992,23 @@ export function Codex({
                   >
                     {labelText("Queue with prerequisites")}
                   </button>
+                  {unavailable && <small>{unavailable}</small>}
+                  {!n.known.includes(id) && (
+                    <small>
+                      Estimate at current income, excluding earlier queue items
+                      and prerequisites.
+                    </small>
+                  )}
                   <h3>{labelText("Queue")}</h3>
                   {n.queue
                     .filter((i) => b.by[i].kind === tab)
                     .map((i) => (
-                      <button key={i} onClick={() => select(b.by[i])}>
+                      <button
+                        key={i}
+                        onClick={() =>
+                          tree && xy[i] ? jump(b.by[i]) : select(b.by[i])
+                        }
+                      >
                         {b.by[i].name}
                       </button>
                     ))}
@@ -866,7 +1027,12 @@ export function Codex({
               )}
               <h3>{labelText("Requires")}</h3>
               {d.requires.map((i) => (
-                <button key={i} onClick={() => select(b.by[i])}>
+                <button
+                  key={i}
+                  onClick={() =>
+                    tree && xy[i] ? jump(b.by[i]) : select(b.by[i])
+                  }
+                >
                   {b.by[i].name}
                 </button>
               ))}
@@ -886,7 +1052,7 @@ export function Codex({
                 ))}
             </>
           )}
-          {msg && <p>{msg}</p>}
+          {!tree && msg && <p>{msg}</p>}
         </section>
       </div>
     </>

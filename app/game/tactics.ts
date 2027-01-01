@@ -49,21 +49,23 @@ export function movement(
   const t = w.tiles[j],
     domain = b.by[u.id].domain;
   if (domain === "Air") return { cost: 1, route: undefined };
-  const route = riverRoute(w, u.at, j),
-    profile = profileFor(u.id);
+  const route = riverRoute(w, u.at, j);
   const cost = Math.min(
     travelCost(g, b, u.at, j),
-    difficult(t)
-      ? (profile?.cost ??
-          (b.by[u.id].role === "recon" || u.id === "U8"
-            ? 1
-            : (rules.roughCost[
-                b.by[u.id].role as keyof typeof rules.roughCost
-              ] ?? rules.roughCost.default)))
-      : 1,
+    baseEntry(t, b.by[u.id]),
     route === "bank" ? config.riverMove : Infinity,
   );
   return { cost, route };
+}
+export function baseEntry(t: Tile, d: Def) {
+  if (d.domain === "Air" || !difficult(t)) return 1;
+  return (
+    profileFor(d.id)?.cost ??
+    (d.role === "recon" || d.id === "U8"
+      ? 1
+      : (rules.roughCost[d.role as keyof typeof rules.roughCost] ??
+        rules.roughCost.default))
+  );
 }
 export function terrain(t: Tile) {
   const cover = Math.round((config.cover - 1) * 100);

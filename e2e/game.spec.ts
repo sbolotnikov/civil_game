@@ -48,7 +48,7 @@ test("inspect stacked units, city buildings and a district", async ({
   await page.goto("/");
   await page.locator(".game-start").click();
   const game = page.locator(".empires"),
-    canvas = game.locator(".board canvas"),
+    canvas = game.locator(".board > canvas"),
     info = game.locator(".tile-info");
   await canvas.click();
   await expect(info).toContainText("Palace");
@@ -312,7 +312,7 @@ test("inspect a destination before moving", async ({ page }) => {
   await page.goto("/");
   await page.locator(".game-start").click();
   const game = page.locator(".empires"),
-    canvas = game.locator(".board canvas");
+    canvas = game.locator(".board > canvas");
   await game
     .locator(".sidebar button")
     .filter({ hasText: "Tribal Guard" })
@@ -714,7 +714,7 @@ test("preview a two-tile march and move with one right click", async ({
   await page.goto("/");
   await page.locator(".game-start").click();
   const game = page.locator(".empires"),
-    canvas = game.locator(".board canvas");
+    canvas = game.locator(".board > canvas");
   await game
     .locator(".sidebar button")
     .filter({ hasText: "Tribal Guard" })
@@ -852,7 +852,7 @@ test("hidden discoveries, retirement and settler population", async ({
     mimeType: "application/json",
     buffer: Buffer.from(JSON.stringify(s)),
   });
-  const map = game.locator(".board canvas");
+  const map = game.locator(".board > canvas");
   await map.click();
   await expect(game.locator(".tile-info")).not.toContainText("Iron");
   await game.locator(".crown .primary").click();
@@ -962,7 +962,7 @@ test("landscape wonders and coast remain playable with perimeter borders", async
     mimeType: "application/json",
     buffer: Buffer.from(JSON.stringify(s)),
   });
-  const canvas = game.locator(".board canvas");
+  const canvas = game.locator(".board > canvas");
   await expect(canvas).toBeVisible();
   const box = (await canvas.boundingBox())!;
   await canvas.click({
@@ -1025,7 +1025,7 @@ test("resource overview filters discovered deposits and saves economic settings"
     .filter({ hasText: "#" + i + " " })
     .first()
     .click();
-  await expect(game.locator(".board canvas")).toBeVisible();
+  await expect(game.locator(".board > canvas")).toBeVisible();
   await page.reload();
   await page.locator(".game-start").click();
   await tab("Resources");
@@ -1273,7 +1273,7 @@ test("set and cancel a distant destination", async ({ page }) => {
   await page.goto("/");
   await page.locator(".game-start").click();
   const game = page.locator(".empires"),
-    canvas = game.locator(".board canvas");
+    canvas = game.locator(".board > canvas");
   await game.locator(".tabs").getByText("Game", { exact: true }).click();
   const wait = page.waitForEvent("download");
   await game.getByText("Download game", { exact: true }).click();
@@ -1525,7 +1525,7 @@ test("first spacecraft produces a terrain-only orbital chart", async ({
     "Orbital charts active",
   );
   await tab("Map");
-  const canvas = game.locator(".board canvas"),
+  const canvas = game.locator(".board > canvas"),
     rect = (await canvas.boundingBox())!;
   await canvas.click({
     position: { x: rect.width / 2 + 305, y: rect.height / 2 },
@@ -1583,4 +1583,162 @@ test("Machu Picchu report separates potential and active yields", async ({
   ).toBeVisible();
   await expect(report).toContainText(/Includes Commercial District \+\d+ Gold/);
   await expect(report).toContainText("visitors");
+});
+
+test("minimap navigates without changing zoom or selection and collapses for touch", async ({
+  browser,
+}) => {
+  const context = await browser.newContext({
+    viewport: { width: 1440, height: 900 },
+    hasTouch: true,
+  });
+  try {
+    const page = await context.newPage();
+    await page.goto("/");
+    await page.locator(".game-start").click();
+    const mini = page.locator(".mini-chart canvas"),
+      toggle = page
+        .locator(".game-mini")
+        .getByRole("button", { name: "Minimap" }),
+      mode = page.getByLabel("Minimap mode");
+    await expect(mini).toBeVisible();
+    const pin = page.locator(".mini-chart b"),
+      box = page.locator(".mini-chart i").first();
+    const selection = await pin.getAttribute("style"),
+      zoom = (await box.boundingBox())!.width;
+    for (const value of ["Exploration", "Resources", "Terrain", "Political"])
+      await mode.selectOption(value);
+    const rect = (await mini.boundingBox())!;
+    await mini.click({
+      position: { x: rect.width * 0.3, y: rect.height * 0.3 },
+    });
+    const first = (await box.boundingBox())!;
+    await page.mouse.move(
+      rect.x + rect.width * 0.3,
+      rect.y + rect.height * 0.3,
+    );
+    await page.mouse.down();
+    await page.mouse.move(
+      rect.x + rect.width * 0.7,
+      rect.y + rect.height * 0.6,
+      { steps: 5 },
+    );
+    await page.mouse.up();
+    await expect
+      .poll(async () => (await box.boundingBox())!.x - first.x)
+      .toBeGreaterThan(rect.width * 0.25);
+    expect((await box.boundingBox())!.width).toBeCloseTo(zoom, 0);
+    expect(await pin.getAttribute("style")).toBe(selection);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await expect(mini).toBeHidden();
+    await toggle.tap();
+    await expect(mini).toBeVisible();
+    const mobile = (await mini.boundingBox())!,
+      buttons = (await page.locator(".magnify").boundingBox())!;
+    expect(mobile.y + mobile.height).toBeLessThan(buttons.y);
+    await page.touchscreen.tap(
+      mobile.x + mobile.width * 0.32,
+      mobile.y + mobile.height * 0.5,
+    );
+    await expect
+      .poll(async () =>
+        Math.abs(
+          (await box.boundingBox())!.x +
+            (await box.boundingBox())!.width / 2 -
+            mobile.x -
+            mobile.width * 0.32,
+        ),
+      )
+      .toBeLessThan(4);
+    await toggle.tap();
+    await expect(mini).toBeHidden();
+  } finally {
+    await context.close();
+  }
+});
+
+test("research navigation across large trees and victory continuation", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.locator(".game-start").click();
+  const game = page.locator(".empires"),
+    tab = (x: string) =>
+      game.locator(".tabs").getByText(x, { exact: true }).click();
+  await tab("Science");
+  const tree = game.locator(".treeview"),
+    zoom = game.locator(".tree-controls output");
+  await expect(tree.locator("button")).toHaveCount(118);
+  await tree.hover();
+  await page.mouse.wheel(0, -120);
+  await expect(zoom).not.toHaveText("90%");
+  await game.getByText("Fit tree", { exact: true }).click();
+  await expect
+    .poll(() => tree.evaluate((el) => el.scrollWidth - el.clientWidth))
+    .toBeLessThan(3);
+  await game.getByText("Reset zoom").click();
+  await expect(zoom).toHaveText("100%");
+  await game.getByText("Current research").click();
+  await expect(tree.locator(".sel")).toHaveAttribute("data-state", "Current");
+  await game.getByText(/Next available/).click();
+  await expect(tree.locator(".sel")).toHaveAttribute("data-state", "Available");
+  await game.getByLabel("Research era").selectOption("7");
+  await expect
+    .poll(() => tree.evaluate((el) => el.scrollLeft))
+    .toBeGreaterThan(900);
+  await game.getByPlaceholder("Find an advance or unlock").fill("T118");
+  await expect(tree.locator(".sel")).toHaveAttribute("data-tech", "T118");
+  await tab("Culture");
+  await game.getByLabel("Show future").check();
+  await expect(tree.locator("button")).toHaveCount(58);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await tree.scrollIntoViewIfNeeded();
+  const rect = (await tree.boundingBox())!,
+    x = rect.x + rect.width / 2,
+    y = rect.y + rect.height / 2;
+  const touch = await page.context().newCDPSession(page);
+  await touch.send("Emulation.setTouchEmulationEnabled", {
+    enabled: true,
+    maxTouchPoints: 2,
+  });
+  const points = (d: number) => [
+    { x: x - d, y, id: 1 },
+    { x: x + d, y, id: 2 },
+  ];
+  await touch.send("Input.dispatchTouchEvent", {
+    type: "touchStart",
+    touchPoints: points(25),
+  });
+  await touch.send("Input.dispatchTouchEvent", {
+    type: "touchMove",
+    touchPoints: points(65),
+  });
+  await touch.send("Input.dispatchTouchEvent", {
+    type: "touchEnd",
+    touchPoints: [],
+  });
+  await expect(zoom).not.toHaveText("90%");
+  await page.setViewportSize({ width: 1280, height: 820 });
+  await tab("Game");
+  const wait = page.waitForEvent("download");
+  await game.getByText("Download game", { exact: true }).click();
+  const s = JSON.parse(await readFile(await (await wait).path(), "utf8"));
+  s.g.winner = s.g.nations[0].name + " \u00b7 Military";
+  s.g.turn = 116;
+  delete s.g.result;
+  await game
+    .locator("input[type=file]")
+    .first()
+    .setInputFiles({
+      name: "win.json",
+      mimeType: "application/json",
+      buffer: Buffer.from(JSON.stringify(s)),
+    });
+  const recap = game.locator(".victory-report");
+  await expect(recap).toContainText("TURN 115");
+  await recap.getByText("Continue Playing").click();
+  await expect(recap).toBeHidden();
+  await expect(game.getByText(/Turn 116/).first()).toBeEnabled();
+  await game.getByText("Victory recap", { exact: true }).click();
+  await expect(recap).toContainText("Military");
 });

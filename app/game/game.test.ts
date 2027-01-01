@@ -104,10 +104,10 @@ it("resumes deterministically", () => {
   turn(w, c, b);
   expect(c).toEqual(a);
 });
-it("checks victory", () => {
+it("keeps score without a deadline", () => {
   const g = start(w, b);
   g.turn = 500;
-  expect(victory(g, b, g.nations[0])).toBe("Score");
+  expect(victory(g, b, g.nations[0])).toBe("");
 });
 it("runs a long simulation without touching the world", () => {
   const g = start(w, b);

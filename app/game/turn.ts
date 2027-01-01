@@ -1,3 +1,5 @@
+import { score, snapshot } from "./victory";
+export { score } from "./victory";
 import { mapTurn } from "./capitalMaps";
 import { purchase, manageBudget } from "./treasury";
 import { alpineAI } from "./tunnels";
@@ -26,7 +28,7 @@ import { international, leader } from "./foreign";
 import { prepareMinor, majorRelations, finishFrontier } from "./frontierTurn";
 import R from "../../public/rules/frontier.json";
 import { discover, borderEvent } from "./contacts";
-import { tickDiplomacy, known } from "./diplomacy";
+import { tickDiplomacy } from "./diplomacy";
 import { planTurn, explore, assign } from "./planner";
 import { operate } from "./economy";
 import { closeLedger } from "./ledger";
@@ -60,13 +62,7 @@ import {
 } from "./engine";
 import { convert, preach, renew, contest, home, dist } from "./faith";
 export { convert };
-export function score(n: Nation) {
-  return (
-    n.known.length * 5 +
-    n.cities.reduce((v, c) => v + c.pop * 5 + c.built.length * 3, 0) +
-    Math.floor((n.gold + n.tourism + n.influence) / 100)
-  );
-}
+
 export function victory(g: Game, b: Book, n: Nation) {
   const t = b.balance.thresholds,
     all = g.nations.filter((o) => !o.minor && o.cities.length);
@@ -89,11 +85,7 @@ export function victory(g: Game, b: Book, n: Nation) {
     n.cities.reduce((v, c) => v + c.pop, 0) >= t.ecology
   )
     return labelText("Ecological");
-  if (
-    g.turn >= b.balance.speeds[g.speed][1] &&
-    score(n) === Math.max(...all.map(score))
-  )
-    return labelText("Score");
+
   return "";
 }
 function auto(w: World, g: Game, b: Book, n: Nation) {
@@ -401,12 +393,25 @@ export function turn(w: World, g: Game, b: Book, pilot = false) {
           ((d.kind === "Unit" && deployment(w, g, b, n, c, d) == null) ||
             missing(n, d).length > 0 ||
             (d.id === "U4" && c.pop < 2));
+      if (!i && !pilot && waiting)
+        g.log.push(
+          c.name +
+            " / " +
+            d.name +
+            " paused / " +
+            (reason(w, g, b, n, c, d) || "No deployment site available."),
+        );
       if (i || pilot) aiRecovery(w, g, b, n, c);
       const remaining = recover(w, g, b, n, c, constructionRate(y));
       if (!waiting && (!n.minor || d)) c.work += remaining;
       if (d && !waiting) {
         const cost = price(w, g, b, n, d);
-        if (reason(w, g, b, n, c, d)) {
+        const restriction = reason(w, g, b, n, c, d);
+        if (restriction) {
+          if (!i && !pilot)
+            g.log.push(
+              c.name + " / " + d.name + " removed from queue / " + restriction,
+            );
           if (d.kind === "District" || d.kind === "Wonder") {
             delete c.plans[d.id];
             if (!i)
@@ -446,8 +451,19 @@ export function turn(w: World, g: Game, b: Book, pilot = false) {
       if (k === "Religion" && !enabled(g)) continue;
       const id = n.queue.find((x) => b.by[x].kind === k),
         d = id && b.by[id];
-      if (!d || d.disabled || !d.requires.every((p) => n.known.includes(p)))
+      if (!d) continue;
+      const unmet = d.requires.filter((p) => !n.known.includes(p));
+      if (d.disabled || unmet.length) {
+        if (!i && !pilot)
+          g.log.push(
+            d.name +
+              " / Research paused / " +
+              (d.disabled
+                ? "Disabled by rules"
+                : "Requires " + unmet.map((p) => b.by[p].name).join(", ")),
+          );
         continue;
+      }
       const cost = price(w, g, b, n, d);
       if (n.points[rates[j]] >= cost) {
         n.points[rates[j]] -= cost;
@@ -471,19 +487,16 @@ export function turn(w: World, g: Game, b: Book, pilot = false) {
   report(g);
   for (const n of g.nations) closeLedger(n, g.turn);
   for (const lane of g.commerce.routes) lane.used = 0;
-  for (const n of g.nations) {
-    const result = victory(g, b, n);
-    if (result) {
-      g.winner =
-        (known(g, g.nations[0].factionId, n.factionId)
-          ? n.name
-          : labelText("Unknown faction")) +
-        " · " +
-        result;
+  if (!pilot) continueOrders(w, g, b, g.nations[0]);
+  if (!g.result)
+    for (const n of g.nations) {
+      const result = victory(g, b, n);
+      if (!result) continue;
+      g.result = snapshot(w, g, b, n.name, result);
+      g.winner = n.name + " \u00b7 " + result;
+      g.log.push("World history / " + g.result.history[0]);
       break;
     }
-  }
-  if (!pilot) continueOrders(w, g, b, g.nations[0]);
   g.recap.end = g.log.length;
   g.turn++;
 }

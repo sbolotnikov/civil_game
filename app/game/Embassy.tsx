@@ -9,6 +9,7 @@ import { labelText } from "./text";
 import { exchange } from "./market";
 import { dimensions } from "./factions";
 import {
+  agreements,
   actionable,
   respond,
   attitude,
@@ -177,6 +178,30 @@ export function Diplomacy({
             )}
             {can ? (
               <div className="lineup">
+                {pair.state === "ceasefire" && (
+                  <small>War is unavailable until the ceasefire ends.</small>
+                )}
+                {pair.state === "peace" &&
+                  !g.diplomacy.office.settings.surprise &&
+                  pair.views[me].grievances < 12 && (
+                    <small>
+                      War requires 12 grievances. Current grievances /{" "}
+                      {pair.views[me].grievances}
+                    </small>
+                  )}
+                {f.slot !== undefined &&
+                  pair.state === "peace" &&
+                  !canRoute(g, me, f.id) && (
+                    <small>
+                      {agreements(g, me, f.id).some((t) => t.kind === "embargo")
+                        ? "Trade blocked by embargo."
+                        : !g.commerce.rules.international
+                          ? "International trade is disabled."
+                          : !capabilities(g, me).has("trade")
+                            ? "Unlock international trade first (C9)."
+                            : "Check route capacity and the partner's trading access."}
+                    </small>
+                  )}
                 {(pair.state !== "war" ||
                   (pair.since === g.turn &&
                     !pair.history.some(

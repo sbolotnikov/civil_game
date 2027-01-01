@@ -2,7 +2,7 @@ import { GameIcon } from "./GameIcon";
 import type { Def, Book } from "./rules";
 import type { Nation, City } from "./engine";
 import { extraNeeds, type Unlock } from "./researchRewards";
-import { discovered } from "./progression";
+import { discovered, successor } from "./progression";
 import { materials } from "./market";
 import S from "../../public/locales/en/strategy.json";
 import { icon } from "./Map";
@@ -41,6 +41,7 @@ export function Badges({ items }: { items: Unlock[] }) {
   );
 }
 export function Unlocks({
+  retired,
   items,
   era,
   d,
@@ -48,6 +49,7 @@ export function Unlocks({
   n,
   c,
 }: {
+  retired: (d: Def) => Def | undefined;
   items: Unlock[];
   era: Unlock[];
   d: Def;
@@ -56,12 +58,18 @@ export function Unlocks({
   c: City;
 }) {
   function row(x: Unlock) {
+    const newer = x.item && (successor(b, n, x.item.id) ?? retired(x.item));
     const needs = x.item ? extraNeeds(b, n, c, d, x.item) : [];
     return (
       <div className="unlock-row" key={x.id}>
         <GameIcon alt="" src={src(x)} onError={fallback} />
         <span>
-          {x.name}
+          {x.name}{" "}
+          {newer && (
+            <small className="unlock-needs">
+              Obsolete / replaced by {newer.name}
+            </small>
+          )}
           <small>
             {x.kind}
             {x.item?.cost ? " / " + x.item.cost : ""}

@@ -1,3 +1,4 @@
+import { VictoryReport } from "./VictoryReport";
 import { WonderReport } from "./WonderReport";
 import { atlas, milestones, voyageHint } from "./voyages";
 import { purchase, quote, faithPermit, sell, sale, funds } from "./treasury";
@@ -716,12 +717,20 @@ function Match({
     });
     say("");
     const active = v.nations[0].units[ui];
-    fn(v);
-    if (g.turn === v.turn && !v.winner) watchReligion(g, b)(v);
-    reconcile(v);
-    if (g.turn === v.turn) {
-      discover(w, v, b);
-      refreshLanes(w, v, b);
+    try {
+      fn(v);
+      if (g.turn === v.turn && !g.winner && !v.winner) watchReligion(g, b)(v);
+      reconcile(v);
+      if (g.turn === v.turn && !g.winner) {
+        discover(w, v, b);
+        refreshLanes(w, v, b);
+      }
+    } catch (error) {
+      say(
+        "Action stopped. " +
+          (error instanceof Error ? error.message : "Game state unchanged."),
+      );
+      return;
     }
     skip(v.turn === g.turn ? held : []);
     mark(v.turn === g.turn ? task : undefined);
@@ -788,6 +797,7 @@ function Match({
   if (!c)
     return (
       <div>
+        <VictoryReport g={g} play={play} />
         <h2>{labelText("Capital lost")}</h2>
         <button onClick={() => reset(start(w, b, g.speed))}>
           {labelText("New game")}
@@ -837,6 +847,12 @@ function Match({
     if (preview(w, g, b, n, u, j) || debate(w, g, b, n, u, j)) return;
     if (u && u.at !== j) {
       act((a, c, v) => {
+        if (!a.units[ui].mp) {
+          say(
+            "No movement remaining. Wait for the next turn or set a destination.",
+          );
+          return;
+        }
         if (march(w, v, b, a.units[ui], itinerary(tiles, j))) {
           aim(j);
           if (j !== target && tiles.get(j)?.from !== u.at) center([j]);
@@ -1102,6 +1118,8 @@ function Match({
         <div className="field">
           {details && (
             <TileInfo
+              active={u}
+              approach={movePath.at(-2)}
               play={play}
               action={
                 battle || challenge ? (
@@ -2491,6 +2509,9 @@ function Match({
                                 })}
                             </>
                           )}
+                        {!lock && c.queue.includes(d.id) && kind !== "Unit" && (
+                          <small>Already in the production queue.</small>
+                        )}
                         {lock ? (
                           <small>◇ {lock}</small>
                         ) : (
@@ -2849,8 +2870,8 @@ function Match({
             <>
               <AppPanel w={w} />
               <p>
-                {w.name} · {g.speed} {labelText("· Turn")} {g.turn} /{" "}
-                {b.balance.speeds[g.speed][1]} {labelText("· Autosave")} {saved}
+                {w.name} · {g.speed} {labelText("· Turn")} {g.turn} / Unlimited
+                turns {labelText("· Autosave")} {saved}
               </p>
               <p>{labelText("Text size")}</p>
               <input
@@ -2937,6 +2958,7 @@ function Match({
         )}
       </dialog>
       <div className="chronicle">
+        <VictoryReport g={g} play={play} />
         {g.turn > 1 && (
           <button onClick={() => reportDialog.current?.showModal()}>
             {tr("turnReport")} ({entries.length})

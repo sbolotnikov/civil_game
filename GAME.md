@@ -218,3 +218,22 @@ Open **Build / Wonders** or the Codex and expand a Wonder to see requirements, l
 Machu Picchu requires Crop Rotation and an empty, resource-free mountain without a volcano inside city range. It adds 3 local Production and standard Wonder Tourism. In every city, each adjacent mountain adds 1 Gold to a Commercial District, 1 Production to an Industrial District or 1 Culture to a Cultural District. A mountain shared by two districts benefits each once. Damaged districts lose the bonus until repaired. The effect follows the current owner.
 
 The Panama Canal grants caravan range through Logistics and does not open a naval passage. The Trans-Siberian Railway requires an earning domestic caravan at its city. Its Gold bonus applies once even if multiple routes qualify.
+
+## Reading and navigating the map
+
+Open **Minimap** to browse the world. Click, tap or drag to pan without selecting a new hex or changing zoom. The white outline is the viewport. It splits at the world seam on wrapping maps. The gold pin marks your selection. Use **Hide** to fold the map away. Small screens start with it folded.
+
+- **Terrain** shows surveyed ground and any orbital chart. City dots use faction colors and can include previously observed cities.
+- **Political** adds your borders and foreign territory currently in sight.
+- **Resources** marks surveyed deposits unlocked by your research. Select a resource in the Finder to narrow the highlights.
+- **Exploration** shows current sight in gold and surveyed terrain in teal. Orbital charts alone do not count as local exploration.
+
+Select a hex to read its ownership, city, terrain, yields and restrictions. **Contested** means equally distant rival cities have overlapping claims. The displayed owner still controls the hex. Entry costs use the last step of a selected path when available. Base entry excludes the approach road and river. Outside current sight, the inspector distinguishes last observations from live reports.
+
+## Research and continuing after victory
+
+Science, Culture and Faith use a shared research tree. Drag to pan, or zoom at the pointer with the wheel or a two-finger pinch. **Fit tree** shows the full layout. **Reset zoom** restores 100%. **Current research** centers the first queued advance for this track. **Next available** cycles through unlocked choices outside the queue. On small screens swipe the toolbar sideways. Search by advance, ID or visible unlock. Culture hides future choices until you search, choose an era or enable **Show future**.
+
+Green cards are completed, cyan cards are available, gold marks the current advance and dashed connections indicate outstanding prerequisites. Selecting a card shows its adjusted cost, estimated research time and unlock requirements. **Queue with prerequisites** adds any missing steps first.
+
+Game speed affects costs. It no longer sets a deadline. The first victory records a permanent snapshot of all major civilizations and their score rankings. Military victory requires all original capitals, even if a rival still has other cities. Choose **Continue Playing** to keep issuing orders in the same world. You can reopen **Victory recap** from the bottom bar. The original result remains final and never triggers a second pause. If you have lost every city, the existing elimination rules still apply.

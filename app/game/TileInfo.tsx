@@ -1,3 +1,8 @@
+import { control, flag } from "./mapIntel";
+import { local } from "./damage";
+import { movement, baseEntry } from "./tactics";
+import { stepRules } from "./battle";
+import { terraceFood, type Unit } from "./engine";
 import { WonderReport } from "./WonderReport";
 import { geography } from "./voyages";
 import { sight } from "./architecture";
@@ -17,7 +22,7 @@ import { roleNote, faithRank, strength } from "./faith";
 import R from "../../public/locales/en/faithUnits.json";
 import { FaithShare } from "./Spread";
 import { output } from "./Layers";
-import layerText from "../../public/locales/en/layers.json";
+
 import { Seal } from "../illustrations/Seal";
 import { lookupDefinition } from "../engine/catalog";
 import { canonical, commodity, improvement } from "../engine/commodities";
@@ -31,7 +36,6 @@ import L from "../../public/locales/en/city.json";
 import {
   projects,
   Game,
-  jurisdiction,
   influence,
   influenceSteps,
   supplyLine,
@@ -75,6 +79,8 @@ function entry(d: Def) {
   );
 }
 export function TileInfo({
+  active,
+  approach,
   play,
   w,
   g,
@@ -93,6 +99,8 @@ export function TileInfo({
   j: number;
   play: (fn: (v: Game) => void) => void;
   action?: React.ReactNode;
+  active?: Unit;
+  approach?: number;
   improve: (id: string) => void;
   close: () => void;
   choose: (i: number) => void;
@@ -128,9 +136,35 @@ export function TileInfo({
         <p>{tr("exploreHint")}</p>
       </section>
     );
+  const vision = sight(w, g, b),
+    { status, row: holder } = control(w, g, j, vision);
+  if (status === "Last surveyed") {
+    const memory = g.observed[j];
+    return (
+      <section className="tile-info">
+        {exit}
+        <strong>
+          {t.terrain} / {t.relief}
+        </strong>
+        <small>Last surveyed / #{j}</small>
+        {memory && (
+          <div className="tile-claim" style={{ borderColor: memory.flag }}>
+            Turn {memory.turn} / {memory.name} /{" "}
+            {b.by[memory.type]?.name ?? memory.type}
+          </div>
+        )}
+        {t.resource && <small>Known resource / {t.resource}</small>}
+        {t.wonder && <small>{t.wonder}</small>}
+        <small>
+          Move closer to check ownership, damage and current activity.
+        </small>
+        {action}
+      </section>
+    );
+  }
   const site = tileSite(g, j),
     district = site?.district ? b.by[site.district] : undefined;
-  const holder = jurisdiction(w, g)(j);
+
   const remote =
     holder && getHexDistance(w, t, w.tiles[holder.c.at]) > holder.work;
   const city = site?.city ?? (remote ? undefined : holder?.c);
@@ -148,7 +182,7 @@ export function TileInfo({
           ? district.id === d.id
           : site?.city.sites[d.id] == null && site?.city.plans[d.id] == null);
   const contents = site?.city.built.map((id) => b.by[id]).filter(inside) ?? [];
-  const present = sight(w, g, b).has(j);
+  const present = vision.has(j);
   const units = g.nations.flatMap((o) =>
     o !== n && !present
       ? []
@@ -223,15 +257,84 @@ export function TileInfo({
               )
             ? tr("settleHint")
             : "";
+  const from = approach ?? active?.at;
+  const adjacent = from != null && getNeighbors(w, t).includes(from);
+  const mover = active ? b.by[active.id] : b.by.U23;
+  const entryCost =
+    active && adjacent
+      ? movement(w, g, b, { ...active, at: from }, j).cost
+      : baseEntry(t, mover);
+  const blocked = present
+    ? stepRules(
+        w,
+        g,
+        b,
+        n,
+        mover,
+      )(adjacent ? from : (active?.at ?? n.cities[0].at), j)
+    : "";
+  const costs = output(t, g, b);
+  if (g.tiles[j] === "I11" && !broken(g, j, "I11"))
+    costs.food += terraceFood(w, j);
+  const damaged =
+    local(w, g, b, j)?.items.some((x) => x.hp < 100) ||
+    broken(g, j, g.tiles[j]) ||
+    broken(g, j, g.roads[j]) ||
+    (center && center.hp < 100);
+  const restriction =
+    t.wonder || g.heritage.parks.includes(j)
+      ? "Protected site"
+      : reserved
+        ? "Reserved construction site"
+        : site
+          ? "Site occupied"
+          : owner && owner !== n
+            ? "Outside your control"
+            : peak(t)
+              ? "Special mountain projects only"
+              : t.resource
+                ? "Resource-compatible improvements only"
+                : g.tiles[j]
+                  ? "Improvement in place"
+                  : "";
   return (
     <section className="tile-info" aria-label={tr("tile", { id: j })}>
       {exit}
       {action}
-      <small>
-        {tr("tile", { id: j })}
-        {owner && " · " + owner.name}{" "}
-        {city && n.seen.includes(city.at) && city.name}
-      </small>
+      <div
+        className="tile-claim"
+        style={{ borderColor: owner ? flag(g, owner) : "#7995a6" }}
+      >
+        <b>
+          {status}
+          {owner ? " / " + owner.name : ""}
+        </b>
+        <small>
+          {tr("tile", { id: j })} /{" "}
+          {holder && n.seen.includes(holder.c.at)
+            ? holder.c.name
+            : owner
+              ? "City not surveyed"
+              : "No city"}
+        </small>
+        <small>
+          {t.terrain} / {t.relief} / {t.resource || "No known resource"}
+        </small>
+        <small>
+          {b.by[g.tiles[j]]?.name ?? "No improvement"}
+          {g.roads[j] ? " / " + b.by[g.roads[j]].name : ""} /{" "}
+          {damaged ? "Damaged" : "No damage"}
+        </small>
+        <small>
+          {costs.food} Food / {costs.production} Production / {costs.gold} Gold
+        </small>
+        <small>
+          {active ? mover.name : "Land unit"} /{" "}
+          {blocked ||
+            (active && adjacent ? "Entry " : "Base entry ") + entryCost + " MP"}
+        </small>
+        {restriction && <small>{restriction}</small>}
+      </div>
       <strong>{district?.name ?? (site ? tr("center") : t.terrain)}</strong>
       {site && (
         <small>
@@ -621,17 +724,7 @@ export function TileInfo({
           .map(([k, v]) => k + " +" + v)
           .join(" · ") || "—"}
       </small>
-      {!peak(t) && (
-        <small>
-          {layerText.output} /{" "}
-          {Object.entries(output(t, g, b))
-            .map(
-              ([key, v]) =>
-                layerText[key as "production" | "food" | "gold"] + " " + v,
-            )
-            .join(" / ")}
-        </small>
-      )}
+
       {own && city && (
         <small>
           {tr(

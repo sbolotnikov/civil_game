@@ -1,3 +1,5 @@
+import { Navigator } from "./Navigator";
+import { political } from "./mapIntel";
 import { atlas } from "./voyages";
 import { destinations } from "./heritage";
 import { commandRadius, covers } from "./formations";
@@ -37,7 +39,7 @@ import { debate } from "./faith";
 import type { Destinations } from "./reach";
 import { preview } from "./battle";
 import { Unit } from "./engine";
-import { Game, domain } from "./engine";
+import { Game } from "./engine";
 import { Book, Def } from "./rules";
 import { applyUnitColor } from "./GameIcon";
 import unitPack from "./unitPack.json";
@@ -92,9 +94,10 @@ export function Board({
   select: (j: number) => void;
 }) {
   const faith = layers.faith;
-  const { visible, buildings } = useMemo(() => {
+  const { visible, buildings, intel } = useMemo(() => {
     const visible = sight(w, g, b);
-    return { visible, buildings: views(w, g, b, visible) };
+    const buildings = views(w, g, b, visible);
+    return { visible, buildings, intel: political(w, g, visible, buildings) };
   }, [w, g, b]);
   const animated = useRef<HTMLDivElement>(null),
     ref = useRef<HTMLCanvasElement>(null),
@@ -161,23 +164,11 @@ export function Board({
       );
       const hubs = new Set(g.nations.flatMap((n) => n.cities.map((c) => c.at))),
         borders = new Map<number, string>();
-      g.nations.forEach((n, k) =>
-        n.cities.forEach((c) =>
-          domain(w, g, c).forEach((j) => {
-            if (
-              (!k || visible.has(c.at)) &&
-              (faith ? seen.has(c.at) : layers.borders)
-            )
-              borders.set(
-                j,
-                faith
-                  ? palette[reach(c, g.spirit.focus)]
-                  : (g.diplomacy.factions[g.nations[k].factionId]?.color ??
-                      colors[k]),
-              );
-          }),
-        ),
-      );
+      if (faith || layers.borders)
+        for (const [j, { color, city }] of intel.land) {
+          if (!seen.has(j) || (faith && !seen.has(city.at))) continue;
+          borders.set(j, faith ? palette[reach(city, g.spirit.focus)] : color);
+        }
       const gold = new Set(
         active?.id === "U91"
           ? getTilesInRadius(w, w.tiles[active.at], commandRadius(active))
@@ -388,11 +379,12 @@ export function Board({
             if (mark)
               paint("/Heritage/" + mark + ".svg", x + 0.4, y - 0.35, 0.85);
           }
-          if (layers.roads && (g.roads[j] || hubs.has(j)))
+          const live = visible.has(j) || intel.land.has(j);
+          if (live && layers.roads && (g.roads[j] || hubs.has(j)))
             drawRoutes(ctx, w, g, j, x, y, seen);
-          if (layers.roads && peak(w.tiles[j]) && g.roads[j] === "A5")
+          if (live && layers.roads && peak(w.tiles[j]) && g.roads[j] === "A5")
             paint("/game/Improvement/Tunnel.svg", x, y, 1.22);
-          if (layers.improvements && g.tiles[j]) {
+          if (live && layers.improvements && g.tiles[j]) {
             const src = icon(b.by[g.tiles[j]]);
             if (
               motion &&
@@ -558,7 +550,7 @@ export function Board({
             });
           }
           const enabled = yields.filter((k) => layers[k]);
-          if (enabled.length && !peak(w.tiles[j])) {
+          if (live && enabled.length && !peak(w.tiles[j])) {
             const v = output(w.tiles[j], g, b),
               size = Math.min(0.51, 1.48 / enabled.length),
               width = size * enabled.length,
@@ -763,6 +755,7 @@ export function Board({
     stops,
     visible,
     buildings,
+    intel,
   ]);
   const change = (v: number) => zoom(Math.max(16, Math.min(86, v)));
   return (
@@ -815,6 +808,11 @@ export function Board({
           overflow: "hidden",
           pointerEvents: "none",
         }}
+      />
+      <Navigator
+        {...{ w, g, b, visible, intel, target, center, pan, highlights }}
+        board={ref}
+        zoom={z}
       />
       {update && <LayerMenu layers={layers} update={update} />}
       <div className="magnify">

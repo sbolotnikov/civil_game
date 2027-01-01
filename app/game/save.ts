@@ -1,3 +1,4 @@
+import { snapshot, resultSchema } from "./victory";
 import { validateTraining } from "./formations";
 import { remember, institutions } from "./worship";
 import { reconcileWorkers } from "./staff";
@@ -217,6 +218,7 @@ export function readGame(raw: unknown, w: World, b: Book): Game {
           })
           .default({ start: 0, end: 0, completed: {} }),
         winner: str,
+        result: resultSchema.nullable().default(null),
       })
       .parse(raw),
   );
@@ -328,6 +330,18 @@ export function readGame(raw: unknown, w: World, b: Book): Game {
       reconcileWorkers(c, b, parsed, territory(w, parsed, c));
     }
   for (const n of parsed.nations) modernizeQueues(w, parsed, b, n);
+  if (parsed.winner && !parsed.result) {
+    const parts = parsed.winner.split(" \u00b7 ");
+    const type = parts.length > 1 ? parts.pop()! : "Legacy";
+    parsed.result = snapshot(
+      w,
+      parsed,
+      b,
+      parts.join(" \u00b7 "),
+      type,
+      Math.max(1, parsed.turn - 1),
+    );
+  }
   return parsed;
 }
 

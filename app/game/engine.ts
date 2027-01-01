@@ -1,3 +1,4 @@
+import type { Result } from "./victory";
 import abilities from "../../public/rules/wonderAbilities.json";
 import { mountainBenefits, mountainYields, working } from "./wonderEffects";
 import { type Voyage, launched, sail } from "./voyages";
@@ -254,6 +255,7 @@ function seedGame(w: World, b: Book, speed: string, at: number, count = 4) {
     log: ["Capital founded"],
     recap: { start: 1, end: 1, completed: {} as Record<number, string> },
     winner: "",
+    result: null as Result | null,
   };
   return game;
 }
@@ -309,7 +311,7 @@ export function slots(b: Book, n: Nation, cards: string[]) {
   }
   return left;
 }
-function reach(g: Game, c: City) {
+export function reach(g: Game, c: City) {
   const owner = g.nations.find((n) => n.minor && n.cities[0] === c);
   return owner
     ? frontierRules.stages[g.diplomacy.factions[owner.factionId].stage].radius

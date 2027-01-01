@@ -1,16 +1,10 @@
 import { medallion } from "./illustrations/sprites";
 import { enclosure, pastePlan } from "./engine/selection";
 import { footprint, lookupDefinition, resourceIssue } from "./engine/catalog";
-import { draw, rt, hex, color } from "./art";
+import { paintMini, miniPan } from "./minimap";
+import { draw, rt, hex } from "./art";
 import { Editor, set, useUI } from "./editor";
-import {
-  pixel,
-  fromPixel,
-  index,
-  line,
-  mod,
-  offset,
-} from "./engine/hex";
+import { pixel, fromPixel, index, line, mod, offset } from "./engine/hex";
 import type { Application, Sprite } from "pixi.js";
 export function camera(
   host: HTMLDivElement,
@@ -242,18 +236,7 @@ export function camera(
         outline(i, "#ffe8a2");
 
     if (miniDirty) {
-      const g = mini.getContext("2d")!;
-      mini.width = w.width * 6 + 3;
-      mini.height = w.height * 5 + 2;
-      g.fillStyle = "#124569";
-      g.fillRect(0, 0, mini.width, mini.height);
-      for (const t of w.tiles) {
-        const x = offset(t) * 6 + (t.r % 2) * 3 + 3,
-          y = t.r * 5 + 3;
-        hex(g, x, y, 3.98);
-        g.fillStyle = t.terrain === "Ocean" ? color(t) : color(t, 2);
-        g.fill();
-      }
+      paintMini(mini, w);
       miniDirty = false;
     }
     const box = mini.nextElementSibling as HTMLElement;
@@ -414,8 +397,11 @@ export function camera(
     refresh();
   };
   mini.onpointerdown = (e) => {
-    x = (e.offsetX / mini.clientWidth) * period;
-    y = (e.offsetY / mini.clientHeight) * w.height * 1.5;
+    ({ x, y } = miniPan(
+      w,
+      e.offsetX / mini.clientWidth,
+      e.offsetY / mini.clientHeight,
+    ));
     refresh();
   };
   function key(e: KeyboardEvent) {
