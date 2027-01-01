@@ -8,76 +8,93 @@ import type { Book } from "./rules";
 import { broken, keyOf } from "./condition";
 import { consume, missing } from "./market";
 
-// A railway on a mountain represents a tunnel. Engineers work from the approach.
-export function tunnelSites(w: World, g: Game, b: Book, n: Nation, u: Unit) {
+import { mountainEngineer } from "./mountainAccess";
+import { issueMarch } from "./reach";
+import { getTilesInRadius, getHexDistance } from "../engine/hex";
+
+// Prospecting never authorizes a transaction. Only tunnelSites checks the occupied cell.
+function survey(w: World, g: Game, b: Book, n: Nation, u: Unit) {
   const rail = b.by.A5;
   if (
     g.winner ||
     !rail ||
     rail.disabled ||
-    u.id !== "U7" ||
+    !mountainEngineer(u.id) ||
     !n.units.includes(u) ||
-    !u.hp ||
-    water(w.tiles[u.at]) ||
-    (peak(w.tiles[u.at]) && roadAt(g, u.at) !== "A5") ||
-    !rail.requires.every((k) => n.known.includes(k))
+    u.hp <= 0 ||
+    (u.id === "U13" && u.charges <= 0)
   )
-    return [];
-  const seen = new Set(n.seen);
-  const foreign = new Set(
-    g.nations
-      .filter((o) => o !== n)
-      .flatMap((o) => o.cities.flatMap((c) => territory(w, g, c, true))),
+    return;
+  const seen = new Set(n.seen),
+    foreign = new Set(
+      g.nations
+        .filter((o) => o !== n)
+        .flatMap((o) => [
+          ...o.units.map((v) => v.at),
+          ...o.cities.flatMap((c) => territory(w, g, c, true)),
+        ]),
+    );
+  const reserved = new Set(
+    g.nations.flatMap((o) =>
+      o.cities.flatMap((c) => [
+        ...Object.values(c.sites),
+        ...Object.values(c.plans),
+      ]),
+    ),
   );
-  // Follow possible segments through the surveyed ridge to a distinct land exit.
-  function hasExit(start: number) {
-    const visited = new Set([u.at, start]),
-      queue = [start];
-    for (const at of queue)
-      for (const k of getNeighbors(w, w.tiles[at])) {
-        const tile = w.tiles[k];
-        if (visited.has(k) || water(tile) || !seen.has(k)) continue;
-        visited.add(k);
-        if (!peak(tile) || roadAt(g, k) === "A5") return true;
+  const clear = (j: number) =>
+    seen.has(j) &&
+    !water(w.tiles[j]) &&
+    !foreign.has(j) &&
+    !reserved.has(j) &&
+    !g.tiles[j] &&
+    !w.tiles[j].wonder &&
+    !g.heritage.parks.includes(j);
+  const open = (j: number) => !peak(w.tiles[j]) || roadAt(g, j) === "A5";
+  function passage(j: number) {
+    // Require two distinct surveyed approaches, possibly through an unfinished ridge.
+    const visited = new Set([j]),
+      queue = [j],
+      exits = new Set<number>();
+    for (const k of queue)
+      for (const i of getNeighbors(w, w.tiles[k])) {
         if (
-          !foreign.has(k) &&
-          !g.tiles[k] &&
-          !g.roads[k] &&
-          !tile.wonder &&
-          !tile.resource &&
-          !g.heritage.parks.includes(k)
+          visited.has(i) ||
+          !seen.has(i) ||
+          water(w.tiles[i]) ||
+          foreign.has(i)
         )
-          queue.push(k);
+          continue;
+        visited.add(i);
+        if (open(i)) {
+          exits.add(i);
+          if (exits.size >= 2) return true;
+        } else if (clear(i) && !w.tiles[i].resource && !g.roads[i])
+          queue.push(i);
       }
     return false;
   }
-  return getNeighbors(w, w.tiles[u.at]).flatMap((j) => {
-    const t = w.tiles[j],
-      repair = g.roads[j] === "A5" && broken(g, j, "A5");
-    if (
-      !peak(t) ||
-      foreign.has(j) ||
-      water(t) ||
-      g.tiles[j] ||
-      (!repair && (t.resource || !hasExit(j))) ||
-      t.wonder ||
-      g.heritage.parks.includes(j) ||
-      !n.seen.includes(j) ||
-      (g.roads[j] && !repair) ||
-      g.nations.some((o) => o !== n && o.units.some((v) => v.at === j))
-    )
-      return [];
+  return (j: number) => {
+    if (!peak(w.tiles[j]) || !clear(j)) return;
+    const repair = g.roads[j] === "A5" && broken(g, j, "A5");
+    if (!repair && (g.roads[j] || w.tiles[j].resource || !passage(j))) return;
     const cost = repair ? Math.ceil(rail.cost / 2) : rail.cost;
-    return [
-      {
-        j,
-        cost,
-        repair,
-        locked:
-          !u.mp || n.gold < cost || (!repair && !!missing(n, rail).length),
-      },
-    ];
-  });
+    const reason = !rail.requires.every((k) => n.known.includes(k))
+      ? "Requires Railroads."
+      : u.mp <= 0
+        ? "Wait for movement to refresh."
+        : n.gold < cost
+          ? "Insufficient gold."
+          : !repair && missing(n, rail).length
+            ? "Missing railway materials."
+            : "";
+    return { j, cost, repair, reason, locked: !!reason };
+  };
+}
+export function tunnelSites(w: World, g: Game, b: Book, n: Nation, u: Unit) {
+  if (!peak(w.tiles[u.at])) return [];
+  const site = survey(w, g, b, n, u)?.(u.at);
+  return site ? [site] : [];
 }
 export function tunnel(
   w: World,
@@ -93,6 +110,7 @@ export function tunnel(
   n.gold -= site.cost;
   g.roads[j] = "A5";
   delete g.damage[keyOf(j, "A5")];
+  if (u.id === "U13") spendCharge(n, u);
   u.mp = 0;
   u.journey = undefined;
   return true;
@@ -156,21 +174,79 @@ export function alpineBuild(
   return true;
 }
 export function alpineAI(w: World, g: Game, b: Book, n: Nation, u: Unit) {
-  if (!["U2", "U3", "U7"].includes(u.id)) return false;
-  const routes = tunnelSites(w, g, b, n, u).filter((s) => !s.locked);
-  const urgent = routes.find(
-    (s) =>
-      s.repair ||
-      getNeighbors(w, w.tiles[s.j]).some((k) => k !== u.at && roadAt(g, k)),
-  );
-  if (urgent) return tunnel(w, g, b, n, u, urgent.j);
+  if (!u.mp || (!mountainEngineer(u.id) && u.id !== "U2" && u.id !== "U3"))
+    return false;
+  const inspect =
+    mountainEngineer(u.id) &&
+    b.by.A5?.requires.every((k) => n.known.includes(k))
+      ? survey(w, g, b, n, u)
+      : undefined;
   const best = alpineSites(w, g, b, n, u)
     .filter((x) => !x.locked)
     .sort((x, y) => y.bonus - x.bonus)[0];
-  if (best) return alpineBuild(w, g, b, n, u, best.j, best.d.id);
-  return (
-    !!routes.length &&
-    n.gold > 2 * routes[0].cost &&
-    tunnel(w, g, b, n, u, routes[0].j)
-  );
+  if (inspect) {
+    const distance = (i: number, j: number) =>
+      getHexDistance(w, w.tiles[i], w.tiles[j]);
+    const seen = new Set(n.seen);
+    const options = getTilesInRadius(w, w.tiles[u.at], 5)
+      .flatMap((j) => {
+        if (!seen.has(j) || !peak(w.tiles[j])) return [];
+        const damaged = g.roads[j] === "A5" && broken(g, j, "A5");
+        const approaches = getNeighbors(w, w.tiles[j]).filter(
+          (i) =>
+            seen.has(i) &&
+            !water(w.tiles[i]) &&
+            (!peak(w.tiles[i]) || roadAt(g, i) === "A5"),
+        );
+        if (!damaged && !approaches.length) return [];
+        // Seek a shortcut across the ridge, not a branch into a mountain cul-de-sac.
+        if (damaged) return [{ j, score: 100 - distance(u.at, j) }];
+        if (g.roads[j] || g.tiles[j]) return [];
+        let length = Infinity;
+        for (const entry of approaches) {
+          const queue = [j],
+            visited = new Set(queue);
+          for (const at of queue) {
+            const depth = distance(entry, at);
+            if (depth > 5 || depth >= length) continue;
+            for (const k of getNeighbors(w, w.tiles[at])) {
+              if (
+                visited.has(k) ||
+                !seen.has(k) ||
+                distance(entry, k) !== depth + 1 ||
+                water(w.tiles[k])
+              )
+                continue;
+              visited.add(k);
+              if (!peak(w.tiles[k]) || roadAt(g, k) === "A5") {
+                length = depth;
+                break;
+              }
+              if (
+                !g.tiles[k] &&
+                !g.roads[k] &&
+                !w.tiles[k].resource &&
+                !w.tiles[k].wonder &&
+                !g.heritage.parks.includes(k)
+              )
+                queue.push(k);
+            }
+          }
+        }
+        if (!Number.isFinite(length)) return [];
+        const linked = approaches.some((i) => roadAt(g, i));
+        const score = 40 + (linked ? 18 : 0) - length * 3 - distance(u.at, j);
+        return [{ j, score }];
+      })
+      .sort((a, b) => b.score - a.score);
+    for (const { j, score } of options) {
+      if (best && score < 50) break;
+      const site = inspect(j);
+      if (!site || site.locked) continue;
+      if (j !== u.at && !issueMarch(w, g, b, n, u, j)) continue;
+      if (u.at === j && u.mp > 0) return tunnel(w, g, b, n, u, j);
+      return true;
+    }
+  }
+  return !!best && alpineBuild(w, g, b, n, u, best.j, best.d.id);
 }

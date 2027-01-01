@@ -1,3 +1,6 @@
+import { mountainEngineer, climbCost } from "./mountainAccess";
+import { roadAt } from "./condition";
+import { peak } from "../engine/model";
 import abilities from "../../public/rules/wonderAbilities.json";
 import rules from "../../public/rules/classes.json";
 import { profileFor, difficult } from "./cavalry";
@@ -50,6 +53,8 @@ export function movement(
     domain = b.by[u.id].domain;
   if (domain === "Air") return { cost: 1, route: undefined };
   const route = riverRoute(w, u.at, j);
+  if (peak(t) && mountainEngineer(u.id) && roadAt(g, j) !== "A5")
+    return { cost: climbCost, route };
   const cost = Math.min(
     travelCost(g, b, u.at, j),
     baseEntry(t, b.by[u.id]),

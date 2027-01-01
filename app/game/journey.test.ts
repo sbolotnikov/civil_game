@@ -153,7 +153,7 @@ it("replans a detour around a fresh blocker and never attacks it", () => {
 it("checks tunnels, damage and repairs on each route", () => {
   const { w, g, n, u } = setup();
   w.tiles[521].relief = "Mountains";
-  const engineer = unit("U7", 520, b);
+  const engineer = unit("U7", 521, b);
   n.units.push(engineer);
   n.known.push("T61");
   n.stock.Iron = 5;
@@ -204,6 +204,7 @@ it("resorts use Flight, exclude tunnels and add passive tourism and happiness", 
   expect(after.Tourism - before.Tourism).toBeCloseTo(5);
   expect(after.Happiness - before.Happiness).toBeCloseTo(1);
   expect(passable(w, n, b.by.U68, 521, g)).toBe(false);
+  e.at = 521;
   e.mp = 3;
   expect(tunnel(w, g, b, n, e, 521)).toBe(false);
   expect(readGame(g, w, b).tiles[521]).toBe("I19");
@@ -233,6 +234,10 @@ it("caravans and freight drop a damaged tunnel from cached routes", () => {
   const end = { ...c, at: 525 };
   n.cities.push(end);
   expect(alpineAI(w, g, b, n, e)).toBe(true);
+  if (!g.roads[521]) {
+    refreshUnits(n, b);
+    expect(alpineAI(w, g, b, n, e)).toBe(true);
+  }
   const net = network(w, g, b, 0),
     route = () =>
       transport(w, g, b, 0, unit("U5", 520, b), c, end, 520, 525, false, net);
@@ -249,6 +254,8 @@ it("caravans and freight drop a damaged tunnel from cached routes", () => {
 
 it("rejects dead ends and opens a surveyed ridge segment by segment", () => {
   const { w, g, n, e } = slope();
+  expect(tunnel(w, g, b, n, e, 521)).toBe(false);
+  e.at = 521;
   n.seen = [520, 521, 522];
   w.tiles[522].relief = "Mountains";
   expect(tunnel(w, g, b, n, e, 521)).toBe(false);
@@ -256,9 +263,72 @@ it("rejects dead ends and opens a surveyed ridge segment by segment", () => {
   expect(tunnel(w, g, b, n, e, 521)).toBe(true);
   expect(passable(w, n, b.by.U68, 522, g)).toBe(false);
   e.mp = 3;
-  expect(move(w, g, b, n, e, 521)).toBe(true);
+  expect(move(w, g, b, n, e, 522)).toBe(true);
   e.mp = 3;
   expect(tunnel(w, g, b, n, e, 522)).toBe(true);
   expect(planRoute(w, g, b, n, n.units[0], 523).path).toEqual([521, 522, 523]);
   expect(readGame(g, w, b).roads[522]).toBe("A5");
+});
+
+it("uses the same climb price for orders and steps, including saved unfinished crossings", () => {
+  const { w, g, n, e } = slope();
+  w.tiles[522].relief = "Mountains";
+  for (const id of ["U2", "U3", "U23", "U94"])
+    expect(passable(w, n, b.by[id], 521, g)).toBe(false);
+  for (const id of ["U7", "U13"])
+    expect(passable(w, n, b.by[id], 521, g)).toBe(true);
+  expect(movement(w, g, b, e, 521).cost).toBe(3);
+  expect(issueMarch(w, g, b, n, e, 522)).toBe(true);
+  expect(e.at).toBe(521);
+  const restored = readGame(JSON.parse(JSON.stringify(g)), w, b),
+    a = restored.nations[0],
+    worker = a.units.find((v) => v.id === "U7")!;
+  refreshUnits(a, b);
+  continueOrders(w, restored, b, a);
+  expect(worker.at).toBe(522);
+  refreshUnits(a, b);
+  expect(move(w, restored, b, a, worker, 523)).toBe(true);
+});
+it("allows evacuation and sends a new engineer to repair a damaged crossing", () => {
+  const { w, g, n, e, u } = slope();
+  g.roads[521] = "A5";
+  g.damage["521:A5"] = { mode: "pillaged", hp: 0 };
+  u.at = 521;
+  expect(move(w, g, b, n, u, 522)).toBe(true);
+  expect(passable(w, n, b.by[u.id], 521, g)).toBe(false);
+  expect(alpineAI(w, g, b, n, e)).toBe(true);
+  expect(e.at).toBe(521);
+  refreshUnits(n, b);
+  expect(alpineAI(w, g, b, n, e)).toBe(true);
+  expect(passable(w, n, b.by[u.id], 521, g)).toBe(true);
+});
+it("requires Railroads and a free domestic or unclaimed site before charging the successor", () => {
+  const { w, g, n, e, o } = slope();
+  e.at = 521;
+  e.id = "U13";
+  e.charges = 2;
+  const build = () => tunnel(w, g, b, n, e, 521),
+    gold = n.gold;
+  n.known = n.known.filter((k) => k !== "T61");
+  expect(build()).toBe(false);
+  n.known.push("T61");
+  o.cities[0].at = 522;
+  n.cities[0].at = 529;
+  expect(build()).toBe(false);
+  o.cities[0].at = 545;
+  expect(n.gold).toBe(gold);
+  expect(build()).toBe(true);
+  expect(e.charges).toBe(1);
+});
+
+it("AI opens a two-peak corridor one occupied segment at a time", () => {
+  const { w, g, n, e } = slope();
+  w.tiles[522].relief = "Mountains";
+  n.seen = [520, 521, 522, 523];
+  for (let i = 0; i < 4; i++) {
+    refreshUnits(n, b);
+    expect(alpineAI(w, g, b, n, e)).toBe(true);
+  }
+  expect(g.roads[521]).toBe("A5");
+  expect(g.roads[522]).toBe("A5");
 });

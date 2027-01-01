@@ -169,7 +169,7 @@ Select a unit and click an explored destination. Inspect the route and estimated
 
 Orders survive saves. Each turn the unit looks for a safe route around blocked passes, damaged links and closed or hostile borders. It never attacks automatically. If travel pauses, clear the obstruction and choose Resume march, pick another destination or cancel the order. Arrival leaves unused moves available.
 
-Hills, forests, jungle and marshes slow heavy units. Land units need Sailing to embark. A mountain crossing requires a working railway tunnel. After unlocking Railroads, move an Engineer beside an explored mountain on land and select the tunnel action. Construction consumes railway materials and gold. Repair costs half the gold. Both use the remaining moves.
+Hills, forests, jungle and marshes slow heavy units. Land units need Sailing to embark. Engineers and Automated Builders can climb a mountain for 3 movement points even before Railroads. Other ground units need an operational tunnel to enter. Units already on a damaged segment can leave.
 
 City units can share a friendly center. Keep an exit open for land units and a legal launch tile for ships. Blocked unit orders keep their invested production until deployment is possible.
 
@@ -180,12 +180,12 @@ Select the Inca preset in civilization setup for the Andean ability. Changing th
 | Project | Unlock | How to build | Result |
 | --- | --- | --- | --- |
 | Terrace Farm | Advanced Agriculture (T30) | Use an Inca worker or Engineer next to a hill or a mountain bordering lowland in a city's working radius. Avoid snow, ice and desert. | Assign a citizen for +2 Food and +1 per neighboring mountain, up to +3 extra. |
-| Mountain Tunnel | Railroads (T61) | Survey a route through the ridge to a second exit. Build from adjacent land with an Engineer, then move onto the completed segment to continue. | A railway crossing for land units, supply and trade. Each mountain hex needs its own segment. |
+| Mountain Tunnel | Railroads (T61) | Survey a route through the ridge to a second exit. Move an Engineer or Automated Builder onto each peak and select Build Mountain Tunnel once movement is available. | A railway crossing for land units, supply and trade. Each mountain hex needs its own segment. |
 | Ski Resort | Flight (T71) | Use a worker or Engineer beside an empty city mountain. Leave at least one hex between resorts. | +5 Tourism and +1 Happiness without assigning a citizen. |
 
-Pick the numbered site in the unit panel. Workers spend one charge. Engineers spend their remaining moves. Mountains with resources, wonders or parks are protected. Each peak can hold one project. Only a working tunnel lets land units cross. Inspect a damaged crossing and move an Engineer alongside to repair it.
+Each segment completes in one action for 50 gold and one Iron at standard prices. It uses all remaining movement. Automated Builders also spend one charge. Keep the pass clear of other improvements, resources, wonders, parks and foreign claims. For a damaged tunnel, move onto its hex and choose Repair Mountain Tunnel for 25 gold.
 
-Rules live in public/rules/Improvement.json (base yields and unlocks), mountains.json (ability and adjacency), and Road.json (rail cost and speed). Replace the transparent 100 by 100 artwork in public/game/Improvement using I11.svg, I19.svg or Tunnel.svg.
+Rules live in public/rules/Improvement.json (base yields and unlocks), mountains.json (ability and adjacency), and Road.json (rail cost and speed). Replace the transparent 100 by 100 artwork in public/game/Improvement using terrace_farm.svg, ski_resort.svg or mountain_tunnel.svg.
 
 ## Capital maps and cultural diplomacy
 
@@ -237,3 +237,24 @@ Science, Culture and Faith use a shared research tree. Drag to pan, or zoom at t
 Green cards are completed, cyan cards are available, gold marks the current advance and dashed connections indicate outstanding prerequisites. Selecting a card shows its adjusted cost, estimated research time and unlock requirements. **Queue with prerequisites** adds any missing steps first.
 
 Game speed affects costs. It no longer sets a deadline. The first victory records a permanent snapshot of all major civilizations and their score rankings. Military victory requires all original capitals, even if a rival still has other cities. Choose **Continue Playing** to keep issuing orders in the same world. You can reopen **Victory recap** from the bottom bar. The original result remains final and never triggers a second pause. If you have lost every city, the existing elimination rules still apply.
+
+## Map animation
+
+Open **Map layers** and choose **Graphics**. Your browser remembers this setting across campaigns. Auto starts on Medium for touch devices or machines reporting four or fewer logical processors, and High elsewhere. It steps down after two slow one-second samples and recovers one level after six fast samples.
+
+- **Ultra** allows 150 effects at close range. Use it to inspect the original animated improvements.
+- **High** allows 82 effects. The ten highest-priority visible improvements can play their full SVG animations. Other improvements use a glint.
+- **Medium** allows 42 simplified effects. **Low** reserves up to 12 for selection, movement, combat and construction.
+- **Battery Saver** keeps the game board static. System reduced motion takes precedence over all presets.
+
+Zoom out below 74 pixels per hex for simplified effects with 60% of the budget. Below 52 pixels the board is static. Motion pauses during navigation and while the board is hidden. Orders and battles resolve even when effects are off.
+
+In development, enable **Animation diagnostics** in the same menu to inspect frame timing, visible hexes, active and culled effects and cache statistics. Timing is sampled only while monitoring is active.
+
+To tune budgets, thresholds or resource effects, edit **public/rules/animation.json** and rebuild. The optional **sheets** dictionary accepts resource names mapped to objects with a local **url**, horizontal frame count **frames** and loop duration **ms**. Use transparent 100 x 100 frames over the static icon. Keep the ownership accent #5D8584 in unit artwork.
+
+For the extended benchmark, set MOTION_BENCH=1 and URL_BASE to the running production site and run **yarn playwright test e2e/motion.spec.ts --workers=1**. Each sample measures browser frame callbacks for about 1.1 seconds after the camera settles. Compare runs on the same device.
+
+## Replacing improvement artwork
+
+Replace the matching file in `public/game/Improvement/`, such as `farm.svg`, `fishing_boats.svg` or `mountain_tunnel.svg`. Keep the filename and a transparent 100 by 100 SVG canvas. Refresh the development page or rebuild the offline app. The optional `scripts/improvements.cjs` generator overwrites custom artwork, so keep a backup before running it.

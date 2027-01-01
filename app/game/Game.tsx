@@ -1,3 +1,5 @@
+import { mountainEngineer, climbCost } from "./mountainAccess";
+import { observeOrders } from "./motion";
 import { VictoryReport } from "./VictoryReport";
 import { WonderReport } from "./WonderReport";
 import { atlas, milestones, voyageHint } from "./voyages";
@@ -717,6 +719,7 @@ function Match({
     });
     say("");
     const active = v.nations[0].units[ui];
+    const recordMotion = observeOrders(v);
     try {
       fn(v);
       if (g.turn === v.turn && !g.winner && !v.winner) watchReligion(g, b)(v);
@@ -732,6 +735,7 @@ function Match({
       );
       return;
     }
+    recordMotion();
     skip(v.turn === g.turn ? held : []);
     mark(v.turn === g.turn ? task : undefined);
     if (v.turn !== g.turn) reviewing(false);
@@ -1799,6 +1803,15 @@ function Match({
                           </button>
                         ),
                       )}
+                      {mountainEngineer(u.id) && (
+                        <small>
+                          Mountain access / {climbCost} MP to climb a peak
+                          without a working tunnel. Stand on a surveyed pass to
+                          build or repair after Railroads. Connect segments for
+                          rail travel, supply and trade.
+                          {u.id === "U13" ? " Costs one charge." : ""}
+                        </small>
+                      )}
                       {tunnelSites(w, g, b, n, u).map((site) => (
                         <button
                           key={site.j}
@@ -1813,11 +1826,15 @@ function Match({
                             width="32"
                             height="32"
                             alt=""
-                            src="/game/Improvement/Tunnel.svg"
+                            src="/game/Improvement/mountain_tunnel.svg"
                           />
-                          {site.repair ? "Repair" : "Build"} railway tunnel #
+                          {site.repair ? "Repair" : "Build"} Mountain Tunnel #
                           {site.j} / {site.cost} gold{" "}
                           {site.repair ? "" : materials(b.by.A5).join(" + ")}
+                          <small>
+                            {site.reason ||
+                              "Ready (0/1) / completes immediately and ends movement"}
+                          </small>
                         </button>
                       ))}
                       {[...list("Improvement"), ...list("Road")]

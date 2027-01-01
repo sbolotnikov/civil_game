@@ -1,3 +1,4 @@
+import { improvementArt } from "./improvementArt";
 import { CityEconomy, ChangeSummary } from "./CityEconomy";
 import { preview, setWorker, optimize, type Change } from "./citizens";
 import W from "../../public/locales/en/workforce.json";
@@ -73,7 +74,7 @@ export function StaffMap({
     const src = view
       ? sources(view, defaults)[0]
       : g.tiles[j]
-        ? "/game/Improvement/" + g.tiles[j] + ".svg"
+        ? improvementArt(g.tiles[j])
         : resource
           ? "/resources/" + encodeURIComponent(resource) + ".svg"
           : "";

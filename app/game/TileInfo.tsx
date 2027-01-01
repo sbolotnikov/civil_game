@@ -1,3 +1,4 @@
+import { mountainEngineer, climbCost } from "./mountainAccess";
 import { control, flag } from "./mapIntel";
 import { local } from "./damage";
 import { movement, baseEntry } from "./tactics";
@@ -263,7 +264,11 @@ export function TileInfo({
   const entryCost =
     active && adjacent
       ? movement(w, g, b, { ...active, at: from }, j).cost
-      : baseEntry(t, mover);
+      : peak(t) &&
+          mountainEngineer(mover.id) &&
+          (g.roads[j] !== "A5" || broken(g, j, "A5"))
+        ? climbCost
+        : baseEntry(t, mover);
   const blocked = present
     ? stepRules(
         w,
@@ -701,9 +706,11 @@ export function TileInfo({
               ? "Assign a citizen to work these terraces. No land passage."
               : g.roads[j] === "A5"
                 ? broken(g, j, "A5")
-                  ? "Tunnel damaged. Repair with an adjacent Engineer."
-                  : "Railway tunnel / Open"
-                : "Build a tunnel from an adjacent land tile with an Engineer after Railroads."}
+                  ? "Tunnel damaged. Move an Engineer onto this peak to repair it. Occupants can leave."
+                  : "Mountain Tunnel operational (1/1). Open to land units, freight and trade."
+                : "Engineers and Automated Builders can climb here for " +
+                  climbCost +
+                  " MP. Research Railroads and build on this peak to open a land crossing."}
         </small>
       )}
       {g.roads[j] && !broken(g, j, g.roads[j]) && (

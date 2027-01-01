@@ -1,3 +1,4 @@
+import { mountainEngineer } from "./mountainAccess";
 import { sail } from "./voyages";
 import { tactics } from "./tactical";
 import { civilian, detain } from "./captives";
@@ -68,7 +69,10 @@ export function passable(w: World, n: Nation, d: Def, j: number, g?: Game) {
   if (!t || restricted(d, t)) return false;
   if (d.domain === "Air") return true;
   if (d.domain === "Sea") return water(t) && !peak(t);
-  if (peak(t)) return !!g && roadAt(g, j) === "A5";
+  if (peak(t))
+    return (
+      (mountainEngineer(d.id) && !water(t)) || (!!g && roadAt(g, j) === "A5")
+    );
   return !water(t) || n.known.includes("T13");
 }
 

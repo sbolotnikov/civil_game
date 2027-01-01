@@ -1,3 +1,4 @@
+import { presets, type Preset } from "./motion";
 import { broken } from "./condition";
 import { commodity, canonical } from "../engine/commodities";
 import { useState } from "react";
@@ -56,9 +57,17 @@ export function useLayers() {
 export const yields = ["production", "food", "gold"] as const;
 export const markers = { food: "leaf", production: "gear", gold: "gold" };
 export function LayerMenu({
+  quality,
+  choose,
+  debug,
+  diagnose,
   layers,
   update,
 }: {
+  quality: Preset;
+  choose: (v: Preset) => void;
+  debug: boolean;
+  diagnose: (v: boolean) => void;
   layers: Layers;
   update: (v: Layers) => void;
 }) {
@@ -75,6 +84,28 @@ export function LayerMenu({
       </button>
       {open && (
         <div className="layer-options">
+          <label>
+            Graphics
+            <select
+              aria-label="Graphics quality"
+              value={quality}
+              onChange={(e) => choose(e.target.value as Preset)}
+            >
+              {presets.map((p) => (
+                <option key={p}>{p}</option>
+              ))}
+            </select>
+          </label>
+          {process.env.NODE_ENV === "development" && (
+            <label>
+              Animation diagnostics
+              <input
+                type="checkbox"
+                checked={debug}
+                onChange={(e) => diagnose(e.target.checked)}
+              />
+            </label>
+          )}
           {keys.map((k) => (
             <label key={k}>
               {k in markers && (

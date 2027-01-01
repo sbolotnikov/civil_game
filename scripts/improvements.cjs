@@ -306,5 +306,7 @@ for (const d of rules) {
           ? ""
           : glow) +
     "</svg>\n";
-  fs.writeFileSync("public/game/Improvement/" + d.id + ".svg", svg);
+  const file = require("../app/game/improvementPack.json")[d.id];
+  if (!file) throw new Error("Missing improvement filename for " + d.id);
+  fs.writeFileSync("public/game/Improvement/" + file, svg);
 }

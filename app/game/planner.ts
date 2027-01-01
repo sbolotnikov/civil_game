@@ -1,3 +1,5 @@
+import { getTilesInRadius as surveyRadius } from "../engine/hex";
+import { broken as tunnelDamage } from "./condition";
 import { course, sailed, spacecraft, atlas } from "./voyages";
 import { siteReward } from "./exploration";
 import { branch, difficult, cavalry } from "./cavalry";
@@ -400,8 +402,13 @@ function production(w: World, g: Game, b: Book, n: Nation, a: Assessment) {
             have("U7") ||
             p.emergency ||
             !n.known.includes("T61") ||
-            !getNeighbors(w, w.tiles[c.at]).some(
-              (j) => peak(w.tiles[j]) && !g.tiles[j] && !g.roads[j],
+            !surveyRadius(w, w.tiles[c.at], 5).some(
+              (j) =>
+                n.seen.includes(j) &&
+                peak(w.tiles[j]) &&
+                !g.tiles[j] &&
+                (!g.roads[j] ||
+                  (g.roads[j] === "A5" && tunnelDamage(g, j, "A5"))),
             )
           )
             continue;

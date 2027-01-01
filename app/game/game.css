@@ -2984,3 +2984,327 @@
     grid-template-rows: minmax(0, 56%) minmax(0, 44%);
   }
 }
+
+.map-motion-host {
+  contain: strict;
+  isolation: isolate;
+}
+.map-motion,
+.map-motion::before,
+.map-motion::after,
+.map-motion img {
+  pointer-events: none !important;
+  user-select: none;
+}
+.map-motion {
+  position: absolute;
+  transform-origin: center;
+  --cadence: ease-in-out;
+}
+.map-motion-host[data-detail="1"] .map-motion {
+  --cadence: steps(8, end);
+}
+.map-motion img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  max-width: none;
+  object-fit: contain;
+}
+.map-motion::before,
+.map-motion::after {
+  position: absolute;
+  display: block;
+}
+.motion-idle img,
+.motion-selected img,
+.motion-command img {
+  animation: unitBreath 3.6s var(--cadence) infinite;
+  transform-origin: 50% 85%;
+}
+.motion-march img {
+  animation: unitStride 1.5s var(--cadence) infinite;
+}
+.motion-selected::before,
+.motion-command::before,
+.motion-command::after,
+.motion-damage::after,
+.motion-impact::before {
+  content: "";
+  inset: -10%;
+  border-radius: 50%;
+  border: 2px solid var(--flag, #ffe083);
+  animation: signalRing 1.8s var(--cadence) infinite;
+}
+.motion-command::after {
+  border-color: #68ffdd;
+  animation-delay: -0.9s;
+}
+.motion-attack img {
+  animation: unitStrike 0.45s ease-out;
+}
+.motion-damage img {
+  animation: unitRecoil 0.43s ease-out;
+}
+.motion-damage::after,
+.motion-impact::before {
+  border-color: #ff8062;
+  animation: signalRing 0.55s ease-out both;
+}
+.motion-move img {
+  animation: unitGlide 0.34s ease-out;
+}
+.motion-banner {
+  background: var(--flag);
+  clip-path: polygon(0 22%, 98% 35%, 79% 61%, 98% 78%, 0 73%);
+  transform-origin: left center;
+  animation: cloth 3s var(--cadence) infinite;
+}
+.motion-banner::after {
+  content: "";
+  inset: 0;
+  background: linear-gradient(90deg, #0001, #fff5, #0002);
+}
+.motion-build::after {
+  content: "";
+  top: 45%;
+  left: 0;
+  width: 12%;
+  height: 10%;
+  background: #fff5bb;
+  border-radius: 50%;
+  animation: assembly 3s var(--cadence) infinite;
+}
+.motion-ripple::before,
+.motion-ripple::after {
+  content: "";
+  width: 45%;
+  height: 14%;
+  left: 27%;
+  top: 55%;
+  border-radius: 50%;
+  border-bottom: 2px solid #d5ffff;
+  animation: wavelet 3s var(--cadence) infinite;
+}
+.motion-ripple::after {
+  top: 63%;
+  animation-delay: -1.3s;
+}
+.motion-grain::before,
+.motion-leaf::before {
+  content: "";
+  width: 9%;
+  height: 18%;
+  left: 59%;
+  top: 24%;
+  border-radius: 90% 10%;
+  background: #ffe18a;
+  box-shadow: -5px 4px #c99b43;
+  animation: windLeaf 4s var(--cadence) infinite;
+}
+.motion-leaf::before {
+  background: #b4dd75;
+  box-shadow: -5px 4px #77aa57;
+}
+.motion-dust::before,
+.motion-graze::before {
+  content: "";
+  width: 6%;
+  height: 6%;
+  left: 28%;
+  top: 69%;
+  border-radius: 50%;
+  background: #f3c381;
+  box-shadow:
+    4px -2px #fff1bc,
+    7px 2px #cba161;
+  animation: trailDust 4.3s var(--cadence) infinite;
+}
+.motion-bee::before {
+  content: "";
+  left: 37%;
+  top: 30%;
+  width: 15%;
+  height: 10%;
+  border-radius: 50%;
+  background: linear-gradient(90deg, #ffd663 40%, #352e25 40% 65%, #ffd663 65%);
+  box-shadow: 0 -3px #ffffffb8;
+  animation: pollinate 3.7s var(--cadence) infinite;
+}
+.motion-shine::after {
+  content: "";
+  inset: 12% 4% 56% 64%;
+  background: #fff6bf;
+  clip-path: polygon(
+    50% 0,
+    60% 40%,
+    100% 50%,
+    60% 60%,
+    50% 100%,
+    40% 60%,
+    0 50%,
+    40% 40%
+  );
+  animation: glint 4s var(--cadence) infinite;
+}
+.map-motion-host[data-detail="1"] :is(.motion-ripple, .motion-banner)::after {
+  display: none;
+}
+@keyframes unitBreath {
+  50% {
+    transform: translateY(-2%) scaleY(1.025);
+  }
+}
+@keyframes unitStride {
+  30%,
+  65% {
+    transform: translateY(-4%) rotate(2deg);
+  }
+}
+@keyframes signalRing {
+  from {
+    transform: scale(0.78);
+    opacity: 0;
+  }
+  25% {
+    opacity: 0.9;
+  }
+  to {
+    transform: scale(1.28);
+    opacity: 0;
+  }
+}
+@keyframes unitGlide {
+  from {
+    transform: translate(var(--dx), var(--dy));
+  }
+}
+@keyframes unitStrike {
+  25% {
+    transform: translate(-9%, 4%) rotate(-8deg);
+  }
+  55% {
+    transform: translate(22%, -8%) rotate(10deg);
+  }
+}
+@keyframes unitRecoil {
+  20%,
+  55% {
+    transform: translateX(-9%);
+    opacity: 0.5;
+  }
+  37%,
+  70% {
+    transform: translateX(8%);
+  }
+}
+@keyframes cloth {
+  50% {
+    transform: scaleX(0.86) skewY(-10deg);
+  }
+}
+@keyframes assembly {
+  from {
+    opacity: 0;
+  }
+  25% {
+    opacity: 1;
+  }
+  to {
+    transform: translateX(700%);
+    opacity: 0;
+  }
+}
+@keyframes wavelet {
+  from {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+  30% {
+    opacity: 0.9;
+  }
+  to {
+    opacity: 0;
+    transform: translateY(65%) scaleX(1.55);
+  }
+}
+@keyframes windLeaf {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  30% {
+    opacity: 0.95;
+  }
+  80% {
+    transform: translate(-240%, 230%) rotate(140deg);
+    opacity: 0;
+  }
+}
+@keyframes trailDust {
+  0%,
+  55% {
+    transform: scale(0.25);
+    opacity: 0;
+  }
+  70% {
+    opacity: 0.8;
+  }
+  100% {
+    transform: translate(-130%, -170%);
+    opacity: 0;
+  }
+}
+@keyframes pollinate {
+  25% {
+    transform: translate(160%, -65%);
+  }
+  55% {
+    transform: translate(110%, 90%);
+  }
+  80% {
+    transform: translate(-80%, 40%);
+  }
+}
+@keyframes glint {
+  0%,
+  55%,
+  94%,
+  100% {
+    transform: scale(0.1);
+    opacity: 0;
+  }
+  74% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+@keyframes spriteRun {
+  to {
+    background-position-x: var(--strip);
+  }
+}
+.motion-panel {
+  pointer-events: none;
+  white-space: pre;
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  background: #061626db;
+  color: #91f6c7;
+  padding: 10px;
+  font: 12px/1.5 monospace;
+  border: 1px solid #65bea7;
+  border-radius: 8px;
+}
+.empires .layer-options select {
+  max-width: 125px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .map-motion,
+  .map-motion *,
+  .map-motion::before,
+  .map-motion::after {
+    animation: none !important;
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "mediumHex": 52,
+  "closeHex": 74,
+  "buffer": 12,
+  "settleMs": 180,
+  "sampleMs": 1000,
+  "downMs": 25,
+  "upMs": 19,
+  "slowSamples": 2,
+  "fastSamples": 6,
+  "cache": 256,
+  "budgets": {
+    "Battery Saver": 0,
+    "Low": 12,
+    "Medium": 42,
+    "High": 82,
+    "Ultra": 150
+  },
+  "ambient": {
+    "Cattle": "graze",
+    "Sheep": "graze",
+    "Horses": "graze",
+    "Deer": "graze",
+    "Reindeer": "graze",
+    "Elephants": "graze",
+    "Llamas": "graze",
+    "Crabs": "ripple",
+    "Fish": "ripple",
+    "Turtles": "ripple",
+    "Whales": "ripple",
+    "Shrimp": "ripple",
+    "Seaweed": "ripple",
+    "Honey": "bee",
+    "Bees": "bee",
+    "Rice": "grain",
+    "Wheat": "grain",
+    "Corn": "grain",
+    "Maize": "grain",
+    "Timber": "leaf",
+    "Clay": "dust"
+  },
+  "sheets": {},
+  "nativeSites": {
+    "High": 10,
+    "Ultra": 150,
+    "Medium": 0,
+    "Low": 0,
+    "Battery Saver": 0
+  }
+}

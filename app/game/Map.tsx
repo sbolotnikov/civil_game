@@ -1,3 +1,4 @@
+import { improvementArt } from "./improvementArt";
 import { Navigator } from "./Navigator";
 import { political } from "./mapIntel";
 import { atlas } from "./voyages";
@@ -19,6 +20,7 @@ import {
   getTilesInRadius,
   dirs,
   axial,
+  nearest,
   pixel,
   index,
   fromPixel,
@@ -41,12 +43,21 @@ import { preview } from "./battle";
 import { Unit } from "./engine";
 import { Game } from "./engine";
 import { Book, Def } from "./rules";
-import { applyUnitColor } from "./GameIcon";
+import { AnimationManager } from "./AnimationManager";
+import {
+  action,
+  ambient,
+  preference,
+  sheets,
+  storage,
+  type Preset,
+} from "./motion";
 import unitPack from "./unitPack.json";
 import { wonderArt } from "./wonderArt";
 export function icon(d: Def, person = "") {
   if (person.startsWith("Explorer")) return "/Heritage/GreatExplorer.svg";
   if (person.startsWith("Diplomat")) return "/Heritage/GreatDiplomat.svg";
+  if (d.kind === "Improvement") return improvementArt(d.id);
   if (d.kind === "Wonder") return wonderArt(d.id) ?? "/game/book.svg";
   if (d.kind === "Unit" && Object.hasOwn(unitPack, d.id))
     return "/game/Unit/Unit_pack/" + unitPack[d.id as keyof typeof unitPack];
@@ -99,16 +110,47 @@ export function Board({
     const buildings = views(w, g, b, visible);
     return { visible, buildings, intel: political(w, g, visible, buildings) };
   }, [w, g, b]);
+  const [manager] = useState(() => new AnimationManager()),
+    [quality, preset] = useState(preference),
+    [debug, diagnose] = useState(false),
+    panel = useRef<HTMLOutputElement>(null);
+  const seen = useMemo(() => new Set(g.nations[0].seen), [g]);
+  const stacks = useMemo(() => {
+    const stacks = new Map<number, { u: Unit; k: number }[]>();
+    if (layers.units)
+      g.nations.forEach((n, k) =>
+        n.units.forEach((u) => {
+          if (k && !visible.has(u.at)) return;
+          const stack = stacks.get(u.at) ?? [];
+          stack.push({ u, k });
+          stacks.set(u.at, stack);
+        }),
+      );
+    return stacks;
+  }, [g, layers.units, visible]);
   const animated = useRef<HTMLDivElement>(null),
     ref = useRef<HTMLCanvasElement>(null),
     [center, pan] = useState(pixel(w.tiles[focus[0]])),
     [z, zoom] = useState(44),
     drag = useRef<number[]>([]);
-  useEffect(() => pan(pixel(w.tiles[focus[0]])), [focus, w]);
+  useEffect(() => manager.attach(ref.current!), [manager]);
+  function choose(v: Preset) {
+    preset(v);
+    try {
+      localStorage.setItem(storage, v);
+    } catch {}
+  }
+  function navigate(p: { x: number; y: number }) {
+    manager.navigate();
+    pan(p);
+  }
+  useEffect(() => {
+    const p = pixel(w.tiles[focus[0]]);
+    if (p.x !== center.x || p.y !== center.y) navigate(p);
+  }, [focus, w]);
   useEffect(() => {
     const canvas = ref.current!,
-      ctx = canvas.getContext("2d")!,
-      imgs = new Map<string, HTMLImageElement>();
+      ctx = canvas.getContext("2d")!;
     let frame = 0,
       disposed = false;
     const refresh = () => {
@@ -118,6 +160,7 @@ export function Board({
           render();
         });
     };
+    manager.refresh = refresh;
     const trail = new Map(
         path?.map((j, i) => [j, i ? path![i - 1] : active?.at]),
       ),
@@ -128,10 +171,9 @@ export function Board({
     function render() {
       const overlay = animated.current;
       if (disposed || !overlay || ref.current !== canvas) return;
-      const moving = new Set<string>();
-      const motion =
-        z >= 34 &&
-        !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (manager.asleep) return;
+      manager.begin(quality, z * rt, panel.current);
+      const now = performance.now();
       const W = canvas.clientWidth,
         H = canvas.clientHeight,
         dpr = window.devicePixelRatio || 1;
@@ -141,8 +183,7 @@ export function Board({
         t = center.y - H / 2 / z;
       ctx.scale(z * dpr, z * dpr);
       ctx.translate(-l, -t);
-      const seen = new Set(g.nations[0].seen),
-        charted = !!atlas(g);
+      const charted = !!atlas(g);
       draw(
         ctx,
         w,
@@ -176,16 +217,6 @@ export function Board({
             ? destinations(g, b, 0, active.person, w).map((t) => t.j)
             : [],
       );
-      const stacks = new Map<number, { u: Unit; k: number }[]>();
-      if (layers.units)
-        g.nations.forEach((n, k) =>
-          n.units.forEach((u) => {
-            if (k && !visible.has(u.at)) return;
-            const stack = stacks.get(u.at) ?? [];
-            stack.push({ u, k });
-            stacks.set(u.at, stack);
-          }),
-        );
       const tokens: {
         u: Unit;
         k: number;
@@ -255,17 +286,8 @@ export function Board({
         size: number,
         accent = "",
       ) {
-        const key = url + accent;
-        if (!imgs.has(key)) {
-          const img = new Image();
-          imgs.set(key, img);
-          img.onload = refresh;
-          if (accent) applyUnitColor(img, url, accent);
-          else img.src = url;
-        }
-        const img = imgs.get(key)!;
-        if (img.naturalWidth)
-          ctx.drawImage(img, x - size / 2, y - size / 2, size, size);
+        const img = manager.asset(url, accent);
+        if (img) ctx.drawImage(img, x - size / 2, y - size / 2, size, size);
       }
       for (
         let r = Math.max(0, Math.floor(t / 1.5) - 1);
@@ -281,6 +303,13 @@ export function Board({
             j = index(w, p),
             { x, y } = pixel(p);
           if (j < 0) continue;
+          if (
+            x >= l - 0.866 &&
+            x <= l + W / z + 0.866 &&
+            y >= t - 1 &&
+            y <= t + H / z + 1
+          )
+            manager.count();
           hex(ctx, x, y, 1.01);
           if (!seen.has(j)) {
             ctx.fillStyle = charted
@@ -383,38 +412,46 @@ export function Board({
           if (live && layers.roads && (g.roads[j] || hubs.has(j)))
             drawRoutes(ctx, w, g, j, x, y, seen);
           if (live && layers.roads && peak(w.tiles[j]) && g.roads[j] === "A5")
-            paint("/game/Improvement/Tunnel.svg", x, y, 1.22);
+            paint("/game/Improvement/mountain_tunnel.svg", x, y, 1.22);
           if (live && layers.improvements && g.tiles[j]) {
             const src = icon(b.by[g.tiles[j]]);
-            if (
-              motion &&
+            const animatedSite =
+              manager.detail &&
               visible.has(j) &&
               !stacks.has(j) &&
               !damagedTile(g, j) &&
-              !active
-            ) {
-              const id = "tile-" + r + "-" + col;
-              moving.add(id);
-              let img = overlay.querySelector<HTMLImageElement>("#" + id);
-              if (!img) {
-                img = document.createElement("img");
-                img.id = id;
-                img.alt = "";
-                overlay.append(img);
-              }
-              if (img.getAttribute("src") !== src) img.src = src;
-              img.style.cssText =
-                "position:absolute;left:" +
-                (x - l - 0.785) * z +
-                "px;top:" +
-                (y - t - 0.16) * z +
-                "px;width:" +
-                z * 0.89 +
-                "px;height:" +
-                z * 0.89 +
-                "px";
-            } else paint(src, x - 0.34, y + 0.285, 0.89);
+              manager.offer({
+                key: "site-" + r + "-" + col,
+                priority: 5,
+                kind: manager.detail === 2 ? "site" : "shine",
+                x: (x - l - 0.34) * z,
+                y: (y - t + 0.285) * z,
+                size: z * 0.89,
+                image: manager.detail === 2 ? src : undefined,
+              });
+            if (!animatedSite) paint(src, x - 0.34, y + 0.285, 0.89);
           }
+          const res = w.tiles[j].resource;
+          if (
+            manager.detail &&
+            layers.resources &&
+            res &&
+            visible.has(j) &&
+            !stacks.has(j) &&
+            !buildings.has(j) &&
+            !g.tiles[j] &&
+            !w.tiles[j].wonder &&
+            (ambient[res] || sheets[res])
+          )
+            manager.offer({
+              key: "deposit-" + r + "-" + col,
+              priority: 6,
+              kind: ambient[res] || "sheet",
+              sheet: sheets[res],
+              x: (x - l) * z,
+              y: (y - t) * z,
+              size: z * 1.16,
+            });
           if (layers.damage && visible.has(j) && damagedTile(g, j))
             paint("/game/broken.svg", x - 0.34, y + 0.27, 0.64);
           if (gold.has(j)) {
@@ -483,6 +520,33 @@ export function Board({
           if (art) {
             const stale = art.owner !== 0 && !visible.has(j);
             skyline(ctx, x, y, art, layers, z, refresh, stale);
+            if (manager.detail && !stale) {
+              if (
+                art.combat ||
+                (art.building &&
+                  layers.construction &&
+                  z >= 29 &&
+                  !layers.simpleArt)
+              )
+                manager.offer({
+                  key: "work-" + r + "-" + col,
+                  kind: art.combat ? "impact" : "build",
+                  priority: art.combat ? 0 : 2,
+                  x: (x - l) * z,
+                  y: (y - t + (art.combat ? 0 : 0.62)) * z,
+                  size: z * 0.74,
+                });
+              if (layers.banners && !stacks.has(j))
+                manager.offer({
+                  key: "banner-" + r + "-" + col,
+                  kind: "banner",
+                  priority: 4,
+                  x: (x - l + 0.535) * z,
+                  y: (y - t - 0.51) * z,
+                  size: z * 0.34,
+                  color: art.flag,
+                });
+            }
             if (art.type === "city" || art.type === "settlement") {
               const size = Math.max(0.25, 11 / z);
               ctx.save();
@@ -674,15 +738,61 @@ export function Board({
           ctx.strokeStyle = "#69ffda";
           ctx.stroke();
         }
-        paint(
-          icon(b.by[u.id], u.person),
-          0,
-          0,
-          u.person?.length ? 0.91 : 0.76,
-          g.diplomacy.factions[g.nations[k].factionId]?.color ??
+        const url = icon(b.by[u.id], u.person),
+          accent =
+            g.diplomacy.factions[g.nations[k].factionId]?.color ??
             colors[k] ??
             colors[0],
-        );
+          img = manager.asset(url, accent),
+          s = u.person?.length ? 0.91 : 0.76;
+        const event = action(u, now),
+          selected = u === active,
+          command = selected && u.id === "U91";
+        let covered = false;
+        if (manager.detail && img instanceof HTMLImageElement) {
+          const key = "unit-" + k + "-" + x + "-" + y;
+          const from =
+              event && visible.has(event.from)
+                ? pixel(nearest(w, w.tiles[u.at], w.tiles[event.from]))
+                : undefined,
+            to = pixel(w.tiles[u.at]);
+          const kind = event?.attack
+            ? "attack"
+            : event?.hit
+              ? "damage"
+              : from
+                ? "move"
+                : command
+                  ? "command"
+                  : selected
+                    ? "selected"
+                    : u.journey && !u.journey.paused
+                      ? "march"
+                      : "idle";
+          covered = manager.offer({
+            key,
+            kind,
+            priority:
+              selected || event?.attack || event?.hit
+                ? 0
+                : from || kind === "march"
+                  ? 1
+                  : 3,
+            x: (x - l) * z,
+            y: (y - t) * z,
+            size: z * size * s,
+            until: event?.until,
+            image: img.currentSrc || img.src,
+            color: accent,
+            dx: from
+              ? Math.max(-z * 1.8, Math.min(z * 1.8, (from.x - to.x) * z))
+              : 0,
+            dy: from
+              ? Math.max(-z * 1.6, Math.min(z * 1.6, (from.y - to.y) * z))
+              : 0,
+          });
+        }
+        if (!covered && img) ctx.drawImage(img, -s / 2, -s / 2, s, s);
         if (u.person) {
           ctx.save();
           ctx.font = "bold .38px serif";
@@ -726,8 +836,7 @@ export function Board({
         ctx.restore();
       }
       ctx.restore();
-      for (const img of Array.from(overlay.children))
-        if (!moving.has(img.id)) img.remove();
+      manager.finish(overlay, W, H);
     }
     const ro = new ResizeObserver(render);
     ro.observe(canvas);
@@ -736,7 +845,7 @@ export function Board({
       clearUnused(refresh);
       ro.disconnect();
       cancelAnimationFrame(frame);
-      imgs.forEach((i) => (i.onload = null));
+      manager.refresh = () => {};
     };
   }, [
     w,
@@ -756,8 +865,16 @@ export function Board({
     visible,
     buildings,
     intel,
+    seen,
+    stacks,
+    manager,
+    quality,
+    debug,
   ]);
-  const change = (v: number) => zoom(Math.max(16, Math.min(86, v)));
+  const change = (v: number) => {
+    manager.navigate();
+    zoom(Math.max(16, Math.min(86, v)));
+  };
   return (
     <div className="board">
       <canvas
@@ -773,7 +890,7 @@ export function Board({
         onPointerMove={(e) => {
           const [x, y, a, b] = drag.current;
           if (drag.current.length)
-            pan({
+            navigate({
               x: w.wrapX
                 ? a + (x - e.clientX) / z
                 : Math.min(w.width * rt, Math.max(0, a + (x - e.clientX) / z)),
@@ -801,6 +918,7 @@ export function Board({
       />
       <div
         ref={animated}
+        className="map-motion-host"
         aria-hidden="true"
         style={{
           position: "absolute",
@@ -810,11 +928,30 @@ export function Board({
         }}
       />
       <Navigator
-        {...{ w, g, b, visible, intel, target, center, pan, highlights }}
+        {...{
+          w,
+          g,
+          b,
+          visible,
+          intel,
+          target,
+          center,
+          pan: navigate,
+          highlights,
+        }}
         board={ref}
         zoom={z}
       />
-      {update && <LayerMenu layers={layers} update={update} />}
+      {process.env.NODE_ENV === "development" && debug && (
+        <output className="motion-panel" ref={panel} />
+      )}
+      {update && (
+        <LayerMenu
+          {...{ quality, choose, debug, diagnose }}
+          layers={layers}
+          update={update}
+        />
+      )}
       <div className="magnify">
         {!sites && <button onClick={inspect}>{say("inspectTile")}</button>}
         {toggleFaith && (
