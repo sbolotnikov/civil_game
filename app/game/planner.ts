@@ -1,3 +1,10 @@
+import {
+  specialist,
+  crewRule,
+  readyCrew,
+  completeWork,
+  advanced as specialized,
+} from "./construction";
 import { getTilesInRadius as surveyRadius } from "../engine/hex";
 import { broken as tunnelDamage } from "./condition";
 import { course, sailed, spacecraft, atlas } from "./voyages";
@@ -28,6 +35,7 @@ import {
   choices,
   issue,
   contract,
+  refit,
   price,
   move,
   territory,
@@ -44,7 +52,7 @@ import {
   setRoute,
   attitude,
 } from "./diplomacy";
-import { discovered, successor, spendCharge } from "./progression";
+import { discovered, successor } from "./progression";
 import { resourceReport } from "./economy";
 import { order } from "./orders";
 import { missing, consume, reservations, bill } from "./market";
@@ -129,6 +137,21 @@ export function assess(w: World, g: Game, b: Book, n: Nation) {
           (needs.has(r) ? 18 : 0) +
           Number(worked.includes(j)) * 5,
       });
+    }
+  }
+  if (
+    n.units.some((u) => b.by[u.id].domain === "Air") &&
+    n.known.includes("T71") &&
+    b.by.I26 &&
+    !b.by.I26.disabled &&
+    n.gold >= b.by.I26.cost
+  ) {
+    for (const { c, land } of towns) {
+      if (land.some((j) => g.tiles[j] === "I26")) continue;
+      const j = land.find(
+        (j) => seen.has(j) && !issue(w, g, c, b.by.I26, j, land, b),
+      );
+      if (j != null) projects.push({ j, id: "I26", value: 7 });
     }
   }
   projects.sort((a, b) => b.value - a.value || a.j - b.j);
@@ -384,6 +407,7 @@ function production(w: World, g: Game, b: Book, n: Nation, a: Assessment) {
     const opts: { d: Def; v: number }[] = [];
     for (const d of pool) {
       let v = 10 + value(g, n, d) + (demand.has(d.id) ? 95 : 0);
+      if (d.id === "D17") v += n.war.length ? 72 : 42;
       if (
         g.spirit.rules.mode !== "Disabled" &&
         ["D5", "B2", "B3", ...advanced].includes(d.id)
@@ -397,19 +421,21 @@ function production(w: World, g: Game, b: Book, n: Nation, a: Assessment) {
                 ? 20
                 : 0;
       if (d.kind === "Unit") {
-        if (d.id === "U7") {
+        if (specialist(d.id)) {
           if (
             have("U7") ||
+            have("U13") ||
             p.emergency ||
-            !n.known.includes("T61") ||
-            !surveyRadius(w, w.tiles[c.at], 5).some(
-              (j) =>
-                n.seen.includes(j) &&
-                peak(w.tiles[j]) &&
-                !g.tiles[j] &&
-                (!g.roads[j] ||
-                  (g.roads[j] === "A5" && tunnelDamage(g, j, "A5"))),
-            )
+            (!projects.length &&
+              (!n.known.includes("T61") ||
+                !surveyRadius(w, w.tiles[c.at], 5).some(
+                  (j) =>
+                    n.seen.includes(j) &&
+                    peak(w.tiles[j]) &&
+                    !g.tiles[j] &&
+                    (!g.roads[j] ||
+                      (g.roads[j] === "A5" && tunnelDamage(g, j, "A5"))),
+                )))
           )
             continue;
           v = 80;
@@ -762,8 +788,22 @@ export function planTurn(w: World, g: Game, b: Book, n: Nation) {
   strategy(g, b, n, a);
   outreach(w, b, g, n, a);
   research(g, b, n, a);
+  if (a.projects.length && !a.p.emergency && n !== g.nations[0]) {
+    for (const u of n.units) {
+      const next = b.by[b.by[u.id].upgrade || ""];
+      if (
+        crewRule(u.id) &&
+        next &&
+        u.mp > 0 &&
+        n.gold > cfg.emergency.gold + 2 * price(w, g, b, n, next) &&
+        refit(w, g, b, n, n.cities[0], u)
+      )
+        break;
+    }
+  }
   production(w, g, b, n, a);
   if (
+    !n.units.some(readyCrew) &&
     n.known.includes(cities.tech) &&
     n.gold > cfg.emergency.gold + a.p.behavior.conservation
   )
@@ -888,7 +928,7 @@ export function explore(
   a: Assessment,
   visited: Set<number>,
 ) {
-  const worker = ["U2", "U3"].includes(u.id),
+  const worker = readyCrew(u),
     settler = u.id === "U4";
   const near = getNeighbors(w, w.tiles[u.at]);
   const heritageUnit = ["U9", "U11"].includes(u.id);
@@ -904,7 +944,12 @@ export function explore(
         .filter((j) => field(w, g, n, j, u.id === "U11"))
         .sort((x, y) => dist(w, x, u.at) - dist(w, y, u.at))[0]
     : undefined;
-  const project = worker && a.projects.find((x) => !g.tiles[x.j]);
+  const project =
+    worker &&
+    a.projects.find(
+      (x) =>
+        !g.tiles[x.j] && !previewBuild(w, g, b, n, u, b.by[x.id], x.j).reason,
+    );
   if (worker && !project) return false;
   if (project && project.j === u.at && build(w, g, b, n, u, b.by[project.id]))
     return true;
@@ -962,33 +1007,74 @@ export function explore(
   return ok;
 }
 
-export function build(w: World, g: Game, b: Book, n: Nation, u: Unit, d: Def) {
-  const j = u.at,
-    local = n.cities.find((c) => territory(w, g, c).includes(j)),
+export function workSite(w: World, g: Game, n: Nation, j: number) {
+  const local = n.cities.find((c) => territory(w, g, c).includes(j)),
     c =
       local ??
       n.cities
         .slice()
         .sort((a, b) => dist(w, j, a.at) - dist(w, j, b.at) || a.at - b.at)[0];
-  if (
-    !c ||
+  const owner = jurisdiction(w, g)(j);
+  return {
+    local,
+    c,
+    land: c ? territory(w, g, c) : [],
+    foreign: !!owner && owner.n !== n,
+  };
+}
+export function previewBuild(
+  w: World,
+  g: Game,
+  b: Book,
+  n: Nation,
+  u: Unit,
+  d: Def,
+  j = u.at,
+  site = workSite(w, g, n, j),
+) {
+  const { local, c, land, foreign } = site;
+  const cost = buildPrice(g, b, j, d);
+  const needs = d.requires
+    .filter((k) => !n.known.includes(k))
+    .map((k) => b.by[k]?.name ?? k);
+  const blocked = !c
+    ? "No sponsoring city"
+    : foreign
+      ? "Foreign territory"
+      : issue(w, g, c, d, j, land, b) ||
+        (d.kind === "Road" &&
+        (d.move ?? Infinity) >= (b.by[g.roads[j]]?.move ?? Infinity)
+          ? "Requires a faster road"
+          : "");
+  const reason =
+    g.winner ||
     !n.units.includes(u) ||
-    u.mp <= 0 ||
+    !u.hp ||
+    !readyCrew(u) ||
     d.disabled ||
-    !["Improvement", "Road"].includes(d.kind) ||
-    b.by[u.id].domain !== "Civil" ||
-    u.id === "U9" ||
-    (u.id === "U7" && d.kind !== "Road") ||
-    (u.id !== "U7" && u.charges <= 0) ||
-    !d.requires.every((k) => n.known.includes(k)) ||
-    issue(w, g, c, d, j, undefined, b) ||
-    (d.kind === "Road" &&
-      (d.move ?? Infinity) >= (b.by[g.roads[j]]?.move ?? Infinity)) ||
-    n.gold < buildPrice(g, b, j, d) ||
-    !consume(n, d)
-  )
-    return false;
-  n.gold -= buildPrice(g, b, j, d);
+    !["Improvement", "Road"].includes(d.kind)
+      ? "Construction unavailable"
+      : specialized(d.id) && !specialist(u.id)
+        ? "Requires Engineer or Automated Builder"
+        : needs.length
+          ? "Requires " + needs.join(", ")
+          : blocked ||
+            (u.mp <= 0
+              ? "No movement"
+              : n.gold < cost
+                ? "Insufficient gold"
+                : missing(n, d).length
+                  ? "Missing materials"
+                  : "");
+  return { reason, cost, blocked, c, local };
+}
+export function build(w: World, g: Game, b: Book, n: Nation, u: Unit, d: Def) {
+  const j = u.at;
+  d = b.by[d.id];
+  if (!d) return false;
+  const { local, c, cost, reason } = previewBuild(w, g, b, n, u, d);
+  if (!c || reason || !consume(n, d)) return false;
+  n.gold -= cost;
   (d.kind === "Road" ? g.roads : g.tiles)[j] = d.id;
   if (!local && d.kind === "Improvement") {
     const sponsor = jurisdiction(w, g)(j)?.c ?? c;
@@ -1003,8 +1089,7 @@ export function build(w: World, g: Game, b: Book, n: Nation, u: Unit, d: Def) {
           ". Connect it by road.",
       );
   }
-  u.mp = 0;
-  return spendCharge(n, u) ? "spent" : true;
+  return completeWork(n, u) ? "spent" : true;
 }
 
 export function mountedPriority(

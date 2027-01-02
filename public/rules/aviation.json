@@ -1,0 +1,33 @@
+{
+  "range": {
+    "U61": 8,
+    "U62": 12,
+    "U63": 8,
+    "U64": 12
+  },
+  "combat": [
+    "U63",
+    "U64"
+  ],
+  "strip": 2,
+  "airport": 4,
+  "lifts": 1,
+  "rangeLift": 18,
+  "engineering": "T79",
+  "global": "T101",
+  "extended": 36,
+  "heavy": [
+    "armor",
+    "artillery",
+    "mounted"
+  ],
+  "light": [
+    "melee",
+    "ranged",
+    "pike",
+    "recon"
+  ],
+  "stack": 4,
+  "interceptRadius": 2,
+  "support": 10
+}

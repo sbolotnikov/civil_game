@@ -207,7 +207,7 @@ export function commandMods(
 export function refreshUnits(n: Nation, b: Book) {
   for (const u of n.units) {
     u.struck = false;
-    u.mp = allowance(b.by[u.id], n);
+    u.mp = u.flight?.mission === "Reserve" ? 0 : allowance(b.by[u.id], n);
     replenish(u);
   }
 }

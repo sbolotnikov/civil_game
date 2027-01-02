@@ -1,3 +1,16 @@
+import {
+  crewRule,
+  workCost,
+  advanced as engineeringProject,
+} from "./construction";
+import { AviationPanel } from "./AviationPanel";
+import {
+  airlift,
+  mission,
+  returnBase,
+  landings,
+  liftOptions,
+} from "./aviation";
 import { mountainEngineer, climbCost } from "./mountainAccess";
 import { observeOrders } from "./motion";
 import { VictoryReport } from "./VictoryReport";
@@ -46,7 +59,7 @@ import { Communities } from "./Frontier";
 import { refreshLanes } from "./freight";
 import { Diplomacy } from "./Embassy";
 import { known as hasContact } from "./diplomacy";
-import { build as executeBuild } from "./planner";
+import { build as executeBuild, previewBuild, workSite } from "./planner";
 import { discover } from "./contacts";
 import { Strategy } from "./Strategy";
 import S from "../../public/locales/en/strategy.json";
@@ -62,7 +75,7 @@ import {
   pursuit,
   openStep,
 } from "./battle";
-import { price as buildPrice } from "./routes";
+
 import { order } from "./orders";
 import cfg from "../../public/rules/cities.json";
 import L from "../../public/locales/en/city.json";
@@ -105,7 +118,6 @@ import {
   issue,
   recovery,
   contract,
-  territory,
   requirement,
   growth,
   era,
@@ -790,9 +802,22 @@ function Match({
   }
   const [resource, chooseResource] = useState("");
   const deposits = useMemo(() => surveyDeposits(w, g, b), [w, g, b]);
+  const landing = useMemo(
+    () => (u?.flight && tab === "Map" ? landings(w, g, b, n, u, tiles) : []),
+    [w, g, b, n, u, tiles, tab],
+  );
+  const lift = useMemo(
+    () => (u && !u.flight ? liftOptions(w, g, b, n, u) : undefined),
+    [w, g, b, n, u],
+  );
   const highlights = useMemo(
-    () => new Set(deposits.get(resource)?.map((x) => x.j)),
-    [deposits, resource],
+    () =>
+      new Set([
+        ...(deposits.get(resource)?.map((x) => x.j) ?? []),
+        ...landing.map((x) => x.at),
+        ...(lift?.options.filter((x) => !x.reason).map((x) => x.y.at) ?? []),
+      ]),
+    [deposits, resource, landing, lift],
   );
   const accounts = useMemo(
     () => n.cities.map((o) => income(w, g, b, n, o)),
@@ -920,8 +945,8 @@ function Match({
       place({ d, j });
     }
   }
-  const workerCity =
-    u && n.cities.find((o) => territory(w, g, o).includes(u.at));
+  const constructionSite =
+    u && crewRule(u.id) ? workSite(w, g, n, u.at) : undefined;
   if (placing) {
     const { d, j } = placing,
       sites = choices(w, g, c, d, b),
@@ -1741,10 +1766,9 @@ function Match({
                       {labelText("World →")}
                     </button>
                   )}
-                  {["U2", "U3", "U7", "U13"].includes(u.id) &&
-                    !n.known.includes("T07") && (
-                      <small>{tr("workerLocked")}</small>
-                    )}
+                  {crewRule(u.id) && !n.known.includes("T07") && (
+                    <small>{tr("workerLocked")}</small>
+                  )}
                 </div>
                 {u.id === "U4" && (
                   <button
@@ -1766,134 +1790,158 @@ function Match({
                     {labelText("Found city")}
                   </button>
                 )}
-                {(u.charges > 0 || u.id === "U7") &&
-                  u.id !== "U9" &&
-                  b.by[u.id].domain === "Civil" && (
-                    <div className="lineup">
-                      <small>
-                        {tr("routeHint")}{" "}
-                        <a
-                          href="/outposts.html"
-                          target="_blank"
-                          rel="noreferrer"
-                        >
-                          Borders and outposts guide
-                        </a>
-                      </small>
-                      {alpineSites(w, g, b, n, u).map(
-                        ({ j, d, bonus, locked }) => (
-                          <button
-                            key={d.id + "-" + j}
-                            disabled={locked}
-                            onClick={() =>
-                              act((a, c, v) => {
-                                alpineBuild(w, v, b, a, a.units[ui], j, d.id);
-                              })
-                            }
-                          >
-                            <img alt="" width="32" height="32" src={icon(d)} />
-                            {d.name} #{j}
-                            <small>
-                              {d.mods
-                                .map((m) => "+" + m.value + " " + m.key)
-                                .join(" / ")}
-                              {bonus ? " / +" + bonus + " adjacency Food" : ""}
-                              {d.cost ? " / " + d.cost + " gold" : ""}
-                            </small>
-                          </button>
-                        ),
-                      )}
-                      {mountainEngineer(u.id) && (
-                        <small>
-                          Mountain access / {climbCost} MP to climb a peak
-                          without a working tunnel. Stand on a surveyed pass to
-                          build or repair after Railroads. Connect segments for
-                          rail travel, supply and trade.
-                          {u.id === "U13" ? " Costs one charge." : ""}
-                        </small>
-                      )}
-                      {tunnelSites(w, g, b, n, u).map((site) => (
+                <AviationPanel
+                  {...{ w, g, n, b, u, landing, lift }}
+                  choose={(mode, j) =>
+                    act((a, c, v) => {
+                      const x = a.units[ui];
+                      if (mode === "Airlift") airlift(w, v, b, a, x, j!);
+                      else if (mode === "Land") returnBase(w, v, b, a, x, j);
+                      else mission(w, v, a, x, mode);
+                    })
+                  }
+                />
+                {constructionSite && (
+                  <div className="lineup">
+                    <small>
+                      Construction and repair / {crewRule(u.id)?.efficiency}% /
+                      Instant work for up to {workCost(u.id)} MP /{" "}
+                      {crewRule(u.id)?.charge ? "1 charge" : "Unlimited uses"}
+                    </small>
+                    <small>
+                      {tr("routeHint")}{" "}
+                      <a href="/outposts.html" target="_blank" rel="noreferrer">
+                        Borders and outposts guide
+                      </a>
+                    </small>
+                    {alpineSites(w, g, b, n, u).map(
+                      ({ j, d, bonus, locked }) => (
                         <button
-                          key={site.j}
-                          disabled={site.locked}
+                          key={d.id + "-" + j}
+                          disabled={locked}
                           onClick={() =>
                             act((a, c, v) => {
-                              tunnel(w, v, b, a, a.units[ui], site.j);
+                              alpineBuild(w, v, b, a, a.units[ui], j, d.id);
                             })
                           }
                         >
-                          <img
-                            width="32"
-                            height="32"
-                            alt=""
-                            src="/game/Improvement/mountain_tunnel.svg"
-                          />
-                          {site.repair ? "Repair" : "Build"} Mountain Tunnel #
-                          {site.j} / {site.cost} gold{" "}
-                          {site.repair ? "" : materials(b.by.A5).join(" + ")}
+                          <img alt="" width="32" height="32" src={icon(d)} />
+                          {d.name} #{j}
                           <small>
-                            {site.reason ||
-                              "Ready (0/1) / completes immediately and ends movement"}
+                            {d.mods
+                              .map((m) => "+" + m.value + " " + m.key)
+                              .join(" / ")}
+                            {bonus ? " / +" + bonus + " adjacency Food" : ""}
+                            {d.cost ? " / " + d.cost + " gold" : ""}
                           </small>
                         </button>
+                      ),
+                    )}
+                    {mountainEngineer(u.id) && (
+                      <small>
+                        Mountain access / {climbCost} MP to climb a peak without
+                        a working tunnel. Stand on a surveyed pass to build or
+                        repair after Railroads. Connect segments for rail
+                        travel, supply and trade.
+                        {u.id === "U13" ? " Costs one charge." : ""}
+                      </small>
+                    )}
+                    {tunnelSites(w, g, b, n, u).map((site) => (
+                      <button
+                        key={site.j}
+                        disabled={site.locked}
+                        onClick={() =>
+                          act((a, c, v) => {
+                            tunnel(w, v, b, a, a.units[ui], site.j);
+                          })
+                        }
+                      >
+                        <img
+                          width="32"
+                          height="32"
+                          alt=""
+                          src="/game/Improvement/mountain_tunnel.svg"
+                        />
+                        {site.repair ? "Repair" : "Build"} Mountain Tunnel #
+                        {site.j} / {site.cost} gold{" "}
+                        {site.repair ? "" : materials(b.by.A5).join(" + ")}
+                        <small>
+                          {site.reason ||
+                            "Ready (0/1) / completes immediately and ends movement"}
+                        </small>
+                      </button>
+                    ))}
+                    {constructionSite.foreign && (
+                      <small>
+                        Foreign territory. Construction requires a friendly or
+                        unclaimed site.
+                      </small>
+                    )}
+                    {[...list("Improvement"), ...list("Road")]
+                      .map((d) => ({
+                        d,
+                        plan: previewBuild(
+                          w,
+                          g,
+                          b,
+                          n,
+                          u,
+                          d,
+                          u.at,
+                          constructionSite,
+                        ),
+                      }))
+                      .filter(
+                        ({ d, plan }) =>
+                          !plan.blocked &&
+                          (available(d) || future || d.id === "I26"),
+                      )
+                      .sort(
+                        (x, y) =>
+                          Number(!!x.plan.reason) - Number(!!y.plan.reason),
+                      )
+                      .map(({ d, plan }) => (
+                        <button
+                          key={d.id}
+                          disabled={!!plan.reason}
+                          onClick={() =>
+                            act((a, c, v) => {
+                              if (
+                                executeBuild(w, v, b, a, a.units[ui], d) ===
+                                "spent"
+                              )
+                                say(P.spent);
+                            })
+                          }
+                        >
+                          {d.kind === "Road" && g.roads[u.at]
+                            ? tr("routeUpgrade") + " "
+                            : ""}
+                          {!plan.local && d.kind === "Improvement"
+                            ? "Claim outpost / "
+                            : ""}
+                          {d.name} / {plan.cost} {tr("routeGold")}
+                          <small>
+                            {engineeringProject(d.id) ? "Engineering / " : ""}
+                            {d.requires
+                              .map((k) => b.by[k]?.name)
+                              .join(", ")}{" "}
+                            {plan.reason && " / " + plan.reason}
+                            {d.id === "I26" &&
+                              " / Landing automatically restores flight endurance."}
+                          </small>
+                          {d.kind === "Road" && (
+                            <small>
+                              {tr("movement")} {d.move}{" "}
+                              {materials(d)
+                                .map((k) => (discovered(b, n, k) ? k : "?"))
+                                .join(" + ")}
+                            </small>
+                          )}
+                        </button>
                       ))}
-                      {[...list("Improvement"), ...list("Road")]
-                        .filter(
-                          (d) =>
-                            available(d) &&
-                            (u.id !== "U7" || d.kind === "Road") &&
-                            (workerCity || c) &&
-                            (d.kind !== "Road" ||
-                              (d.move ?? Infinity) <
-                                (b.by[g.roads[u.at]]?.move ?? Infinity)) &&
-                            !issue(
-                              w,
-                              g,
-                              workerCity || c,
-                              d,
-                              u.at,
-                              undefined,
-                              b,
-                            ),
-                        )
-                        .map((d) => (
-                          <button
-                            key={d.id}
-                            disabled={
-                              n.gold < buildPrice(g, b, u.at, d) ||
-                              !u.mp ||
-                              !!missing(n, d).length
-                            }
-                            onClick={() =>
-                              act((a, c, v) => {
-                                if (
-                                  executeBuild(w, v, b, a, a.units[ui], d) ===
-                                  "spent"
-                                )
-                                  say(P.spent);
-                              })
-                            }
-                          >
-                            {d.kind === "Road" && g.roads[u.at]
-                              ? tr("routeUpgrade") + " "
-                              : ""}
-                            {!workerCity && d.kind === "Improvement"
-                              ? "Claim outpost / "
-                              : ""}
-                            {d.name} / {buildPrice(g, b, u.at, d)}{" "}
-                            {tr("routeGold")}
-                            {d.kind === "Road" && (
-                              <small>
-                                {tr("movement")} {d.move}{" "}
-                                {materials(d)
-                                  .map((k) => (discovered(b, n, k) ? k : "?"))
-                                  .join(" + ")}
-                              </small>
-                            )}
-                          </button>
-                        ))}
-                    </div>
-                  )}
+                  </div>
+                )}
                 {b.by[u.id].upgrade &&
                   (() => {
                     const d = b.by[b.by[u.id].upgrade!];

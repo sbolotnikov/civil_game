@@ -1,0 +1,39 @@
+{
+  "movement": 3,
+  "units": {
+    "U2": {
+      "efficiency": 100,
+      "charge": 1,
+      "engineering": false,
+      "upgrade": "U3"
+    },
+    "U3": {
+      "efficiency": 100,
+      "charge": 1,
+      "engineering": false,
+      "upgrade": "U7"
+    },
+    "U7": {
+      "efficiency": 150,
+      "charge": 0,
+      "engineering": true,
+      "upgrade": "U13"
+    },
+    "U13": {
+      "efficiency": 200,
+      "charge": 1,
+      "engineering": true,
+      "upgrade": ""
+    }
+  },
+  "specialized": [
+    "A5",
+    "A6",
+    "A7",
+    "A8",
+    "A9",
+    "I17",
+    "I18",
+    "I26"
+  ]
+}

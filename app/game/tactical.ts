@@ -1,3 +1,5 @@
+import air from "../../public/rules/aviation.json";
+import { onStation, wing } from "./aviation";
 import { getHexDistance, line } from "../engine/hex";
 import { forest, peak, water, type World } from "../engine/model";
 import type { Book, Def } from "./rules";
@@ -85,6 +87,22 @@ export function tactics(
     !water(w.tiles[v.at]) &&
     !peak(w.tiles[v.at]) &&
     !restricted(b.by[v.id], w.tiles[v.at]);
+  if (attacker.domain === "Land") {
+    const plane = n.units.find(
+      (v) =>
+        wing(v.id) &&
+        v.hp > 0 &&
+        v.flight?.mission === "Ground support" &&
+        v.supportTurn !== g.turn &&
+        distance(v) <= (b.by[v.id].range ?? 0) &&
+        onStation(w, g, n, v),
+    );
+    if (plane) {
+      support.push(plane);
+      fireContributions.push(air.support);
+      attack.push({ name: "Air support", value: air.support });
+    }
+  }
   const guards = new Set(
     enemy.units
       .filter(

@@ -1,3 +1,4 @@
+import { migrateAir } from "./aviation";
 import { snapshot, resultSchema } from "./victory";
 import { validateTraining } from "./formations";
 import { remember, institutions } from "./worship";
@@ -113,6 +114,14 @@ export function readGame(raw: unknown, w: World, b: Book): Game {
         })
         .optional(),
       mp: num,
+      liftTurn: num.default(-1),
+      flight: z
+        .object({
+          base: z.union([place, z.literal(-1)]),
+          left: natural.min(1).max(2),
+          mission: str,
+        })
+        .optional(),
       alignment: natural.optional(),
       resolve: natural.max(100).default(100),
       training: str.default(""),
@@ -142,6 +151,7 @@ export function readGame(raw: unknown, w: World, b: Book): Game {
     })
     .transform((x) => ({
       ...x,
+      flight: x.flight,
       voyage: x.voyage,
       journey: x.journey,
       alignment: x.alignment,
@@ -191,6 +201,9 @@ export function readGame(raw: unknown, w: World, b: Book): Game {
         diplomacy: dipSchema.default(emptyDiplomacy),
         nations: nation.array().min(1).max(28),
         turn: natural.positive(),
+        airlifts: z
+          .record(str, z.object({ turn: natural, count: natural }))
+          .default({}),
         speed: str.refine((k) => Array.isArray(b.balance.speeds[k])),
         tiles: z.record(str, ref),
         roads: z.record(str, ref),
@@ -342,6 +355,7 @@ export function readGame(raw: unknown, w: World, b: Book): Game {
       Math.max(1, parsed.turn - 1),
     );
   }
+  migrateAir(w, parsed, b);
   return parsed;
 }
 

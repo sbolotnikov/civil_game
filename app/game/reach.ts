@@ -14,7 +14,8 @@ export function reachable(
   n = g.nations[0],
 ) {
   const result: Destinations = new Map();
-  if (!u || g.winner || u.mp <= 0) return result;
+  if (!u || g.winner || u.mp <= 0 || u.flight?.mission === "Reserve")
+    return result;
   const check = stepRules(w, g, b, n, b.by[u.id]);
   const seen = new Set(n.seen),
     frontier = new Set([u.at]);
@@ -81,6 +82,8 @@ export function planRoute(
 ): PlannedRoute {
   if (g.winner || u.hp <= 0 || u.caravan)
     return blocked("Unit unavailable for movement.");
+  if (u.flight?.mission === "Reserve")
+    return blocked("Grounded until an aviation base is available.");
   if (u.at === to) return blocked("Already at the destination.");
   const seen = new Set(n.seen);
   if (!w.tiles[to] || !seen.has(to))
@@ -126,6 +129,8 @@ export function planRoute(
     spent += cost;
     from = j;
   }
+  if (u.flight && 1 + stops.length > u.flight.left)
+    return blocked("Flight endurance exceeded. Land at a closer base first.");
   return { path, turns: 1 + stops.length, reason: "", stops };
 }
 

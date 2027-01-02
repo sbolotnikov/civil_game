@@ -258,3 +258,44 @@ For the extended benchmark, set MOTION_BENCH=1 and URL_BASE to the running produ
 ## Replacing improvement artwork
 
 Replace the matching file in `public/game/Improvement/`, such as `farm.svg`, `fishing_boats.svg` or `mountain_tunnel.svg`. Keep the filename and a transparent 100 by 100 SVG canvas. Refresh the development page or rebuild the offline app. The optional `scripts/improvements.cjs` generator overwrites custom artwork, so keep a backup before running it.
+
+## Construction crews and Airstrips
+
+Select a crew on a suitable tile to review work, costs and requirements. The default progression is Worker (T02), Builder (C7), Engineer (Civil Engineering, T34), then Automated Builder (Advanced Robotics, T103). Upgrade an existing crew voluntarily with gold and any required materials. The unit keeps its position and experience and receives the new type's charge allowance. When a successor is unlocked, new production uses the newer unit. Existing crews remain available.
+
+| Crew | Efficiency | Maximum movement spent per ordinary build | Charges per build | Base repair power |
+| --- | --- | --- | --- | --- |
+| Worker or Builder | 100% | 3 | 1 | 8 |
+| Engineer | 150% | 2 | Unlimited | 12 |
+| Automated Builder | 200% | 1.5 | 1 | 16 |
+
+An ordinary build completes immediately if the crew has movement left. If the crew has less than the listed cost, it spends the remainder. Repairs consume movement and gold as shown in the repair panel. Mountain Tunnels use their own one-action rule and end movement.
+
+All four crews can develop a discovered resource. Use Mining for metal deposits, coal, niter, silicon, lithium and rare earths. Use Irrigation for Rubber plantations and Petroleum for Oil Wells. Offshore Oil needs a water tile, embarkation access, Oil discovery and an Offshore Platform unlocked by Industrial Chemistry. Other resources retain their individual discovery requirements.
+
+A completed improvement yields resources when worked or connected as an outpost. On neutral land the Claim outpost action combines claiming and construction. Link it by road for ongoing supply. Open borders alone do not grant extraction rights. A gatherer can still collect once from a fresh unclaimed deposit.
+
+Engineers and Automated Builders handle railway and higher road tiers, tunnels, solar panels, wind turbines and Airstrips. After Flight, spend 60 gold on an empty, flat, dry city tile without forest or resources. Landing automatically restores endurance without restoring spent movement or attacks. Damaged strips must be repaired first.
+
+Edit **public/rules/construction.json** for crew efficiency, charges, upgrade links, specialist projects and aircraft. Improvement and Road rules retain costs and technology requirements. Resource definitions determine discovery and compatible improvements. Replace the runway artwork in **public/game/Improvement/airstrip.svg**.
+
+## Aviation and airlift
+
+Research **Flight (T71)**. Build an Airport district on flat land or send an Engineer or Automated Builder to construct an Airstrip. Production and purchases require space at an operational base in that city's territory. A city center alone provides no aircraft slots.
+
+| Facility | Aircraft | Outgoing airlifts per turn | Airlift range |
+| --- | --- | --- | --- |
+| Airstrip | 2 | 0 | None |
+| Airport with Flight | 4 | 1 | 18 hexes |
+| Airport with Aviation Engineering (T79) | 5 | 1 | 36 hexes |
+| Airport with Global Positioning (T101) | 5 with T79 | 2 | Worldwide |
+
+Aircraft keep their slot while flying. Select an aircraft to see its mission, assigned base, range and remaining endurance. Air Squadrons and legacy Exploration Aircraft fly 8 hexes per turn. Modern Air Wings and Air Transports fly 12. Balloons and spacecraft retain independent rules. Flights can cross mountains and water. Borders, interception zones and occupied tiles can block a route.
+
+**Return to Base** lists reachable runways, including surveyed allied bases. Choose a highlighted destination to rebase. Landing anywhere with an available slot restores two turns of endurance. It never restores movement. Ending one turn airborne leaves one turn to land. On the final turn, save enough movement for the trip home. The game tries to land automatically with remaining movement. If no legal landing is possible at the deadline the aircraft is lost and the event is logged. Base damage or capture triggers an attempt to divert. Legacy aircraft without a base wait in reserve until a slot opens.
+
+**Recon** reveals geography within half the aircraft's range. Air Transport has this long-range survey role. Combat wings can attack a hostile target in weapon range, intercept flights in a two-hex zone or support one friendly ground attack per turn for +10%. Interception raises defense against air attacks by 40%. Station missions spend remaining movement.
+
+**Airlift Unit** appears for an eligible unit on a friendly Airport or its city center. Select another highlighted Airport and confirm. The unit spends its movement and the departure Airport spends one operation. Up to four non-aircraft units may occupy the receiving tile. Infantry, reconnaissance, civilian crews and light foot units can fly immediately. Mounted, armor and artillery units require Global Positioning. No Air Transport is needed. Airstrips cannot airlift.
+
+Edit **public/rules/aviation.json** to tune movement range, capacity, technology gates and eligible classes.

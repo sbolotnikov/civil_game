@@ -1,3 +1,13 @@
+import {
+  wing,
+  aiLift,
+  mission,
+  returnBase,
+  onStation,
+  endFlights,
+} from "./aviation";
+import { readyCrew, crewRule } from "./construction";
+import { dispatchRepair } from "./damage";
 import { score, snapshot } from "./victory";
 export { score } from "./victory";
 import { mapTurn } from "./capitalMaps";
@@ -139,12 +149,41 @@ function auto(w: World, g: Game, b: Book, n: Nation) {
   modernizeVeteran(w, g, b, n);
   stageSupport(w, g, b, n);
   // Let frontline troops use supporting fire before batteries spend direct attacks.
-  const order = [...n.units];
+  const order = [...n.units].sort(
+    (a, b) =>
+      (crewRule(b.id)?.efficiency ?? 0) - (crewRule(a.id)?.efficiency ?? 0),
+  );
   if (n.war.length)
     order.sort(
       (x, y) => Number(battery(b.by[x.id])) - Number(battery(b.by[y.id])),
     );
   for (const u of order) {
+    if (u.flight) {
+      if (!onStation(w, g, n, u)) {
+        returnBase(w, g, b, n, u);
+        continue;
+      }
+      const target =
+        wing(u.id) &&
+        n.war
+          .flatMap((i) => [...g.nations[i].units, ...g.nations[i].cities])
+          .find((v) => n.seen.includes(v.at) && preview(w, g, b, n, u, v.at));
+      if (target) move(w, g, b, n, u, target.at);
+      else
+        mission(
+          w,
+          g,
+          n,
+          u,
+          wing(u.id) && n.war.length
+            ? g.turn % 2
+              ? "Intercept"
+              : "Ground support"
+            : "Recon",
+        );
+      continue;
+    }
+    if (aiLift(w, g, b, n, u)) continue;
     if (u.person || merchant(u) || u.id === "U91") continue;
     const visited = new Set<number>(),
       start = u.at;
@@ -157,7 +196,7 @@ function auto(w: World, g: Game, b: Book, n: Nation) {
             ? n.war.length
               ? "Intercept"
               : "Patrol"
-            : u.charges
+            : readyCrew(u)
               ? "Improve"
               : "Explore";
     const job = assign(w, g, b, n, u, a, task);
@@ -178,8 +217,9 @@ function auto(w: World, g: Game, b: Book, n: Nation) {
     ) {
       visited.add(u.at);
 
-      if (alpineAI(w, g, b, n, u)) break;
       if (aiAction(w, g, b, n, u) && !u.struck) break;
+      if (dispatchRepair(w, g, b, n, u)) break;
+      if (alpineAI(w, g, b, n, u)) break;
       if (n.war.length && condemn(g, b, n, u)) break;
       if (b.by[u.id].domain === "Faith") {
         if (!enabled(g)) break;
@@ -344,6 +384,7 @@ export function turn(w: World, g: Game, b: Book, pilot = false) {
       manageForces(w, b, n);
       auto(w, g, b, n);
     }
+    endFlights(w, g, b, n);
     refreshUnits(n, b);
     for (const c of n.cities) prepareWorkers(w, g, b, n, c, !!i || pilot);
     operate(w, g, b, n);

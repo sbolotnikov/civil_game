@@ -488,5 +488,17 @@
         "value": 5
       }
     ]
+  },
+  {
+    "id": "I26",
+    "kind": "Improvement",
+    "name": "Airstrip",
+    "cost": 60,
+    "info": "Base aircraft and refuel once per turn on friendly flat land.",
+    "era": 0,
+    "requires": [
+      "T71"
+    ],
+    "mods": []
   }
 ]

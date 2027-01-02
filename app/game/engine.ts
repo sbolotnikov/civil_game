@@ -1,3 +1,13 @@
+import { advanced as engineeringOnly, crewRule } from "./construction";
+import {
+  bases,
+  range as airRange,
+  type Flight,
+  parked,
+  deployAir,
+  landed,
+  onStation,
+} from "./aviation";
 import type { Result } from "./victory";
 import abilities from "../../public/rules/wonderAbilities.json";
 import { mountainBenefits, mountainYields, working } from "./wonderEffects";
@@ -132,6 +142,8 @@ export function unit(id: string, at: number, b: Book) {
     journey: undefined as { to: number; paused: string } | undefined,
     training: "",
     supportTurn: 0,
+    liftTurn: -1,
+    flight: airRange(id) ? parked(at) : (undefined as Flight | undefined),
     struck: false,
     stance: "ready" as Stance,
     alignment: undefined as number | undefined,
@@ -240,6 +252,7 @@ function seedGame(w: World, b: Book, speed: string, at: number, count = 4) {
     diplomacy: emptyDiplomacy(),
     nations,
     economy: settings.parse({}),
+    airlifts: {} as Record<number, { turn: number; count: number }>,
     damage: {} as Record<string, Damage>,
     observed: {} as Record<string, View>,
     spirit: religion.parse({ rules: w.religionSetup?.rules }),
@@ -1092,7 +1105,10 @@ export function replacement(
       )
         break;
       if (!reason(w, g, b, n, c, next, false, true)) latest = next;
-    } else if (!reason(w, g, b, n, c, next, false, true)) return next;
+    } else if (!reason(w, g, b, n, c, next, false, true)) {
+      if (!crewRule(d.id)) return next;
+      latest = next;
+    }
     seen.add(next.id);
     next = b.by[next.upgrade || ""];
   }
@@ -1102,7 +1118,12 @@ export function modernizeQueues(w: World, g: Game, b: Book, n: Nation) {
   for (const c of n.cities)
     for (const [index, id] of c.queue.entries()) {
       const old = b.by[id];
-      if (!old || old.kind !== "Unit" || !military(old) || !old.upgrade)
+      if (
+        !old ||
+        old.kind !== "Unit" ||
+        (!military(old) && !crewRule(id)) ||
+        !old.upgrade
+      )
         continue;
       const next = replacement(w, g, b, n, c, old);
       if (!next) continue;
@@ -1126,6 +1147,7 @@ export function deployment(
   c: City,
   d: Def,
 ) {
+  if (airRange(d.id)) return deployAir(w, g, n, c);
   const check = stepRules(w, g, b, n, d, true),
     neighbors = getNeighbors(w, w.tiles[c.at]);
   const valid = (j: number) =>
@@ -1176,7 +1198,9 @@ export function reason(
           : "Geothermal or volcanic terrain required",
     );
   const shortage =
-    checking && d.kind === "Unit" && military(d) ? [] : missing(n, d);
+    checking && d.kind === "Unit" && (military(d) || crewRule(d.id))
+      ? []
+      : missing(n, d);
   if (shortage.length)
     return shortage
       .map((k) =>
@@ -1193,9 +1217,11 @@ export function reason(
     d.kind === "Unit" &&
     deployment(w, g, b, n, c, d) === undefined
   )
-    return d.domain === "Sea"
-      ? "No safe coastal deployment tile."
-      : "No legal deployment with a clear exit.";
+    return airRange(d.id)
+      ? "Requires an operational local Airport or Airstrip with a free aircraft slot."
+      : d.domain === "Sea"
+        ? "No safe coastal deployment tile."
+        : "No legal deployment with a clear exit.";
   if (
     d.kind === "Wonder" &&
     g.nations.some((o) => o.cities.some((t) => t.built.includes(d.id)))
@@ -1205,7 +1231,7 @@ export function reason(
     !upgrading &&
     !checking &&
     d.kind === "Unit" &&
-    (military(d) || !c.queue.includes(d.id))
+    (military(d) || crewRule(d.id) || !c.queue.includes(d.id))
   ) {
     const newer = replacement(w, g, b, n, c, d);
     if (newer) return P.retired + " " + newer.name;
@@ -1290,6 +1316,13 @@ export function issue(
   )
     return labelText("Unavailable");
   if (t.wonder || g.heritage.parks.includes(j)) return L.protected;
+  if (
+    d.kind === "Improvement" &&
+    tile.resource &&
+    !t.resource &&
+    compatible(tile.resource, id, water(tile))
+  )
+    return labelText("Unavailable");
   if (d.terrain && t.terrain !== d.terrain) return d.terrain;
   if (d.kind === "Road")
     return broken(g, j, g.roads[j]) ||
@@ -1318,6 +1351,15 @@ export function issue(
     return wonderFits(w, t, near, id) ? "" : wonderRequirement(id);
   }
   if (t.resource && !compatible(t.resource, id, water(t))) return L.protected;
+  if (
+    id === "I26" &&
+    (t.relief !== "Flatland" ||
+      water(t) ||
+      forest(t) ||
+      t.features.includes("Marsh") ||
+      tile.resource)
+  )
+    return "Requires clear, flat, resource-free land";
   if (id === "D8")
     return t.terrain === "Coast" && near.some((a) => !water(a)) ? "" : L.coast;
   if (id === "D21") return t.terrain === "Ocean" ? "" : L.sea;
@@ -1384,6 +1426,7 @@ export function projects(
   return b.items.filter(
     (d) =>
       d.kind === "Improvement" &&
+      !engineeringOnly(d.id) &&
       !d.disabled &&
       d.requires.every((i) => n.known.includes(i)) &&
       !issue(w, g, c, d, j, land, b),
@@ -1531,6 +1574,7 @@ export function walk(
   u.at = j;
   u.stance = "ready";
   u.mp = left;
+  if (airRange(u.id)) landed(w, g, n, u);
   reveal(w, n, b);
   discover(w, g, b, n);
   if (b.by[u.id].domain !== "Faith") crossing(w, g, n, u, from);
@@ -1565,6 +1609,10 @@ export function refit(w: World, g: Game, b: Book, n: Nation, c: City, u: Unit) {
     !n.cities.includes(c) ||
     !n.units.includes(u) ||
     reason(w, g, b, n, c, d, true) ||
+    (airRange(d.id) &&
+      !(airRange(old.id)
+        ? onStation(w, g, n, u)
+        : deployAir(w, g, n, c) != null)) ||
     restricted(d, w.tiles[u.at])
   )
     return false;
@@ -1572,7 +1620,16 @@ export function refit(w: World, g: Game, b: Book, n: Nation, c: City, u: Unit) {
   if (n.gold < gold || !consume(n, d)) return false;
   n.gold -= gold;
   u.journey = undefined;
+  if (airRange(d.id) && !airRange(old.id)) {
+    u.at = deployAir(w, g, n, c)!;
+    u.flight = parked(u.at);
+  }
   u.id = d.id;
+  if (crewRule(d.id)) u.charges = d.charges ?? 0;
   u.mp = 0;
   return true;
+}
+
+export function airbase(w: World, g: Game, n: Nation, j: number) {
+  return bases(w, g, n).some((x) => x.at === j && x.online);
 }

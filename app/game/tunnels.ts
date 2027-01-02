@@ -1,5 +1,5 @@
 import { issue, territory, terraceFood } from "./engine";
-import { spendCharge } from "./progression";
+import { readyCrew, completeWork } from "./construction";
 import { roadAt } from "./condition";
 import { getNeighbors } from "../engine/hex";
 import { peak, water, type World } from "../engine/model";
@@ -22,7 +22,7 @@ function survey(w: World, g: Game, b: Book, n: Nation, u: Unit) {
     !mountainEngineer(u.id) ||
     !n.units.includes(u) ||
     u.hp <= 0 ||
-    (u.id === "U13" && u.charges <= 0)
+    !readyCrew(u)
   )
     return;
   const seen = new Set(n.seen),
@@ -110,7 +110,7 @@ export function tunnel(
   n.gold -= site.cost;
   g.roads[j] = "A5";
   delete g.damage[keyOf(j, "A5")];
-  if (u.id === "U13") spendCharge(n, u);
+  completeWork(n, u);
   u.mp = 0;
   u.journey = undefined;
   return true;
@@ -122,7 +122,7 @@ export function alpineSites(w: World, g: Game, b: Book, n: Nation, u: Unit) {
     !u.hp ||
     !n.units.includes(u) ||
     water(w.tiles[u.at]) ||
-    !(u.id === "U7" || (["U2", "U3"].includes(u.id) && u.charges > 0))
+    !readyCrew(u)
   )
     return [];
   const options = ["I11", "I19"]
@@ -168,14 +168,11 @@ export function alpineBuild(
   if (!site || site.locked || !consume(n, site.d)) return false;
   n.gold -= site.d.cost;
   g.tiles[j] = id;
-  u.mp = 0;
-  u.journey = undefined;
-  if (u.id !== "U7") spendCharge(n, u);
+  completeWork(n, u);
   return true;
 }
 export function alpineAI(w: World, g: Game, b: Book, n: Nation, u: Unit) {
-  if (!u.mp || (!mountainEngineer(u.id) && u.id !== "U2" && u.id !== "U3"))
-    return false;
+  if (!u.mp || !readyCrew(u)) return false;
   const inspect =
     mountainEngineer(u.id) &&
     b.by.A5?.requires.every((k) => n.known.includes(k))

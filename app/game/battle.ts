@@ -1,3 +1,4 @@
+import { range as airRange, wing, patrol, allied } from "./aviation";
 import { mountainEngineer } from "./mountainAccess";
 import { sail } from "./voyages";
 import { tactics } from "./tactical";
@@ -126,7 +127,9 @@ export function stepRules(
     if (!cache.has(j)) {
       const t = w.tiles[j];
       let reason = "";
-      if (!passable(w, n, d, j, g))
+      if (t && airRange(d.id) && patrol(w, g, n, j))
+        reason = "Enemy interception zone.";
+      else if (!passable(w, n, d, j, g))
         reason = !t
           ? "Invalid destination."
           : peak(t)
@@ -138,6 +141,7 @@ export function stepRules(
         g.nations.some(
           (o) =>
             o !== n &&
+            !(airRange(d.id) && allied(g, n, o)) &&
             (o.units.some(
               (x) => x.at === j && (b.by[x.id].domain === "Faith") === faith,
             ) ||
@@ -166,6 +170,7 @@ export function openStep(
 ): boolean {
   return (
     !u.caravan &&
+    u.flight?.mission !== "Reserve" &&
     u.hp > 0 &&
     u.mp > 0 &&
     !!w.tiles[j] &&
@@ -314,6 +319,11 @@ export function preview(
     tile = w.tiles[j];
   if (
     u.struck ||
+    (airRange(u.id) &&
+      (!wing(u.id) ||
+        !u.flight ||
+        u.flight.mission === "Reserve" ||
+        (u.flight.left === 1 && u.at !== u.flight.base))) ||
     (branch(u.id) === "mobile" && u.mp < cavalry.shotCost) ||
     !tile ||
     !military(d) ||
@@ -397,6 +407,8 @@ export function preview(
   if (defender)
     defenseMods.push(...commandMods(w, enemy, defender, b, j, false, !!city));
   defenseMods.push(...coordination.defense);
+  if (wing(u.id) && patrol(w, g, n, j))
+    defenseMods.push({ name: "Air interception", value: 40 });
   const resistance = (defBase + fort) * factor(defenseMods);
   const damage = Math.min(
     hp,
@@ -478,6 +490,7 @@ export function fight(
     if (chief) chief.xp += 2;
     if (guard) guard.xp += 1;
   }
+  if (u.flight) u.flight.mission = "Air attack";
   u.mp = p.retreat;
   u.struck = p.retreat > 0;
   u.hp -= counter;

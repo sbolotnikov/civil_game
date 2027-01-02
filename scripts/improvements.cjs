@@ -275,8 +275,9 @@ const scenes = [
   ),
 ];
 
-if (scenes.length !== rules.length) throw Error("Missing scene");
+if (scenes.length !== rules.length - 1) throw Error("Missing scene");
 for (const d of rules) {
+  if (d.id === "I26") continue; // Hand-drawn runway.
   const i = Number(d.id.slice(1)),
     sea = [7, 15, 25].includes(i),
     rock = [3, 4, 19].includes(i);

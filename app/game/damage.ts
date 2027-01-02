@@ -1,3 +1,5 @@
+import { issueMarch } from "./reach";
+import { crewRule, specialist, advanced as specialized } from "./construction";
 import { branch, cavalry } from "./cavalry";
 import {
   jurisdiction,
@@ -28,7 +30,7 @@ import cfg from "../../public/rules/damage.json";
 import L from "../../public/locales/en/damage.json";
 import { refreshLanes } from "./freight";
 const R = cfg.repair;
-export const crew = (u: Unit) => ["U2", "U3", "U7"].includes(u.id);
+export const crew = (u: Unit) => !!crewRule(u.id);
 export type Target = ReturnType<typeof inventory>[number];
 export function inventory(w: World, g: Game, b: Book, c: City, only?: number) {
   const land = domain(w, g, c);
@@ -77,10 +79,7 @@ export function inventory(w: World, g: Game, b: Book, c: City, only?: number) {
       );
       const remaining = Math.ceil((work * (100 - hp)) / 100 - 1e-8);
       const advanced =
-        rail ||
-        R.advancedImprovements.includes(id) ||
-        kind === "District" ||
-        kind === "Building";
+        rail || specialized(id) || kind === "District" || kind === "Building";
       const name = center ? L.center : d.name;
       const offline =
         !center && (hp < 100 || (kind === "Building" && !online(g, b, c, id)));
@@ -182,13 +181,21 @@ export function reward(
     ),
   };
 }
-export function unitOptions(w: World, g: Game, b: Book, n: Nation, u: Unit) {
+export function unitOptions(
+  w: World,
+  g: Game,
+  b: Book,
+  n: Nation,
+  unit: Unit,
+  at = unit.at,
+) {
+  const u = at === unit.at ? unit : { ...unit, at };
   const site = local(w, g, b, u.at),
     worker = crew(u),
     d = b.by[u.id],
     sea = water(w.tiles[u.at]);
   const blocked =
-    g.winner || !n.units.includes(u) || u.hp <= 0
+    g.winner || !n.units.includes(unit) || u.hp <= 0
       ? L.notEligible
       : u.struck ||
           u.mp <
@@ -215,7 +222,7 @@ export function unitOptions(w: World, g: Game, b: Book, n: Nation, u: Unit) {
     .filter((t) => (worker ? t.hp < 100 : !t.center && site?.c.at !== u.at))
     .map((t) => {
       const power =
-        (u.id === "U7" ? R.engineer : R.worker) *
+        ((R.worker * (crewRule(u.id)?.efficiency ?? 100)) / 100) *
         (n.known.includes(R.advancedTech) ? 1 + R.techBonus : 1);
       const cost = Math.ceil(Math.min(power, t.remaining) * R.crewGold);
       const need =
@@ -226,7 +233,7 @@ export function unitOptions(w: World, g: Game, b: Book, n: Nation, u: Unit) {
         blocked ||
         guard ||
         (worker
-          ? t.advanced && u.id !== "U7"
+          ? t.advanced && !specialist(u.id)
             ? L.advanced
             : need
               ? L.tech + " " + (b.by[need]?.name ?? need)
@@ -446,4 +453,27 @@ export function aiAction(w: World, g: Game, b: Book, n: Nation, u: Unit) {
 }
 export function damagedTile(g: Game, j: number) {
   return broken(g, j, g.tiles[j]) || broken(g, j, g.roads[j]);
+}
+
+export function dispatchRepair(w: World, g: Game, b: Book, n: Nation, u: Unit) {
+  if (!crew(u) || !u.mp || !Object.keys(g.damage).length) return false;
+  const targets = n.cities
+    .flatMap((c) => inventory(w, g, b, c))
+    .filter(
+      (t) =>
+        t.hp < 100 &&
+        t.at !== u.at &&
+        (!t.advanced || specialist(u.id)) &&
+        n.seen.includes(t.at),
+    )
+    .sort((a, b) => priority(w, b) - priority(w, a));
+  for (const t of targets) {
+    const preview = unitOptions(w, g, b, n, u, t.at);
+    if (!preview.some((x) => x.t.key === t.key && !x.reason)) continue;
+    if (issueMarch(w, g, b, n, u, t.at)) {
+      if (u.at === t.at && u.mp > 0) aiAction(w, g, b, n, u);
+      return true;
+    }
+  }
+  return false;
 }

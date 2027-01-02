@@ -1,5 +1,5 @@
 import { field } from "./heritage";
-import { extract, reserves } from "./economy";
+import { extract, reserves, extractionAccess } from "./economy";
 import { compatible, commodity } from "../engine/commodities";
 import { capacityFor } from "./ledger";
 import { spendCharge, discovered } from "./progression";
@@ -41,6 +41,7 @@ export function order(
       return action(
         u.id === "U1" ? "gatherAction" : "harvest",
         !!commodity(key) &&
+          extractionAccess(w, g, n, u.at, true) &&
           (u.id === "U1" || commodity(key)?.name === "Fish") &&
           (!g.deposits[u.at] || compatible(key, g.tiles[u.at], water(t))) &&
           g.deposits[u.at]?.turn !== g.turn &&

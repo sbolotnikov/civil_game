@@ -1,3 +1,4 @@
+import { AirportInfo } from "./AviationPanel";
 import { mountainEngineer, climbCost } from "./mountainAccess";
 import { control, flag } from "./mapIntel";
 import { local } from "./damage";
@@ -28,7 +29,7 @@ import { Seal } from "../illustrations/Seal";
 import { lookupDefinition } from "../engine/catalog";
 import { canonical, commodity, improvement } from "../engine/commodities";
 import E from "../../public/locales/en/economy.json";
-import { reserves } from "./economy";
+import { reserves, outputRate, extractionAccess } from "./economy";
 import { edgeAt, World, getTileYields, water, peak } from "../engine/model";
 import { link } from "./routes";
 import { getNeighbors, getHexDistance } from "../engine/hex";
@@ -461,6 +462,22 @@ export function TileInfo({
             {tr("resourceLabel")}
             <small>
               {tr("stock")} {n.stock[canonical(t.resource)] || 0}
+              {(() => {
+                const project = b.by[improvement(t.resource, water(t))];
+                if (!project) return null;
+                return (
+                  <small>
+                    {project.name} /{" "}
+                    {project.requires.map((k) => b.by[k]?.name).join(", ")} /
+                    Worker, Builder, Engineer or Automated Builder / Instant. Up
+                    to {outputRate(g, b, n, t.resource)} per turn before reserve
+                    and storage limits.{" "}
+                    {extractionAccess(w, g, n, j)
+                      ? "Assign a citizen or supply the outpost."
+                      : "Requires territory or a connected outpost."}
+                  </small>
+                );
+              })()}
               {commodity(t.resource) &&
                 " / " +
                   b.by[improvement(t.resource, water(t))]?.name +
@@ -697,6 +714,7 @@ export function TileInfo({
           {tr("riverEdges")} / {rivers.join(" / ")}
         </small>
       )}
+      {present && <AirportInfo {...{ w, g, n, b, j }} />}
       <TileDamage w={w} g={g} b={b} j={j} />
       {peak(t) && (
         <small>
@@ -711,6 +729,13 @@ export function TileInfo({
                 : "Engineers and Automated Builders can climb here for " +
                   climbCost +
                   " MP. Research Railroads and build on this peak to open a land crossing."}
+        </small>
+      )}
+      {g.tiles[j] === "I26" && (
+        <small>
+          {broken(g, j, "I26")
+            ? "Airstrip offline. Send an Engineer or Automated Builder to repair it."
+            : "Airstrip / Landing restores endurance, preserving spent movement."}
         </small>
       )}
       {g.roads[j] && !broken(g, j, g.roads[j]) && (

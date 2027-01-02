@@ -1,3 +1,4 @@
+import { crewRule } from "./construction";
 import oldMoves from "./oldMoves.json";
 import legacy from "./legacyTree.json";
 import { translateNote } from "./text";
@@ -130,6 +131,9 @@ export function registry(input: unknown) {
     seen = new Set<string>();
   for (const d of r.items) {
     if (by[d.id]) throw Error("Duplicate ID " + d.id);
+    const next = crewRule(d.id)?.upgrade;
+    if (next && !d.upgrade && r.items.some((x) => x.id === next))
+      d.upgrade = next;
     by[d.id] = d;
   }
   function check(id: string, path: string[]) {
@@ -158,6 +162,11 @@ export const standard = registry({
 });
 export function restoreRoster(input: Rules) {
   const book = registry(input);
+  if (!book.by.I26 && book.by.T71) {
+    const strip = structuredClone(standard.by.I26);
+    book.by.I26 = strip;
+    book.items.push(strip);
+  }
   for (const [id, oldCondition] of Object.entries({
     W14: "mountain",
     W20: "Tundra",

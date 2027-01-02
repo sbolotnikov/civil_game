@@ -1,3 +1,3 @@
 import rules from "../../public/rules/mountains.json";
-export const mountainEngineer = (id: string) => rules.engineers.includes(id);
+export { specialist as mountainEngineer } from "./construction";
 export const climbCost = rules.entryCost;

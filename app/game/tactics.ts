@@ -1,3 +1,4 @@
+import air from "../../public/rules/aviation.json";
 import { mountainEngineer, climbCost } from "./mountainAccess";
 import { roadAt } from "./condition";
 import { peak } from "../engine/model";
@@ -35,7 +36,7 @@ export function allowance(
   n?: { cities: { built: string[] }[] },
 ): number {
   return (
-    (d.move ?? 2) +
+    (air.range[d.id as keyof typeof air.range] ?? d.move ?? 2) +
     abilities.navalMovement *
       Number(
         d.domain === "Sea" && !!n?.cities.some((c) => c.built.includes("W7")),

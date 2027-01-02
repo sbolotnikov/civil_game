@@ -9,6 +9,7 @@ import {
 import { water, fresh, type World } from "../engine/model";
 import {
   workedTiles,
+  jurisdiction,
   territory,
   stations,
   supplyLine,
@@ -45,6 +46,33 @@ export function reserves(w: World, g: Game, b: Book, j: number) {
     d.renewable && state ? Math.max(0, g.turn - state.turn) * d.rate : 0;
   return { max, left: state ? Math.min(max, state.left + regen) : max };
 }
+export function extractionAccess(
+  w: World,
+  g: Game,
+  n: Nation,
+  j: number,
+  manual = false,
+) {
+  const holder = jurisdiction(w, g)(j);
+  return (
+    holder?.n === n || (manual && !holder && !g.tiles[j] && !g.deposits[j])
+  );
+}
+export function outputRate(g: Game, b: Book, n: Nation, key: string) {
+  const d = commodity(key);
+  if (!d) return 0;
+
+  const boost =
+    1 +
+    Number(n.known.includes("T60")) * 0.25 +
+    Number(n.known.includes("T103")) * 0.5 +
+    Number(
+      n.cities.some((c) => c.built.includes("B53") && online(g, b, c, "B53")),
+    ) *
+      0.25;
+
+  return Math.max(1, Math.round(d.rate * boost * g.economy.extraction));
+}
 export function extract(
   w: World,
   g: Game,
@@ -55,7 +83,12 @@ export function extract(
 ) {
   const t = w.tiles[j],
     d = commodity(t.resource);
-  if (!d || !discovered(b, n, d.name) || g.deposits[j]?.turn === g.turn)
+  if (
+    !d ||
+    !discovered(b, n, d.name) ||
+    g.deposits[j]?.turn === g.turn ||
+    !extractionAccess(w, g, n, j, manual)
+  )
     return 0;
   const imp = g.tiles[j];
   if (broken(g, j, imp)) return 0;
@@ -71,17 +104,7 @@ export function extract(
     return 0;
   const { left } = reserves(w, g, b, j);
   const limited = d.renewable || g.economy.depletion;
-  const boost =
-    1 +
-    Number(n.known.includes("T60")) * 0.25 +
-    Number(n.known.includes("T103")) * 0.5 +
-    Number(
-      n.cities.some((c) => c.built.includes("B53") && online(g, b, c, "B53")),
-    ) *
-      0.25;
-  const rate = manual
-    ? 1
-    : Math.max(1, Math.round(d.rate * boost * g.economy.extraction));
+  const rate = manual ? 1 : outputRate(g, b, n, d.name);
   const amount = Math.min(
     rate,
     limited ? left : rate,
